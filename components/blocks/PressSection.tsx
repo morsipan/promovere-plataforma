@@ -833,7 +833,7 @@ export default function PressSection({
               href="/entrevistas-y-coberturas"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm border border-[#1b87c7]/30 bg-white text-[#1b87c7] hover:bg-[#1b87c7]/5 hover:border-[#1b87c7] transition-all hover:-translate-y-0.5"
             >
-              <PlayCircle className="w-4 h-4 text-[#3cac59]" />
+              <PlayCircle className="w-4 h-4 text-[#4d4e4f]" />
               <span>Ver entrevistas y coberturas en video</span>
             </Link>
           </div>

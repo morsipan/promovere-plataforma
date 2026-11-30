@@ -229,16 +229,16 @@ export default function RepresentationsSection({
                 key={item.id || `rep-${index}`}
                 type="button"
                 onClick={() => setActiveRep(item)}
-                className="group relative overflow-hidden rounded-3xl bg-[#4d4e4f] shadow-md hover:shadow-2xl transition-all duration-500 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1b87c7]"
+                className="group relative overflow-hidden rounded-3xl bg-[#4d4e4f] shadow-md hover:shadow-lg transition-shadow duration-300 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1b87c7]"
               >
-                {/* Background Image */}
+                {/* Background Image con zoom muy sutil en hover */}
                 {imageUrl ? (
                   <Image
                     src={imageUrl}
                     alt={`${repName} - ${pinLocation}`}
                     fill
                     unoptimized
-                    className="object-cover object-center group-hover:scale-105 transition-transform duration-700 brightness-90"
+                    className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 brightness-90"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 ) : (
@@ -253,7 +253,7 @@ export default function RepresentationsSection({
                 <div className="relative z-10 p-5 flex items-start justify-between gap-2 w-full">
                   {leftBadge ? (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold border border-white/25 font-sans leading-tight max-w-[52%]">
-                      <Building2 className="w-3 h-3 text-[#3cac59] shrink-0" />
+                      <Building2 className="w-3 h-3 text-white shrink-0" />
                       <span className="line-clamp-2">{leftBadge}</span>
                     </span>
                   ) : (
@@ -269,34 +269,34 @@ export default function RepresentationsSection({
 
                 {/* Contenido inferior */}
                 <div className="relative z-10 p-6 sm:p-7 w-full">
-                  {/* Pin verde (ubicación) */}
+                  {/* Badge de ubicación sobre el título con fondo blanco y texto oscuro legible */}
                   {pinLocation ? (
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-1.5 font-sans">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2.5 shadow-xs font-sans">
+                      <MapPin className="w-3.5 h-3.5 text-[#4d4e4f] shrink-0" />
                       <span>{pinLocation}</span>
                     </div>
                   ) : null}
 
-                  {/* Título (nombre de la REP) */}
-                  <h3 className="text-2xl sm:text-[1.7rem] font-black text-white mb-1 leading-tight group-hover:text-[#3cac59] transition-colors font-heading">
+                  {/* Título (nombre de la REP) — sin cambio de color en hover */}
+                  <h3 className="text-2xl sm:text-[1.7rem] font-black text-white mb-1 leading-tight drop-shadow-sm font-heading">
                     {repName}
                   </h3>
 
                   {/* Subtítulo bajo nombre */}
                   {subUnderName ? (
-                    <p className="text-xs font-semibold text-white/90 mb-2.5 font-sans">
+                    <p className="text-xs font-semibold text-white/90 mb-2.5 drop-shadow-xs font-sans">
                       {subUnderName}
                     </p>
                   ) : null}
 
                   {/* Texto descriptivo */}
-                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed line-clamp-3 mb-4 font-sans">
+                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed line-clamp-3 mb-4 font-sans">
                     {item.description}
                   </p>
 
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white group-hover:text-[#3cac59] transition-colors font-sans">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white drop-shadow-xs font-sans">
                     <span>Ver detalle del servicio</span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="w-4 h-4 text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </span>
                 </div>
               </button>
@@ -390,8 +390,8 @@ export default function RepresentationsSection({
                 </div>
 
                 {activeRep.country ? (
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-0.5 font-sans">
-                    <MapPin className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-1.5 shadow-xs font-sans">
+                    <MapPin className="w-3.5 h-3.5 text-[#4d4e4f]" />
                     <span>{activeRep.country}</span>
                   </div>
                 ) : null}

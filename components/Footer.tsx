@@ -158,8 +158,8 @@ export default function Footer({ data, settings }: FooterProps) {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
             <div className="max-w-2xl mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3cac59]/10 border border-[#3cac59]/25 text-[#3cac59] text-[11px] font-bold uppercase tracking-wider mb-3">
-                <HelpCircle className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-3 shadow-2xs">
+                <HelpCircle className="w-3.5 h-3.5 text-[#4d4e4f]" />
                 <span>Preguntas Frecuentes</span>
               </div>
               <h2
@@ -231,24 +231,24 @@ export default function Footer({ data, settings }: FooterProps) {
               {phone && (
                 <a
                   href={`tel:${phone.replace(/\s/g, '')}`}
-                  className="flex items-center gap-2.5 text-[#f9f9f9]/85 hover:text-[#3cac59] transition-colors"
+                  className="flex items-center gap-2.5 text-[#f9f9f9]/85 hover:text-white transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-[#3cac59] flex-shrink-0" />
+                  <Phone className="w-4 h-4 text-white flex-shrink-0" />
                   <span>{phone}</span>
                 </a>
               )}
               {email && (
                 <a
                   href={`mailto:${email}`}
-                  className="flex items-center gap-2.5 text-[#f9f9f9]/85 hover:text-[#1b87c7] transition-colors"
+                  className="flex items-center gap-2.5 text-[#f9f9f9]/85 hover:text-white transition-colors"
                 >
-                  <Mail className="w-4 h-4 text-[#1b87c7] flex-shrink-0" />
+                  <Mail className="w-4 h-4 text-white flex-shrink-0" />
                   <span>{email}</span>
                 </a>
               )}
               {address && (
                 <div className="flex items-start gap-2.5 text-[#f9f9f9]/80">
-                  <MapPin className="w-4 h-4 text-[#3cac59] flex-shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
                   <span>{address}</span>
                 </div>
               )}

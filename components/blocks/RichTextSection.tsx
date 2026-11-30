@@ -56,7 +56,7 @@ export default function RichTextSection({ data }: RichTextSectionProps) {
                 sectionAppearance.badgeClass
               } ${isCentered ? 'mx-auto' : ''}`}
             >
-              <FileText className="w-3.5 h-3.5 text-[#3cac59]" />
+              <FileText className={`w-3.5 h-3.5 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
               {badge}
             </div>
           ) : null}

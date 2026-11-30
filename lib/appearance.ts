@@ -190,12 +190,12 @@ export function resolveAppearance(
   const badgeClass = badgeClasses[badge] || (isDark ? badgeClasses.blanco : badgeClasses.verde);
 
   const badgeIconClasses: Record<BadgeColorKey, string> = {
-    verde: 'text-[#3cac59]',
-    azul: 'text-[#1b87c7]',
+    verde: isDark ? 'text-white' : 'text-[#4d4e4f]',
+    azul: isDark ? 'text-white' : 'text-[#1b87c7]',
     gris: isDark ? 'text-white' : 'text-[#4d4e4f]',
     blanco: isDark ? 'text-white' : 'text-[#4d4e4f]',
   };
-  const badgeIconClass = badgeIconClasses[badge] || (isDark ? 'text-white' : 'text-[#3cac59]');
+  const badgeIconClass = badgeIconClasses[badge] || (isDark ? 'text-white' : 'text-[#4d4e4f]');
 
   const accentIconBgClasses: Record<AccentColorKey, string> = {
     azul: 'bg-[#1b87c7]/10 text-[#1b87c7] group-hover:bg-[#1b87c7] group-hover:text-white',

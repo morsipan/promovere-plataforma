@@ -159,8 +159,8 @@ export default function DistributionSection({ data }: DistributionSectionProps =
 
           {/* Right Column: Country Badges & Network Visual (5 cols) */}
           <div className={`lg:col-span-5 rounded-3xl p-6 sm:p-8 backdrop-blur-md border ${sectionAppearance.cardClass}`}>
-            <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-4 ${sectionAppearance.accentTextClass}`}>
-              <MapPin className="w-4 h-4" />
+            <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-4 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`}>
+              <MapPin className={`w-4 h-4 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
               <span>Mercados Clave Cubiertos en LATAM</span>
             </div>
 
@@ -186,15 +186,15 @@ export default function DistributionSection({ data }: DistributionSectionProps =
 
             <div className={`pt-4 border-t ${sectionAppearance.borderClass} space-y-2 text-xs ${sectionAppearance.cardSubtextClass}`}>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className={`w-4 h-4 ${sectionAppearance.accentTextClass}`} />
+                <CheckCircle2 className={`w-4 h-4 shrink-0 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
                 <span>Capacitaciones presenciales y online periódicas</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className={`w-4 h-4 ${sectionAppearance.accentTextClass}`} />
+                <CheckCircle2 className={`w-4 h-4 shrink-0 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
                 <span>Acuerdos comerciales y de marketing cooperado</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className={`w-4 h-4 ${sectionAppearance.accentTextClass}`} />
+                <CheckCircle2 className={`w-4 h-4 shrink-0 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
                 <span>Soporte comercial in situ en eventos del trade</span>
               </div>
             </div>

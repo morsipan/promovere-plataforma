@@ -206,11 +206,11 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                 {/* Horario de Atención */}
                 {schedule ? (
                   <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-gray-100 hover:border-[#1b87c7]/30 transition-colors">
-                    <div className="w-10 h-10 rounded-lg bg-[#3cac59]/10 text-[#3cac59] flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#4d4e4f]/10 text-[#4d4e4f] flex items-center justify-center flex-shrink-0">
                       <Clock className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="text-[11px] font-bold text-[#3cac59] uppercase tracking-wider block font-sans">
+                      <span className="text-[11px] font-bold text-[#4d4e4f] uppercase tracking-wider block font-sans">
                         Horario de Atención
                       </span>
                       <p className="text-xs sm:text-sm font-semibold text-[#4d4e4f]">

@@ -341,8 +341,9 @@ export default function PrMetricsSection({ data, pressItems }: PrMetricsSectionP
                       style={{ backgroundColor: accentHex }}
                     />
                     <Icon
-                      className="w-4 h-4 shrink-0"
-                      style={{ color: accentHex }}
+                      className={`w-4 h-4 shrink-0 ${
+                        sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'
+                      }`}
                     />
                     <span
                       className={`text-[11px] font-bold uppercase tracking-[0.16em] ${
@@ -425,13 +426,17 @@ export default function PrMetricsSection({ data, pressItems }: PrMetricsSectionP
                       </div>
                     )}
                     <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white flex items-center justify-center">
-                      <PlayCircle className="w-3.5 h-3.5 text-[#3cac59]" />
+                      <PlayCircle className="w-3.5 h-3.5 text-white" />
                     </span>
                   </div>
 
                   <div className="min-w-0">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1b87c7] mb-0.5 font-sans">
-                      <Newspaper className="w-3.5 h-3.5 text-[#3cac59]" />
+                      <Newspaper
+                        className={`w-3.5 h-3.5 ${
+                          sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'
+                        }`}
+                      />
                       <span>Prensa y Apariciones</span>
                     </span>
                     <h4

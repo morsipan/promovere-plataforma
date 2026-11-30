@@ -193,7 +193,7 @@ export default function HeroSection({ data }: HeroSectionProps = {}) {
               href={cta2Href}
               className={`w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-bold text-base transition-all duration-200 hover:-translate-y-0.5 ${sectionAppearance.secondaryButtonClass}`}
             >
-              <Sparkles className={`w-5 h-5 ${sectionAppearance.accentTextClass}`} />
+              <Sparkles className={`w-5 h-5 ${sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
               <span>{cta2Label}</span>
             </a>
           ) : null}
