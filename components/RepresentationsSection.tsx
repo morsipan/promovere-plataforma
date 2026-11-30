@@ -124,6 +124,7 @@ export default function RepresentationsSection({
   collectionReps,
 }: RepresentationsSectionProps = {}) {
   const [activeRep, setActiveRep] = useState<RepresentationItemCMS | null>(null);
+  const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!activeRep) return;
@@ -161,15 +162,17 @@ export default function RepresentationsSection({
   }
 
   const resolveCardImage = (item: RepresentationItemCMS) => {
+    const primaryUrl = getMediaUrl(item.coverImage ?? item.image, '');
     const fallbackImageUrl =
       (typeof item.coverImageUrl === 'string' && item.coverImageUrl) ||
       ('imageUrl' in item && typeof (item as any).imageUrl === 'string'
         ? (item as any).imageUrl
-        : '');
-    return getMediaUrl(
-      item.coverImage ?? item.image,
-      fallbackImageUrl || (typeof item.image === 'string' ? item.image : ''),
-    );
+        : '') ||
+      (typeof item.image === 'string' ? item.image : '');
+
+    if (primaryUrl && !brokenUrls[primaryUrl]) return primaryUrl;
+    if (fallbackImageUrl && !brokenUrls[fallbackImageUrl]) return fallbackImageUrl;
+    return '';
   };
 
   const activeMetrics = activeRep ? extractNumericHighlights(activeRep) : [];
@@ -233,13 +236,14 @@ export default function RepresentationsSection({
               >
                 {/* Background Image con zoom muy sutil en hover */}
                 {imageUrl ? (
-                  <Image
+                  <img
                     src={imageUrl}
                     alt={`${repName} - ${pinLocation}`}
-                    fill
-                    unoptimized
-                    className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 brightness-90"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    loading="lazy"
+                    onError={() =>
+                      setBrokenUrls((prev) => (prev[imageUrl] ? prev : { ...prev, [imageUrl]: true }))
+                    }
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 brightness-90"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7]/75 to-[#3cac59]/60" />
@@ -354,12 +358,10 @@ export default function RepresentationsSection({
             {/* Cabecera visual del modal */}
             <div className="relative h-48 sm:h-56 bg-[#4d4e4f] shrink-0 overflow-hidden">
               {resolveCardImage(activeRep) ? (
-                <Image
+                <img
                   src={resolveCardImage(activeRep)}
                   alt={activeRep.brand || activeRep.title}
-                  fill
-                  unoptimized
-                  className="object-cover object-center"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59]" />
