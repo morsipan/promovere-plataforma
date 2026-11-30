@@ -57,8 +57,8 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${app.badgeClass}`}>
-            <Zap className={`w-3.5 h-3.5 ${app.badgeIconClass}`} />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] shadow-xs text-xs font-bold uppercase tracking-wider mb-4">
+            <Zap className="w-3.5 h-3.5 text-[#4d4e4f]" />
             {badge}
           </div>
           <h2 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${app.titleClass}`}>
@@ -89,7 +89,7 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
                       <span className="text-[11px] text-slate-400">Promovêre Smart Agent</span>
                     </div>
                   </div>
-                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#1b87c7]/10 text-[#1b87c7]">
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-white border border-gray-200 text-[#4d4e4f] shadow-2xs">
                     BETA PRIVADA
                   </span>
                 </div>
@@ -107,8 +107,8 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
                   <div className="flex justify-start">
                     <div className="max-w-lg p-4 rounded-2xl rounded-tl-xs bg-white border border-slate-200 text-xs text-slate-700 space-y-2.5 shadow-xs">
                       <div className="flex items-center justify-between font-bold text-[#4d4e4f]">
-                        <span className="flex items-center gap-1.5 text-[#3cac59]">
-                          <Sparkles className="w-3.5 h-3.5" />
+                        <span className="flex items-center gap-1.5 text-[#4d4e4f]">
+                          <Sparkles className="w-3.5 h-3.5 text-[#4d4e4f]" />
                           Propuesta Sugerida (10 Noches / 11 Días):
                         </span>
                         <span className="text-[10px] text-slate-400">Generado en 2.4s</span>
@@ -147,8 +147,8 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
             {/* Lado Derecho: Foto Grupal de Fam Tour & Testimonio (5 cols) */}
             <div className="lg:col-span-5 relative flex flex-col justify-between bg-white p-6 sm:p-8">
               <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3cac59] mb-3">
-                  <Compass className="w-4 h-4" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-[#4d4e4f] shadow-2xs text-xs font-bold uppercase tracking-wider mb-3">
+                  <Compass className="w-3.5 h-3.5 text-[#4d4e4f]" />
                   <span>Comunidad en Acción</span>
                 </div>
                 <h4 className="text-xl font-bold text-[#4d4e4f] mb-2 font-heading">
@@ -170,10 +170,10 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <span className="text-[11px] font-bold uppercase text-[#3cac59] tracking-wider block">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white text-[#4d4e4f] text-[10px] font-bold uppercase tracking-wider mb-1.5 shadow-xs">
                     Fam Tour Cancún 2026
                   </span>
-                  <p className="text-xs font-medium text-white/90 leading-tight">
+                  <p className="text-xs font-medium text-white/95 leading-tight">
                     "Armé una cotización de 12 días en 40 segundos frente al cliente y cerramos la venta."
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
           <div className="relative z-20 bg-gradient-to-r from-[#113d5b] via-[#0e496d] to-[#1b87c7] p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-white/20">
             <div className="flex items-center gap-4 text-center sm:text-left">
               <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shrink-0 mx-auto sm:mx-0">
-                <Lock className="w-6 h-6 text-[#3cac59]" />
+                <Lock className="w-6 h-6 text-white" />
               </div>
               <div>
                 <h4 className="text-base sm:text-lg font-bold leading-tight">

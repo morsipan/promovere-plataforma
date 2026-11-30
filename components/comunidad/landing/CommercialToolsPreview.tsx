@@ -55,8 +55,8 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${app.badgeClass}`}>
-            <Globe2 className={`w-3.5 h-3.5 ${app.badgeIconClass}`} />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] shadow-xs text-xs font-bold uppercase tracking-wider mb-4">
+            <Globe2 className="w-3.5 h-3.5 text-[#4d4e4f]" />
             {badge}
           </div>
           <h2 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${app.titleClass}`}>
@@ -74,10 +74,10 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
             {/* Cabecera de la herramienta */}
             <div className="p-6 sm:p-8">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-[#3cac59]/10 text-[#3cac59] flex items-center justify-center">
-                  <FileCheck2 className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl bg-[#4d4e4f] text-white flex items-center justify-center shadow-xs">
+                  <FileCheck2 className="w-6 h-6 text-white" />
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 uppercase tracking-wider">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-white border border-gray-200 text-[#4d4e4f] shadow-2xs uppercase tracking-wider">
                   Requisitos Migratorios
                 </span>
               </div>
@@ -128,8 +128,8 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
             {/* Desenfoque y Overlay de Captación */}
             <div className="relative p-6 pt-0 mt-2">
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/90 to-transparent backdrop-blur-[2px] z-10 flex flex-col items-center justify-end pb-8 px-6 text-center">
-                <div className="w-10 h-10 rounded-full bg-[#3cac59]/15 text-[#3cac59] flex items-center justify-center mb-3 shadow-xs">
-                  <Lock className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-full bg-[#4d4e4f] text-white flex items-center justify-center mb-3 shadow-xs">
+                  <Lock className="w-5 h-5 text-white" />
                 </div>
                 <h4 className="text-sm font-bold text-[#4d4e4f] mb-1">
                   Acceso Exclusivo para Miembros
@@ -154,10 +154,10 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
             {/* Cabecera de la herramienta */}
             <div className="p-6 sm:p-8">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-[#1b87c7]/10 text-[#1b87c7] flex items-center justify-center">
-                  <Plane className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl bg-[#1b87c7] text-white flex items-center justify-center shadow-xs">
+                  <Plane className="w-6 h-6 text-white" />
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 uppercase tracking-wider">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-white border border-gray-200 text-[#4d4e4f] shadow-2xs uppercase tracking-wider">
                   Radar en Vivo
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
               <div className="space-y-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#4d4e4f]">
                   <span>Vuelo: AR 1300 / AA 900</span>
-                  <span className="text-xs font-bold text-[#3cac59] bg-[#3cac59]/10 px-2 py-0.5 rounded-md">
+                  <span className="text-xs font-bold text-[#4d4e4f] bg-white border border-gray-200 px-2.5 py-0.5 rounded-full shadow-2xs">
                     En Horario
                   </span>
                 </div>

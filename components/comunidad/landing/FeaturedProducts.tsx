@@ -131,8 +131,8 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${app.badgeClass}`}>
-            <Tag className={`w-3.5 h-3.5 ${app.badgeIconClass}`} />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] shadow-xs text-xs font-bold uppercase tracking-wider mb-4">
+            <Tag className="w-3.5 h-3.5 text-[#4d4e4f]" />
             {badge}
           </div>
           <h2 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${app.titleClass}`}>
@@ -145,8 +145,8 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
 
         {/* 1. Tarjetas Estilo Polaroid / Postales */}
         <div className="mb-20">
-          <h3 className="text-xl font-bold text-[#4d4e4f] mb-6 flex items-center gap-2 font-heading">
-            <Sparkles className="w-5 h-5 text-[#3cac59]" />
+          <h3 className={`text-xl font-bold mb-6 flex items-center gap-2 font-heading ${app.isDark ? 'text-white' : 'text-[#4d4e4f]'}`}>
+            <Sparkles className={`w-5 h-5 ${app.isDark ? 'text-white' : 'text-[#4d4e4f]'}`} />
             <span>Colección de Postales Comerciales</span>
           </h3>
 
@@ -167,14 +167,14 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                     <div className="absolute top-3 left-3">
-                      <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white/95 text-[#1b87c7] shadow-sm">
+                      <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white border border-gray-200 text-[#4d4e4f] shadow-sm">
                         {item.badge}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs text-[#3cac59] font-bold uppercase mb-1">
-                    <MapPin className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1.5 text-xs text-[#4d4e4f] font-bold uppercase mb-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#4d4e4f]" />
                     <span>{item.location}</span>
                   </div>
 
@@ -239,24 +239,24 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
 
                 {/* Contenido sobre la imagen */}
                 <div className="relative z-10 text-white">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-[#3cac59] border border-white/20 mb-2">
+                  <span className="inline-block px-3 py-1 rounded-full bg-white text-[10px] font-bold uppercase tracking-wider text-[#4d4e4f] shadow-xs mb-2">
                     {dest.experiencesCount}
                   </span>
 
-                  <h4 className="text-2xl font-black text-white mb-1.5 font-heading group-hover:text-[#3cac59] transition-colors">
+                  <h4 className="text-2xl font-black text-white mb-1.5 font-heading drop-shadow-sm">
                     {dest.name}
                   </h4>
 
-                  <p className="text-xs text-white/80 leading-relaxed mb-4 line-clamp-2">
+                  <p className="text-xs text-white/85 leading-relaxed mb-4 line-clamp-2">
                     {dest.subtitle}
                   </p>
 
                   <Link
                     href="/comunidad/login"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7] group-hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#f9f9f9] transition-colors"
                   >
                     <span>Explorar catálogo</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 text-white" />
                   </Link>
                 </div>
               </div>

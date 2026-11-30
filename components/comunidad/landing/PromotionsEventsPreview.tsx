@@ -95,8 +95,8 @@ export default function PromotionsEventsPreview({ data }: PromotionsEventsPrevie
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${app.badgeClass}`}>
-            <Calendar className={`w-3.5 h-3.5 ${app.badgeIconClass}`} />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] shadow-xs text-xs font-bold uppercase tracking-wider mb-4">
+            <Calendar className="w-3.5 h-3.5 text-[#4d4e4f]" />
             {badge}
           </div>
           <h2 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${app.titleClass}`}>
@@ -127,16 +127,14 @@ export default function PromotionsEventsPreview({ data }: PromotionsEventsPrevie
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                   
                   <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border backdrop-blur-md bg-white/90 ${promo.badgeColor}`}
-                    >
-                      <Sparkles className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border border-gray-200 bg-white text-[#4d4e4f] shadow-sm">
+                      <Sparkles className="w-3 h-3 text-[#4d4e4f]" />
                       {promo.badge}
                     </span>
                   </div>
 
                   <div className="absolute bottom-3 left-4 flex items-center gap-1.5 text-xs text-white font-medium">
-                    <MapPin className="w-3.5 h-3.5 text-[#3cac59]" />
+                    <MapPin className="w-3.5 h-3.5 text-white" />
                     <span>{promo.location}</span>
                   </div>
                 </div>

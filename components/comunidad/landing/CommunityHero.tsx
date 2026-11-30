@@ -69,11 +69,11 @@ export default function CommunityHero({ data }: CommunityHeroProps = {}) {
       <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#1b87c7]/30 blur-3xl pointer-events-none" />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Badge Superior */}
+        {/* Badge Superior con fondo blanco sólido y alto contraste */}
         <div
-          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-sm ${app.badgeClass}`}
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-sm"
         >
-          <Sparkles className={`w-4 h-4 ${app.badgeIconClass}`} />
+          <Sparkles className="w-4 h-4 text-[#4d4e4f]" />
           <span>Comunidad Promovêre • Portal Trade Oficial</span>
         </div>
 
@@ -119,11 +119,11 @@ export default function CommunityHero({ data }: CommunityHeroProps = {}) {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
           <Link
             href="/comunidad/login"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-[#27ae60] font-black text-base hover:bg-slate-50 transition-all duration-200 shadow-2xl shadow-black/20 hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-[#4d4e4f] font-black text-base hover:bg-[#f9f9f9] transition-all duration-200 shadow-2xl shadow-black/20 hover:-translate-y-0.5 active:translate-y-0"
           >
-            <Lock className="w-5 h-5 text-[#27ae60]" />
+            <Lock className="w-5 h-5 text-[#4d4e4f]" />
             <span>{ctaText}</span>
-            <ArrowRight className="w-5 h-5 text-[#27ae60]" />
+            <ArrowRight className="w-5 h-5 text-[#4d4e4f]" />
           </Link>
         </div>
 

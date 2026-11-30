@@ -65,9 +65,9 @@ export default function WhatsAppBanner({ data }: WhatsAppBannerProps = {}) {
           {/* Columna Izquierda: Información y CTA (8 cols) */}
           <div className="lg:col-span-8 text-center lg:text-left">
             <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 shadow-xs ${app.badgeClass}`}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] text-xs font-bold uppercase tracking-wider mb-4 shadow-sm"
             >
-              <MessageCircle className={`w-4 h-4 ${app.badgeIconClass}`} />
+              <MessageCircle className="w-4 h-4 text-[#4d4e4f]" />
               <span>Canal Directo de Comunicación B2B</span>
             </div>
 
@@ -88,11 +88,11 @@ export default function WhatsAppBanner({ data }: WhatsAppBannerProps = {}) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-[#128C7E] font-black text-sm sm:text-base hover:bg-slate-50 transition-all duration-200 shadow-xl shadow-black/10 hover:-translate-y-0.5 active:translate-y-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-[#4d4e4f] font-black text-sm sm:text-base hover:bg-[#f9f9f9] transition-all duration-200 shadow-xl shadow-black/10 hover:-translate-y-0.5 active:translate-y-0"
               >
-                <MessageCircle className="w-5 h-5 text-[#25D366] fill-[#25D366]" />
+                <MessageCircle className="w-5 h-5 text-[#4d4e4f]" />
                 <span>{ctaText}</span>
-                <ArrowRight className="w-4 h-4 text-[#128C7E]" />
+                <ArrowRight className="w-4 h-4 text-[#4d4e4f]" />
               </a>
 
               <Link
