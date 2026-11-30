@@ -365,12 +365,6 @@ export default function PageLivePreview({
         <>
           {layout.map((block, index) => (
             <div key={`block-wrap-${block.id || index}`}>
-              {slug === 'home' && index === distributionBlockIndex && !hasPrMetricsBlock ? (
-                <PrMetricsSection />
-              ) : null}
-              {slug === 'home' && index === contactBlockIndex && !hasTestimonialsBlock ? (
-                <TestimonialsSection />
-              ) : null}
               {slug === 'home' && index === contactBlockIndex && !hasBlogBlock ? (
                 <BlogSection collectionPosts={blogPosts} blogSettings={blogSettings} />
               ) : null}
@@ -380,12 +374,6 @@ export default function PageLivePreview({
               {renderBlock(block, index)}
             </div>
           ))}
-          {slug === 'home' && distributionBlockIndex === -1 && !hasPrMetricsBlock ? (
-            <PrMetricsSection />
-          ) : null}
-          {slug === 'home' && contactBlockIndex === -1 && !hasTestimonialsBlock ? (
-            <TestimonialsSection />
-          ) : null}
           {slug === 'home' && contactBlockIndex === -1 && !hasBlogBlock ? (
             <BlogSection collectionPosts={blogPosts} blogSettings={blogSettings} />
           ) : null}

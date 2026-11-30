@@ -137,11 +137,10 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isGreen
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isGreen
                           ? 'bg-[#3cac59]/12 text-[#3cac59]'
                           : 'bg-[#1b87c7]/12 text-[#1b87c7]'
-                      }`}
+                        }`}
                     >
                       <Icon className="w-6 h-6" />
                     </div>
@@ -151,9 +150,8 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
                   </div>
 
                   <div
-                    className={`font-heading text-3xl sm:text-4xl font-black tracking-tight mb-2 ${
-                      isGreen ? 'text-[#3cac59]' : 'text-[#1b87c7]'
-                    }`}
+                    className={`font-heading text-3xl sm:text-4xl font-black tracking-tight mb-2 ${isGreen ? 'text-[#3cac59]' : 'text-[#1b87c7]'
+                      }`}
                   >
                     {metric.value}
                   </div>
