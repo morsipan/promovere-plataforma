@@ -52,8 +52,8 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
     name: '',
     email: '',
     company: '',
-    roleInterest: 'agencia_minorista',
-    service: 'Representaciones Turísticas',
+    roleInterest: 'marca_turistica',
+    service: 'Representaciones Turísticas (Vê REPS®)',
     message: '',
     website_hp: '',
   });
@@ -349,13 +349,12 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm text-[#4d4e4f] focus:outline-none focus:ring-2 focus:ring-[#1b87c7] focus:border-transparent transition-all"
                     >
-                      <option value="Representaciones Turísticas">Representaciones Turísticas (Vê REPS®)</option>
-                      <option value="Marketing Turístico">Marketing Turístico y Promoción</option>
-                      <option value="Relaciones Públicas">Relaciones Públicas y Medios</option>
-                      <option value="Capacitación">Capacitación y Formación</option>
-                      <option value="Desarrollo de Producto">Desarrollo de Producto</option>
-                      <option value="Eventos y Fam Tours">Eventos y Fam Tours</option>
-                      <option value="Comunidad">Comunidad Promovêre</option>
+                      <option value="Representaciones Turísticas (Vê REPS®)">Representaciones Turísticas (Vê REPS®)</option>
+                      <option value="Marketing Turístico (Vê MKT®)">Marketing Turístico (Vê MKT®)</option>
+                      <option value="Relaciones Públicas (Vê PR®)">Relaciones Públicas (Vê PR®)</option>
+                      <option value="Eventos personalizados">Eventos personalizados</option>
+                      <option value="Capacitación en el sector turístico">Capacitación en el sector turístico</option>
+                      <option value="Viajes de familiarización">Viajes de familiarización</option>
                     </select>
                   </div>
                 </div>

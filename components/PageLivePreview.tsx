@@ -269,7 +269,13 @@ export default function PageLivePreview({
           />
         );
       case 'prMetrics':
-        return <PrMetricsSection key={`block-${index}`} data={block} />;
+        return (
+          <PrMetricsSection
+            key={`block-${index}`}
+            data={block}
+            pressItems={pressItems}
+          />
+        );
       case 'communityTradeBanner':
         return <CommunityTradeBannerSection key={`block-${index}`} data={block} />;
       case 'communityHero':

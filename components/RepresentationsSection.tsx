@@ -1,6 +1,8 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { MapPin, Building2, ArrowUpRight } from 'lucide-react';
+import { MapPin, Building2, ArrowUpRight, X, Sparkles, PlusCircle } from 'lucide-react';
 import { representationsContent } from '@/data/content';
 import { getMediaUrl } from '@/lib/media';
 import { resolveAppearance, AppearanceData } from '@/lib/appearance';
@@ -12,8 +14,11 @@ interface RepresentationItemCMS {
   brand: string;
   country: string;
   category?: string;
+  serviceBadge?: string | null;
+  locationSubtitle?: string | null;
   tag?: string;
   description: string;
+  popupSummary?: string | null;
   image?: unknown;
   coverImage?: unknown;
   logo?: unknown;
@@ -33,11 +38,107 @@ interface RepresentationsSectionProps {
   collectionReps?: RepresentationItemCMS[] | null;
 }
 
+interface ExtractedMetric {
+  prefix: string;
+  value: number;
+  rawNumber: string;
+  label: string;
+}
+
+function extractNumericHighlights(item: RepresentationItemCMS): ExtractedMetric[] {
+  const combined = `${item.tag || ''} · ${item.locationSubtitle || ''} · ${item.description || ''} · ${item.popupSummary || ''}`;
+  const results: ExtractedMetric[] = [];
+  const seen = new Set<string>();
+
+  const patterns: Array<{ regex: RegExp; labelFn: (m: RegExpExecArray) => string }> = [
+    {
+      regex: /(\+?)(\d[\d.]*)\s*(destinos|sitios de buceo|hoteles y servicios|hoteles|circuitos|años)/gi,
+      labelFn: (m) => m[3].trim(),
+    },
+    {
+      regex: /desde\s+(?:el\s+año\s+)?(20\d{2})/gi,
+      labelFn: () => 'Desde',
+    },
+    {
+      regex: /incorporada\s+en\s+(20\d{2})/gi,
+      labelFn: () => 'Incorporación',
+    },
+  ];
+
+  for (const { regex, labelFn } of patterns) {
+    let m: RegExpExecArray | null;
+    while ((m = regex.exec(combined)) !== null) {
+      const isYear = m.length === 2;
+      const prefix = isYear ? '' : m[1] || '';
+      const rawNumber = isYear ? m[1] : m[2];
+      const numeric = Number(rawNumber.replace(/\./g, ''));
+      if (!Number.isFinite(numeric) || numeric <= 0) continue;
+      const label = labelFn(m);
+      const dedupeKey = `${rawNumber}-${label.toLowerCase()}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      results.push({ prefix, value: numeric, rawNumber, label });
+      if (results.length >= 3) return results;
+    }
+  }
+
+  return results;
+}
+
+function AnimatedPopupNumber({ prefix, target, rawNumber }: { prefix: string; target: number; rawNumber: string }) {
+  const [display, setDisplay] = useState(`${prefix}${rawNumber}`);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || target >= 1900 && target <= 2100) {
+      setDisplay(`${prefix}${rawNumber}`);
+      return;
+    }
+
+    const useDots = rawNumber.includes('.');
+    let rafId = 0;
+    const start = performance.now();
+    const duration = 850;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const current = Math.round(target * eased);
+      const formatted = useDots
+        ? String(current).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+        : String(current);
+      setDisplay(p >= 1 ? `${prefix}${rawNumber}` : `${prefix}${formatted}`);
+      if (p < 1) rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [prefix, target, rawNumber]);
+
+  return <span className="tabular-nums">{display}</span>;
+}
+
 export default function RepresentationsSection({
   data,
   collectionReps,
 }: RepresentationsSectionProps = {}) {
-  // Resolución dinámica de apariencia no-code
+  const [activeRep, setActiveRep] = useState<RepresentationItemCMS | null>(null);
+
+  useEffect(() => {
+    if (!activeRep) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveRep(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeRep]);
+
   const sectionAppearance = resolveAppearance(data?.appearance, {
     backgroundColor: 'blanco',
     theme: 'light',
@@ -48,8 +149,6 @@ export default function RepresentationsSection({
   const title = data?.title || representationsContent.title;
   const subtitle = data?.subtitle || representationsContent.subtitle;
 
-  // Si se recibe la colección `representations` desde CMS (filtrada por isPublished = true),
-  // respetar estrictamente ese listado para que al despublicar una Rep desaparezca de la Home.
   const hasCmsCollection = Array.isArray(collectionReps);
   const items: RepresentationItemCMS[] = hasCmsCollection
     ? collectionReps.filter((rep) => rep.isPublished !== false)
@@ -61,9 +160,22 @@ export default function RepresentationsSection({
     return null;
   }
 
+  const resolveCardImage = (item: RepresentationItemCMS) => {
+    const fallbackImageUrl =
+      (typeof item.coverImageUrl === 'string' && item.coverImageUrl) ||
+      ('imageUrl' in item && typeof (item as any).imageUrl === 'string'
+        ? (item as any).imageUrl
+        : '');
+    return getMediaUrl(
+      item.coverImage ?? item.image,
+      fallbackImageUrl || (typeof item.image === 'string' ? item.image : ''),
+    );
+  };
+
+  const activeMetrics = activeRep ? extractNumericHighlights(activeRep) : [];
+
   return (
     <section id="representaciones" className={`py-20 md:py-28 relative overflow-hidden ${sectionAppearance.bgClass}`}>
-      {/* Fondo de Imagen Opcional configurado en Apariencia */}
       {sectionAppearance.backgroundImageUrl ? (
         <div className="absolute inset-0 z-0">
           <Image
@@ -83,7 +195,7 @@ export default function RepresentationsSection({
       ) : null}
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header de Sección con contraste dinámico */}
+        {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           {badge ? (
             <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 font-sans ${sectionAppearance.badgeClass}`}>
@@ -91,46 +203,39 @@ export default function RepresentationsSection({
             </div>
           ) : null}
           {title ? (
-            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${sectionAppearance.titleClass}`}>
+            <h2 className={`font-heading text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${sectionAppearance.titleClass}`}>
               {title}
             </h2>
           ) : null}
           {subtitle ? (
-            <p className={`text-base sm:text-lg leading-relaxed font-normal ${sectionAppearance.subtitleClass}`}>
+            <p className={`text-base sm:text-lg leading-relaxed font-normal font-sans ${sectionAppearance.subtitleClass}`}>
               {subtitle}
             </p>
           ) : null}
         </div>
 
-        {/* Grilla de Representaciones */}
+        {/* Grilla de 8 Representaciones + 9.ª Tarjeta CTA Final */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {items.map((item, index) => {
-            const isFeatured = index === 0 || index === 3;
-            const fallbackImageUrl =
-              (typeof item.coverImageUrl === 'string' && item.coverImageUrl) ||
-              ('imageUrl' in item && typeof (item as any).imageUrl === 'string'
-                ? (item as any).imageUrl
-                : '');
-            const imageUrl = getMediaUrl(
-              item.coverImage ?? item.image,
-              fallbackImageUrl || (typeof item.image === 'string' ? item.image : ''),
-            );
-            const logoUrl = getMediaUrl(item.logo, '');
-            const repHref = item.slug ? `/reps/${item.slug}` : '/comunidad/login';
+            const imageUrl = resolveCardImage(item);
+            const leftBadge = (item.serviceBadge || item.category || '').trim();
+            const rightBadge = (item.tag || '').trim();
+            const pinLocation = (item.country || '').trim();
+            const repName = (item.brand || item.title || '').trim();
+            const subUnderName = (item.locationSubtitle || (item.title && item.title !== repName ? item.title : '')).trim();
 
             return (
-              <Link
+              <button
                 key={item.id || `rep-${index}`}
-                href={repHref}
-                className={`group relative overflow-hidden rounded-3xl bg-[#4d4e4f] shadow-md hover:shadow-2xl transition-all duration-500 min-h-[380px] sm:min-h-[420px] flex flex-col justify-between ${
-                  isFeatured ? 'md:col-span-1 lg:col-span-1' : ''
-                }`}
+                type="button"
+                onClick={() => setActiveRep(item)}
+                className="group relative overflow-hidden rounded-3xl bg-[#4d4e4f] shadow-md hover:shadow-2xl transition-all duration-500 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1b87c7]"
               >
                 {/* Background Image */}
                 {imageUrl ? (
                   <Image
                     src={imageUrl}
-                    alt={`${item.title} - ${item.brand}`}
+                    alt={`${repName} - ${pinLocation}`}
                     fill
                     unoptimized
                     className="object-cover object-center group-hover:scale-105 transition-transform duration-700 brightness-90"
@@ -141,84 +246,218 @@ export default function RepresentationsSection({
                 )}
 
                 {/* Overlays corporativos */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#4d4e4f] via-[#4d4e4f]/40 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#2a2b2c] via-[#4d4e4f]/55 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-transparent" />
 
-                {/* Badges superiores */}
-                <div className="relative z-10 p-6 flex items-start justify-between gap-2">
-                  {logoUrl ? (
-                    <div className="relative w-12 h-12 rounded-xl bg-white/95 p-1.5 shadow-sm shrink-0">
-                      <Image
-                        src={logoUrl}
-                        alt={`Logo ${item.brand || item.title}`}
-                        fill
-                        unoptimized
-                        className="object-contain p-1"
-                      />
-                    </div>
-                  ) : item.category ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold uppercase tracking-wider border border-white/20 font-sans">
-                      <Building2 className="w-3.5 h-3.5 text-[#3cac59]" />
-                      {item.category}
+                {/* Etiqueta izquierda (tipo de servicio) y derecha (valor agregado) */}
+                <div className="relative z-10 p-5 flex items-start justify-between gap-2 w-full">
+                  {leftBadge ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold border border-white/25 font-sans leading-tight max-w-[52%]">
+                      <Building2 className="w-3 h-3 text-[#3cac59] shrink-0" />
+                      <span className="line-clamp-2">{leftBadge}</span>
                     </span>
                   ) : (
                     <span />
                   )}
-                  {item.tag ? (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#1b87c7] text-white text-xs font-bold shadow-sm font-sans">
-                      {item.tag}
+
+                  {rightBadge ? (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#1b87c7] text-white text-[11px] font-bold shadow-sm font-sans leading-tight text-right max-w-[46%]">
+                      <span className="line-clamp-2">{rightBadge}</span>
                     </span>
                   ) : null}
                 </div>
 
-                {/* Contenido inferior — Marca como título principal (no destino) */}
-                <div className="relative z-10 p-6 sm:p-8">
-                  {item.country || item.title ? (
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-2 font-sans">
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>
-                        {item.title && item.title !== item.brand
-                          ? item.title
-                          : item.country}
-                      </span>
+                {/* Contenido inferior */}
+                <div className="relative z-10 p-6 sm:p-7 w-full">
+                  {/* Pin verde (ubicación) */}
+                  {pinLocation ? (
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-1.5 font-sans">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span>{pinLocation}</span>
                     </div>
                   ) : null}
 
-                  <h3 className="text-2xl sm:text-3xl font-black text-white mb-2 leading-tight group-hover:text-[#3cac59] transition-colors font-heading">
-                    {item.brand || item.title}
+                  {/* Título (nombre de la REP) */}
+                  <h3 className="text-2xl sm:text-[1.7rem] font-black text-white mb-1 leading-tight group-hover:text-[#3cac59] transition-colors font-heading">
+                    {repName}
                   </h3>
 
-                  {item.country && item.title && item.country !== item.title ? (
-                    <p className="text-xs font-semibold text-white/85 mb-2 font-sans">
-                      {item.country}
+                  {/* Subtítulo bajo nombre */}
+                  {subUnderName ? (
+                    <p className="text-xs font-semibold text-white/90 mb-2.5 font-sans">
+                      {subUnderName}
                     </p>
                   ) : null}
 
+                  {/* Texto descriptivo */}
                   <p className="text-xs sm:text-sm text-white/80 leading-relaxed line-clamp-3 mb-4 font-sans">
                     {item.description}
                   </p>
 
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white group-hover:text-[#1b87c7] transition-colors font-sans">
-                    <span>{item.slug ? 'Ver representación' : 'Ver información comercial'}</span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform" />
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white group-hover:text-[#3cac59] transition-colors font-sans">
+                    <span>Ver detalle del servicio</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </span>
                 </div>
-              </Link>
+              </button>
             );
           })}
-        </div>
 
-        {/* Enlace al catálogo completo de marcas en Comunidad Promovêre */}
-        <div className="mt-12 text-center">
-          <Link
-            href="/comunidad/marcas"
-            className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm transition-all hover:-translate-y-0.5 ${sectionAppearance.buttonClass}`}
+          {/* 9.ª Tarjeta Final Integrada en la Grilla: Invitación a Nuevas Marcas */}
+          <a
+            href="#contacto"
+            className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-7 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-white hover:-translate-y-1 no-underline"
           >
-            <span>Explorar marcas y material comercial en Comunidad</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+            <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-[#3cac59]/25 blur-2xl" />
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider font-sans">
+                <Sparkles className="w-3.5 h-3.5 text-[#f9f9f9]" />
+                <span>Vê REPS® LATAM</span>
+              </span>
+              <PlusCircle className="w-6 h-6 text-white/80 group-hover:scale-110 transition-transform" />
+            </div>
+
+            <div className="relative z-10 my-auto py-6">
+              <h3 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight mb-3">
+                Tu marca puede estar acá
+              </h3>
+              <p className="text-sm text-[#f9f9f9]/90 leading-relaxed font-sans">
+                Impulsamos destinos, cadenas hoteleras y DMCs internacionales en los mercados de Argentina y Cono Sur con representación comercial dedicada, PR y marketing turístico.
+              </p>
+            </div>
+
+            <div className="relative z-10">
+              <span className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-white text-[#4d4e4f] group-hover:bg-[#f9f9f9] font-bold text-sm shadow-md transition-all font-sans">
+                <span>Sumar mi marca a las representaciones</span>
+                <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
+              </span>
+            </div>
+          </a>
         </div>
       </div>
+
+      {/* Modal / Pop-up breve y limpio con detalle del servicio brindado (sin CTA de suscripción) */}
+      {activeRep ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Detalle de servicio: ${activeRep.brand || activeRep.title}`}
+          onClick={() => setActiveRep(null)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-gray-100 text-[#4d4e4f] max-h-[90vh] flex flex-col"
+          >
+            {/* Cabecera visual del modal */}
+            <div className="relative h-48 sm:h-56 bg-[#4d4e4f] shrink-0 overflow-hidden">
+              {resolveCardImage(activeRep) ? (
+                <Image
+                  src={resolveCardImage(activeRep)}
+                  alt={activeRep.brand || activeRep.title}
+                  fill
+                  unoptimized
+                  className="object-cover object-center"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59]" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2a2b2c] via-[#4d4e4f]/50 to-black/30" />
+
+              <button
+                type="button"
+                onClick={() => setActiveRep(null)}
+                aria-label="Cerrar ventana"
+                className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="absolute bottom-4 left-6 right-6 z-10">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  {(activeRep.serviceBadge || activeRep.category) ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 text-white text-[11px] font-semibold font-sans">
+                      {activeRep.serviceBadge || activeRep.category}
+                    </span>
+                  ) : null}
+                  {activeRep.tag ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#1b87c7] text-white text-[11px] font-bold font-sans">
+                      {activeRep.tag}
+                    </span>
+                  ) : null}
+                </div>
+
+                {activeRep.country ? (
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-0.5 font-sans">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{activeRep.country}</span>
+                  </div>
+                ) : null}
+                <h3 className="font-heading text-2xl sm:text-3xl font-black text-white leading-tight">
+                  {activeRep.brand || activeRep.title}
+                </h3>
+                {activeRep.locationSubtitle ? (
+                  <p className="text-xs sm:text-sm font-medium text-white/85 font-sans">
+                    {activeRep.locationSubtitle}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Cuerpo del modal */}
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-5">
+              {/* Contadores animados si existen cifras relevantes */}
+              {activeMetrics.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {activeMetrics.map((m, mIdx) => (
+                    <div
+                      key={`${m.rawNumber}-${mIdx}`}
+                      className="rounded-2xl bg-[#f9f9f9] border border-gray-200/80 px-4 py-3 text-center"
+                    >
+                      <div
+                        className={`font-heading text-2xl font-black leading-none mb-1 ${
+                          mIdx % 2 === 0 ? 'text-[#1b87c7]' : 'text-[#3cac59]'
+                        }`}
+                      >
+                        <AnimatedPopupNumber
+                          prefix={m.prefix}
+                          target={m.value}
+                          rawNumber={m.rawNumber}
+                        />
+                      </div>
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#4d4e4f]/70 font-sans">
+                        {m.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              <div>
+                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#1b87c7] mb-2 font-sans">
+                  Servicio brindado por Promovêre
+                </span>
+                <p className="text-sm sm:text-base text-[#4d4e4f] leading-relaxed font-sans">
+                  {activeRep.popupSummary || activeRep.description}
+                </p>
+              </div>
+            </div>
+
+            {/* Pie limpio del modal (sin CTA de suscripción) */}
+            <div className="px-6 sm:px-8 py-4 bg-[#f9f9f9] border-t border-gray-100 flex justify-end shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveRep(null)}
+                className="px-5 py-2.5 rounded-xl bg-[#4d4e4f] hover:bg-[#3a3b3c] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer font-sans"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

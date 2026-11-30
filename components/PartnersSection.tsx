@@ -93,8 +93,8 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
           ) : null}
         </div>
 
-        {/* Partners Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
+        {/* Partners Grid (4 columnas, sin carrusel ni CTA individual por tarjeta) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {partners.map((partner, index) => {
             const candidateLogo = 'logo' in partner ? partner.logo : undefined;
             const fallbackLogoUrl = 'logoUrl' in partner ? (partner as any).logoUrl : undefined;
@@ -112,50 +112,43 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
             return (
               <div
                 key={partner.name || `partner-${index}`}
-                className={`rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group ${sectionAppearance.cardClass}`}
+                className={`rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group ${sectionAppearance.cardClass}`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    {/* Logo o Avatar con Iniciales */}
-                    {logoSrc ? (
-                      <div className="relative w-20 h-12 flex items-center justify-center p-1 rounded-lg bg-white/90 border border-gray-100 overflow-hidden shadow-xs">
-                        <img
-                          src={logoSrc}
-                          alt={partner.name}
-                          className="max-h-full max-w-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#1b87c7]/10 to-[#3cac59]/10 text-[#1b87c7] font-black text-lg flex items-center justify-center border border-gray-100 group-hover:from-[#1b87c7] group-hover:to-[#3cac59] group-hover:text-white transition-all duration-300 font-heading">
-                        {fallbackInitials}
-                      </div>
-                    )}
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  {/* Logo o Avatar con Iniciales */}
+                  {logoSrc ? (
+                    <div className="relative w-20 h-12 flex items-center justify-center p-1 rounded-lg bg-white/90 border border-gray-100 overflow-hidden shadow-xs shrink-0">
+                      <img
+                        src={logoSrc}
+                        alt={partner.name}
+                        className="max-h-full max-w-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#1b87c7]/10 to-[#3cac59]/10 text-[#1b87c7] font-black text-lg flex items-center justify-center border border-gray-100 group-hover:from-[#1b87c7] group-hover:to-[#3cac59] group-hover:text-white transition-all duration-300 font-heading shrink-0">
+                      {fallbackInitials}
+                    </div>
+                  )}
 
-                    {partner.category ? (
-                      <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border font-sans ${
-                        sectionAppearance.isDark
-                          ? 'bg-white/10 text-white/90 border-white/20'
-                          : 'bg-[#f9f9f9] text-[#4d4e4f]/70 border-gray-200'
-                      }`}>
-                        {partner.category}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <h3 className={`text-lg font-bold mb-2 group-hover:text-[#1b87c7] transition-colors ${sectionAppearance.cardTitleClass}`}>
-                    {partner.name}
-                  </h3>
-                  {partner.description ? (
-                    <p className={`text-xs sm:text-sm leading-relaxed ${sectionAppearance.cardSubtextClass}`}>
-                      {partner.description}
-                    </p>
+                  {partner.category ? (
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border font-sans text-right ${
+                      sectionAppearance.isDark
+                        ? 'bg-white/10 text-white/90 border-white/20'
+                        : 'bg-[#f9f9f9] text-[#4d4e4f]/70 border-gray-200'
+                    }`}>
+                      {partner.category}
+                    </span>
                   ) : null}
                 </div>
 
-                <div className={`mt-5 pt-3 border-t flex items-center justify-between text-xs font-semibold text-[#3cac59] font-sans ${sectionAppearance.borderClass}`}>
-                  <span>Campaña PR & Marketing Activa</span>
-                  <span className="w-2 h-2 rounded-full bg-[#3cac59]" />
-                </div>
+                <h3 className={`font-heading text-lg font-bold mb-2 group-hover:text-[#1b87c7] transition-colors ${sectionAppearance.cardTitleClass}`}>
+                  {partner.name}
+                </h3>
+                {partner.description ? (
+                  <p className={`text-xs sm:text-sm leading-relaxed font-sans ${sectionAppearance.cardSubtextClass}`}>
+                    {partner.description}
+                  </p>
+                ) : null}
               </div>
             );
           })}

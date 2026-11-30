@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { Radio, TrendingUp, CalendarCheck2, Sparkles, ArrowRight } from 'lucide-react';
+import { Radio, TrendingUp, CalendarCheck2, Sparkles, ArrowRight, Newspaper, PlayCircle } from 'lucide-react';
 import { resolveAppearance, type AppearanceData } from '@/lib/appearance';
+import { getMediaUrl } from '@/lib/media';
 
 export interface PrMetricItemCMS {
   id?: string | null;
@@ -13,6 +14,15 @@ export interface PrMetricItemCMS {
   label: string;
   value: string;
   description?: string | null;
+}
+
+export interface PrMetricsPressPreviewItem {
+  title?: string;
+  mediaOutlet?: string;
+  coverImage?: unknown;
+  coverImageUrl?: string | null;
+  image?: string | null;
+  format?: 'nota' | 'video';
 }
 
 export interface PrMetricsSectionProps {
@@ -23,29 +33,30 @@ export interface PrMetricsSectionProps {
     subtitle?: string | null;
     metrics?: PrMetricItemCMS[] | null;
   };
+  pressItems?: PrMetricsPressPreviewItem[] | null;
 }
 
 const DEFAULT_PR_METRICS: PrMetricItemCMS[] = [
   {
     metricKey: 'alcance',
-    label: 'Alcance de PR',
-    value: 'A definir',
+    label: 'Alcance total (impactos)',
+    value: '+800.000.000',
     description:
       'Impacto editorial acumulado en prensa especializada del trade, medios masivos y audiencias digitales en LATAM.',
   },
   {
     metricKey: 'ad_value',
-    label: 'Ad Value',
-    value: 'A definir',
+    label: 'Ad Value generado',
+    value: 'USD +4.500.000',
     description:
       'Valorización publicitaria equivalente (AVE) generada a través de notas, entrevistas y menciones orgánicas.',
   },
   {
     metricKey: 'eventos',
-    label: 'Cantidad de Eventos',
-    value: 'A definir',
+    label: 'Notas y entrevistas en medios de B2B y B2C en Latam',
+    value: '+500',
     description:
-      'Lanzamientos, ruedas de prensa, desayunos con periodistas, Fam Press y activaciones de PR realizadas.',
+      'Coberturas en prensa del trade, medios masivos, entrevistas audiovisuales y activaciones de relaciones públicas.',
   },
 ];
 
@@ -180,7 +191,7 @@ function AnimatedMetricValue({
   return <span className="tabular-nums">{display}</span>;
 }
 
-export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
+export default function PrMetricsSection({ data, pressItems }: PrMetricsSectionProps = {}) {
   const sectionAppearance = resolveAppearance(data?.appearance, {
     backgroundColor: 'blancoHumo',
     theme: 'light',
@@ -286,18 +297,6 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
                 {subtitle}
               </p>
             ) : null}
-
-            <Link
-              href="/servicios/relaciones-publicas"
-              className={`inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors ${
-                sectionAppearance.isDark
-                  ? 'text-[#3cac59] hover:text-white'
-                  : 'text-[#1b87c7] hover:text-[#3cac59]'
-              }`}
-            >
-              <span>Conocer nuestro servicio de Relaciones Públicas</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
         </motion.div>
 
@@ -389,6 +388,79 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
             );
           })}
         </div>
+
+        {/* Barra visual compacta con miniatura multimedia hacia Prensa y Apariciones */}
+        {(() => {
+          const featuredPress = Array.isArray(pressItems) && pressItems.length > 0 ? pressItems[0] : null;
+          const thumbUrl = featuredPress
+            ? getMediaUrl(
+                featuredPress.coverImage,
+                featuredPress.coverImageUrl || featuredPress.image || '',
+              )
+            : '';
+
+          return (
+            <div className="mt-12 pt-8 border-t border-current/10">
+              <Link
+                href="/prensa"
+                className={`group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 p-4 sm:p-5 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 no-underline ${
+                  sectionAppearance.isDark
+                    ? 'bg-white/10 border-white/15 hover:bg-white/15 text-white'
+                    : 'bg-white border-gray-200/90 hover:border-[#1b87c7]/40 shadow-xs hover:shadow-md text-[#4d4e4f]'
+                }`}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="relative w-24 h-16 sm:w-28 sm:h-16 rounded-xl overflow-hidden bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] shrink-0 shadow-xs">
+                    {thumbUrl ? (
+                      <Image
+                        src={thumbUrl}
+                        alt={featuredPress?.title || 'Prensa y Apariciones Promovêre'}
+                        fill
+                        unoptimized
+                        className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-white">
+                        <Newspaper className="w-6 h-6" />
+                      </div>
+                    )}
+                    <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white flex items-center justify-center">
+                      <PlayCircle className="w-3.5 h-3.5 text-[#3cac59]" />
+                    </span>
+                  </div>
+
+                  <div className="min-w-0">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1b87c7] mb-0.5 font-sans">
+                      <Newspaper className="w-3.5 h-3.5 text-[#3cac59]" />
+                      <span>Prensa y Apariciones</span>
+                    </span>
+                    <h4
+                      className={`font-heading text-base sm:text-lg font-bold leading-snug truncate ${
+                        sectionAppearance.isDark ? 'text-white' : 'text-[#4d4e4f]'
+                      }`}
+                    >
+                      Notas en medios especializados, entrevistas y coberturas audiovisuales
+                    </h4>
+                    {featuredPress?.title ? (
+                      <p
+                        className={`text-xs truncate mt-0.5 font-sans ${
+                          sectionAppearance.isDark ? 'text-white/75' : 'text-[#4d4e4f]/70'
+                        }`}
+                      >
+                        Destacado: {featuredPress.title}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] group-hover:bg-[#156d9f] text-white text-xs sm:text-sm font-bold shrink-0 shadow-sm transition-colors font-sans">
+                  <span>Ver Prensa y Apariciones</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </Link>
+            </div>
+          );
+        })()}
       </div>
     </section>
   );

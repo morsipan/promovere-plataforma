@@ -149,27 +149,27 @@ export default function Footer({ data, settings }: FooterProps) {
         />
       ) : null}
 
-      {/* Bloque Semántico de Preguntas Frecuentes (AEO) — Ubicado exclusivamente en el Footer */}
+      {/* Bloque Semántico de Preguntas Frecuentes (AEO) — Diferenciado visualmente del Footer oscuro */}
       {showFaqs && faqItems.length > 0 ? (
         <section
           id="faq"
           aria-labelledby="footer-faq-heading"
-          className="border-b border-white/10 bg-black/15"
+          className="bg-[#f9f9f9] text-[#4d4e4f] border-t border-b border-gray-200"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
             <div className="max-w-2xl mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3cac59]/15 border border-[#3cac59]/30 text-[#3cac59] text-[11px] font-bold uppercase tracking-wider mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3cac59]/10 border border-[#3cac59]/25 text-[#3cac59] text-[11px] font-bold uppercase tracking-wider mb-3">
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Preguntas Frecuentes</span>
               </div>
               <h2
                 id="footer-faq-heading"
-                className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight"
+                className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f] tracking-tight"
               >
                 {faqTitle}
               </h2>
               {faqSubtitle ? (
-                <p className="text-xs sm:text-sm text-[#f9f9f9]/75 mt-1.5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#4d4e4f]/75 mt-1.5 leading-relaxed">
                   {faqSubtitle}
                 </p>
               ) : null}
@@ -311,7 +311,15 @@ export default function Footer({ data, settings }: FooterProps) {
             <p>{copyrightText}</p>
             {disclaimerText && <p className="text-[11px] text-[#f9f9f9]/55 mt-1">{disclaimerText}</p>}
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/prensa" className="hover:text-white transition-colors font-semibold">
+              Prensa
+            </Link>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1b87c7]" />
+            <a href="#faq" className="hover:text-white transition-colors font-semibold">
+              Términos y Condiciones
+            </a>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#3cac59]" />
             <span>promovere.com.ar</span>
             <span className="w-1.5 h-1.5 rounded-full bg-[#3cac59]" />
             <span>Buenos Aires, Argentina</span>

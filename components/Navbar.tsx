@@ -47,13 +47,10 @@ export default function Navbar({ data }: NavbarProps) {
   const isotypeTransparentUrl = getMediaUrl(data?.logoImageTransparent, '');
   const logoTypeTransparentUrl = getMediaUrl(data?.logoTypeImageTransparent, '');
 
-  // Logotipo e isotipo dinámicos: prioriza los assets del CMS y cae en los SVGs oficiales de marca (nunca una "P")
-  const fallbackLogoTypeUrl = !scrolled
-    ? '/assets/SVG/logo-footer.svg'
-    : '/assets/SVG/logo-principal.svg';
-  const activeLogoTypeUrl =
-    (!scrolled && logoTypeTransparentUrl ? logoTypeTransparentUrl : logoTypeImageUrl) ||
-    (!isotypeImageUrl && !isotypeTransparentUrl ? fallbackLogoTypeUrl : '');
+  // Logotipo e isotipo dinámicos: negativo (blanco) arriba sobre Hero, corporativo al hacer scroll
+  const activeLogoTypeUrl = !scrolled
+    ? logoTypeTransparentUrl || '/assets/SVG/logo-footer.svg'
+    : logoTypeImageUrl || '/assets/SVG/logo-principal.svg';
   const activeIsotypeUrl = !scrolled && isotypeTransparentUrl ? isotypeTransparentUrl : isotypeImageUrl;
 
   const rawItems: Array<{ id?: string; label: string; href: string; newTab?: boolean | null }> =
@@ -70,8 +67,9 @@ export default function Navbar({ data }: NavbarProps) {
       labelLower.includes('preguntas frecuentes');
     return !isFaqHref && !isFaqLabel;
   });
-  const ctaLabel = data?.ctaLabel || 'Iniciar Sesión';
-  const ctaHref = data?.ctaHref || '/comunidad/login';
+  const ctaLabel = data?.ctaLabel || 'Comunidad';
+  const rawCtaHref = data?.ctaHref || '/comunidad';
+  const ctaHref = rawCtaHref === '/comunidad/login' ? '/comunidad' : rawCtaHref;
 
   return (
     <header
@@ -84,7 +82,7 @@ export default function Navbar({ data }: NavbarProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo & Marca */}
-          <Link href="/" suppressHydrationWarning className="flex items-center gap-2.5 sm:gap-3 group">
+          <Link href="/" suppressHydrationWarning className="flex items-center gap-2.5 sm:gap-3 group no-underline hover:no-underline">
             {/* 1. Isotipo / Ícono (solo si existe imagen cargada en CMS) */}
             {activeIsotypeUrl ? (
               <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform shrink-0">
@@ -151,18 +149,20 @@ export default function Navbar({ data }: NavbarProps) {
             ))}
           </nav>
 
-          {/* CTA Iniciar Sesión a Comunidad */}
+          {/* CTA Comunidad (abre en pestaña nueva hacia vista pública de Comunidad) */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
+            <a
               href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
               suppressHydrationWarning
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
             >
               {data?.ctaShowIcon !== false && (
                 <Sparkles className="w-4 h-4 text-[#3cac59]" />
               )}
               <span suppressHydrationWarning>{ctaLabel}</span>
-            </Link>
+            </a>
           </div>
 
           {/* Mobile menu button */}
@@ -199,17 +199,19 @@ export default function Navbar({ data }: NavbarProps) {
             </a>
           ))}
           <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
-            <Link
+            <a
               href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30"
+              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
             >
               {data?.ctaShowIcon !== false && (
                 <Sparkles className="w-4 h-4 text-[#3cac59]" />
               )}
               <span>{ctaLabel}</span>
               <ArrowUpRight className="w-4 h-4" />
-            </Link>
+            </a>
           </div>
         </div>
       </div>

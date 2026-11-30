@@ -30,7 +30,7 @@ export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
         return (
           <div
             key={item.id || `footer-faq-${idx}`}
-            className="rounded-2xl border border-white/10 bg-white/[0.04] hover:border-[#1b87c7]/50 transition-colors overflow-hidden"
+            className="rounded-2xl border border-gray-200/90 bg-white hover:border-[#1b87c7]/50 shadow-xs transition-colors overflow-hidden"
           >
             <h3 className="m-0">
               <button
@@ -41,11 +41,11 @@ export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 className="w-full text-left cursor-pointer px-5 py-4 flex items-center justify-between gap-3"
               >
-                <span className="font-heading text-sm sm:text-base font-bold text-white leading-snug">
+                <span className="font-heading text-sm sm:text-base font-bold text-[#4d4e4f] leading-snug">
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#3cac59] shrink-0 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-[#1b87c7] shrink-0 transition-transform duration-200 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -57,9 +57,9 @@ export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
                 id={panelId}
                 role="region"
                 aria-labelledby={buttonId}
-                className="px-5 pb-4 pt-2 border-t border-white/10"
+                className="px-5 pb-4 pt-2.5 border-t border-gray-100"
               >
-                <p className="text-xs sm:text-sm text-[#f9f9f9]/85 leading-relaxed font-sans">
+                <p className="text-xs sm:text-sm text-[#4d4e4f]/80 leading-relaxed font-sans">
                   {item.answer}
                 </p>
               </div>

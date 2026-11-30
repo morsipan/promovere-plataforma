@@ -119,6 +119,29 @@ export const Representations: CollectionConfig = {
       ],
     },
     {
+      type: 'row',
+      fields: [
+        {
+          name: 'serviceBadge',
+          type: 'text',
+          label: 'Etiqueta Izquierda (Tipo de servicio)',
+          admin: {
+            width: '50%',
+            description: 'Ej: Destino, Cadena hotelera solo adultos, DMC - Receptivo.',
+          },
+        },
+        {
+          name: 'locationSubtitle',
+          type: 'text',
+          label: 'Subtítulo bajo el nombre (Ubicación / Característica)',
+          admin: {
+            width: '50%',
+            description: 'Ej: 12 destinos para explorar, Playa Mujeres, Cancún y Los Cabos.',
+          },
+        },
+      ],
+    },
+    {
       name: 'description',
       type: 'textarea',
       label: 'Resumen / Descripción Comercial',
@@ -126,6 +149,15 @@ export const Representations: CollectionConfig = {
       admin: {
         description:
           'Resumen de la propuesta de valor y diferencial para el trade turístico (sin tarifas ni precios públicos).',
+      },
+    },
+    {
+      name: 'popupSummary',
+      type: 'textarea',
+      label: 'Detalle del Servicio (Pop-up en la Home)',
+      admin: {
+        description:
+          'Texto breve que se muestra al abrir el modal/pop-up de esta representación en la Home (sin tarifas ni CTA de suscripción).',
       },
     },
     {

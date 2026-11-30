@@ -129,37 +129,37 @@ export const servicesContent = {
       id: "ve-reps",
       image: "/assets/SVG/servicio-reps.svg",
       title: "Representaciones Turísticas (Vê REPS®)",
-      subtitle: "Gestión comercial activa",
+      subtitle: "GESTIÓN COMERCIAL ACTIVA",
       description:
-        "Visitas comerciales sistemáticas a operadores mayoristas y agencias, capacitaciones presenciales y virtuales, participación en workshops y representación oficial en LATAM.",
+        "Distribución activa en mercados de Argentina y Cono Sur, misiones y visitas comerciales a operadores mayoristas y agencias, capacitaciones presenciales y virtuales, participación en workshops y eventos, organización de famtours y fampress estratégicos.",
       highlights: [
-        "Visitas comerciales personalizadas",
+        "Visitas y misiones comerciales",
         "Capacitación continua al trade",
-        "Presencia en eventos sectoriales",
-        "Posicionamiento comercial regional",
+        "Presencia en eventos sectoriales y gestión de PR",
+        "Famtours y fampress exclusivos",
       ],
     },
     {
       id: "marketing-turistico",
       image: "/assets/SVG/servicio-mkt.svg",
-      title: "Marketing Turístico",
-      subtitle: "Campañas de alta conversión",
+      title: "Marketing Turístico (Vê MKT®)",
+      subtitle: "CAMPAÑAS DE ALTA CONVERSIÓN",
       description:
-        "Campañas integrales de promoción y marketing digital omnicanal, branding turístico, captación de leads cualificados y generación de demanda orientada a resultados comerciales.",
+        "Campañas integrales de marketing digital, branding turístico, captación de leads cualificados y generación de demanda orientada a resultados promocionales y comerciales.",
       highlights: [
-        "Estrategia digital y performance",
-        "Campañas de branding turístico",
+        "Estrategia digital y promocional",
+        "Campaña de branding y posicionamiento",
         "Generación de leads B2B y B2C",
-        "Publicidad segmentada LATAM",
+        "Gestión de prensa",
       ],
     },
     {
       id: "relaciones-publicas",
       image: "/assets/SVG/servicio-pr.svg",
-      title: "Relaciones Públicas",
-      subtitle: "Visibilidad en prensa y trade",
+      title: "Relaciones Públicas (Vê PR®)",
+      subtitle: "VISIBILIDAD EN PRENSA Y TRADE",
       description:
-        "Estrategias de comunicación online y offline en medios masivos y prensa especializada del trade turístico, ruedas de prensa, entrevistas y acuerdos con líderes de opinión.",
+        "Estrategias de comunicación online y offline en medios masivos y prensa especializada del trade turístico, organización de ruedas de prensa, coordinación de entrevistas y acuerdos con líderes de opinión.",
       highlights: [
         "Cobertura en medios del trade",
         "Notas de prensa y comunicados",
@@ -170,38 +170,38 @@ export const servicesContent = {
     {
       id: "events",
       image: "/assets/SVG/servicio-events.svg",
-      title: "Events",
-      subtitle: "Diferenciación y valor para tu marca",
+      title: "Eventos personalizados",
+      subtitle: "DIFERENCIACIÓN Y VALOR PARA TU MARCA",
       description:
-        "Organización integral de eventos corporativos, caravanas comerciales, roadshows y coordinación logística en ciudades estratégicas de América Latina.",
+        "Organización integral de eventos de lanzamiento y presentaciones de producto, organización de caravanas comerciales y roadshows, coordinación logística en ciudades estratégicas de América Latina.",
       highlights: [
         "Caravanas comerciales en ciudades clave",
-        "Roadshows y desayunos de trabajo",
+        "Roadshows y sesiones de trabajo",
         "Eventos de lanzamiento y workshops",
-        "Producción y coordinación logística",
+        "Producción y coordinación logística integral",
       ],
     },
     {
       id: "trade",
       image: "/assets/SVG/servicio-trade.svg",
-      title: "Trade",
-      subtitle: "Formación especializada y presencia continua",
+      title: "Capacitación en el sector turístico",
+      subtitle: "FORMACIÓN ESPECIALIZADA Y PRESENCIA CONTINUA",
       description:
-        "Capacitación y desarrollo de Producto junto a turoperadores y agencias de viajes: armado de circuitos, fichas técnicas y formación continua para la fuerza de ventas.",
+        "Formación especializada para la red de distribución de mayoristas y agencias de viajes, tanto online como en formato presencial. Apoyo en desarrollo de producto y capacitación para la fuerza de ventas.",
       highlights: [
-        "Capacitación y desarrollo de Producto",
+        "Capacitación y desarrollo de producto",
         "Webinars y talleres interactivos",
-        "Material didáctico y fichas técnicas",
+        "Distribución de material audiovisual y fichas técnicas",
         "Entrenamiento para fuerza de ventas",
       ],
     },
     {
       id: "fams",
       image: "/assets/SVG/servicio-fams.svg",
-      title: "FAMS",
-      subtitle: "Experiencias memorables de inmersión",
+      title: "Viajes de familiarización",
+      subtitle: "EXPERIENCIAS MEMORABLES DE INMERSIÓN",
       description:
-        "Diseño y coordinación integral de Fam Tours para agentes top producers y Fam Press con periodistas y medios estratégicos para vivir el destino en primera persona.",
+        "Diseño y coordinación integral de Fam Tours para agentes top producers y Fam Press con periodistas y medios estratégicos para vivir el destino y las marcas turísticas en primera persona.",
       highlights: [
         "Fam Tours con agentes top producers",
         "Fam Press con prensa especializada",
@@ -354,7 +354,7 @@ export const distributionContent = {
   stats: [
     { value: "+ 150", label: "Tour operadores mayoristas" },
     { value: "+ 18.000", label: "Agentes de viajes" },
-    { value: "+ 2500", label: "Agentes capacitados" },
+    { value: "+4.000", label: "Profesionales capacitados" },
     { value: "100%", label: "B2B" },
   ],
   countries: [
@@ -367,8 +367,8 @@ export const distributionContent = {
     "BOLIVIA",
     "COLOMBIA",
   ],
-  cta1: { label: "Sumar mi marca a la Red", href: "#contacto" },
-  cta2: { label: "Explorar Comunidad Trade", href: "/comunidad" },
+  cta1: { label: "Sumar mi marca a las representaciones", href: "#contacto" },
+  cta2: { label: "", href: "" },
 };
 
 export const blogContent = {
@@ -557,30 +557,29 @@ export const footerContent = {
     {
       title: "Servicios",
       links: [
-        { label: "Representaciones (Vê REPS®)", href: "/servicios/representaciones-turisticas" },
-        { label: "Marketing Turístico", href: "/servicios/marketing-turistico" },
-        { label: "Relaciones Públicas", href: "/servicios/relaciones-publicas" },
-        { label: "Capacitación & Ventas", href: "#servicios" },
-        { label: "Desarrollo de Producto", href: "#servicios" },
-        { label: "Eventos y Fam Tours", href: "#servicios" },
+        { label: "Representaciones Turísticas (Vê REPS®)", href: "#servicios" },
+        { label: "Marketing Turístico (Vê MKT®)", href: "#servicios" },
+        { label: "Relaciones Públicas (Vê PR®)", href: "#servicios" },
+        { label: "Eventos personalizados", href: "#servicios" },
+        { label: "Capacitación en el sector turístico", href: "#servicios" },
+        { label: "Viajes de familiarización", href: "#servicios" },
       ],
     },
     {
-      title: "Contenidos & Prensa",
+      title: "Prensa & Medios",
       links: [
-        { label: "Prensa (Notas de Prensa)", href: "/prensa#notas-de-prensa" },
-        { label: "Coberturas (Entrevistas y Videos)", href: "/prensa#entrevistas-y-coberturas" },
-        { label: "Promo News (Blog en Comunidad)", href: "/comunidad/dashboard#herramientas-importantes" },
-        { label: "Blog Propio", href: "/blog" },
+        { label: "Prensa", href: "/prensa" },
+        { label: "Notas de Prensa", href: "/prensa#notas-de-prensa" },
+        { label: "Entrevistas y Coberturas", href: "/prensa#entrevistas-y-coberturas" },
         { label: "Nuestras Campañas", href: "#partners" },
       ],
     },
     {
-      title: "Comunidad & Ayuda",
+      title: "Comunidad & Legal",
       links: [
-        { label: "Portal Comunidad", href: "/comunidad" },
-        { label: "Acceso Trade (Login)", href: "/comunidad/login" },
+        { label: "Comunidad Promovêre", href: "/comunidad" },
         { label: "Preguntas Frecuentes", href: "#faq" },
+        { label: "Términos y Condiciones", href: "#faq" },
         { label: "Contacto Institucional", href: "#contacto" },
       ],
     },
