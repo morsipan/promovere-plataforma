@@ -5,8 +5,11 @@ import { ArrowUpRight } from 'lucide-react';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
 import { getBgPresetUrl } from '@/lib/bgPresets';
 import { resolveOverlayPresentation } from '@/lib/overlay';
+import ResponsiveVideoBackground from '@/components/blocks/ResponsiveVideoBackground';
 
 export interface FullWidthImageData {
+  backgroundVideo?: any;
+  useImageOnMobile?: boolean | null;
   backgroundPreset?: string | null;
   image?: any;
   mobileImage?: any;
@@ -31,13 +34,15 @@ export interface FullWidthImageSectionProps {
 }
 
 export default function FullWidthImageSection({ data }: FullWidthImageSectionProps) {
+  const backgroundVideoUrl = getMediaUrl(data?.backgroundVideo, '');
+  const useImageOnMobile = data?.useImageOnMobile !== false;
   const desktopImageUrl =
     getMediaUrl(data?.image, '') || getBgPresetUrl(data?.backgroundPreset);
   const mobileImageUrl = getMediaUrl(data?.mobileImage, '') || desktopImageUrl;
   const altText = getMediaAlt(data?.image, data?.title || 'Banner institucional Promovêre');
 
   const height = data?.height || 'medium';
-  const isNaturalHeight = height === 'natural';
+  const isNaturalHeight = height === 'natural' && !backgroundVideoUrl;
   const overlay = data?.overlay || 'none';
   const fullBleed = data?.fullBleed !== false;
   const enableHover = data?.enableHoverEffect !== false;
@@ -84,7 +89,7 @@ export default function FullWidthImageSection({ data }: FullWidthImageSectionPro
 
   const hasContent = Boolean(data?.title || data?.subtitle || data?.buttonLabel);
 
-  if (!desktopImageUrl) {
+  if (!desktopImageUrl && !backgroundVideoUrl) {
     return (
       <section className={fullBleed ? 'w-full' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
         <div
@@ -130,7 +135,18 @@ export default function FullWidthImageSection({ data }: FullWidthImageSectionPro
   // Contenido interno del banner
   const bannerInner = (
     <>
-      {isNaturalHeight ? (
+      {backgroundVideoUrl ? (
+        <div className="absolute inset-0 w-full h-full overflow-hidden">
+          <ResponsiveVideoBackground
+            videoUrl={backgroundVideoUrl}
+            posterUrl={mobileImageUrl || desktopImageUrl}
+            posterAlt={altText}
+            useImageOnMobile={useImageOnMobile}
+            priority={height === 'large' || height === 'screen'}
+            imageClassName={`object-cover object-center ${hoverImageClass}`}
+          />
+        </div>
+      ) : isNaturalHeight ? (
         /* Modo 100% Altura Real de la Imagen con tope proporcional para evitar desproporciones */
         <>
           <img

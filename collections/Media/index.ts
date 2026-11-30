@@ -102,6 +102,8 @@ export const Media: CollectionConfig = {
       'image/gif',
       'image/x-icon',
       'image/vnd.microsoft.icon',
+      'video/mp4',
+      'video/webm',
     ],
     focalPoint: true,
   },

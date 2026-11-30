@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
 import { getBgPresetUrl } from '@/lib/bgPresets';
 import { resolveOverlayPresentation } from '@/lib/overlay';
+import ResponsiveVideoBackground from '@/components/blocks/ResponsiveVideoBackground';
 
 export interface ImpactBannerButton {
   id?: string;
@@ -18,10 +19,12 @@ export interface ImpactBannerButton {
 
 export interface ImpactBannerData {
   appearance?: {
-    backgroundStyle?: 'gradient' | 'solid' | 'image' | 'preset';
+    backgroundStyle?: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
     backgroundColor?: 'blancoHumo' | 'grisOscuro' | 'verde' | 'azul' | string;
     backgroundPreset?: string | null;
+    backgroundVideo?: any;
     backgroundImage?: any;
+    useImageOnMobile?: boolean | null;
     overlayColor?: string | null;
     overlayIntensity?: number | null;
     theme?: 'dark' | 'light';
@@ -41,10 +44,12 @@ export interface ImpactBannerData {
   };
   secondaryGraphic?: any;
   // Propiedades aplanadas de compatibilidad
-  backgroundStyle?: 'gradient' | 'solid' | 'image' | 'preset';
+  backgroundStyle?: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
   backgroundColor?: string;
   backgroundPreset?: string | null;
+  backgroundVideo?: any;
   backgroundImage?: any;
+  useImageOnMobile?: boolean | null;
   overlayColor?: string | null;
   overlayIntensity?: number | null;
   theme?: 'dark' | 'light';
@@ -71,22 +76,38 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
   const enableHover = appearance?.enableHoverEffect ?? data?.enableHoverEffect ?? true;
 
   const uploadedBgUrl = getMediaUrl(appearance?.backgroundImage);
+  const backgroundVideoUrl = getMediaUrl(
+    appearance?.backgroundVideo || data?.backgroundVideo,
+    '',
+  );
+  const useImageOnMobile =
+    (appearance?.useImageOnMobile ?? data?.useImageOnMobile) !== false;
   const presetBgUrl = getBgPresetUrl(appearance?.backgroundPreset || data?.backgroundPreset);
   const backgroundImageUrl =
     backgroundStyle === 'preset' ? presetBgUrl : uploadedBgUrl || presetBgUrl;
+  const hasVideoBackground =
+    (backgroundStyle === 'video' || backgroundStyle === 'image') &&
+    Boolean(backgroundVideoUrl);
   const isImageOrPreset =
-    (backgroundStyle === 'image' || backgroundStyle === 'preset') && Boolean(backgroundImageUrl);
+    (backgroundStyle === 'image' ||
+      backgroundStyle === 'preset' ||
+      backgroundStyle === 'video') &&
+    Boolean(backgroundImageUrl || backgroundVideoUrl);
   const backgroundImageAlt = getMediaAlt(
     appearance?.backgroundImage,
     data?.title || 'Fondo Banner de Impacto Promovêre'
   );
   const isNaturalImageHeight =
-    height === 'natural' && backgroundStyle === 'image' && Boolean(uploadedBgUrl);
+    height === 'natural' &&
+    backgroundStyle === 'image' &&
+    !hasVideoBackground &&
+    Boolean(uploadedBgUrl);
   const overlayPresentation = resolveOverlayPresentation({
     overlayColor: appearance?.overlayColor,
     overlayIntensity: appearance?.overlayIntensity,
     defaultColor: 'negro',
-    defaultIntensity: backgroundStyle === 'image' ? 45 : 0,
+    defaultIntensity:
+      backgroundStyle === 'image' || backgroundStyle === 'video' ? 45 : 0,
   });
 
   // 2. Extracción de contenidos y botones
@@ -151,7 +172,11 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
       'bg-gradient-to-r from-[#1b87c7] via-[#1b87c7] to-[#3cac59] shadow-2xl shadow-[#1b87c7]/20';
   } else if (backgroundStyle === 'solid') {
     backgroundClass = solidColorClasses[backgroundColor] || 'bg-[#1b87c7]';
-  } else if (backgroundStyle === 'image' || backgroundStyle === 'preset') {
+  } else if (
+    backgroundStyle === 'image' ||
+    backgroundStyle === 'video' ||
+    backgroundStyle === 'preset'
+  ) {
     backgroundClass = 'bg-[#1b87c7]';
   }
 
@@ -210,9 +235,24 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
       className={`relative w-full overflow-hidden ${backgroundClass} ${heightClasses} ${className}`}
       aria-label={title}
     >
-      {/* Fondo de Imagen Fotográfica o SVG del Repositorio */}
+      {/* Fondo de Video (con imagen estática en mobile), Imagen Fotográfica o SVG del Repositorio */}
       {isImageOrPreset && (
-        isNaturalImageHeight ? (
+        hasVideoBackground ? (
+          <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
+            <ResponsiveVideoBackground
+              videoUrl={backgroundVideoUrl}
+              posterUrl={backgroundImageUrl}
+              posterAlt={backgroundImageAlt}
+              useImageOnMobile={useImageOnMobile}
+            />
+            {overlayPresentation.hasOverlay ? (
+              <div
+                className={`absolute inset-0 ${overlayPresentation.className}`}
+                style={overlayPresentation.style}
+              />
+            ) : null}
+          </div>
+        ) : isNaturalImageHeight ? (
           <div className="relative w-full z-0">
             <img
               src={backgroundImageUrl}

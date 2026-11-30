@@ -4,6 +4,7 @@ import { heroContent } from '@/data/content';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
 import { resolveAppearance, AppearanceData } from '@/lib/appearance';
 import { renderSafeBrandTitle } from '@/lib/safeTitleSpan';
+import ResponsiveVideoBackground from '@/components/blocks/ResponsiveVideoBackground';
 
 interface HeroSectionProps {
   data?: {
@@ -19,6 +20,8 @@ interface HeroSectionProps {
     cta1Href?: string;
     cta2Label?: string;
     cta2Href?: string;
+    backgroundVideo?: unknown;
+    useImageOnMobile?: boolean | null;
     backgroundImage?: unknown;
     backgroundImageUrl?: string;
   };
@@ -40,6 +43,8 @@ export default function HeroSection({ data }: HeroSectionProps = {}) {
   const cta2Href = data?.cta2Href || heroContent.cta2.href;
 
   const explicitBgColor = data?.appearance?.backgroundColor;
+  const backgroundVideoUrl = getMediaUrl(data?.backgroundVideo, '');
+  const useImageOnMobile = data?.useImageOnMobile !== false;
   const hasUploadedImage = Boolean(data?.appearance?.backgroundImage || data?.backgroundImage || data?.backgroundImageUrl);
   const backgroundImageUrl =
     sectionAppearance.backgroundImageUrl ||
@@ -102,18 +107,29 @@ export default function HeroSection({ data }: HeroSectionProps = {}) {
 
   return (
     <section className={`relative min-h-[92vh] lg:min-h-screen flex items-center justify-center overflow-hidden ${sectionAppearance.bgClass}`}>
-      {/* Imagen de Fondo Gestionada por CMS con Capa de Superposición */}
-      {backgroundImageUrl ? (
+      {/* Video o Imagen de Fondo Gestionada por CMS con Capa de Superposición */}
+      {backgroundVideoUrl || backgroundImageUrl ? (
         <div className="absolute inset-0 z-0">
-          <Image
-            src={backgroundImageUrl}
-            alt={backgroundImageAlt}
-            fill
-            priority
-            quality={90}
-            className="object-cover object-center brightness-90"
-            sizes="100vw"
-          />
+          {backgroundVideoUrl ? (
+            <ResponsiveVideoBackground
+              videoUrl={backgroundVideoUrl}
+              posterUrl={backgroundImageUrl}
+              posterAlt={backgroundImageAlt}
+              useImageOnMobile={useImageOnMobile}
+              priority
+              imageClassName="object-cover object-center brightness-90"
+            />
+          ) : (
+            <Image
+              src={backgroundImageUrl}
+              alt={backgroundImageAlt}
+              fill
+              priority
+              quality={90}
+              className="object-cover object-center brightness-90"
+              sizes="100vw"
+            />
+          )}
           {/* Capa de contraste dinámica configurada por el usuario (en 0% no se renderiza) */}
           {sectionAppearance.hasOverlay ? (
             <div

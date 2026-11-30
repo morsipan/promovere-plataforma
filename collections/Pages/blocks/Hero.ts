@@ -130,6 +130,28 @@ export const HeroBlock: Block = {
       ],
     },
     {
+      name: 'backgroundVideo',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Video de Fondo del Hero (MP4 / WebM — Opcional)',
+      filterOptions: {
+        mimeType: { in: ['video/mp4', 'video/webm'] },
+      },
+      admin: {
+        description:
+          'Video ligero desde Biblioteca Multimedia para reproducir en escritorio. Usa la fotografía inferior como poster y respaldo en mobile.',
+      },
+    },
+    {
+      name: 'useImageOnMobile',
+      type: 'checkbox',
+      label: 'Priorizar imagen estática en Mobile (no reproducir video en celular)',
+      defaultValue: true,
+      admin: {
+        condition: (_, siblingData) => Boolean(siblingData?.backgroundVideo),
+      },
+    },
+    {
       name: 'backgroundImage',
       type: 'upload',
       relationTo: 'media',

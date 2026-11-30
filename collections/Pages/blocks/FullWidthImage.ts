@@ -8,6 +8,28 @@ export const FullWidthImageBlock: Block = {
   },
   fields: [
     {
+      name: 'backgroundVideo',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Video de Fondo (MP4 / WebM — Opcional)',
+      filterOptions: {
+        mimeType: { in: ['video/mp4', 'video/webm'] },
+      },
+      admin: {
+        description:
+          'Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.',
+      },
+    },
+    {
+      name: 'useImageOnMobile',
+      type: 'checkbox',
+      label: 'Priorizar imagen estática en Mobile (evita reproducir video en celulares)',
+      defaultValue: true,
+      admin: {
+        condition: (_, siblingData) => Boolean(siblingData?.backgroundVideo),
+      },
+    },
+    {
       name: 'backgroundPreset',
       type: 'text',
       label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',

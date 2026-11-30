@@ -29,6 +29,7 @@ export const ImpactBannerBlock: Block = {
                 { label: 'Gradiente Corporativo (Azul a Verde)', value: 'gradient' },
                 { label: 'Color Sólido', value: 'solid' },
                 { label: 'Imagen Fotográfica', value: 'image' },
+                { label: 'Video de Fondo (con respaldo en Mobile)', value: 'video' },
                 { label: 'Fondo Gráfico SVG (Repositorio)', value: 'preset' },
               ],
               admin: {
@@ -181,14 +182,42 @@ export const ImpactBannerBlock: Block = {
           },
         },
         {
+          name: 'backgroundVideo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Video de Fondo (MP4 / WebM)',
+          filterOptions: {
+            mimeType: { in: ['video/mp4', 'video/webm'] },
+          },
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.backgroundStyle === 'video' || siblingData?.backgroundStyle === 'image',
+            description:
+              'Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.',
+          },
+        },
+        {
           name: 'backgroundImage',
           type: 'upload',
           relationTo: 'media',
-          label: 'Fotografía de Fondo',
+          label: 'Fotografía de Fondo / Poster (Respaldo Mobile)',
           admin: {
-            condition: (_, siblingData) => siblingData?.backgroundStyle === 'image',
+            condition: (_, siblingData) =>
+              siblingData?.backgroundStyle === 'image' || siblingData?.backgroundStyle === 'video',
             description:
-              'Imagen horizontal en alta resolución. Se aplicará con cobertura total y un overlay oscuro para proteger el contraste.',
+              'Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.',
+          },
+        },
+        {
+          name: 'useImageOnMobile',
+          type: 'checkbox',
+          label: 'Usar imagen estática en Mobile (evita reproducir video en celulares)',
+          defaultValue: true,
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.backgroundStyle === 'video' || Boolean(siblingData?.backgroundVideo),
+            description:
+              'Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.',
           },
         },
       ],

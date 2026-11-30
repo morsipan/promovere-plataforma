@@ -11,6 +11,7 @@ const MEDIA_FIELD_KEYS = new Set([
   'mobileImage',
   'desktopImage',
   'backgroundImage',
+  'backgroundVideo',
   'coverImage',
   'customIcon',
   'secondaryGraphic',
