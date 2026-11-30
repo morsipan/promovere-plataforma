@@ -199,8 +199,21 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
     data?.metrics && data.metrics.length > 0 ? data.metrics : DEFAULT_PR_METRICS;
 
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.25 });
+  const isInView = useInView(sectionRef, { once: true, amount: 'some' });
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [fallbackVisible, setFallbackVisible] = useState(false);
+
+  // Respaldo de visibilidad para iframes (Live Preview) o viewports donde IntersectionObserver demore
+  useEffect(() => {
+    if (isInView || prefersReducedMotion) {
+      setFallbackVisible(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setFallbackVisible(true), 450);
+    return () => window.clearTimeout(timer);
+  }, [isInView, prefersReducedMotion]);
+
+  const shouldReveal = prefersReducedMotion || isInView || fallbackVisible;
 
   const dividerClass = sectionAppearance.isDark
     ? 'md:divide-white/15 border-white/15'
@@ -241,10 +254,9 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Cabecera Editorial Asimétrica */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          initial={prefersReducedMotion ? false : { opacity: 0.01, y: 14 }}
+          animate={shouldReveal ? { opacity: 1, y: 0 } : { opacity: 0.01, y: 14 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-10 mb-12 border-b border-current/10"
         >
           <div className="lg:col-span-7">
@@ -307,12 +319,11 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
             return (
               <motion.div
                 key={metric.id || `pr-metric-${idx}`}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
-                whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                initial={prefersReducedMotion ? false : { opacity: 0.01, y: 18 }}
+                animate={shouldReveal ? { opacity: 1, y: 0 } : { opacity: 0.01, y: 18 }}
                 transition={{
-                  duration: 0.5,
-                  delay: prefersReducedMotion ? 0 : idx * 0.1,
+                  duration: 0.45,
+                  delay: prefersReducedMotion ? 0 : idx * 0.08,
                   ease: 'easeOut',
                 }}
                 className={`py-8 md:py-4 ${
@@ -353,7 +364,7 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
                   >
                     <AnimatedMetricValue
                       rawValue={metric.value || 'A definir'}
-                      inView={isInView}
+                      inView={shouldReveal}
                       reduceMotion={prefersReducedMotion}
                     />
                   </div>

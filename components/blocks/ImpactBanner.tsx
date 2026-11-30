@@ -315,10 +315,9 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
               <>
                 {/* Título animado: caída desde arriba */}
                 <motion.h2
-                  initial={{ opacity: 0, y: -50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, ease: 'easeOut' }}
+                  initial={{ opacity: 0.01, y: -24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
                   className={`font-baloo text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight drop-shadow-sm mb-4 ${titleClass}`}
                 >
                   {title}
@@ -326,10 +325,9 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
 
                 {/* Contenido y CTAs animados: fade-in con delay */}
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3, duration: 0.6 }}
+                  initial={{ opacity: 0.01 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.15, duration: 0.45 }}
                   className="flex flex-col items-center justify-center w-full"
                 >
                   {subtitle && (
@@ -398,10 +396,9 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
                 {/* Columna Izquierda: Título y Bajada */}
                 <div className="flex-1 max-w-2xl flex flex-col items-start text-left">
                   <motion.h2
-                    initial={{ opacity: 0, y: -50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, ease: 'easeOut' }}
+                    initial={{ opacity: 0.01, y: -24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
                     className={`font-baloo text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight drop-shadow-sm mb-4 ${titleClass}`}
                   >
                     {title}
@@ -409,10 +406,9 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
 
                   {subtitle && (
                     <motion.p
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.3, duration: 0.6 }}
+                      initial={{ opacity: 0.01 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.15, duration: 0.45 }}
                       className={`font-sans text-sm sm:text-base md:text-lg font-normal leading-relaxed ${subtitleClass}`}
                     >
                       {subtitle}
@@ -422,10 +418,9 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
 
                 {/* Columna Derecha: Botones o Gráfico Secundario */}
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3, duration: 0.6 }}
+                  initial={{ opacity: 0.01 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.15, duration: 0.45 }}
                   className="flex flex-col sm:flex-row md:flex-col lg:flex-row items-center justify-end gap-4 shrink-0"
                 >
                   {hasSecondaryGraphic && (

@@ -5,7 +5,7 @@ import { getMediaUrl } from '@/lib/media';
 import { sortPressItemsNewestFirst } from '@/lib/press';
 import type { Metadata } from 'next';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {

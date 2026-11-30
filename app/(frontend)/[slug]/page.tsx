@@ -5,7 +5,7 @@ import PageLivePreview from '@/components/PageLivePreview';
 import { getMediaUrl } from '@/lib/media';
 import type { Metadata } from 'next';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
