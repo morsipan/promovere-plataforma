@@ -166,6 +166,18 @@ export function createAppearanceField(options: AppearanceFieldOptions = {}): Fie
         ],
       },
       {
+        name: 'backgroundPreset',
+        type: 'text',
+        label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',
+        admin: {
+          components: {
+            Field: '/components/admin/BgPresetPicker#BgPresetPicker',
+          },
+          description:
+            'Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.',
+        },
+      },
+      {
         name: 'backgroundImage',
         type: 'upload',
         relationTo: 'media',

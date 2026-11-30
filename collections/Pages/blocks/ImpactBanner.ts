@@ -29,6 +29,7 @@ export const ImpactBannerBlock: Block = {
                 { label: 'Gradiente Corporativo (Azul a Verde)', value: 'gradient' },
                 { label: 'Color Sólido', value: 'solid' },
                 { label: 'Imagen Fotográfica', value: 'image' },
+                { label: 'Fondo Gráfico SVG (Repositorio)', value: 'preset' },
               ],
               admin: {
                 width: '50%',
@@ -130,6 +131,20 @@ export const ImpactBannerBlock: Block = {
               Field: '/components/admin/BrandColorPicker#BrandColorPicker',
             },
             description: 'Seleccioná uno de los 4 colores oficiales del sistema de diseño Promovêre.',
+          },
+        },
+        {
+          name: 'backgroundPreset',
+          type: 'text',
+          label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.backgroundStyle === 'preset' || siblingData?.backgroundStyle === 'image',
+            components: {
+              Field: '/components/admin/BgPresetPicker#BgPresetPicker',
+            },
+            description:
+              'Elegí visualmente uno de los fondos vectoriales corporativos para este banner.',
           },
         },
         {

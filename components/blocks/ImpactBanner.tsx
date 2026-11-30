@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
+import { getBgPresetUrl } from '@/lib/bgPresets';
 
 export interface ImpactBannerButton {
   id?: string;
@@ -16,8 +17,9 @@ export interface ImpactBannerButton {
 
 export interface ImpactBannerData {
   appearance?: {
-    backgroundStyle?: 'gradient' | 'solid' | 'image';
+    backgroundStyle?: 'gradient' | 'solid' | 'image' | 'preset';
     backgroundColor?: 'blancoHumo' | 'grisOscuro' | 'verde' | 'azul' | string;
+    backgroundPreset?: string | null;
     backgroundImage?: any;
     theme?: 'dark' | 'light';
     height?: 'natural' | 'small' | 'medium' | 'large';
@@ -36,8 +38,9 @@ export interface ImpactBannerData {
   };
   secondaryGraphic?: any;
   // Propiedades aplanadas de compatibilidad
-  backgroundStyle?: 'gradient' | 'solid' | 'image';
+  backgroundStyle?: 'gradient' | 'solid' | 'image' | 'preset';
   backgroundColor?: string;
+  backgroundPreset?: string | null;
   backgroundImage?: any;
   theme?: 'dark' | 'light';
   height?: 'natural' | 'small' | 'medium' | 'large';
@@ -62,13 +65,18 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
   const enableAnimations = appearance?.enableAnimations ?? data?.enableAnimations ?? true;
   const enableHover = appearance?.enableHoverEffect ?? data?.enableHoverEffect ?? true;
 
-  const backgroundImageUrl = getMediaUrl(appearance?.backgroundImage);
+  const uploadedBgUrl = getMediaUrl(appearance?.backgroundImage);
+  const presetBgUrl = getBgPresetUrl(appearance?.backgroundPreset || data?.backgroundPreset);
+  const backgroundImageUrl =
+    backgroundStyle === 'preset' ? presetBgUrl : uploadedBgUrl || presetBgUrl;
+  const isImageOrPreset =
+    (backgroundStyle === 'image' || backgroundStyle === 'preset') && Boolean(backgroundImageUrl);
   const backgroundImageAlt = getMediaAlt(
     appearance?.backgroundImage,
     data?.title || 'Fondo Banner de Impacto Promovêre'
   );
   const isNaturalImageHeight =
-    height === 'natural' && backgroundStyle === 'image' && Boolean(backgroundImageUrl);
+    height === 'natural' && backgroundStyle === 'image' && Boolean(uploadedBgUrl);
 
   // 2. Extracción de contenidos y botones
   const title = data?.title || 'Impulsa tu presencia turística en toda América Latina';
@@ -132,7 +140,7 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
       'bg-gradient-to-r from-[#1b87c7] via-[#1b87c7] to-[#3cac59] shadow-2xl shadow-[#1b87c7]/20';
   } else if (backgroundStyle === 'solid') {
     backgroundClass = solidColorClasses[backgroundColor] || 'bg-[#1b87c7]';
-  } else if (backgroundStyle === 'image') {
+  } else if (backgroundStyle === 'image' || backgroundStyle === 'preset') {
     backgroundClass = 'bg-[#1b87c7]';
   }
 
@@ -191,8 +199,8 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
       className={`relative w-full overflow-hidden ${backgroundClass} ${heightClasses} ${className}`}
       aria-label={title}
     >
-      {/* Fondo de Imagen Fotográfica con Overlay oscuro */}
-      {backgroundStyle === 'image' && backgroundImageUrl && (
+      {/* Fondo de Imagen Fotográfica o SVG del Repositorio */}
+      {isImageOrPreset && (
         isNaturalImageHeight ? (
           <div className="relative w-full z-0">
             <img
@@ -212,7 +220,9 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
               className="object-cover object-center"
               priority={false}
             />
-            <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />
+            {backgroundStyle === 'image' && (
+              <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />
+            )}
           </div>
         )
       )}

@@ -8,17 +8,29 @@ export const FullWidthImageBlock: Block = {
   },
   fields: [
     {
+      name: 'backgroundPreset',
+      type: 'text',
+      label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',
+      admin: {
+        components: {
+          Field: '/components/admin/BgPresetPicker#BgPresetPicker',
+        },
+        description:
+          'Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).',
+      },
+    },
+    {
       type: 'row',
       fields: [
         {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          required: true,
+          required: false,
           label: 'Imagen Principal (Desktop / Alta Resolución)',
           admin: {
             width: '50%',
-            description: 'Imagen horizontal de alta calidad para ocupar el ancho completo.',
+            description: 'Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).',
           },
         },
         {

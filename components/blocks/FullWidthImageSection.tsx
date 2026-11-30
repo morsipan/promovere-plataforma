@@ -3,8 +3,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
+import { getBgPresetUrl } from '@/lib/bgPresets';
 
 export interface FullWidthImageData {
+  backgroundPreset?: string | null;
   image?: any;
   mobileImage?: any;
   height?: 'natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen';
@@ -26,7 +28,8 @@ export interface FullWidthImageSectionProps {
 }
 
 export default function FullWidthImageSection({ data }: FullWidthImageSectionProps) {
-  const desktopImageUrl = getMediaUrl(data?.image, '');
+  const desktopImageUrl =
+    getMediaUrl(data?.image, '') || getBgPresetUrl(data?.backgroundPreset);
   const mobileImageUrl = getMediaUrl(data?.mobileImage, '') || desktopImageUrl;
   const altText = getMediaAlt(data?.image, data?.title || 'Banner institucional Promovêre');
 

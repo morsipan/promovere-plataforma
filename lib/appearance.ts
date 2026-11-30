@@ -1,4 +1,5 @@
 import { getMediaUrl } from './media';
+import { getBgPresetUrl } from './bgPresets';
 
 export type BackgroundColorKey =
   | 'blancoHumo'
@@ -21,6 +22,7 @@ export type BadgeColorKey = 'verde' | 'azul' | 'gris' | 'blanco';
 export interface AppearanceData {
   backgroundColor?: BackgroundColorKey;
   theme?: ThemeKey;
+  backgroundPreset?: string | null;
   backgroundImage?: unknown;
   overlayOpacity?: OverlayOpacityKey;
   accentColor?: AccentColorKey;
@@ -95,8 +97,10 @@ export function resolveAppearance(
 
   const bgClass = bgClasses[bg] || 'bg-[#f9f9f9]';
 
-  // 2. Mapeo de imagen de fondo y opacidad de overlay
-  const backgroundImageUrl = getMediaUrl(appearance?.backgroundImage, '');
+  // 2. Mapeo de imagen de fondo (foto subida o fondo gráfico SVG del repositorio) y opacidad de overlay
+  const uploadedImageUrl = getMediaUrl(appearance?.backgroundImage, '');
+  const presetImageUrl = getBgPresetUrl(appearance?.backgroundPreset);
+  const backgroundImageUrl = uploadedImageUrl || presetImageUrl;
   const opacity = appearance?.overlayOpacity || defaults.overlayOpacity || 'media';
 
   const overlayClasses: Record<OverlayOpacityKey, string> = {
