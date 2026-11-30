@@ -30,6 +30,7 @@ import PartnersMarquee from '@/components/blocks/PartnersMarquee';
 import BlogSection from '@/components/blocks/BlogSection';
 import PressSection from '@/components/blocks/PressSection';
 import PrMetricsSection from '@/components/blocks/PrMetricsSection';
+import CommunityTradeBannerSection from '@/components/blocks/CommunityTradeBannerSection';
 import CommunityHero from '@/components/comunidad/landing/CommunityHero';
 import CommercialToolsPreview from '@/components/comunidad/landing/CommercialToolsPreview';
 import PromotionsEventsPreview from '@/components/comunidad/landing/PromotionsEventsPreview';
@@ -275,6 +276,8 @@ export default function PageLivePreview({
         );
       case 'prMetrics':
         return <PrMetricsSection key={`block-${index}`} data={block} />;
+      case 'communityTradeBanner':
+        return <CommunityTradeBannerSection key={`block-${index}`} data={block} />;
       case 'communityHero':
         return <CommunityHero key={`block-${index}`} data={block} />;
       case 'communityCommercialTools':

@@ -616,6 +616,31 @@ export const MODULES_KNOWLEDGE_BASE: ModuleDocItem[] = [
     ],
   },
   {
+    slug: 'communityTradeBanner',
+    name: 'Banner Comunidad Trade B2B',
+    category: 'Comunidad B2B',
+    summary:
+      'Banner destacado de acceso a Comunidad Promovêre (badge, título, bajada y botones Ir a Comunidad Promovêre / Iniciar Sesión) editable como bloque independiente.',
+    whyToUse:
+      'Conecta directamente a agencias de viajes y operadores mayoristas con el portal privado de Comunidad y el login desde la Home o cualquier página interna.',
+    howToUse: [
+      'Edita el badge ("Comunidad Trade B2B"), el título, la bajada y ambos botones CTA libremente.',
+      'Conserva el degradado corporativo oficial por defecto o personaliza el fondo usando el Repositorio SVG, una foto y el overlay por bloque (0%–95%).',
+    ],
+    avoid: [
+      'No publiques tarifas ni acceso al consumidor final; el mensaje está dirigido al trade turístico B2B.',
+    ],
+    mediaSpecs: [
+      {
+        slot: 'Fondo de Tarjeta (Opcional)',
+        desktop: '1600 × 420 px o Fondo SVG del repositorio',
+        mobile: 'Adaptación cover automática',
+        formats: 'SVG, WebP, JPG',
+        maxWeight: '≤ 220 KB',
+      },
+    ],
+  },
+  {
     slug: 'communityHero',
     name: 'Comunidad: Hero de Landing',
     category: 'Comunidad B2B',
