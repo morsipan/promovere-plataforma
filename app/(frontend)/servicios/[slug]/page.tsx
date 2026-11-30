@@ -41,7 +41,7 @@ async function fetchPublishedServicePage(rawSlug: string) {
           { isPublished: { equals: true } },
         ],
       },
-      depth: 2,
+      depth: 3,
       limit: 1,
     });
     return (docs?.[0] as any) || null;

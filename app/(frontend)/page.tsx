@@ -68,7 +68,7 @@ export default async function Home() {
           where: {
             slug: { equals: 'home' },
           },
-          depth: 2,
+          depth: 3,
         })
         .catch((err) => {
           console.error('Error consultando página home en Payload CMS:', err?.message || err);

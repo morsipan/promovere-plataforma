@@ -35,7 +35,7 @@ export default function DistributionBrandCarousel({
   brands,
   isDarkSection = true,
 }: DistributionBrandCarouselProps) {
-  const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
+  const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
   const [isHovered, setIsHovered] = useState(false);
 
   const activeBrands = useMemo(() => {
@@ -48,8 +48,8 @@ export default function DistributionBrandCarousel({
         logoUrl: getMediaUrl(b.logo, ''),
         href: normalizeOptionalUrl(b.url),
       }))
-      .filter((b) => b.logoUrl.length > 0 && !brokenIds[b.id]);
-  }, [enabled, brands, brokenIds]);
+      .filter((b) => b.logoUrl.length > 0 && !brokenUrls[b.logoUrl]);
+  }, [enabled, brands, brokenUrls]);
 
   // Si hay pocas marcas cargadas en CMS (ej. 1-5), repetir dentro de cada mitad
   // para garantizar cobertura completa sin huecos en pantallas anchas.
@@ -84,7 +84,9 @@ export default function DistributionBrandCarousel({
             loading="eager"
             draggable={false}
             onError={() =>
-              setBrokenIds((prev) => (prev[brand.id] ? prev : { ...prev, [brand.id]: true }))
+              setBrokenUrls((prev) =>
+                prev[brand.logoUrl] ? prev : { ...prev, [brand.logoUrl]: true },
+              )
             }
             className="h-12 md:h-14 w-auto max-w-[160px] object-contain block select-none"
           />
@@ -139,22 +141,6 @@ export default function DistributionBrandCarousel({
         }}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Degradados laterales sutiles */}
-        <div
-          className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 z-10 ${
-            isDarkSection
-              ? 'bg-gradient-to-r from-[#2c2d2e]/90 to-transparent'
-              : 'bg-gradient-to-r from-[#f9f9f9] to-transparent'
-          }`}
-        />
-        <div
-          className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 z-10 ${
-            isDarkSection
-              ? 'bg-gradient-to-l from-[#113d5b]/90 to-transparent'
-              : 'bg-gradient-to-l from-[#f9f9f9] to-transparent'
-          }`}
-        />
-
         <div
           className="flex flex-nowrap w-max items-center"
           style={{

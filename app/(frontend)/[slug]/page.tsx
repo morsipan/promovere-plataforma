@@ -72,7 +72,7 @@ export default async function DynamicInternalPage({ params }: PageProps) {
         where: {
           slug: { equals: slug },
         },
-        depth: 2,
+        depth: 3,
         limit: 1,
       }),
       payload.findGlobal({ slug: 'header', depth: 1 }).catch(() => null),

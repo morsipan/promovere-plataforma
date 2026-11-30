@@ -1,8 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLivePreview, RefreshRouteOnSave } from '@payloadcms/live-preview-react';
 import { useRouter } from 'next/navigation';
+import {
+  collectPopulatedMedia,
+  rehydrateLivePreviewDoc,
+  type PopulatedMediaLike,
+} from '@/lib/livePreviewMedia';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import HeroSection from '@/components/HeroSection';
@@ -90,7 +95,7 @@ function LivePreviewSubscriber({
   const { data } = useLivePreview({
     initialData,
     serverURL,
-    depth: 2,
+    depth: 3,
   });
 
   useEffect(() => {
@@ -115,6 +120,8 @@ export default function PageLivePreview({
 }: PageLivePreviewProps) {
   const [liveData, setLiveData] = useState<any>(null);
   const [inIframe, setInIframe] = useState(false);
+  const [fetchedMedia, setFetchedMedia] = useState<Record<string, PopulatedMediaLike>>({});
+  const inFlightMediaRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     // Solo activamos Live Preview si estamos dentro del iframe o popup del admin de Payload
@@ -126,7 +133,71 @@ export default function PageLivePreview({
     }
   }, []);
 
-  const page = inIframe && liveData ? liveData : initialData;
+  // Índice de objetos Media poblados (provenientes de initialData, liveData y fetches on-demand)
+  const mediaMap = useMemo(() => {
+    const map = collectPopulatedMedia(initialData);
+    if (liveData) {
+      collectPopulatedMedia(liveData, map);
+    }
+    for (const [id, item] of Object.entries(fetchedMedia)) {
+      map.set(id, item);
+    }
+    return map;
+  }, [initialData, liveData, fetchedMedia]);
+
+  const { page, missingMediaIds } = useMemo(() => {
+    if (!inIframe || !liveData) {
+      return { page: initialData, missingMediaIds: [] as string[] };
+    }
+    const result = rehydrateLivePreviewDoc(liveData, initialData, mediaMap);
+    return { page: result.doc, missingMediaIds: result.missingMediaIds };
+  }, [inIframe, liveData, initialData, mediaMap]);
+
+  // Si en Live Preview se selecciona un archivo Media nuevo cuyo ID aún no estaba
+  // en initialData, resolverlo automáticamente desde /api/media/:id para que no desaparezca.
+  useEffect(() => {
+    if (!inIframe || missingMediaIds.length === 0) return;
+    const toFetch = missingMediaIds.filter(
+      (id) => !fetchedMedia[id] && !inFlightMediaRef.current.has(id),
+    );
+    if (toFetch.length === 0) return;
+
+    let cancelled = false;
+    toFetch.forEach((id) => inFlightMediaRef.current.add(id));
+
+    Promise.all(
+      toFetch.map(async (id) => {
+        try {
+          const res = await fetch(`/api/media/${encodeURIComponent(id)}?depth=0`, {
+            credentials: 'include',
+          });
+          if (!res.ok) return null;
+          const doc = await res.json();
+          if (doc && (doc.url || doc.filename)) {
+            return [id, doc as PopulatedMediaLike] as const;
+          }
+        } catch {
+          return null;
+        }
+        return null;
+      }),
+    ).then((results) => {
+      if (cancelled) return;
+      const updates: Record<string, PopulatedMediaLike> = {};
+      for (const entry of results) {
+        if (entry) {
+          updates[entry[0]] = entry[1];
+        }
+      }
+      if (Object.keys(updates).length > 0) {
+        setFetchedMedia((prev) => ({ ...prev, ...updates }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [inIframe, missingMediaIds, fetchedMedia]);
   const layout = (page?.layout as any[]) || [];
   const heroBlock = layout.find((b) => b.blockType === 'hero');
   const hasBlogBlock = layout.some((b) => b.blockType === 'blog');
