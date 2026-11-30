@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const GalleryBlock: Block = {
@@ -8,6 +9,7 @@ export const GalleryBlock: Block = {
     plural: 'Galería de Experiencias',
   },
   fields: [
+    createModuleHelpField('gallery'),
     createAppearanceField({
       defaultBackgroundColor: 'blanco',
       defaultTheme: 'light',

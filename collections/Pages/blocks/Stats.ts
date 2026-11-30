@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const StatsBlock: Block = {
@@ -8,6 +9,7 @@ export const StatsBlock: Block = {
     plural: 'Métricas de Impacto',
   },
   fields: [
+    createModuleHelpField('stats'),
     createAppearanceField({
       defaultBackgroundColor: 'grisOscuro',
       defaultTheme: 'dark',

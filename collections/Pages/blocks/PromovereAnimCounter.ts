@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const PromovereAnimCounterBlock: Block = {
@@ -9,6 +10,7 @@ export const PromovereAnimCounterBlock: Block = {
     plural: 'Contadores Animados',
   },
   fields: [
+    createModuleHelpField('promovereAnimCounter'),
     createAppearanceField({
       defaultBackgroundColor: 'blancoHumo',
       defaultTheme: 'light',

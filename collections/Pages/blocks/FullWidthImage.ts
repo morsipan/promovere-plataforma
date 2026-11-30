@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 
 export const FullWidthImageBlock: Block = {
   slug: 'fullWidthImage',
@@ -7,6 +8,7 @@ export const FullWidthImageBlock: Block = {
     plural: 'Módulos de Banner / Imagen Full-Width',
   },
   fields: [
+    createModuleHelpField('fullWidthImage'),
     {
       name: 'backgroundVideo',
       type: 'upload',

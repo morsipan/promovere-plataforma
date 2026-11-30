@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 
 export const ImpactBannerBlock: Block = {
   slug: 'impactBanner',
@@ -7,6 +8,7 @@ export const ImpactBannerBlock: Block = {
     plural: 'Banners de Impacto',
   },
   fields: [
+    createModuleHelpField('impactBanner'),
     // =========================================================================
     // 1. Grupo Apariencia y Layout
     // =========================================================================

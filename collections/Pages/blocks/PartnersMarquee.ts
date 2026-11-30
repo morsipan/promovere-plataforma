@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 
 export const PartnersMarqueeBlock: Block = {
   slug: 'partnersMarquee',
@@ -7,6 +8,7 @@ export const PartnersMarqueeBlock: Block = {
     plural: 'Marquesinas de Logos',
   },
   fields: [
+    createModuleHelpField('partnersMarquee'),
     {
       type: 'row',
       fields: [

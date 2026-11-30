@@ -82,6 +82,10 @@ export default buildConfig({
           Component: '/components/admin/AdminAnalyticsView#AdminAnalyticsView',
           path: '/analytics',
         },
+        knowledgeBase: {
+          Component: '/components/admin/AdminKnowledgeBaseView#AdminKnowledgeBaseView',
+          path: '/knowledge-base',
+        },
       },
       graphics: {
         Logo: '/components/admin/Logo#Logo',

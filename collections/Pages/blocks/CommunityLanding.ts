@@ -1,4 +1,5 @@
 import type { Block } from 'payload';
+import { createModuleHelpField } from '../fields/moduleHelp'
 
 export const CommunityLandingBlock: Block = {
   slug: 'communityLanding',
@@ -7,6 +8,7 @@ export const CommunityLandingBlock: Block = {
     plural: 'Landings Comunidad Trade',
   },
   fields: [
+    createModuleHelpField('communityLanding'),
     // 1. Hero
     {
       type: 'collapsible',

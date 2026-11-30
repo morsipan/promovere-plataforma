@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const TimelineBlock: Block = {
@@ -8,6 +9,7 @@ export const TimelineBlock: Block = {
     plural: 'Líneas de Tiempo',
   },
   fields: [
+    createModuleHelpField('timeline'),
     createAppearanceField({
       defaultBackgroundColor: 'blancoHumo',
       defaultTheme: 'light',

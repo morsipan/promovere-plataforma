@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const PressBlock: Block = {
@@ -8,6 +9,7 @@ export const PressBlock: Block = {
     plural: 'Bloques de Prensa Unificada',
   },
   fields: [
+    createModuleHelpField('press'),
     createAppearanceField({
       defaultBackgroundColor: 'blanco',
       defaultTheme: 'light',

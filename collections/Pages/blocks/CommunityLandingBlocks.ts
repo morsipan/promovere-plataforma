@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 /**
@@ -14,6 +15,7 @@ export const CommunityHeroBlock: Block = {
     plural: 'Comunidad — Heros de Bienvenida',
   },
   fields: [
+    createModuleHelpField('communityHero'),
     createAppearanceField({
       defaultBackgroundColor: 'verde',
       defaultTheme: 'dark',
@@ -50,6 +52,7 @@ export const CommunityCommercialToolsBlock: Block = {
     plural: 'Comunidad — Herramientas Comerciales',
   },
   fields: [
+    createModuleHelpField('communityCommercialTools'),
     createAppearanceField({
       defaultBackgroundColor: 'blancoHumo',
       defaultTheme: 'light',
@@ -86,6 +89,7 @@ export const CommunityPromotionsPreviewBlock: Block = {
     plural: 'Comunidad — Promociones y Eventos',
   },
   fields: [
+    createModuleHelpField('communityPromotionsPreview'),
     createAppearanceField({
       defaultBackgroundColor: 'blanco',
       defaultTheme: 'light',
@@ -122,6 +126,7 @@ export const CommunitySmartToolsBlock: Block = {
     plural: 'Comunidad — Herramientas Inteligentes',
   },
   fields: [
+    createModuleHelpField('communitySmartTools'),
     createAppearanceField({
       defaultBackgroundColor: 'blancoHumo',
       defaultTheme: 'light',
@@ -158,6 +163,7 @@ export const CommunityFeaturedProductsBlock: Block = {
     plural: 'Comunidad — Productos Destacados',
   },
   fields: [
+    createModuleHelpField('communityFeaturedProducts'),
     createAppearanceField({
       defaultBackgroundColor: 'blanco',
       defaultTheme: 'light',
@@ -194,6 +200,7 @@ export const CommunityWhatsAppBlock: Block = {
     plural: 'Comunidad — Franjas de WhatsApp',
   },
   fields: [
+    createModuleHelpField('communityWhatsApp'),
     createAppearanceField({
       defaultBackgroundColor: 'verde',
       defaultTheme: 'dark',

@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const CtaBannerBlock: Block = {
@@ -8,6 +9,7 @@ export const CtaBannerBlock: Block = {
     plural: 'Banners de Conversión',
   },
   fields: [
+    createModuleHelpField('ctaBanner'),
     createAppearanceField({
       defaultBackgroundColor: 'azul',
       defaultTheme: 'dark',

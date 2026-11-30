@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createModuleHelpField } from '../fields/moduleHelp'
 import { createAppearanceField } from '../fields/appearance'
 
 export const RichTextBlock: Block = {
@@ -8,6 +9,7 @@ export const RichTextBlock: Block = {
     plural: 'Textos Enriquecidos',
   },
   fields: [
+    createModuleHelpField('richText'),
     createAppearanceField({
       defaultBackgroundColor: 'blanco',
       defaultTheme: 'light',

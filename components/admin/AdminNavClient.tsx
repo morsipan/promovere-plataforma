@@ -114,29 +114,53 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
             </NavGroup>
           ))}
 
-          {/* Acceso directo a Analíticas (solo admin y editor, colapsado por defecto) */}
+          {/* Acceso directo a Analíticas y Knowledge Base (solo admin y editor, colapsados por defecto) */}
           {user?.role && ['admin', 'editor'].includes(user.role) ? (
-            <NavGroup key="nav-group-analytics" isOpen={false} label="Analíticas">
-              {(() => {
-                const analyticsHref = formatAdminURL({
-                  adminRoute,
-                  path: '/analytics',
-                });
-                const isAnalyticsActive =
-                  pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
-                return (
-                  <Link
-                    className={`${baseClass}__link`}
-                    href={analyticsHref}
-                    id="nav-analytics-dashboard"
-                    prefetch={false}
-                  >
-                    {isAnalyticsActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                    <span className={`${baseClass}__link-label`}>Dashboard de analíticas</span>
-                  </Link>
-                );
-              })()}
-            </NavGroup>
+            <>
+              <NavGroup key="nav-group-analytics" isOpen={false} label="Analíticas">
+                {(() => {
+                  const analyticsHref = formatAdminURL({
+                    adminRoute,
+                    path: '/analytics',
+                  });
+                  const isAnalyticsActive =
+                    pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
+                  return (
+                    <Link
+                      className={`${baseClass}__link`}
+                      href={analyticsHref}
+                      id="nav-analytics-dashboard"
+                      prefetch={false}
+                    >
+                      {isAnalyticsActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                      <span className={`${baseClass}__link-label`}>Dashboard de analíticas</span>
+                    </Link>
+                  );
+                })()}
+              </NavGroup>
+
+              <NavGroup key="nav-group-knowledge-base" isOpen={false} label="Knowledge Base">
+                {(() => {
+                  const kbHref = formatAdminURL({
+                    adminRoute,
+                    path: '/knowledge-base',
+                  });
+                  const isKbActive =
+                    pathname === kbHref || pathname.startsWith(`${kbHref}/`);
+                  return (
+                    <Link
+                      className={`${baseClass}__link`}
+                      href={kbHref}
+                      id="nav-knowledge-base"
+                      prefetch={false}
+                    >
+                      {isKbActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                      <span className={`${baseClass}__link-label`}>Guía de módulos y medidas</span>
+                    </Link>
+                  );
+                })()}
+              </NavGroup>
+            </>
           ) : null}
 
           {/* Tarjeta minimalista de usuario en la parte inferior del sidebar */}
