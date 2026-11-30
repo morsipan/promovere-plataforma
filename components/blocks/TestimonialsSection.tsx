@@ -42,27 +42,52 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
   const defaultItems: TestimonialItem[] = [
     {
       quote:
-        'Promovêre logró posicionar nuestra cadena en el Cono Sur en tiempo récord. Su llegada al trade mayorista y la calidad de sus acciones comerciales son incomparables.',
-      author: 'Carlos Mendoza',
-      role: 'Director Comercial Regional',
-      company: 'Cadena Hotelera Caribe',
-      rating: 5,
+        'Promovêre ha sido un aliado fundamental en el Cono Sur y ha superado todas nuestras expectativas. Su acompañamiento fue de 0 a 100%; nos sentimos muy respaldados y orientados en todo momento. Hasta ahora, la experiencia ha sido maravillosa.',
+      author: 'Triana Lantigua',
+      role: 'Marketing Manager',
+      company: 'Lifestyle Holidays Hotels & Resorts',
     },
     {
       quote:
-        'Como operador mayorista, contar con el soporte inmediato del equipo de Promovêre nos da seguridad absoluta para emitir y resolver cotizaciones complejas con éxito.',
-      author: 'Mariana Silveira',
-      role: 'Gerente de Producto Internacional',
-      company: 'Turoperador Mayorista LATAM',
-      rating: 5,
+        'Es una confianza total estar en manos de un experto en los mercados argentino y mexicano. Hemos generado una sinergia magnífica y una comunicación directa con grandes frutos. En una sola palabra, trabajar con Promovêre representa confianza.',
+      author: 'Marcela Maldonado',
+      role: 'Corporate Leisure Sales Director',
+      company: 'ATELIER de Hoteles',
     },
     {
       quote:
-        'La dedicación, el conocimiento del mercado latinoamericano y la cercanía humana de Lucas y su equipo marcan una diferencia enorme en cada campaña.',
-      author: 'Alejandro Rossi',
-      role: 'VP Sales & Marketing',
-      company: 'Grupo Turístico Destinos',
-      rating: 5,
+        'Encontrar a Promovêre fue una grandísima oportunidad; su experiencia en promoción turística en el Cono Sur ha sido clave. Destacamos su paciencia, dedicación y atención personalizada para mantenernos siempre informados y aconsejados. La experiencia ha sido totalmente satisfactoria.',
+      author: 'Diego Girialdi',
+      role: 'Director General',
+      company: 'Hoteles Solaris',
+    },
+    {
+      quote:
+        'Trabajamos con Promovêre hace cinco años y han sido un apoyo fundamental para establecernos en el mercado argentino. Gracias a su gestión constante, logramos crecer paso a paso y darle mucha mayor visibilidad al destino en otros países.',
+      author: 'Tracy Chavez',
+      role: 'Tourism Services Supervisor',
+      company: 'Islas Caimán',
+    },
+    {
+      quote:
+        'Trabajar con Promovêre está siendo una experiencia increíble. Nos brindan un respaldo fundamental en todo el mercado del Cono Sur, algo clave para nuestra cadena, permitiéndonos potenciar la fuerza de nuestra marca en la región con total confianza.',
+      author: 'Bruna Farias',
+      role: 'Relationship Sales Manager',
+      company: 'Vila Galé',
+    },
+    {
+      quote:
+        'Estamos sumamente orgullosos de ser la única empresa de asistencia partner de Promovêre desde hace más de tres años. Juntos desarrollamos muchísimas acciones estratégicas que nos permiten crecer en equipo y potenciarnos mutuamente en el sector turístico.',
+      author: 'Silvana Carbonell',
+      role: 'Gerente Comercial Interior',
+      company: 'Coris Asistencia al Viajero',
+    },
+    {
+      quote:
+        'Sabemos que Promovêre reúne a más de 18.000 profesionales de turismo asociados y ofrece una calidad excelente en cada evento que organiza. Ese es exactamente el tipo de partner con el que buscamos trabajar, acorde a nuestro producto.',
+      author: 'Elizabeth Giraldo Rendón',
+      role: 'Gerente Regional',
+      company: 'Arajet',
     },
   ];
 
@@ -126,7 +151,7 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
     return (
       <article
         key={item.id || `testimonial-${index}`}
-        className={`rounded-3xl p-8 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between h-full group ${sectionAppearance.cardClass}`}
+        className={`rounded-3xl p-8 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between h-full min-h-[290px] group ${sectionAppearance.cardClass}`}
       >
         <div>
           {/* Estrellas condicionales: solo si existe calificación válida > 0 */}
@@ -250,7 +275,7 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
           <div>
             <div className="overflow-hidden -mx-3 py-2">
               <div
-                className="flex transition-transform duration-500 ease-out"
+                className="flex items-stretch transition-transform duration-500 ease-out"
                 style={{
                   transform: `translate3d(-${(currentIndex * 100) / effectivePerView}%, 0, 0)`,
                 }}
@@ -258,7 +283,7 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
                 {items.map((item, idx) => (
                   <div
                     key={item.id || `slide-${idx}`}
-                    className="shrink-0 px-3"
+                    className="shrink-0 px-3 flex flex-col"
                     style={{ width: `${100 / effectivePerView}%` }}
                   >
                     {renderCard(item, idx)}
