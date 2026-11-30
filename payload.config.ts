@@ -16,6 +16,9 @@ import sharp from 'sharp'
 // Colecciones Privadas: Users (RBAC) y CommunityContent (Portal B2B)
 // ==============================================================================
 import { Users } from './collections/Users'
+import { Contracts } from './collections/Contracts'
+import { Inquiries } from './collections/Inquiries'
+import { EmailTemplates } from './collections/EmailTemplates'
 import { Pages } from './collections/Pages'
 import { CommunityContent } from './collections/CommunityContent'
 import { Representations } from './collections/Representations'
@@ -77,6 +80,7 @@ export default buildConfig({
     },
     components: {
       Nav: '/components/admin/AdminNav#AdminNav',
+      beforeDashboard: ['/components/admin/AdminDailyDashboard#AdminDailyDashboard'],
       views: {
         analytics: {
           Component: '/components/admin/AdminAnalyticsView#AdminAnalyticsView',
@@ -106,6 +110,9 @@ export default buildConfig({
     EventRegistrations,
     AnalyticsEvents,
     Users,
+    Contracts,
+    Inquiries,
+    EmailTemplates,
     Media,
   ],
   globals: [Header, Footer, SiteSettings, BlogSettings, CommunitySettings],

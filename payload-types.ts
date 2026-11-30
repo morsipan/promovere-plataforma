@@ -77,6 +77,9 @@ export interface Config {
     'event-registrations': EventRegistration;
     'analytics-events': AnalyticsEvent;
     users: User;
+    contracts: Contract;
+    inquiries: Inquiry;
+    'email-templates': EmailTemplate;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,6 +98,9 @@ export interface Config {
     'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    contracts: ContractsSelect<false> | ContractsSelect<true>;
+    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    'email-templates': EmailTemplatesSelect<false> | EmailTemplatesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -177,9 +183,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -215,6 +233,11 @@ export interface Page {
         cta2Label?: string | null;
         cta2Href?: string | null;
         /**
+         * Video ligero desde Biblioteca Multimedia para reproducir en escritorio. Usa la fotografía inferior como poster y respaldo en mobile.
+         */
+        backgroundVideo?: (number | null) | Media;
+        useImageOnMobile?: boolean | null;
+        /**
          * Subí una foto panorámica de alta resolución. Si no se selecciona ninguna, se utilizará la imagen institucional por defecto.
          */
         backgroundImage?: (number | null) | Media;
@@ -234,9 +257,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -303,9 +338,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -345,9 +392,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -407,9 +466,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -449,9 +520,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -477,9 +560,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -508,9 +603,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -525,7 +632,14 @@ export interface Page {
               author: string;
               role: string;
               company: string;
+              /**
+               * Opcional. Si queda vacío o en 0, no se mostrarán estrellas.
+               */
               rating?: number | null;
+              /**
+               * Subí o seleccioná una fotografía cuadrada o logo desde Media. Si no se carga, se mostrará la inicial del autor.
+               */
+              photo?: (number | null) | Media;
               avatar?: string | null;
               id?: string | null;
             }[]
@@ -542,9 +656,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -570,9 +696,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -601,9 +739,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -633,9 +783,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -665,9 +827,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -703,9 +877,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -746,9 +932,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -769,9 +967,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -792,9 +1002,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -815,9 +1037,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -838,9 +1072,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -861,9 +1107,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -903,9 +1161,18 @@ export interface Page {
       }
     | {
         /**
-         * Imagen horizontal de alta calidad para ocupar el ancho completo.
+         * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
          */
-        image: number | Media;
+        backgroundVideo?: (number | null) | Media;
+        useImageOnMobile?: boolean | null;
+        /**
+         * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
+         */
+        backgroundPreset?: string | null;
+        /**
+         * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
+         */
+        image?: (number | null) | Media;
         /**
          * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
          */
@@ -914,6 +1181,14 @@ export interface Page {
         overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
         fullBleed?: boolean | null;
         enableHoverEffect?: boolean | null;
+        /**
+         * Color del overlay individual para este banner.
+         */
+        overlayColor?: string | null;
+        /**
+         * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
+         */
+        overlayIntensity?: number | null;
         title?: string | null;
         subtitle?: string | null;
         /**
@@ -940,7 +1215,7 @@ export interface Page {
           /**
            * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
            */
-          backgroundStyle: 'gradient' | 'solid' | 'image';
+          backgroundStyle: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
           /**
            * Garantiza la legibilidad según la oscuridad del fondo elegido.
            */
@@ -966,9 +1241,29 @@ export interface Page {
            */
           backgroundColor?: ('blancoHumo' | 'grisOscuro' | 'verde' | 'azul') | null;
           /**
-           * Imagen horizontal en alta resolución. Se aplicará con cobertura total y un overlay oscuro para proteger el contraste.
+           * Color de la capa superpuesta sobre el fondo de este banner.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% sin overlay; máximo 95% para no tapar completamente el fondo.
+           */
+          overlayIntensity?: number | null;
+          /**
+           * Elegí visualmente uno de los fondos vectoriales corporativos para este banner.
+           */
+          backgroundPreset?: string | null;
+          /**
+           * Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.
+           */
+          backgroundVideo?: (number | null) | Media;
+          /**
+           * Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.
            */
           backgroundImage?: (number | null) | Media;
+          /**
+           * Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.
+           */
+          useImageOnMobile?: boolean | null;
         };
         /**
          * Texto principal en tipografía Baloo Da 2 (H2).
@@ -1039,9 +1334,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -1077,9 +1384,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -1120,9 +1439,21 @@ export interface Page {
           backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
           theme: 'light' | 'dark';
           overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
           accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
           buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
           badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
           /**
            * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
            */
@@ -1143,6 +1474,45 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'prMetrics';
+      }
+    | {
+        /**
+         * Seleccioná con 1 clic los colores del fondo y de cada elemento (iconos, botones, badges) manteniendo la identidad oficial.
+         */
+        appearance: {
+          backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
+          theme: 'light' | 'dark';
+          overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
+          accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
+          buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
+          badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
+          /**
+           * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
+           */
+          backgroundImage?: (number | null) | Media;
+        };
+        badge?: string | null;
+        title: string;
+        subtitle?: string | null;
+        primaryCtaLabel?: string | null;
+        primaryCtaHref?: string | null;
+        secondaryCtaLabel?: string | null;
+        secondaryCtaHref?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'communityTradeBanner';
       }
   )[];
   meta?: {
@@ -1276,9 +1646,21 @@ export interface Representation {
    */
   tag?: string | null;
   /**
+   * Ej: Destino, Cadena hotelera solo adultos, DMC - Receptivo.
+   */
+  serviceBadge?: string | null;
+  /**
+   * Ej: 12 destinos para explorar, Playa Mujeres, Cancún y Los Cabos.
+   */
+  locationSubtitle?: string | null;
+  /**
    * Resumen de la propuesta de valor y diferencial para el trade turístico (sin tarifas ni precios públicos).
    */
   description: string;
+  /**
+   * Texto breve que se muestra al abrir el modal/pop-up de esta representación en la Home (sin tarifas ni CTA de suscripción).
+   */
+  popupSummary?: string | null;
   /**
    * Contenido editorial de la página pública de la Rep (nunca incluir tarifas ni precios públicos).
    */
@@ -1520,13 +1902,15 @@ export interface EventRegistration {
   createdAt: string;
 }
 /**
- * Gestión centralizada de credenciales, roles y permisos de acceso para el equipo interno y la Comunidad Promovêre.
+ * Gestión centralizada de agentes comerciales, credenciales, etiquetas CRM y permisos de acceso para el equipo interno y la Comunidad Promovêre.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  firstName?: string | null;
+  lastName?: string | null;
   name: string;
   /**
    * Foto de perfil o avatar del usuario para el portal privado de la Comunidad.
@@ -1536,13 +1920,34 @@ export interface User {
    * Define los permisos del usuario. Roles "admin" y "editor" tienen acceso a /admin. Roles "mayorista" y "minorista" acceden exclusivamente al portal privado de la Comunidad.
    */
   role: 'admin' | 'editor' | 'mayorista' | 'minorista';
+  agencyName?: string | null;
+  whatsapp?: string | null;
+  /**
+   * Se mantiene sincronizado automáticamente con Empresa / Agencia.
+   */
   company?: string | null;
+  /**
+   * Se mantiene sincronizado automáticamente con WhatsApp.
+   */
   phone?: string | null;
   country?: string | null;
+  /**
+   * Segmentos y destinos de interés comercial para campañas y capacitaciones.
+   */
+  interests?:
+    ('lujo' | 'caribe' | 'europa' | 'eeuu' | 'brasil' | 'cruceros' | 'mice' | 'bodas' | 'aventura' | 'dmc')[] | null;
+  /**
+   * Etiquetas comerciales para segmentación y envíos puntuales.
+   */
+  tags?: ('Promo Select' | 'FAMs' | 'VIP' | 'Eventos Trade' | 'Capacitación' | 'Prensa')[] | null;
   /**
    * Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.
    */
   verified?: boolean | null;
+  /**
+   * ID interno de la ficha sincronizada en Notion (solo lectura).
+   */
+  notionPageId?: string | null;
   /**
    * Preferencia guardada por el usuario con el orden de las secciones en su panel de bienvenida.
    */
@@ -1587,6 +1992,78 @@ export interface AnalyticsEvent {
   bannerId?: string | null;
   section?: string | null;
   device: 'desktop' | 'mobile';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Gestión privada de contratos y acuerdos comerciales vinculados a agencias/mayoristas. Nunca visible de forma pública.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contracts".
+ */
+export interface Contract {
+  id: number;
+  title: string;
+  /**
+   * Solo este usuario (si es mayorista) podrá visualizar el acuerdo en el portal privado.
+   */
+  agent: number | User;
+  status: 'activo' | 'pendiente' | 'vencido';
+  representation?: (number | null) | Representation;
+  /**
+   * Útil si la marca no figura en la colección de Representaciones.
+   */
+  brandName?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  /**
+   * Comentarios comerciales internos. Este campo nunca se expone al usuario mayorista.
+   */
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Bandeja centralizada de consultas comerciales, registros y solicitudes del trade.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  name: string;
+  email: string;
+  agencyName?: string | null;
+  source?: ('web' | 'comunidad' | 'evento' | 'whatsapp' | 'email' | 'referido') | null;
+  status: 'pendiente' | 'en_proceso' | 'respondida';
+  reason?: string | null;
+  notes?: string | null;
+  /**
+   * Identificador interno de sincronización con Notion.
+   */
+  notionPageId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Plantillas de correo HTML para envíos puntuales vía Gmail API con variables dinámicas ({{nombre}}, {{agencia}}).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-templates".
+ */
+export interface EmailTemplate {
+  id: number;
+  code: string;
+  name: string;
+  /**
+   * Variables disponibles: {{nombre}}, {{apellido}}, {{nombre_completo}}, {{agencia}}, {{email}}, {{pais}}.
+   */
+  subject: string;
+  /**
+   * HTML limpio listo para Gmail API. Usá {{nombre}}, {{agencia}}, {{email}} o {{pais}} para personalizar cada envío.
+   */
+  htmlBody: string;
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1653,6 +2130,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'contracts';
+        value: number | Contract;
+      } | null)
+    | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
+      } | null)
+    | ({
+        relationTo: 'email-templates';
+        value: number | EmailTemplate;
       } | null)
     | ({
         relationTo: 'media';
@@ -1728,9 +2217,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1744,6 +2236,8 @@ export interface PagesSelect<T extends boolean = true> {
               cta1Href?: T;
               cta2Label?: T;
               cta2Href?: T;
+              backgroundVideo?: T;
+              useImageOnMobile?: T;
               backgroundImage?: T;
               backgroundImageUrl?: T;
               id?: T;
@@ -1758,9 +2252,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1795,9 +2292,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1828,9 +2328,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1881,9 +2384,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1914,9 +2420,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1939,9 +2448,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1967,9 +2479,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -1983,6 +2498,7 @@ export interface PagesSelect<T extends boolean = true> {
                     role?: T;
                     company?: T;
                     rating?: T;
+                    photo?: T;
                     avatar?: T;
                     id?: T;
                   };
@@ -1998,9 +2514,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2023,9 +2542,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2051,9 +2573,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2080,9 +2605,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2109,9 +2637,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2130,9 +2661,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2170,9 +2704,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               title?: T;
@@ -2190,9 +2727,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2210,9 +2750,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2230,9 +2773,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2250,9 +2796,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2270,9 +2819,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               title?: T;
@@ -2310,12 +2862,17 @@ export interface PagesSelect<T extends boolean = true> {
         fullWidthImage?:
           | T
           | {
+              backgroundVideo?: T;
+              useImageOnMobile?: T;
+              backgroundPreset?: T;
               image?: T;
               mobileImage?: T;
               height?: T;
               overlay?: T;
               fullBleed?: T;
               enableHoverEffect?: T;
+              overlayColor?: T;
+              overlayIntensity?: T;
               title?: T;
               subtitle?: T;
               linkType?: T;
@@ -2340,7 +2897,12 @@ export interface PagesSelect<T extends boolean = true> {
                     enableAnimations?: T;
                     enableHoverEffect?: T;
                     backgroundColor?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    backgroundPreset?: T;
+                    backgroundVideo?: T;
                     backgroundImage?: T;
+                    useImageOnMobile?: T;
                   };
               title?: T;
               subtitle?: T;
@@ -2391,9 +2953,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2426,9 +2991,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2466,9 +3034,12 @@ export interface PagesSelect<T extends boolean = true> {
                     backgroundColor?: T;
                     theme?: T;
                     overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
                     accentColor?: T;
                     buttonColor?: T;
                     badgeColor?: T;
+                    backgroundPreset?: T;
                     backgroundImage?: T;
                   };
               badge?: T;
@@ -2483,6 +3054,33 @@ export interface PagesSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              id?: T;
+              blockName?: T;
+            };
+        communityTradeBanner?:
+          | T
+          | {
+              appearance?:
+                | T
+                | {
+                    backgroundColor?: T;
+                    theme?: T;
+                    overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    accentColor?: T;
+                    buttonColor?: T;
+                    badgeColor?: T;
+                    backgroundPreset?: T;
+                    backgroundImage?: T;
+                  };
+              badge?: T;
+              title?: T;
+              subtitle?: T;
+              primaryCtaLabel?: T;
+              primaryCtaHref?: T;
+              secondaryCtaLabel?: T;
+              secondaryCtaHref?: T;
               id?: T;
               blockName?: T;
             };
@@ -2546,7 +3144,10 @@ export interface RepresentationsSelect<T extends boolean = true> {
   country?: T;
   category?: T;
   tag?: T;
+  serviceBadge?: T;
+  locationSubtitle?: T;
   description?: T;
+  popupSummary?: T;
   content?: T;
   coverImage?: T;
   logo?: T;
@@ -2667,13 +3268,20 @@ export interface AnalyticsEventsSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
   name?: T;
   avatar?: T;
   role?: T;
+  agencyName?: T;
+  whatsapp?: T;
   company?: T;
   phone?: T;
   country?: T;
+  interests?: T;
+  tags?: T;
   verified?: T;
+  notionPageId?: T;
   dashboardOrder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2692,6 +3300,51 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contracts_select".
+ */
+export interface ContractsSelect<T extends boolean = true> {
+  title?: T;
+  agent?: T;
+  status?: T;
+  representation?: T;
+  brandName?: T;
+  startDate?: T;
+  endDate?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  agencyName?: T;
+  source?: T;
+  status?: T;
+  reason?: T;
+  notes?: T;
+  notionPageId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-templates_select".
+ */
+export interface EmailTemplatesSelect<T extends boolean = true> {
+  code?: T;
+  name?: T;
+  subject?: T;
+  htmlBody?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3056,9 +3709,18 @@ export interface CommunitySetting {
     | (
         | {
             /**
-             * Imagen horizontal de alta calidad para ocupar el ancho completo.
+             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
              */
-            image: number | Media;
+            backgroundVideo?: (number | null) | Media;
+            useImageOnMobile?: boolean | null;
+            /**
+             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
+             */
+            backgroundPreset?: string | null;
+            /**
+             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
+             */
+            image?: (number | null) | Media;
             /**
              * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
              */
@@ -3067,6 +3729,14 @@ export interface CommunitySetting {
             overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
             fullBleed?: boolean | null;
             enableHoverEffect?: boolean | null;
+            /**
+             * Color del overlay individual para este banner.
+             */
+            overlayColor?: string | null;
+            /**
+             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
+             */
+            overlayIntensity?: number | null;
             title?: string | null;
             subtitle?: string | null;
             /**
@@ -3093,7 +3763,7 @@ export interface CommunitySetting {
               /**
                * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
                */
-              backgroundStyle: 'gradient' | 'solid' | 'image';
+              backgroundStyle: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
               /**
                * Garantiza la legibilidad según la oscuridad del fondo elegido.
                */
@@ -3119,9 +3789,29 @@ export interface CommunitySetting {
                */
               backgroundColor?: ('blancoHumo' | 'grisOscuro' | 'verde' | 'azul') | null;
               /**
-               * Imagen horizontal en alta resolución. Se aplicará con cobertura total y un overlay oscuro para proteger el contraste.
+               * Color de la capa superpuesta sobre el fondo de este banner.
+               */
+              overlayColor?: string | null;
+              /**
+               * 0% sin overlay; máximo 95% para no tapar completamente el fondo.
+               */
+              overlayIntensity?: number | null;
+              /**
+               * Elegí visualmente uno de los fondos vectoriales corporativos para este banner.
+               */
+              backgroundPreset?: string | null;
+              /**
+               * Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.
+               */
+              backgroundVideo?: (number | null) | Media;
+              /**
+               * Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.
                */
               backgroundImage?: (number | null) | Media;
+              /**
+               * Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.
+               */
+              useImageOnMobile?: boolean | null;
             };
             /**
              * Texto principal en tipografía Baloo Da 2 (H2).
@@ -3159,9 +3849,18 @@ export interface CommunitySetting {
     | (
         | {
             /**
-             * Imagen horizontal de alta calidad para ocupar el ancho completo.
+             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
              */
-            image: number | Media;
+            backgroundVideo?: (number | null) | Media;
+            useImageOnMobile?: boolean | null;
+            /**
+             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
+             */
+            backgroundPreset?: string | null;
+            /**
+             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
+             */
+            image?: (number | null) | Media;
             /**
              * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
              */
@@ -3170,6 +3869,14 @@ export interface CommunitySetting {
             overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
             fullBleed?: boolean | null;
             enableHoverEffect?: boolean | null;
+            /**
+             * Color del overlay individual para este banner.
+             */
+            overlayColor?: string | null;
+            /**
+             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
+             */
+            overlayIntensity?: number | null;
             title?: string | null;
             subtitle?: string | null;
             /**
@@ -3196,7 +3903,7 @@ export interface CommunitySetting {
               /**
                * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
                */
-              backgroundStyle: 'gradient' | 'solid' | 'image';
+              backgroundStyle: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
               /**
                * Garantiza la legibilidad según la oscuridad del fondo elegido.
                */
@@ -3222,9 +3929,29 @@ export interface CommunitySetting {
                */
               backgroundColor?: ('blancoHumo' | 'grisOscuro' | 'verde' | 'azul') | null;
               /**
-               * Imagen horizontal en alta resolución. Se aplicará con cobertura total y un overlay oscuro para proteger el contraste.
+               * Color de la capa superpuesta sobre el fondo de este banner.
+               */
+              overlayColor?: string | null;
+              /**
+               * 0% sin overlay; máximo 95% para no tapar completamente el fondo.
+               */
+              overlayIntensity?: number | null;
+              /**
+               * Elegí visualmente uno de los fondos vectoriales corporativos para este banner.
+               */
+              backgroundPreset?: string | null;
+              /**
+               * Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.
+               */
+              backgroundVideo?: (number | null) | Media;
+              /**
+               * Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.
                */
               backgroundImage?: (number | null) | Media;
+              /**
+               * Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.
+               */
+              useImageOnMobile?: boolean | null;
             };
             /**
              * Texto principal en tipografía Baloo Da 2 (H2).
@@ -3262,9 +3989,18 @@ export interface CommunitySetting {
     | (
         | {
             /**
-             * Imagen horizontal de alta calidad para ocupar el ancho completo.
+             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
              */
-            image: number | Media;
+            backgroundVideo?: (number | null) | Media;
+            useImageOnMobile?: boolean | null;
+            /**
+             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
+             */
+            backgroundPreset?: string | null;
+            /**
+             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
+             */
+            image?: (number | null) | Media;
             /**
              * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
              */
@@ -3273,6 +4009,14 @@ export interface CommunitySetting {
             overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
             fullBleed?: boolean | null;
             enableHoverEffect?: boolean | null;
+            /**
+             * Color del overlay individual para este banner.
+             */
+            overlayColor?: string | null;
+            /**
+             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
+             */
+            overlayIntensity?: number | null;
             title?: string | null;
             subtitle?: string | null;
             /**
@@ -3299,7 +4043,7 @@ export interface CommunitySetting {
               /**
                * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
                */
-              backgroundStyle: 'gradient' | 'solid' | 'image';
+              backgroundStyle: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
               /**
                * Garantiza la legibilidad según la oscuridad del fondo elegido.
                */
@@ -3325,9 +4069,29 @@ export interface CommunitySetting {
                */
               backgroundColor?: ('blancoHumo' | 'grisOscuro' | 'verde' | 'azul') | null;
               /**
-               * Imagen horizontal en alta resolución. Se aplicará con cobertura total y un overlay oscuro para proteger el contraste.
+               * Color de la capa superpuesta sobre el fondo de este banner.
+               */
+              overlayColor?: string | null;
+              /**
+               * 0% sin overlay; máximo 95% para no tapar completamente el fondo.
+               */
+              overlayIntensity?: number | null;
+              /**
+               * Elegí visualmente uno de los fondos vectoriales corporativos para este banner.
+               */
+              backgroundPreset?: string | null;
+              /**
+               * Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.
+               */
+              backgroundVideo?: (number | null) | Media;
+              /**
+               * Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.
                */
               backgroundImage?: (number | null) | Media;
+              /**
+               * Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.
+               */
+              useImageOnMobile?: boolean | null;
             };
             /**
              * Texto principal en tipografía Baloo Da 2 (H2).
@@ -3576,12 +4340,17 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
         fullWidthImage?:
           | T
           | {
+              backgroundVideo?: T;
+              useImageOnMobile?: T;
+              backgroundPreset?: T;
               image?: T;
               mobileImage?: T;
               height?: T;
               overlay?: T;
               fullBleed?: T;
               enableHoverEffect?: T;
+              overlayColor?: T;
+              overlayIntensity?: T;
               title?: T;
               subtitle?: T;
               linkType?: T;
@@ -3606,7 +4375,12 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
                     enableAnimations?: T;
                     enableHoverEffect?: T;
                     backgroundColor?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    backgroundPreset?: T;
+                    backgroundVideo?: T;
                     backgroundImage?: T;
+                    useImageOnMobile?: T;
                   };
               title?: T;
               subtitle?: T;
@@ -3629,12 +4403,17 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
         fullWidthImage?:
           | T
           | {
+              backgroundVideo?: T;
+              useImageOnMobile?: T;
+              backgroundPreset?: T;
               image?: T;
               mobileImage?: T;
               height?: T;
               overlay?: T;
               fullBleed?: T;
               enableHoverEffect?: T;
+              overlayColor?: T;
+              overlayIntensity?: T;
               title?: T;
               subtitle?: T;
               linkType?: T;
@@ -3659,7 +4438,12 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
                     enableAnimations?: T;
                     enableHoverEffect?: T;
                     backgroundColor?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    backgroundPreset?: T;
+                    backgroundVideo?: T;
                     backgroundImage?: T;
+                    useImageOnMobile?: T;
                   };
               title?: T;
               subtitle?: T;
@@ -3682,12 +4466,17 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
         fullWidthImage?:
           | T
           | {
+              backgroundVideo?: T;
+              useImageOnMobile?: T;
+              backgroundPreset?: T;
               image?: T;
               mobileImage?: T;
               height?: T;
               overlay?: T;
               fullBleed?: T;
               enableHoverEffect?: T;
+              overlayColor?: T;
+              overlayIntensity?: T;
               title?: T;
               subtitle?: T;
               linkType?: T;
@@ -3712,7 +4501,12 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
                     enableAnimations?: T;
                     enableHoverEffect?: T;
                     backgroundColor?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    backgroundPreset?: T;
+                    backgroundVideo?: T;
                     backgroundImage?: T;
+                    useImageOnMobile?: T;
                   };
               title?: T;
               subtitle?: T;

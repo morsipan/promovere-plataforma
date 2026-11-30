@@ -1,4 +1,5 @@
 import type { Access, CollectionConfig, Where } from 'payload'
+import { syncUserToNotion } from '../../lib/notionSync'
 
 export type UserRole = 'admin' | 'editor' | 'mayorista' | 'minorista'
 
@@ -29,8 +30,8 @@ export const isAdminOrSelf: Access = ({ req: { user } }) => {
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: {
-    singular: 'Usuario',
-    plural: 'Gestión',
+    singular: 'Agente / Usuario',
+    plural: 'Agentes y Usuarios',
   },
   auth: {
     // Autenticación nativa segura con token JWT (hasta 30 días para "Recordar cuenta") y protección contra fuerza bruta
@@ -40,9 +41,10 @@ export const Users: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'email', 'role', 'avatar', 'company', 'createdAt'],
-    group: 'Usuarios',
-    description: 'Gestión centralizada de credenciales, roles y permisos de acceso para el equipo interno y la Comunidad Promovêre.',
+    defaultColumns: ['name', 'email', 'agencyName', 'role', 'country', 'createdAt'],
+    group: 'CRM - Agentes y Gestión',
+    description:
+      'Gestión centralizada de agentes comerciales, credenciales, etiquetas CRM y permisos de acceso para el equipo interno y la Comunidad Promovêre.',
   },
   access: {
     // Restricción de acceso estricta: Solo admin y editor pueden iniciar sesión en /admin
@@ -60,6 +62,78 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeChange: [
+      async ({ data }) => {
+        if (!data) return data
+        // Sincronizar nombre completo <-> firstName/lastName
+        if ((!data.name || !String(data.name).trim()) && (data.firstName || data.lastName)) {
+          data.name = [data.firstName, data.lastName].filter(Boolean).join(' ').trim()
+        } else if (data.name && !data.firstName && !data.lastName) {
+          const parts = String(data.name).trim().split(/\s+/)
+          data.firstName = parts[0] || ''
+          data.lastName = parts.slice(1).join(' ')
+        }
+
+        // Sincronizar agencyName <-> company (compatibilidad con portal Comunidad)
+        if (data.agencyName && !data.company) {
+          data.company = data.agencyName
+        } else if (data.company && !data.agencyName) {
+          data.agencyName = data.company
+        }
+
+        // Sincronizar whatsapp <-> phone
+        if (data.whatsapp && !data.phone) {
+          data.phone = data.whatsapp
+        } else if (data.phone && !data.whatsapp) {
+          data.whatsapp = data.phone
+        }
+
+        return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, req }) => {
+        if (!doc || req.context?.skipNotionSync) return doc
+
+        try {
+          const result = await syncUserToNotion({
+            id: doc.id,
+            email: doc.email,
+            name: doc.name,
+            firstName: doc.firstName,
+            lastName: doc.lastName,
+            agencyName: doc.agencyName,
+            company: doc.company,
+            whatsapp: doc.whatsapp,
+            phone: doc.phone,
+            country: doc.country,
+            role: doc.role,
+            interests: doc.interests,
+            tags: doc.tags,
+            notionPageId: doc.notionPageId,
+          })
+
+          if (
+            result.status === 'created' &&
+            result.notionPageId &&
+            result.notionPageId !== doc.notionPageId &&
+            req.payload
+          ) {
+            await req.payload.update({
+              collection: 'users',
+              id: doc.id,
+              data: { notionPageId: result.notionPageId },
+              overrideAccess: true,
+              context: { ...req.context, skipNotionSync: true },
+            })
+          }
+        } catch (err) {
+          console.error('[Users afterChange] Error en Notion sync:', err)
+        }
+
+        return doc
+      },
+    ],
     afterRead: [
       async ({ doc, req }) => {
         if (doc && doc.avatar && typeof doc.avatar === 'number' && req?.payload) {
@@ -68,23 +142,40 @@ export const Users: CollectionConfig = {
               collection: 'media',
               id: doc.avatar,
               depth: 0,
-            });
+            })
             if (media) {
-              doc.avatar = media;
+              doc.avatar = media
             }
           } catch {
             // Keep original doc if findByID fails
           }
         }
-        return doc;
+        return doc
       },
     ],
   },
   fields: [
     {
+      type: 'row',
+      fields: [
+        {
+          name: 'firstName',
+          type: 'text',
+          label: 'Nombre',
+          admin: { width: '50%' },
+        },
+        {
+          name: 'lastName',
+          type: 'text',
+          label: 'Apellido',
+          admin: { width: '50%' },
+        },
+      ],
+    },
+    {
       name: 'name',
       type: 'text',
-      label: 'Nombre y Apellido',
+      label: 'Nombre y Apellido (Título completo)',
       required: true,
     },
     {
@@ -125,18 +216,55 @@ export const Users: CollectionConfig = {
         update: ({ req: { user } }) => Boolean(user?.role === 'admin'),
       },
       admin: {
-        description: 'Define los permisos del usuario. Roles "admin" y "editor" tienen acceso a /admin. Roles "mayorista" y "minorista" acceden exclusivamente al portal privado de la Comunidad.',
+        description:
+          'Define los permisos del usuario. Roles "admin" y "editor" tienen acceso a /admin. Roles "mayorista" y "minorista" acceden exclusivamente al portal privado de la Comunidad.',
       },
     },
     {
-      name: 'company',
-      type: 'text',
-      label: 'Razón Social / Agencia u Operador',
+      type: 'row',
+      fields: [
+        {
+          name: 'agencyName',
+          type: 'text',
+          label: 'Empresa / Agencia',
+          admin: {
+            width: '50%',
+            placeholder: 'Nombre comercial de la agencia u operador',
+          },
+        },
+        {
+          name: 'whatsapp',
+          type: 'text',
+          label: 'WhatsApp',
+          admin: {
+            width: '50%',
+            placeholder: '+54 9 11 ...',
+          },
+        },
+      ],
     },
     {
-      name: 'phone',
-      type: 'text',
-      label: 'Teléfono / WhatsApp Comercial',
+      type: 'row',
+      fields: [
+        {
+          name: 'company',
+          type: 'text',
+          label: 'Razón Social / Agencia u Operador (legacy)',
+          admin: {
+            width: '50%',
+            description: 'Se mantiene sincronizado automáticamente con Empresa / Agencia.',
+          },
+        },
+        {
+          name: 'phone',
+          type: 'text',
+          label: 'Teléfono Comercial (legacy)',
+          admin: {
+            width: '50%',
+            description: 'Se mantiene sincronizado automáticamente con WhatsApp.',
+          },
+        },
+      ],
     },
     {
       name: 'country',
@@ -144,15 +272,72 @@ export const Users: CollectionConfig = {
       label: 'País de Operación',
     },
     {
+      type: 'row',
+      fields: [
+        {
+          name: 'interests',
+          type: 'select',
+          hasMany: true,
+          label: 'Intereses (Destinos / Segmentos)',
+          options: [
+            { label: 'Lujo', value: 'lujo' },
+            { label: 'Caribe', value: 'caribe' },
+            { label: 'Europa', value: 'europa' },
+            { label: 'Estados Unidos', value: 'eeuu' },
+            { label: 'Brasil', value: 'brasil' },
+            { label: 'Cruceros', value: 'cruceros' },
+            { label: 'MICE & Corporativo', value: 'mice' },
+            { label: 'Bodas & Romance', value: 'bodas' },
+            { label: 'Aventura & Naturaleza', value: 'aventura' },
+            { label: 'DMC & Receptivos', value: 'dmc' },
+          ],
+          admin: {
+            width: '50%',
+            description: 'Segmentos y destinos de interés comercial para campañas y capacitaciones.',
+          },
+        },
+        {
+          name: 'tags',
+          type: 'select',
+          hasMany: true,
+          label: 'Etiquetas CRM',
+          options: [
+            { label: 'Promo Select', value: 'Promo Select' },
+            { label: 'FAMs', value: 'FAMs' },
+            { label: 'VIP', value: 'VIP' },
+            { label: 'Eventos Trade', value: 'Eventos Trade' },
+            { label: 'Capacitación', value: 'Capacitación' },
+            { label: 'Prensa', value: 'Prensa' },
+          ],
+          admin: {
+            width: '50%',
+            description: 'Etiquetas comerciales para segmentación y envíos puntuales.',
+          },
+        },
+      ],
+    },
+    {
       name: 'verified',
       type: 'checkbox',
       label: 'Cuenta Verificada de Comunidad',
       defaultValue: false,
       access: {
-        update: ({ req: { user } }) => Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
       },
       admin: {
-        description: 'Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.',
+        description:
+          'Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.',
+      },
+    },
+    {
+      name: 'notionPageId',
+      type: 'text',
+      label: 'Notion Page ID',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'ID interno de la ficha sincronizada en Notion (solo lectura).',
       },
     },
     {

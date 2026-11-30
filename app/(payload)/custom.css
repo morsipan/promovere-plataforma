@@ -85,18 +85,71 @@ body.promovere-media-grid-active .table {
   opacity: 0.85;
 }
 
-/* Acento sutil en Verde Corporativo para News y Comunidad */
-.nav #nav-group-News .nav-group__toggle {
-  border-left-color: #3cac59 !important;
-  background-color: rgba(60, 172, 89, 0.08) !important;
+/* Acento de sección divisoria CMS (#1b87c7) vs CRM (#3cac59) */
+.promovere-nav-section-header {
+  font-family: 'Baloo Da 2', system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 6px 4px 4px !important;
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
 }
 
-.nav #nav-group-News .nav-group__toggle:hover {
-  background-color: rgba(60, 172, 89, 0.14) !important;
+.promovere-nav-section-header--cms {
+  color: #1b87c7 !important;
+  border-bottom: 1px solid rgba(27, 135, 199, 0.22);
 }
 
-.nav #nav-group-News .nav-group__indicator {
+.promovere-nav-section-header--crm {
   color: #3cac59 !important;
+  border-bottom: 1px solid rgba(60, 172, 89, 0.28);
+  margin-top: 12px !important;
+}
+
+/* Acento Verde Corporativo (#3cac59) para todos los grupos CRM */
+.nav [data-nav-domain='crm'] .nav-group__toggle {
+  border-left-color: #3cac59 !important;
+  background-color: rgba(60, 172, 89, 0.09) !important;
+}
+
+.nav [data-nav-domain='crm'] .nav-group__toggle:hover {
+  background-color: rgba(60, 172, 89, 0.16) !important;
+}
+
+.nav [data-nav-domain='crm'] .nav-group__indicator {
+  color: #3cac59 !important;
+}
+
+.nav [data-nav-domain='crm'] .nav-group__content .nav__link:hover {
+  color: #3cac59 !important;
+}
+
+.nav [data-nav-domain='crm'] .nav-group__content .nav__link:has(.nav__link-indicator) {
+  background-color: rgba(60, 172, 89, 0.12) !important;
+  color: #3cac59 !important;
+}
+
+.nav [data-nav-domain='crm'] .nav-group__content .nav__link-indicator {
+  background-color: #3cac59 !important;
+}
+
+/* Acento Azul Brillante (#1b87c7) para grupos CMS */
+.nav [data-nav-domain='cms'] .nav-group__toggle {
+  border-left-color: #1b87c7 !important;
+  background-color: rgba(27, 135, 199, 0.07) !important;
+}
+
+.nav [data-nav-domain='cms'] .nav-group__toggle:hover {
+  background-color: rgba(27, 135, 199, 0.14) !important;
+}
+
+.nav [data-nav-domain='cms'] .nav-group__indicator {
+  color: #1b87c7 !important;
 }
 
 /* Acento neutro en Gris Antracita para Usuarios y Biblioteca multimedia */
@@ -174,8 +227,12 @@ body.promovere-media-grid-active .table {
   background-color: rgba(27, 135, 199, 0.16) !important;
 }
 
-[data-theme='dark'] .nav #nav-group-News .nav-group__toggle {
-  background-color: rgba(60, 172, 89, 0.16) !important;
+[data-theme='dark'] .nav [data-nav-domain='crm'] .nav-group__toggle {
+  background-color: rgba(60, 172, 89, 0.18) !important;
+}
+
+[data-theme='dark'] .nav [data-nav-domain='cms'] .nav-group__toggle {
+  background-color: rgba(27, 135, 199, 0.16) !important;
 }
 
 [data-theme='dark'] .nav #nav-group-Usuarios .nav-group__toggle,

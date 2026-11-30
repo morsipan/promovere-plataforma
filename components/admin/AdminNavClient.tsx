@@ -33,6 +33,10 @@ export interface AdminNavClientProps {
 
 const baseClass = 'nav';
 
+function isCrmGroupLabel(label: string): boolean {
+  return label.toLowerCase().includes('crm');
+}
+
 export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) => {
   const pathname = usePathname() || '';
   const { config } = useConfig();
@@ -50,116 +54,137 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
     .filter(Boolean)
     .join(' ');
 
+  const crmGroups = groups.filter((g) => isCrmGroupLabel(g.label));
+  const cmsGroups = groups.filter((g) => !isCrmGroupLabel(g.label));
+
+  const renderGroup = (group: NavGroupItem, domain: 'cms' | 'crm', idxKey: string) => (
+    <div key={idxKey} data-nav-domain={domain} className={`promovere-nav-domain--${domain}`}>
+      <NavGroup isOpen={false} label={group.label}>
+        {group.entities.map((entity, idx) => {
+          let href = adminRoute;
+          let id = `nav-${entity.slug}`;
+
+          if (entity.type === EntityType.collection) {
+            href = formatAdminURL({
+              adminRoute,
+              path: `/collections/${entity.slug}`,
+            });
+            id = `nav-${entity.slug}`;
+          } else if (entity.type === EntityType.global) {
+            href = formatAdminURL({
+              adminRoute,
+              path: `/globals/${entity.slug}`,
+            });
+            id = `nav-global-${entity.slug}`;
+          }
+
+          const isActive =
+            pathname.startsWith(href) &&
+            ['/', undefined].includes(pathname[href.length]);
+
+          const labelText = getTranslation(entity.label, i18n);
+
+          const content = (
+            <>
+              {isActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+              <span className={`${baseClass}__link-label`}>{labelText}</span>
+            </>
+          );
+
+          if (pathname === href) {
+            return (
+              <div key={`${id}-${idx}`} className={`${baseClass}__link`} id={id}>
+                {content}
+              </div>
+            );
+          }
+
+          return (
+            <Link
+              key={`${id}-${idx}`}
+              className={`${baseClass}__link`}
+              href={href}
+              id={id}
+              prefetch={false}
+            >
+              {content}
+            </Link>
+          );
+        })}
+      </NavGroup>
+    </div>
+  );
+
   return (
     <aside className={wrapperClass}>
       <div className={`${baseClass}__scroll`} ref={navRef}>
         <nav className={`${baseClass}__wrap`}>
-          {groups.map((group, groupIdx) => (
-            <NavGroup
-              key={`${group.label}-${groupIdx}`}
-              isOpen={false}
-              label={group.label}
-            >
-              {group.entities.map((entity, idx) => {
-                let href = adminRoute;
-                let id = `nav-${entity.slug}`;
+          {/* Sección CMS (#1b87c7) */}
+          <div className="promovere-nav-section-header promovere-nav-section-header--cms">
+            CMS · Contenidos
+          </div>
+          {cmsGroups.map((group, idx) => renderGroup(group, 'cms', `cms-${group.label}-${idx}`))}
 
-                if (entity.type === EntityType.collection) {
-                  href = formatAdminURL({
-                    adminRoute,
-                    path: `/collections/${entity.slug}`,
-                  });
-                  id = `nav-${entity.slug}`;
-                } else if (entity.type === EntityType.global) {
-                  href = formatAdminURL({
-                    adminRoute,
-                    path: `/globals/${entity.slug}`,
-                  });
-                  id = `nav-global-${entity.slug}`;
-                }
-
-                const isActive =
-                  pathname.startsWith(href) &&
-                  ['/', undefined].includes(pathname[href.length]);
-
-                const labelText = getTranslation(entity.label, i18n);
-
-                const content = (
-                  <>
-                    {isActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                    <span className={`${baseClass}__link-label`}>{labelText}</span>
-                  </>
-                );
-
-                if (pathname === href) {
-                  return (
-                    <div key={`${id}-${idx}`} className={`${baseClass}__link`} id={id}>
-                      {content}
-                    </div>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={`${id}-${idx}`}
-                    className={`${baseClass}__link`}
-                    href={href}
-                    id={id}
-                    prefetch={false}
-                  >
-                    {content}
-                  </Link>
-                );
-              })}
-            </NavGroup>
-          ))}
+          {/* Sección CRM (#3cac59) */}
+          {crmGroups.length > 0 ? (
+            <>
+              <div className="promovere-nav-section-header promovere-nav-section-header--crm">
+                CRM · Comercial
+              </div>
+              {crmGroups.map((group, idx) => renderGroup(group, 'crm', `crm-${group.label}-${idx}`))}
+            </>
+          ) : null}
 
           {/* Acceso directo a Analíticas y Knowledge Base (solo admin y editor, colapsados por defecto) */}
           {user?.role && ['admin', 'editor'].includes(user.role) ? (
             <>
-              <NavGroup key="nav-group-analytics" isOpen={false} label="Analíticas">
-                {(() => {
-                  const analyticsHref = formatAdminURL({
-                    adminRoute,
-                    path: '/analytics',
-                  });
-                  const isAnalyticsActive =
-                    pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
-                  return (
-                    <Link
-                      className={`${baseClass}__link`}
-                      href={analyticsHref}
-                      id="nav-analytics-dashboard"
-                      prefetch={false}
-                    >
-                      {isAnalyticsActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                      <span className={`${baseClass}__link-label`}>Dashboard de analíticas</span>
-                    </Link>
-                  );
-                })()}
-              </NavGroup>
+              <div data-nav-domain="cms" className="promovere-nav-domain--cms">
+                <NavGroup key="nav-group-analytics" isOpen={false} label="Analíticas">
+                  {(() => {
+                    const analyticsHref = formatAdminURL({
+                      adminRoute,
+                      path: '/analytics',
+                    });
+                    const isAnalyticsActive =
+                      pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
+                    return (
+                      <Link
+                        className={`${baseClass}__link`}
+                        href={analyticsHref}
+                        id="nav-analytics-dashboard"
+                        prefetch={false}
+                      >
+                        {isAnalyticsActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                        <span className={`${baseClass}__link-label`}>Dashboard de analíticas</span>
+                      </Link>
+                    );
+                  })()}
+                </NavGroup>
+              </div>
 
-              <NavGroup key="nav-group-knowledge-base" isOpen={false} label="Knowledge Base">
-                {(() => {
-                  const kbHref = formatAdminURL({
-                    adminRoute,
-                    path: '/knowledge-base',
-                  });
-                  const isKbActive =
-                    pathname === kbHref || pathname.startsWith(`${kbHref}/`);
-                  return (
-                    <Link
-                      className={`${baseClass}__link`}
-                      href={kbHref}
-                      id="nav-knowledge-base"
-                      prefetch={false}
-                    >
-                      {isKbActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                      <span className={`${baseClass}__link-label`}>Guía de módulos y medidas</span>
-                    </Link>
-                  );
-                })()}
-              </NavGroup>
+              <div data-nav-domain="cms" className="promovere-nav-domain--cms">
+                <NavGroup key="nav-group-knowledge-base" isOpen={false} label="Knowledge Base">
+                  {(() => {
+                    const kbHref = formatAdminURL({
+                      adminRoute,
+                      path: '/knowledge-base',
+                    });
+                    const isKbActive =
+                      pathname === kbHref || pathname.startsWith(`${kbHref}/`);
+                    return (
+                      <Link
+                        className={`${baseClass}__link`}
+                        href={kbHref}
+                        id="nav-knowledge-base"
+                        prefetch={false}
+                      >
+                        {isKbActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                        <span className={`${baseClass}__link-label`}>Guía de módulos y medidas</span>
+                      </Link>
+                    );
+                  })()}
+                </NavGroup>
+              </div>
             </>
           ) : null}
 
