@@ -78,18 +78,33 @@ export const TestimonialsBlock: Block = {
             {
               name: 'rating',
               type: 'number',
-              label: 'Puntuación (1 a 5 estrellas)',
-              defaultValue: 5,
-              min: 1,
+              label: 'Puntuación (1 a 5 estrellas — Opcional)',
+              min: 0,
               max: 5,
-              admin: { width: '50%' },
+              admin: {
+                width: '50%',
+                description: 'Opcional. Si queda vacío o en 0, no se mostrarán estrellas.',
+              },
             },
           ],
         },
         {
+          name: 'photo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Foto del Referente o Logo (Biblioteca Multimedia — Opcional)',
+          admin: {
+            description:
+              'Subí o seleccioná una fotografía cuadrada o logo desde Media. Si no se carga, se mostrará la inicial del autor.',
+          },
+        },
+        {
           name: 'avatar',
           type: 'text',
-          label: 'URL de Foto / Logo de la Empresa (Opcional)',
+          label: 'URL de Foto (Legacy)',
+          admin: {
+            hidden: true,
+          },
         },
       ],
     },
