@@ -1,5 +1,9 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Radio, TrendingUp, CalendarCheck2, Sparkles, ArrowRight } from 'lucide-react';
 import { resolveAppearance, type AppearanceData } from '@/lib/appearance';
 
@@ -57,6 +61,125 @@ function getMetricIcon(metricKey?: string | null) {
   }
 }
 
+interface ParsedMetricNumber {
+  prefix: string;
+  target: number;
+  suffix: string;
+  decimals: number;
+  decimalChar: '.' | ',';
+  thousandsSep: '.' | ',' | '';
+}
+
+function parseMetricValue(raw: string): ParsedMetricNumber | null {
+  const match = /^([^0-9]*)(\d[\d.,]*)(.*)$/.exec(raw.trim());
+  if (!match) return null;
+
+  const [, prefix, numToken, suffix] = match;
+  const lastDot = numToken.lastIndexOf('.');
+  const lastComma = numToken.lastIndexOf(',');
+
+  let decimals = 0;
+  let decimalChar: '.' | ',' = '.';
+  let thousandsSep: '.' | ',' | '' = '';
+  let normalized = numToken;
+
+  if (lastDot !== -1 && lastComma !== -1) {
+    // Ambos separadores presentes: el último es decimal
+    if (lastComma > lastDot) {
+      decimalChar = ',';
+      thousandsSep = '.';
+      decimals = numToken.length - lastComma - 1;
+      normalized = numToken.replace(/\./g, '').replace(',', '.');
+    } else {
+      decimalChar = '.';
+      thousandsSep = ',';
+      decimals = numToken.length - lastDot - 1;
+      normalized = numToken.replace(/,/g, '');
+    }
+  } else if (lastDot !== -1) {
+    const afterLen = numToken.length - lastDot - 1;
+    if (afterLen === 3 && numToken.indexOf('.') === lastDot) {
+      thousandsSep = '.';
+      normalized = numToken.replace(/\./g, '');
+    } else if (afterLen === 3) {
+      thousandsSep = '.';
+      normalized = numToken.replace(/\./g, '');
+    } else {
+      decimalChar = '.';
+      decimals = afterLen;
+    }
+  } else if (lastComma !== -1) {
+    const afterLen = numToken.length - lastComma - 1;
+    if (afterLen === 3) {
+      thousandsSep = ',';
+      normalized = numToken.replace(/,/g, '');
+    } else {
+      decimalChar = ',';
+      decimals = afterLen;
+      normalized = numToken.replace(',', '.');
+    }
+  }
+
+  const target = Number(normalized);
+  if (!Number.isFinite(target)) return null;
+
+  return { prefix, target, suffix, decimals, decimalChar, thousandsSep };
+}
+
+function formatAnimatedNumber(value: number, spec: ParsedMetricNumber): string {
+  const fixed = value.toFixed(spec.decimals);
+  const [intPart, decPart] = fixed.split('.');
+  const groupedInt = spec.thousandsSep
+    ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, spec.thousandsSep)
+    : intPart;
+  const body = decPart !== undefined ? `${groupedInt}${spec.decimalChar}${decPart}` : groupedInt;
+  return `${spec.prefix}${body}${spec.suffix}`;
+}
+
+function AnimatedMetricValue({
+  rawValue,
+  inView,
+  reduceMotion,
+}: {
+  rawValue: string;
+  inView: boolean;
+  reduceMotion: boolean;
+}) {
+  const parsed = parseMetricValue(rawValue);
+  const [display, setDisplay] = useState<string>(rawValue);
+
+  useEffect(() => {
+    if (!parsed || reduceMotion) {
+      setDisplay(rawValue);
+      return;
+    }
+    if (!inView) {
+      setDisplay(formatAnimatedNumber(0, parsed));
+      return;
+    }
+
+    let rafId = 0;
+    const durationMs = 1100;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = parsed.target * eased;
+      setDisplay(progress >= 1 ? rawValue : formatAnimatedNumber(current, parsed));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [rawValue, inView, reduceMotion]);
+
+  return <span className="tabular-nums">{display}</span>;
+}
+
 export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
   const sectionAppearance = resolveAppearance(data?.appearance, {
     backgroundColor: 'blancoHumo',
@@ -75,10 +198,19 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
   const metrics =
     data?.metrics && data.metrics.length > 0 ? data.metrics : DEFAULT_PR_METRICS;
 
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.25 });
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const dividerClass = sectionAppearance.isDark
+    ? 'md:divide-white/15 border-white/15'
+    : 'md:divide-[#4d4e4f]/15 border-[#4d4e4f]/12';
+
   return (
     <section
       id="metricas-pr"
-      className={`py-20 md:py-24 relative overflow-hidden font-sans border-t border-gray-200/70 ${sectionAppearance.bgClass}`}
+      ref={sectionRef}
+      className={`py-20 md:py-28 relative overflow-hidden font-sans border-t ${dividerClass} ${sectionAppearance.bgClass}`}
     >
       {sectionAppearance.backgroundImageUrl ? (
         <div className="absolute inset-0 z-0">
@@ -98,91 +230,153 @@ export default function PrMetricsSection({ data }: PrMetricsSectionProps = {}) {
         </div>
       ) : null}
 
+      {/* Acento editorial sutil de fondo (sin cajas) */}
+      {!sectionAppearance.backgroundImageUrl ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 w-[420px] h-[420px] rounded-full bg-[#1b87c7]/[0.05] blur-3xl"
+        />
+      ) : null}
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          {badge ? (
-            <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${sectionAppearance.badgeClass}`}
+        {/* Cabecera Editorial Asimétrica */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-10 mb-12 border-b border-current/10"
+        >
+          <div className="lg:col-span-7">
+            {badge ? (
+              <div
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${sectionAppearance.badgeClass}`}
+              >
+                <Sparkles className={`w-3.5 h-3.5 ${sectionAppearance.badgeIconClass}`} />
+                <span>{badge}</span>
+              </div>
+            ) : null}
+
+            {title ? (
+              <h2
+                className={`font-heading text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.08] ${sectionAppearance.titleClass}`}
+              >
+                {title}
+              </h2>
+            ) : null}
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-end gap-4">
+            {subtitle ? (
+              <p
+                className={`text-sm sm:text-base leading-relaxed lg:text-right ${sectionAppearance.subtitleClass}`}
+              >
+                {subtitle}
+              </p>
+            ) : null}
+
+            <Link
+              href="/servicios/relaciones-publicas"
+              className={`inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors ${
+                sectionAppearance.isDark
+                  ? 'text-[#3cac59] hover:text-white'
+                  : 'text-[#1b87c7] hover:text-[#3cac59]'
+              }`}
             >
-              <Sparkles className={`w-3.5 h-3.5 ${sectionAppearance.badgeIconClass}`} />
-              <span>{badge}</span>
-            </div>
-          ) : null}
+              <span>Conocer nuestro servicio de Relaciones Públicas</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </motion.div>
 
-          {title ? (
-            <h2
-              className={`font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-tight ${sectionAppearance.titleClass}`}
-            >
-              {title}
-            </h2>
-          ) : null}
-
-          {subtitle ? (
-            <p className={`text-base sm:text-lg leading-relaxed ${sectionAppearance.subtitleClass}`}>
-              {subtitle}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        {/* Banda Editorial de Datos Fácticos (sin tarjetas ni cajas repetitivas) */}
+        <div
+          className={`grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 ${dividerClass}`}
+        >
           {metrics.map((metric, idx) => {
             const Icon = getMetricIcon(metric.metricKey);
-            const isGreen = idx === 1;
+            const isGreen = idx % 2 === 1;
+            const accentHex = isGreen ? '#3cac59' : '#1b87c7';
+            const valueColorClass = isGreen
+              ? 'text-[#3cac59]'
+              : sectionAppearance.isDark
+              ? 'text-white'
+              : 'text-[#1b87c7]';
+            const isNumeric = Boolean(parseMetricValue(metric.value || ''));
 
             return (
-              <div
+              <motion.div
                 key={metric.id || `pr-metric-${idx}`}
-                className={`rounded-3xl p-8 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between ${sectionAppearance.cardClass}`}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+                whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.5,
+                  delay: prefersReducedMotion ? 0 : idx * 0.1,
+                  ease: 'easeOut',
+                }}
+                className={`py-8 md:py-4 ${
+                  idx === 0
+                    ? 'md:pr-8 lg:pr-10'
+                    : idx === metrics.length - 1
+                    ? 'md:pl-8 lg:pl-10'
+                    : 'md:px-8 lg:px-10'
+                } flex flex-col justify-between`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isGreen
-                          ? 'bg-[#3cac59]/12 text-[#3cac59]'
-                          : 'bg-[#1b87c7]/12 text-[#1b87c7]'
-                        }`}
+                  {/* Línea superior de acento + metadato editorial */}
+                  <div className="flex items-center gap-3 mb-5">
+                    <span
+                      className="h-1 w-9 rounded-full shrink-0"
+                      style={{ backgroundColor: accentHex }}
+                    />
+                    <Icon
+                      className="w-4 h-4 shrink-0"
+                      style={{ color: accentHex }}
+                    />
+                    <span
+                      className={`text-[11px] font-bold uppercase tracking-[0.16em] ${
+                        sectionAppearance.isDark ? 'text-white/55' : 'text-[#4d4e4f]/55'
+                      }`}
                     >
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-[#4d4e4f]/45">
                       PR · 0{idx + 1}
                     </span>
                   </div>
 
+                  {/* Cifra / Indicador Monumental en Baloo Da 2 */}
                   <div
-                    className={`font-heading text-3xl sm:text-4xl font-black tracking-tight mb-2 ${isGreen ? 'text-[#3cac59]' : 'text-[#1b87c7]'
-                      }`}
+                    className={`font-heading font-black tracking-tight leading-none mb-4 ${
+                      isNumeric
+                        ? 'text-5xl sm:text-6xl lg:text-[4rem]'
+                        : 'text-3xl sm:text-4xl lg:text-[2.75rem]'
+                    } ${valueColorClass}`}
                   >
-                    {metric.value}
+                    <AnimatedMetricValue
+                      rawValue={metric.value || 'A definir'}
+                      inView={isInView}
+                      reduceMotion={prefersReducedMotion}
+                    />
                   </div>
 
+                  {/* Etiqueta del Indicador */}
                   <h3
-                    className={`font-heading text-xl font-bold mb-2.5 ${sectionAppearance.cardTitleClass}`}
+                    className={`font-heading text-xl sm:text-2xl font-bold mb-2.5 leading-snug ${sectionAppearance.titleClass}`}
                   >
                     {metric.label}
                   </h3>
 
+                  {/* Descripción en Roboto */}
                   {metric.description ? (
                     <p
-                      className={`text-sm leading-relaxed ${sectionAppearance.cardSubtextClass}`}
+                      className={`text-sm leading-relaxed font-sans ${sectionAppearance.bodyClass}`}
                     >
                       {metric.description}
                     </p>
                   ) : null}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
-
-        <div className="mt-10 text-center">
-          <Link
-            href="/servicios/relaciones-publicas"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#1b87c7] hover:text-[#3cac59] transition-colors"
-          >
-            <span>Conocer nuestro servicio de Relaciones Públicas</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
       </div>
     </section>
