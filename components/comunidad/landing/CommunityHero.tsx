@@ -47,7 +47,12 @@ export default function CommunityHero({ data }: CommunityHeroProps = {}) {
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url(${app.backgroundImageUrl})` }}
           />
-          <div className={`absolute inset-0 ${app.overlayClass}`} />
+          {app.hasOverlay ? (
+            <div
+              className={`absolute inset-0 ${app.overlayClass}`}
+              style={app.overlayStyle}
+            />
+          ) : null}
         </>
       )}
       {/* Decorative Background Pattern */}

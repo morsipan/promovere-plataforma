@@ -113,9 +113,13 @@ export default function HeroSection({ data }: HeroSectionProps = {}) {
             className="object-cover object-center brightness-90"
             sizes="100vw"
           />
-          {/* Capa de contraste dinámica configurada por el usuario */}
-          <div className={`absolute inset-0 ${sectionAppearance.overlayClass}`} />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1b87c7]/30 to-transparent mix-blend-multiply" />
+          {/* Capa de contraste dinámica configurada por el usuario (en 0% no se renderiza) */}
+          {sectionAppearance.hasOverlay ? (
+            <div
+              className={`absolute inset-0 ${sectionAppearance.overlayClass}`}
+              style={sectionAppearance.overlayStyle}
+            />
+          ) : null}
         </div>
       ) : null}
 

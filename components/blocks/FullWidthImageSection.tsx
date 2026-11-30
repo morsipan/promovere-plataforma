@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
 import { getBgPresetUrl } from '@/lib/bgPresets';
+import { resolveOverlayPresentation } from '@/lib/overlay';
 
 export interface FullWidthImageData {
   backgroundPreset?: string | null;
@@ -11,6 +12,8 @@ export interface FullWidthImageData {
   mobileImage?: any;
   height?: 'natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen';
   overlay?: 'none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand';
+  overlayColor?: string | null;
+  overlayIntensity?: number | null;
   fullBleed?: boolean;
   enableHoverEffect?: boolean;
   title?: string;
@@ -53,15 +56,24 @@ export default function FullWidthImageSection({ data }: FullWidthImageSectionPro
     screen: 'min-h-screen',
   }[height];
 
-  // Capas de opacidad / degradado
-  const overlayClasses = {
-    none: '',
-    subtle: 'bg-black/20 backdrop-blur-[1px]',
-    medium: 'bg-black/40 backdrop-blur-[2px]',
-    strong: 'bg-black/60 backdrop-blur-[2px]',
-    gradient: 'bg-gradient-to-t from-black/85 via-black/35 to-black/10',
-    brand: 'bg-gradient-to-r from-[#1b87c7]/80 via-[#1b87c7]/50 to-[#3cac59]/75 backdrop-blur-[1px]',
-  }[overlay];
+  // Capas de opacidad / degradado (compatibilidad legacy + overlay individual por bloque 0..95)
+  const hasExplicitSlider =
+    typeof data?.overlayIntensity === 'number' && Number.isFinite(data.overlayIntensity);
+  const customOverlay = resolveOverlayPresentation({
+    overlayColor: data?.overlayColor,
+    overlayIntensity: hasExplicitSlider ? data.overlayIntensity : undefined,
+    legacyOpacity: overlay === 'gradient' || overlay === 'brand' ? undefined : overlay,
+    defaultColor: 'antracita',
+    defaultIntensity: 0,
+  });
+  const isLegacyGradient =
+    !hasExplicitSlider && (overlay === 'gradient' || overlay === 'brand');
+  const legacyGradientClass =
+    overlay === 'gradient'
+      ? 'bg-gradient-to-t from-black/85 via-black/35 to-black/10'
+      : overlay === 'brand'
+      ? 'bg-gradient-to-r from-[#1b87c7]/80 via-[#1b87c7]/50 to-[#3cac59]/75 backdrop-blur-[1px]'
+      : '';
 
   // Alineación de texto y contenedor
   const alignContainerClasses = {
@@ -157,10 +169,17 @@ export default function FullWidthImageSection({ data }: FullWidthImageSectionPro
         </>
       )}
 
-      {/* Capa de contraste / degradado si está activa */}
-      {overlay !== 'none' && (
-        <div className={`absolute inset-0 w-full h-full ${overlayClasses} ${hoverOverlayClass}`} />
-      )}
+      {/* Capa de contraste / degradado si está activa (en 0% no renderiza) */}
+      {isLegacyGradient ? (
+        <div
+          className={`absolute inset-0 w-full h-full pointer-events-none ${legacyGradientClass} ${hoverOverlayClass}`}
+        />
+      ) : customOverlay.hasOverlay ? (
+        <div
+          className={`absolute inset-0 w-full h-full ${customOverlay.className} ${hoverOverlayClass}`}
+          style={customOverlay.style}
+        />
+      ) : null}
 
       {/* Contenido superpuesto opcional (Título, Subtítulo, Botón) */}
       {hasContent && (

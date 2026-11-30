@@ -67,7 +67,12 @@ export default function StatsSection({ data }: StatsSectionProps) {
             className="object-cover object-center"
             sizes="100vw"
           />
-          <div className={`absolute inset-0 ${sectionAppearance.overlayClass}`} />
+          {sectionAppearance.hasOverlay ? (
+            <div
+              className={`absolute inset-0 ${sectionAppearance.overlayClass}`}
+              style={sectionAppearance.overlayStyle}
+            />
+          ) : null}
         </div>
       ) : null}
 

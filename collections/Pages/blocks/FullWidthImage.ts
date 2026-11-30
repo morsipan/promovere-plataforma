@@ -100,6 +100,39 @@ export const FullWidthImageBlock: Block = {
       type: 'row',
       fields: [
         {
+          name: 'overlayColor',
+          type: 'text',
+          label: 'Color del Overlay',
+          defaultValue: 'antracita',
+          admin: {
+            width: '50%',
+            components: {
+              Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
+            },
+            description: 'Color del overlay individual para este banner.',
+          },
+        },
+        {
+          name: 'overlayIntensity',
+          type: 'number',
+          label: 'Intensidad del Overlay (0% a 95%)',
+          min: 0,
+          max: 95,
+          defaultValue: 0,
+          admin: {
+            width: '50%',
+            components: {
+              Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+            },
+            description: '0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.',
+          },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
           name: 'title',
           type: 'text',
           label: 'Título Superpuesto (Opcional)',

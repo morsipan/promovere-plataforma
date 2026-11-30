@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getMediaUrl, getMediaAlt } from '@/lib/media';
 import { getBgPresetUrl } from '@/lib/bgPresets';
+import { resolveOverlayPresentation } from '@/lib/overlay';
 
 export interface ImpactBannerButton {
   id?: string;
@@ -21,6 +22,8 @@ export interface ImpactBannerData {
     backgroundColor?: 'blancoHumo' | 'grisOscuro' | 'verde' | 'azul' | string;
     backgroundPreset?: string | null;
     backgroundImage?: any;
+    overlayColor?: string | null;
+    overlayIntensity?: number | null;
     theme?: 'dark' | 'light';
     height?: 'natural' | 'small' | 'medium' | 'large';
     layout?: 'centered' | 'split';
@@ -42,6 +45,8 @@ export interface ImpactBannerData {
   backgroundColor?: string;
   backgroundPreset?: string | null;
   backgroundImage?: any;
+  overlayColor?: string | null;
+  overlayIntensity?: number | null;
   theme?: 'dark' | 'light';
   height?: 'natural' | 'small' | 'medium' | 'large';
   layout?: 'centered' | 'split';
@@ -77,6 +82,12 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
   );
   const isNaturalImageHeight =
     height === 'natural' && backgroundStyle === 'image' && Boolean(uploadedBgUrl);
+  const overlayPresentation = resolveOverlayPresentation({
+    overlayColor: appearance?.overlayColor,
+    overlayIntensity: appearance?.overlayIntensity,
+    defaultColor: 'negro',
+    defaultIntensity: backgroundStyle === 'image' ? 45 : 0,
+  });
 
   // 2. Extracción de contenidos y botones
   const title = data?.title || 'Impulsa tu presencia turística en toda América Latina';
@@ -208,7 +219,12 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
               alt={backgroundImageAlt}
               className="block w-full h-auto max-w-full object-contain mx-auto"
             />
-            <div className="absolute inset-0 bg-black/40" />
+            {overlayPresentation.hasOverlay ? (
+              <div
+                className={`absolute inset-0 ${overlayPresentation.className}`}
+                style={overlayPresentation.style}
+              />
+            ) : null}
           </div>
         ) : (
           <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
@@ -220,9 +236,12 @@ export default function ImpactBanner({ data, className = '' }: ImpactBannerProps
               className="object-cover object-center"
               priority={false}
             />
-            {backgroundStyle === 'image' && (
-              <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />
-            )}
+            {overlayPresentation.hasOverlay ? (
+              <div
+                className={`absolute inset-0 ${overlayPresentation.className}`}
+                style={overlayPresentation.style}
+              />
+            ) : null}
           </div>
         )
       )}

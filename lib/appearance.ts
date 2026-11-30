@@ -1,5 +1,10 @@
+import type { CSSProperties } from 'react';
 import { getMediaUrl } from './media';
 import { getBgPresetUrl } from './bgPresets';
+import {
+  resolveOverlayPresentation,
+  type OverlayColorKey,
+} from './overlay';
 
 export type BackgroundColorKey =
   | 'blancoHumo'
@@ -24,6 +29,8 @@ export interface AppearanceData {
   theme?: ThemeKey;
   backgroundPreset?: string | null;
   backgroundImage?: unknown;
+  overlayColor?: OverlayColorKey | string | null;
+  overlayIntensity?: number | null;
   overlayOpacity?: OverlayOpacityKey;
   accentColor?: AccentColorKey;
   buttonColor?: ButtonColorKey;
@@ -50,7 +57,9 @@ export interface SectionAppearance {
   cardSubtextClass: string;
   borderClass: string;
   backgroundImageUrl: string;
+  hasOverlay: boolean;
   overlayClass: string;
+  overlayStyle?: CSSProperties;
 }
 
 /**
@@ -63,6 +72,8 @@ export function resolveAppearance(
   defaults: {
     backgroundColor?: BackgroundColorKey;
     theme?: ThemeKey;
+    overlayColor?: OverlayColorKey;
+    overlayIntensity?: number;
     overlayOpacity?: OverlayOpacityKey;
     accentColor?: AccentColorKey;
     buttonColor?: ButtonColorKey;
@@ -97,20 +108,22 @@ export function resolveAppearance(
 
   const bgClass = bgClasses[bg] || 'bg-[#f9f9f9]';
 
-  // 2. Mapeo de imagen de fondo (foto subida o fondo gráfico SVG del repositorio) y opacidad de overlay
+  // 2. Mapeo de imagen de fondo (foto subida o fondo gráfico SVG del repositorio) y overlay individual del bloque
   const uploadedImageUrl = getMediaUrl(appearance?.backgroundImage, '');
   const presetImageUrl = getBgPresetUrl(appearance?.backgroundPreset);
   const backgroundImageUrl = uploadedImageUrl || presetImageUrl;
-  const opacity = appearance?.overlayOpacity || defaults.overlayOpacity || 'media';
 
-  const overlayClasses: Record<OverlayOpacityKey, string> = {
-    ninguna: 'bg-transparent',
-    sutil: 'bg-black/25',
-    media: 'bg-black/50 backdrop-blur-[1px]',
-    intensa: 'bg-black/75 backdrop-blur-[2px]',
-  };
+  const overlay = resolveOverlayPresentation({
+    overlayColor: appearance?.overlayColor,
+    overlayIntensity: appearance?.overlayIntensity,
+    legacyOpacity: appearance?.overlayOpacity || defaults.overlayOpacity,
+    defaultColor: defaults.overlayColor ?? 'antracita',
+    defaultIntensity: defaults.overlayIntensity,
+  });
 
-  const overlayClass = overlayClasses[opacity] || 'bg-black/50';
+  const hasOverlay = overlay.hasOverlay;
+  const overlayClass = overlay.hasOverlay ? overlay.className : 'hidden';
+  const overlayStyle = overlay.style;
 
   // 3. Clases de tipografía y contraste estricto
   const titleClass = isDark
@@ -235,6 +248,8 @@ export function resolveAppearance(
     cardSubtextClass,
     borderClass,
     backgroundImageUrl,
+    hasOverlay,
     overlayClass,
+    overlayStyle,
   };
 }

@@ -51,7 +51,12 @@ export default function CtaBannerSection({ data }: CtaBannerSectionProps) {
                 className="object-cover object-center"
                 sizes="(max-width: 1280px) 100vw, 1280px"
               />
-              <div className={`absolute inset-0 ${sectionAppearance.overlayClass}`} />
+              {sectionAppearance.hasOverlay ? (
+            <div
+              className={`absolute inset-0 ${sectionAppearance.overlayClass}`}
+              style={sectionAppearance.overlayStyle}
+            />
+          ) : null}
             </div>
           ) : (
             <>

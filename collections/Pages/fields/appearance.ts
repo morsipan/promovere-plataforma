@@ -9,6 +9,8 @@ export interface AppearanceFieldOptions {
     | 'azul'
     | 'transparente'
   defaultTheme?: 'light' | 'dark'
+  defaultOverlayColor?: 'antracita' | 'negro' | 'azul' | 'verde' | 'blancoHumo'
+  defaultOverlayIntensity?: number
   defaultOverlayOpacity?: 'ninguna' | 'sutil' | 'media' | 'intensa'
   defaultAccentColor?: 'azul' | 'verde' | 'grisOscuro' | 'blanco'
   defaultButtonColor?: 'azul' | 'verde' | 'blanco' | 'oscuro'
@@ -24,11 +26,24 @@ export function createAppearanceField(options: AppearanceFieldOptions = {}): Fie
   const {
     defaultBackgroundColor = 'blancoHumo',
     defaultTheme = 'light',
+    defaultOverlayColor = 'antracita',
+    defaultOverlayIntensity,
     defaultOverlayOpacity = 'media',
     defaultAccentColor = 'azul',
     defaultButtonColor = 'azul',
     defaultBadgeColor = 'verde',
   } = options
+
+  const legacyIntensityMap: Record<string, number> = {
+    ninguna: 0,
+    sutil: 25,
+    media: 50,
+    intensa: 75,
+  }
+  const resolvedDefaultIntensity =
+    typeof defaultOverlayIntensity === 'number'
+      ? Math.min(95, Math.max(0, Math.round(defaultOverlayIntensity)))
+      : (legacyIntensityMap[defaultOverlayOpacity] ?? 50)
 
   return {
     name: 'appearance',
@@ -82,14 +97,14 @@ export function createAppearanceField(options: AppearanceFieldOptions = {}): Fie
               },
             ],
             admin: {
-              width: '25%',
+              width: '50%',
             },
           },
           {
             name: 'overlayOpacity',
             type: 'select',
             enumName: 'enum_app_ovl',
-            label: 'Filtro sobre Foto',
+            label: 'Filtro sobre Foto (Legacy)',
             defaultValue: defaultOverlayOpacity,
             options: [
               { label: 'Ninguna (0%)', value: 'ninguna' },
@@ -98,7 +113,42 @@ export function createAppearanceField(options: AppearanceFieldOptions = {}): Fie
               { label: 'Intensa (75%)', value: 'intensa' },
             ],
             admin: {
-              width: '25%',
+              hidden: true,
+            },
+          },
+        ],
+      },
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'overlayColor',
+            type: 'text',
+            label: 'Color del Overlay',
+            defaultValue: defaultOverlayColor,
+            admin: {
+              width: '50%',
+              components: {
+                Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
+              },
+              description:
+                'Color individual de la capa superpuesta sobre el fondo de este bloque.',
+            },
+          },
+          {
+            name: 'overlayIntensity',
+            type: 'number',
+            label: 'Intensidad del Overlay (0% a 95%)',
+            min: 0,
+            max: 95,
+            defaultValue: resolvedDefaultIntensity,
+            admin: {
+              width: '50%',
+              components: {
+                Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+              },
+              description:
+                '0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.',
             },
           },
         ],

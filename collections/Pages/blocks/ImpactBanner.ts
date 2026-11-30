@@ -134,6 +134,39 @@ export const ImpactBannerBlock: Block = {
           },
         },
         {
+          type: 'row',
+          fields: [
+            {
+              name: 'overlayColor',
+              type: 'text',
+              label: 'Color del Overlay',
+              defaultValue: 'negro',
+              admin: {
+                width: '50%',
+                components: {
+                  Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
+                },
+                description: 'Color de la capa superpuesta sobre el fondo de este banner.',
+              },
+            },
+            {
+              name: 'overlayIntensity',
+              type: 'number',
+              label: 'Intensidad del Overlay (0% a 95%)',
+              min: 0,
+              max: 95,
+              defaultValue: 45,
+              admin: {
+                width: '50%',
+                components: {
+                  Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+                },
+                description: '0% sin overlay; máximo 95% para no tapar completamente el fondo.',
+              },
+            },
+          ],
+        },
+        {
           name: 'backgroundPreset',
           type: 'text',
           label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',

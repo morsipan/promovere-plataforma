@@ -46,7 +46,12 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url(${app.backgroundImageUrl})` }}
           />
-          <div className={`absolute inset-0 ${app.overlayClass}`} />
+          {app.hasOverlay ? (
+            <div
+              className={`absolute inset-0 ${app.overlayClass}`}
+              style={app.overlayStyle}
+            />
+          ) : null}
         </>
       )}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
