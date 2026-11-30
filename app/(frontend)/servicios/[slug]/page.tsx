@@ -5,7 +5,7 @@ import config from '@payload-config';
 import PageLivePreview from '@/components/PageLivePreview';
 import { getMediaUrl } from '@/lib/media';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;

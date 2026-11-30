@@ -26,7 +26,7 @@ export default async function ComunidadLandingPage() {
         where: {
           slug: { equals: 'comunidad' },
         },
-        depth: 2,
+        depth: 3,
         limit: 1,
       }),
       payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),

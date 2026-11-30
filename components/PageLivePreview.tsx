@@ -201,12 +201,6 @@ export default function PageLivePreview({
   }, [inIframe, missingMediaIds, fetchedMedia]);
   const layout = (page?.layout as any[]) || [];
   const heroBlock = layout.find((b) => b.blockType === 'hero');
-  const hasBlogBlock = layout.some((b) => b.blockType === 'blog');
-  const hasPressBlock = layout.some((b) => b.blockType === 'press');
-  const hasPrMetricsBlock = layout.some((b) => b.blockType === 'prMetrics');
-  const hasTestimonialsBlock = layout.some((b) => b.blockType === 'testimonials');
-  const distributionBlockIndex = layout.findIndex((b) => b.blockType === 'distribution');
-  const contactBlockIndex = layout.findIndex((b) => b.blockType === 'contact');
 
   const renderBlock = (block: any, index: number) => {
     switch (block.blockType) {
@@ -367,24 +361,12 @@ export default function PageLivePreview({
       {layout.length > 0 ? (
         <>
           {layout.map((block, index) => (
-            <div key={`block-wrap-${block.id || index}`}>
-              {slug === 'home' && index === contactBlockIndex && !hasBlogBlock ? (
-                <BlogSection collectionPosts={blogPosts} blogSettings={blogSettings} />
-              ) : null}
-              {slug === 'home' && index === contactBlockIndex && !hasPressBlock ? (
-                <PressSection collectionItems={pressItems} maxItems={6} />
-              ) : null}
+            <div key={`block-wrap-${block?.id || `${block?.blockType || 'blk'}-${index}`}`}>
               {renderBlock(block, index)}
             </div>
           ))}
-          {slug === 'home' && contactBlockIndex === -1 && !hasBlogBlock ? (
-            <BlogSection collectionPosts={blogPosts} blogSettings={blogSettings} />
-          ) : null}
-          {slug === 'home' && contactBlockIndex === -1 && !hasPressBlock ? (
-            <PressSection collectionItems={pressItems} maxItems={6} />
-          ) : null}
         </>
-      ) : slug === 'home' ? (
+      ) : slug === 'home' && !page ? (
         // Fallback por defecto para la Home si aún no hay bloques cargados
         <>
           <HeroSection data={heroBlock} />
