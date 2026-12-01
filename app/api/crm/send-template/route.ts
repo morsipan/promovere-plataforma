@@ -3,12 +3,17 @@ import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import {
+  buildUserTemplateVars,
   DEFAULT_GMAIL_RATE_LIMIT_MS,
   isGmailConfigured,
-  renderTemplateVariables,
   sendBatchGmailMessages,
   type GmailMessageInput,
 } from '@/lib/gmailMailer'
+import {
+  buildStructuredEmailHtml,
+  buildStructuredEmailPlainText,
+  interpolateEmailVars,
+} from '@/lib/emailTemplateRenderer'
 
 const MAX_RECIPIENTS_PER_REQUEST = 50
 
@@ -122,24 +127,26 @@ export async function POST(request: Request) {
       )
     }
 
-    // 3. Renderizar variables {{nombre}}, {{agencia}}, etc. por cada usuario
+    // 3. Renderizar variables {{nombre}}, {{agencia}}, {{rol}}, {{intereses}}, etc. por cada usuario
+    const baseSiteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '') ||
+      process.env.NEXT_PUBLIC_SERVER_URL?.trim().replace(/\/$/, '') ||
+      'https://promovere.com.ar'
+
     const messages: GmailMessageInput[] = recipients
       .filter((u) => typeof u?.email === 'string' && u.email.includes('@'))
       .map((u) => {
-        const vars = {
-          nombre: u.firstName || (u.name ? String(u.name).split(' ')[0] : ''),
-          apellido: u.lastName || '',
-          nombreCompleto: u.name || [u.firstName, u.lastName].filter(Boolean).join(' '),
-          agencia: u.agencyName || u.company || '',
-          email: u.email,
-          pais: u.country || '',
-          rol: u.role || '',
-        }
+        const vars = buildUserTemplateVars(u, {
+          ctaUrl: typeof body?.ctaUrl === 'string' ? body.ctaUrl : undefined,
+          tituloItem: typeof body?.tituloItem === 'string' ? body.tituloItem : undefined,
+          detalleItem: typeof body?.detalleItem === 'string' ? body.detalleItem : undefined,
+        })
 
         return {
           to: u.email,
-          subject: renderTemplateVariables(String(template.subject || ''), vars),
-          html: renderTemplateVariables(String(template.htmlBody || ''), vars),
+          subject: interpolateEmailVars(String(template.subject || ''), vars),
+          html: buildStructuredEmailHtml(template, vars, baseSiteUrl),
+          text: buildStructuredEmailPlainText(template, vars, baseSiteUrl),
         }
       })
 

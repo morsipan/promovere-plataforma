@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import {
   buildActivationInviteMessage,
+  buildMessageFromDbTemplate,
   DEFAULT_GMAIL_RATE_LIMIT_MS,
   isGmailConfigured,
   sendBatchGmailMessages,
@@ -122,14 +123,26 @@ export async function POST(request: Request) {
         } as any,
       })
 
+      const baseUrl =
+        process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '') ||
+        process.env.NEXT_PUBLIC_SERVER_URL?.trim().replace(/\/$/, '') ||
+        'https://promovere.com.ar'
+      const activationUrl = `${baseUrl}/activar-cuenta?token=${encodeURIComponent(token)}`
+
+      const dbMsg = await buildMessageFromDbTemplate('#1', target, {
+        ctaUrl: activationUrl,
+        payloadInstance: payload,
+      })
+
       messages.push(
-        buildActivationInviteMessage({
-          to: target.email,
-          firstName: target.firstName || (target.name ? String(target.name).split(' ')[0] : ''),
-          role: target.role,
-          agencyName: target.agencyName || target.company,
-          activationToken: token,
-        })
+        dbMsg ||
+          buildActivationInviteMessage({
+            to: target.email,
+            firstName: target.firstName || (target.name ? String(target.name).split(' ')[0] : ''),
+            role: target.role,
+            agencyName: target.agencyName || target.company,
+            activationToken: token,
+          })
       )
     }
 

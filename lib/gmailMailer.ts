@@ -1,4 +1,13 @@
 import crypto from 'crypto'
+import { getPayload, type Payload } from 'payload'
+import config from '@payload-config'
+import {
+  buildStructuredEmailHtml,
+  buildStructuredEmailPlainText,
+  interpolateEmailVars,
+  type EmailTemplateVariables,
+  type StructuredEmailTemplate,
+} from './emailTemplateRenderer'
 
 /**
  * Promovêre CRM — Motor de Envío con Gmail API (Google Workspace)
@@ -377,14 +386,156 @@ function getBaseSiteUrl(): string {
   return 'https://promovere.com.ar'
 }
 
+export interface RenderTemplateUserInput {
+  email?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  name?: string | null
+  agencyName?: string | null
+  company?: string | null
+  role?: string | null
+  country?: string | null
+  interests?: string[] | null
+}
+
+export interface RenderTemplateOptions {
+  ctaUrl?: string
+  tituloItem?: string
+  detalleItem?: string
+  payloadInstance?: Payload
+}
+
+const ROLE_DISPLAY_MAP: Record<string, string> = {
+  mayorista: 'Operador Mayorista',
+  minorista: 'Agencia Minorista',
+  admin: 'Administrador',
+  editor: 'Editor',
+}
+
+export function buildUserTemplateVars(
+  user: RenderTemplateUserInput,
+  options?: RenderTemplateOptions
+): EmailTemplateVariables {
+  const firstName =
+    (user.firstName || (user.name ? String(user.name).split(' ')[0] : '')).trim()
+  const lastName =
+    (user.lastName || (user.name ? String(user.name).split(' ').slice(1).join(' ') : '')).trim()
+  const fullName =
+    (user.name || [firstName, lastName].filter(Boolean).join(' ')).trim()
+
+  return {
+    nombre: firstName || fullName,
+    apellido: lastName,
+    nombreCompleto: fullName,
+    agencia: user.agencyName || user.company || '',
+    email: user.email || '',
+    rol: user.role ? ROLE_DISPLAY_MAP[user.role] || user.role : '',
+    pais: user.country || '',
+    intereses: Array.isArray(user.interests) ? user.interests.join(', ') : '',
+    ctaUrl: options?.ctaUrl || '',
+    tituloItem: options?.tituloItem || '',
+    detalleItem: options?.detalleItem || '',
+  }
+}
+
+export async function buildMessageFromDbTemplate(
+  templateCodeOrId: string | number,
+  user: RenderTemplateUserInput,
+  options?: RenderTemplateOptions
+): Promise<GmailMessageInput | null> {
+  if (!user.email) return null
+  try {
+    const payload = options?.payloadInstance || (await getPayload({ config }))
+    let tpl: StructuredEmailTemplate | null = null
+
+    if (typeof templateCodeOrId === 'number') {
+      tpl = (await payload
+        .findByID({
+          collection: 'email-templates' as any,
+          id: templateCodeOrId,
+          overrideAccess: true,
+        })
+        .catch(() => null)) as StructuredEmailTemplate | null
+    } else {
+      const res = await payload.find({
+        collection: 'email-templates' as any,
+        where: { code: { equals: templateCodeOrId.trim() } },
+        limit: 1,
+        overrideAccess: true,
+      })
+      tpl = (res.docs?.[0] as StructuredEmailTemplate) || null
+    }
+
+    if (!tpl) return null
+
+    const baseSiteUrl = getBaseSiteUrl()
+    const vars = buildUserTemplateVars(user, options)
+    const subject = interpolateEmailVars(tpl.subject || tpl.name || 'Comunidad Promovêre', vars)
+    const html = buildStructuredEmailHtml(tpl, vars, baseSiteUrl)
+    const text = buildStructuredEmailPlainText(tpl, vars, baseSiteUrl)
+
+    return {
+      to: user.email,
+      subject,
+      html,
+      text,
+    }
+  } catch (err) {
+    console.error(`[GmailMailer] Error leyendo plantilla ${templateCodeOrId} desde DB:`, err)
+    return null
+  }
+}
+
+/**
+ * Busca la plantilla por código (`#1`, `#2`, `#3`, `#4`, `#6`) o ID en Payload CMS,
+ * reemplaza todas las variables combinables y envía vía Gmail API.
+ */
+export async function renderAndSendTemplate(
+  templateCodeOrId: string | number,
+  user: RenderTemplateUserInput,
+  options?: RenderTemplateOptions
+): Promise<GmailSendResult> {
+  if (!user.email) {
+    return { to: '', status: 'failed', error: 'Destinatario sin correo electrónico.' }
+  }
+
+  const msg = await buildMessageFromDbTemplate(templateCodeOrId, user, options)
+  if (!msg) {
+    return {
+      to: user.email,
+      status: 'failed',
+      error: `No se encontró la plantilla ${templateCodeOrId} en EmailTemplates.`,
+    }
+  }
+
+  return sendGmailMessage(msg)
+}
+
 /**
  * Envía correo automático de recepción de solicitud al registrarse en /register.
+ * Lee prioritariamente la plantilla `#4` desde `EmailTemplates` (con fallback integrado).
  */
 export async function sendRegistrationPendingEmail(params: {
   to: string
   firstName?: string | null
+  lastName?: string | null
   agencyName?: string | null
+  role?: string | null
+  country?: string | null
 }): Promise<GmailSendResult> {
+  const fromDb = await buildMessageFromDbTemplate('#4', {
+    email: params.to,
+    firstName: params.firstName,
+    lastName: params.lastName,
+    agencyName: params.agencyName,
+    role: params.role,
+    country: params.country,
+  })
+
+  if (fromDb) {
+    return sendGmailMessage(fromDb)
+  }
+
   const nombre = (params.firstName || 'colega').trim()
   const agencyNote = params.agencyName
     ? ` (${escapeHtml(params.agencyName)})`
@@ -407,15 +558,31 @@ export async function sendRegistrationPendingEmail(params: {
 }
 
 /**
- * Envía correo de bienvenida diferenciado por rol (`mayorista` vs `minorista`)
- * al aprobar una cuenta (`approvalStatus`: pending -> approved).
+ * Envía correo de bienvenida diferenciado por rol (`mayorista` -> #3, `minorista` -> #2)
+ * leyendo prioritariamente desde `EmailTemplates`.
  */
 export async function sendApprovalWelcomeEmail(params: {
   to: string
   firstName?: string | null
+  lastName?: string | null
   role?: string | null
   agencyName?: string | null
+  country?: string | null
 }): Promise<GmailSendResult> {
+  const templateCode = params.role === 'mayorista' ? '#3' : '#2'
+  const fromDb = await buildMessageFromDbTemplate(templateCode, {
+    email: params.to,
+    firstName: params.firstName,
+    lastName: params.lastName,
+    agencyName: params.agencyName,
+    role: params.role,
+    country: params.country,
+  })
+
+  if (fromDb) {
+    return sendGmailMessage(fromDb)
+  }
+
   const nombre = (params.firstName || 'colega').trim()
   const isMayorista = params.role === 'mayorista'
   const dashboardUrl = `${getBaseSiteUrl()}/comunidad/dashboard`
@@ -532,9 +699,25 @@ export function buildActivationInviteMessage(params: {
 export async function sendAccountActivatedEmail(params: {
   to: string
   firstName?: string | null
+  lastName?: string | null
   role?: string | null
   agencyName?: string | null
+  country?: string | null
 }): Promise<GmailSendResult> {
+  // Usa prioritariamente la plantilla #3 (Mayoristas) o #2 (Minoristas) desde EmailTemplates
+  const templateCode = params.role === 'mayorista' ? '#3' : '#2'
+  const fromDb = await buildMessageFromDbTemplate(templateCode, {
+    email: params.to,
+    firstName: params.firstName,
+    lastName: params.lastName,
+    agencyName: params.agencyName,
+    role: params.role,
+    country: params.country,
+  })
+  if (fromDb) {
+    return sendGmailMessage(fromDb)
+  }
+
   const nombre = (params.firstName || 'colega').trim()
   const isMayorista = params.role === 'mayorista'
   const loginUrl = `${getBaseSiteUrl()}/login`

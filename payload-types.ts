@@ -2172,7 +2172,7 @@ export interface Inquiry {
   createdAt: string;
 }
 /**
- * Plantillas de correo HTML para envíos puntuales vía Gmail API con variables dinámicas ({{nombre}}, {{agencia}}).
+ * Plantillas de correo HTML responsive con variables combinables inteligentes y vista previa en vivo para Gmail API.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "email-templates".
@@ -2181,14 +2181,18 @@ export interface EmailTemplate {
   id: number;
   code: string;
   name: string;
-  /**
-   * Variables disponibles: {{nombre}}, {{apellido}}, {{nombre_completo}}, {{agencia}}, {{email}}, {{pais}}.
-   */
+  category?: ('onboarding' | 'comercial' | 'seguimiento') | null;
   subject: string;
-  /**
-   * HTML limpio listo para Gmail API. Usá {{nombre}}, {{agencia}}, {{email}} o {{pais}} para personalizar cada envío.
-   */
-  htmlBody: string;
+  preheader?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  bodyContent: string;
+  highlightBox?: string | null;
+  ctaLabel: string;
+  ctaDefaultUrl?: string | null;
+  ctaColor?: ('verde' | 'azul') | null;
+  footerNote?: string | null;
+  htmlBody?: string | null;
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -3556,7 +3560,17 @@ export interface InquiriesSelect<T extends boolean = true> {
 export interface EmailTemplatesSelect<T extends boolean = true> {
   code?: T;
   name?: T;
+  category?: T;
   subject?: T;
+  preheader?: T;
+  eyebrow?: T;
+  heading?: T;
+  bodyContent?: T;
+  highlightBox?: T;
+  ctaLabel?: T;
+  ctaDefaultUrl?: T;
+  ctaColor?: T;
+  footerNote?: T;
   htmlBody?: T;
   notes?: T;
   updatedAt?: T;

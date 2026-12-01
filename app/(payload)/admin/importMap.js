@@ -33,6 +33,8 @@ import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c08
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { UserActivationInviteField as UserActivationInviteField_2cf5179e66b2b50d110b3beb5b9d4440 } from '../../../components/admin/UserActivationInviteField'
 import { UserAnalyticsBlock as UserAnalyticsBlock_80a5a689814dd84b170ea8ab2d67b49c } from '../../../components/admin/UserAnalyticsBlock'
+import { EmailVariablesGuideField as EmailVariablesGuideField_defe00f68670d082526cb4018a87c0d7 } from '../../../components/admin/EmailVariablesGuideField'
+import { EmailTemplateLivePreviewField as EmailTemplateLivePreviewField_0e2b308a76eccf16116906aca4fb6e70 } from '../../../components/admin/EmailTemplateLivePreviewField'
 import { EmailTemplateSenderField as EmailTemplateSenderField_a343ebf077c46d46f90885b5b14226e3 } from '../../../components/admin/EmailTemplateSenderField'
 import { MediaViewToggle as MediaViewToggle_ba59ba2978943d3e5fabb4d24abab31f } from '../../../components/admin/MediaViewToggle'
 import { AdminNav as AdminNav_231477f0faa4368be46fd47ffb9da4d9 } from '../../../components/admin/AdminNav'
@@ -84,6 +86,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/components/admin/UserActivationInviteField#UserActivationInviteField": UserActivationInviteField_2cf5179e66b2b50d110b3beb5b9d4440,
   "/components/admin/UserAnalyticsBlock#UserAnalyticsBlock": UserAnalyticsBlock_80a5a689814dd84b170ea8ab2d67b49c,
+  "/components/admin/EmailVariablesGuideField#EmailVariablesGuideField": EmailVariablesGuideField_defe00f68670d082526cb4018a87c0d7,
+  "/components/admin/EmailTemplateLivePreviewField#EmailTemplateLivePreviewField": EmailTemplateLivePreviewField_0e2b308a76eccf16116906aca4fb6e70,
   "/components/admin/EmailTemplateSenderField#EmailTemplateSenderField": EmailTemplateSenderField_a343ebf077c46d46f90885b5b14226e3,
   "/components/admin/MediaViewToggle#MediaViewToggle": MediaViewToggle_ba59ba2978943d3e5fabb4d24abab31f,
   "/components/admin/AdminNav#AdminNav": AdminNav_231477f0faa4368be46fd47ffb9da4d9,
