@@ -97,9 +97,10 @@ export const Users: CollectionConfig = {
         if (!doc) return doc
 
         // 1. Disparo automático de correo de bienvenida diferenciado (Mayorista vs Minorista)
-        //    cuando el estado cambia de 'pending' a 'approved'
+        //    cuando el estado cambia de 'pending' a 'approved' (omitido si viene de /activar-cuenta que envía Correo 2)
         if (
           operation === 'update' &&
+          !req.context?.skipApprovalWelcomeEmail &&
           previousDoc?.approvalStatus === 'pending' &&
           doc.approvalStatus === 'approved' &&
           doc.email
@@ -348,9 +349,10 @@ export const Users: CollectionConfig = {
       label: 'Estado de Aprobación Comercial',
       defaultValue: 'approved',
       options: [
-        { label: 'Pendiente de validación', value: 'pending' },
-        { label: 'Aprobado', value: 'approved' },
-        { label: 'Rechazado', value: 'rejected' },
+        { label: 'Invitado (Importado de Notion / Pendiente de clave)', value: 'invited' },
+        { label: 'Pendiente de validación (Registro web)', value: 'pending' },
+        { label: 'Aprobado (Activo y habilitado)', value: 'approved' },
+        { label: 'Rechazado / Inactivo', value: 'rejected' },
       ],
       access: {
         update: ({ req: { user } }) =>
@@ -359,7 +361,78 @@ export const Users: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description:
-          'Los usuarios registrados desde /register inician en "Pendiente" y no pueden ingresar al dashboard hasta ser aprobados.',
+          'Los usuarios "invited" o "pending" no pueden ingresar a /comunidad/dashboard hasta activar/aprobar su cuenta.',
+      },
+    },
+    {
+      name: 'activationToken',
+      type: 'text',
+      label: 'Token de Activación (Interno)',
+      access: {
+        read: () => false,
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: 'activationTokenExpires',
+      type: 'date',
+      label: 'Vencimiento del Token de Activación',
+      access: {
+        read: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: 'invitedAt',
+      type: 'date',
+      label: 'Fecha de Invitación (Correo 1)',
+      access: {
+        read: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: {
+          pickerAppearance: 'dayAndTime',
+          displayFormat: 'dd/MM/yyyy HH:mm',
+        },
+      },
+    },
+    {
+      name: 'activatedAt',
+      type: 'date',
+      label: 'Fecha de Activación (Correo 2)',
+      access: {
+        read: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: {
+          pickerAppearance: 'dayAndTime',
+          displayFormat: 'dd/MM/yyyy HH:mm',
+        },
+      },
+    },
+    {
+      name: 'activationInviteAction',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '/components/admin/UserActivationInviteField#UserActivationInviteField',
+        },
       },
     },
     {

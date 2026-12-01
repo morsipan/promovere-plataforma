@@ -2036,9 +2036,13 @@ export interface User {
    */
   tags?: ('promo_select' | 'vip' | 'top_producer' | 'fams' | 'webinar_activo' | 'seguimiento')[] | null;
   /**
-   * Los usuarios registrados desde /register inician en "Pendiente" y no pueden ingresar al dashboard hasta ser aprobados.
+   * Los usuarios "invited" o "pending" no pueden ingresar a /comunidad/dashboard hasta activar/aprobar su cuenta.
    */
-  approvalStatus?: ('pending' | 'approved' | 'rejected') | null;
+  approvalStatus?: ('invited' | 'pending' | 'approved' | 'rejected') | null;
+  activationToken?: string | null;
+  activationTokenExpires?: string | null;
+  invitedAt?: string | null;
+  activatedAt?: string | null;
   /**
    * Fecha y hora en que el agente se registró en Comunidad Promovêre.
    */
@@ -3484,6 +3488,10 @@ export interface UsersSelect<T extends boolean = true> {
   interests?: T;
   tags?: T;
   approvalStatus?: T;
+  activationToken?: T;
+  activationTokenExpires?: T;
+  invitedAt?: T;
+  activatedAt?: T;
   registeredAt?: T;
   dailyAiLimit?: T;
   dailyAiUsageCount?: T;

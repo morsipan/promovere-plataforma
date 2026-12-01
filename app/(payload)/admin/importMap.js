@@ -31,6 +31,7 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { UserActivationInviteField as UserActivationInviteField_2cf5179e66b2b50d110b3beb5b9d4440 } from '../../../components/admin/UserActivationInviteField'
 import { UserAnalyticsBlock as UserAnalyticsBlock_80a5a689814dd84b170ea8ab2d67b49c } from '../../../components/admin/UserAnalyticsBlock'
 import { EmailTemplateSenderField as EmailTemplateSenderField_a343ebf077c46d46f90885b5b14226e3 } from '../../../components/admin/EmailTemplateSenderField'
 import { MediaViewToggle as MediaViewToggle_ba59ba2978943d3e5fabb4d24abab31f } from '../../../components/admin/MediaViewToggle'
@@ -81,6 +82,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "/components/admin/UserActivationInviteField#UserActivationInviteField": UserActivationInviteField_2cf5179e66b2b50d110b3beb5b9d4440,
   "/components/admin/UserAnalyticsBlock#UserAnalyticsBlock": UserAnalyticsBlock_80a5a689814dd84b170ea8ab2d67b49c,
   "/components/admin/EmailTemplateSenderField#EmailTemplateSenderField": EmailTemplateSenderField_a343ebf077c46d46f90885b5b14226e3,
   "/components/admin/MediaViewToggle#MediaViewToggle": MediaViewToggle_ba59ba2978943d3e5fabb4d24abab31f,

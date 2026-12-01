@@ -362,6 +362,9 @@ function wrapBrandedEmail(title: string, bodyHtml: string): string {
 }
 
 function getBaseSiteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL?.trim()) {
+    return process.env.NEXT_PUBLIC_SITE_URL.trim().replace(/\/$/, '')
+  }
   if (
     process.env.NEXT_PUBLIC_SERVER_URL &&
     !process.env.NEXT_PUBLIC_SERVER_URL.includes('localhost')
@@ -474,4 +477,106 @@ export async function sendItineraryCopyEmail(params: {
     html,
   })
 }
+
+/**
+ * Construye el Correo 1 (Invitación a generar contraseña en /activar-cuenta)
+ * para contactos importados desde Notion en estado `invited`.
+ */
+export function buildActivationInviteMessage(params: {
+  to: string
+  firstName?: string | null
+  role?: string | null
+  agencyName?: string | null
+  activationToken: string
+}): GmailMessageInput {
+  const nombre = (params.firstName || 'colega').trim()
+  const isMayorista = params.role === 'mayorista'
+  const activationUrl = `${getBaseSiteUrl()}/activar-cuenta?token=${encodeURIComponent(
+    params.activationToken
+  )}`
+
+  const subject = isMayorista
+    ? 'Te invitamos a activar tu acceso — Comunidad Promovêre Mayoristas'
+    : 'Te invitamos a activar tu acceso — Nueva Comunidad Promovêre'
+
+  const roleHighlight = isMayorista
+    ? 'acceder a tus acuerdos y contratos asignados, descargar kits comerciales oficiales y utilizar nuestras nuevas Herramientas Inteligentes con IA'
+    : 'utilizar nuestras nuevas Herramientas Inteligentes con IA (como el Generador de Itinerarios), descargar kits listos para redes sociales y enterarte de capacitaciones y promociones'
+
+  const html = wrapBrandedEmail(
+    'Activá tu cuenta en Comunidad Promovêre',
+    `
+      <p style="margin:0 0 14px;">Hola <strong>${escapeHtml(nombre)}</strong>,</p>
+      <p style="margin:0 0 14px;">¡Renovamos <strong>Comunidad Promovêre</strong>! Como parte de nuestra red profesional B2B${
+        params.agencyName ? ` (${escapeHtml(params.agencyName)})` : ''
+      }, ya preparamos tu acceso para que puedas ${roleHighlight}.</p>
+      <p style="margin:0 0 18px;">Para comenzar, generá tu contraseña personal haciendo clic en el siguiente botón (enlace válido por 7 días):</p>
+      <p style="margin:24px 0;">
+        <a href="${activationUrl}" style="display:inline-block;background:#3cac59;color:#ffffff;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:10px;">Generar mi contraseña y activar cuenta</a>
+      </p>
+      <p style="margin:0;color:#6b7280;font-size:12.5px;">Si el botón no funciona, copiá y pegá este enlace en tu navegador:<br/><a href="${activationUrl}" style="color:#1b87c7;">${escapeHtml(activationUrl)}</a></p>
+    `
+  )
+
+  return {
+    to: params.to,
+    subject,
+    html,
+  }
+}
+
+/**
+ * Envía el Correo 2 (Confirmación de Cuenta Activada) inmediatamente después
+ * de completar /activar-cuenta.
+ */
+export async function sendAccountActivatedEmail(params: {
+  to: string
+  firstName?: string | null
+  role?: string | null
+  agencyName?: string | null
+}): Promise<GmailSendResult> {
+  const nombre = (params.firstName || 'colega').trim()
+  const isMayorista = params.role === 'mayorista'
+  const loginUrl = `${getBaseSiteUrl()}/login`
+
+  const subject = isMayorista
+    ? '¡Tu cuenta está activa! — Comunidad Promovêre Mayoristas'
+    : '¡Tu cuenta está activa! — Comunidad Promovêre'
+
+  const toolsList = isMayorista
+    ? `
+      <ul style="margin:0 0 16px;padding-left:20px;line-height:1.7;">
+        <li>Consulta privada de tus acuerdos y contratos comerciales asignados.</li>
+        <li>Herramientas Inteligentes con IA (Generador de Itinerarios en segundos).</li>
+        <li>Fichas técnicas, kits promocionales y calendario oficial de capacitaciones y roadshows.</li>
+      </ul>
+    `
+    : `
+      <ul style="margin:0 0 16px;padding-left:20px;line-height:1.7;">
+        <li>Herramientas Inteligentes con IA (Generador de Itinerarios listo para tu pasajero).</li>
+        <li>Kits de promoción listos para redes sociales y material de las 8 marcas representadas.</li>
+        <li>Promociones del trade, webinars grabados y calendario de eventos.</li>
+      </ul>
+    `
+
+  const html = wrapBrandedEmail(
+    '¡Tu cuenta ya está activa!',
+    `
+      <p style="margin:0 0 14px;">Hola <strong>${escapeHtml(nombre)}</strong>,</p>
+      <p style="margin:0 0 14px;">Confirmamos que tu cuenta en <strong>Comunidad Promovêre</strong> ya se encuentra activa y habilitada con tu nueva contraseña.</p>
+      <p style="margin:0 0 10px;">Ya tenés disponible:</p>
+      ${toolsList}
+      <p style="margin:24px 0;">
+        <a href="${loginUrl}" style="display:inline-block;background:#1b87c7;color:#ffffff;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:10px;">Iniciar sesión en Comunidad</a>
+      </p>
+    `
+  )
+
+  return sendGmailMessage({
+    to: params.to,
+    subject,
+    html,
+  })
+}
+
 

@@ -123,6 +123,7 @@ export async function syncUserToNotion(user: SyncableUserDoc): Promise<NotionSyn
     }
 
     const approvalLabelMap: Record<string, string> = {
+      invited: 'Invitado',
       pending: 'Pendiente',
       approved: 'Aprobado',
       rejected: 'Rechazado',
@@ -389,3 +390,71 @@ export function parseNotionWebhookPayload(body: any): ParsedNotionWebhookUser {
     tags,
   }
 }
+
+/**
+ * Consulta paginada a la base de datos de Notion (`NOTION_DATABASE_ID`)
+ * para importar contactos hacia Payload CMS con estado `invited`.
+ */
+export async function fetchNotionDatabaseContacts(): Promise<{
+  configured: boolean
+  contacts: ParsedNotionWebhookUser[]
+  error?: string
+}> {
+  const apiKey = process.env.NOTION_API_KEY?.trim()
+  const databaseId = process.env.NOTION_DATABASE_ID?.trim()
+
+  if (!apiKey || !databaseId) {
+    return {
+      configured: false,
+      contacts: [],
+      error: 'Variables NOTION_API_KEY / NOTION_DATABASE_ID no configuradas.',
+    }
+  }
+
+  const contacts: ParsedNotionWebhookUser[] = []
+  let nextCursor: string | undefined = undefined
+  let pageCount = 0
+
+  try {
+    do {
+      const body: Record<string, unknown> = { page_size: 100 }
+      if (nextCursor) body.start_cursor = nextCursor
+
+      const res = await fetch(`${NOTION_API_BASE}/databases/${databaseId}/query`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Notion-Version': NOTION_VERSION,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error((data as any)?.message || `Notion query HTTP ${res.status}`)
+      }
+
+      const results = Array.isArray((data as any)?.results) ? (data as any).results : []
+      for (const page of results) {
+        const parsed = parseNotionWebhookPayload(page)
+        if (parsed.email) {
+          contacts.push(parsed)
+        }
+      }
+
+      nextCursor = (data as any)?.has_more ? (data as any)?.next_cursor : undefined
+      pageCount++
+    } while (nextCursor && pageCount < 25)
+
+    return { configured: true, contacts }
+  } catch (err: any) {
+    console.error('[NotionSync] Error consultando base de datos:', err?.message || err)
+    return {
+      configured: true,
+      contacts,
+      error: err?.message || 'Error consultando la base de Notion',
+    }
+  }
+}
+
