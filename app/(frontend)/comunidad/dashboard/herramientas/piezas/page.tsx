@@ -98,7 +98,7 @@ export default async function PiezasYPlacasPage() {
     (userDoc?.name ? String(userDoc.name).split(' ')[0] : 'Agente');
 
   const canvaGuideUrl =
-    (communitySettings as any)?.welcome?.canvaGuideUrl || '';
+    (communitySettings as any)?.welcomeBanner?.canvaGuideUrl || '';
 
   const defaultAgencyLogoUrl = getMediaUrl(userDoc?.agencyLogo, '');
   const userBrandColors = Array.isArray(userDoc?.brandColors)
