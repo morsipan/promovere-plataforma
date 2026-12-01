@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 import { syncUserToNotion } from '../../lib/notionSync'
+import { sendApprovalWelcomeEmail } from '../../lib/gmailMailer'
 
 export type UserRole = 'admin' | 'editor' | 'mayorista' | 'minorista'
 
@@ -92,8 +93,28 @@ export const Users: CollectionConfig = {
       },
     ],
     afterChange: [
-      async ({ doc, req }) => {
-        if (!doc || req.context?.skipNotionSync) return doc
+      async ({ doc, previousDoc, operation, req }) => {
+        if (!doc) return doc
+
+        // 1. Disparo automático de correo de bienvenida diferenciado (Mayorista vs Minorista)
+        //    cuando el estado cambia de 'pending' a 'approved'
+        if (
+          operation === 'update' &&
+          previousDoc?.approvalStatus === 'pending' &&
+          doc.approvalStatus === 'approved' &&
+          doc.email
+        ) {
+          void sendApprovalWelcomeEmail({
+            to: doc.email,
+            firstName: doc.firstName || (doc.name ? String(doc.name).split(' ')[0] : ''),
+            role: doc.role,
+            agencyName: doc.agencyName || doc.company,
+          }).catch((err) => {
+            console.error('[Users afterChange] Error enviando email de bienvenida:', err)
+          })
+        }
+
+        if (req.context?.skipNotionSync) return doc
 
         try {
           const result = await syncUserToNotion({
@@ -351,6 +372,43 @@ export const Users: CollectionConfig = {
           displayFormat: 'dd/MM/yyyy HH:mm',
         },
         description: 'Fecha y hora en que el agente se registró en Comunidad Promovêre.',
+      },
+    },
+    {
+      name: 'dailyAiLimit',
+      type: 'number',
+      label: 'Límite diario de consultas IA',
+      defaultValue: 5,
+      min: 0,
+      max: 100,
+      access: {
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Tope diario de generaciones en Herramientas Inteligentes (default: 5).',
+      },
+    },
+    {
+      name: 'dailyAiUsageCount',
+      type: 'number',
+      label: 'Consultas IA usadas hoy',
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'lastAiUsageDate',
+      type: 'text',
+      label: 'Última fecha de uso IA',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Formato YYYY-MM-DD (se reinicia automáticamente cada día).',
       },
     },
     {

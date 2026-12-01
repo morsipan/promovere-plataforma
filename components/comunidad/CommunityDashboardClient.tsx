@@ -828,6 +828,29 @@ export default function CommunityDashboardClient({
               </span>
             </div>
 
+            {/* Acceso directo a la Herramienta Inteligente nativa: Generador de Itinerarios IA */}
+            <div className="mb-6 rounded-2xl bg-gradient-to-r from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2">
+                  <Sparkles className="w-3.5 h-3.5 text-[#4d4e4f]" />
+                  <span>Nueva Herramienta Inteligente IA</span>
+                </div>
+                <h3 className="font-baloo text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                  Generador de Itinerarios Inteligentes
+                </h3>
+                <p className="text-xs sm:text-sm text-white/90 mt-1 max-w-2xl">
+                  Armá propuestas día por día con clima, datos técnicos, hotelería y tips de experto listas para copiar y enviar a tu pasajero en segundos.
+                </p>
+              </div>
+              <Link
+                href="/comunidad/dashboard/herramientas/itinerarios"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm shrink-0 no-underline transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-[#1b87c7]" />
+                <span>Abrir Generador IA</span>
+              </Link>
+            </div>
+
             {/* Tabs Herramientas Comerciales vs Inteligentes + Buscador + Marca */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs mb-6 space-y-4">
               <div className="flex flex-wrap items-center gap-2">

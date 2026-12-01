@@ -80,6 +80,7 @@ export interface Config {
     contracts: Contract;
     inquiries: Inquiry;
     'email-templates': EmailTemplate;
+    'ai-generations': AiGeneration;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -101,6 +102,7 @@ export interface Config {
     contracts: ContractsSelect<false> | ContractsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'email-templates': EmailTemplatesSelect<false> | EmailTemplatesSelect<true>;
+    'ai-generations': AiGenerationsSelect<false> | AiGenerationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -2030,6 +2032,15 @@ export interface User {
    */
   registeredAt?: string | null;
   /**
+   * Tope diario de generaciones en Herramientas Inteligentes (default: 5).
+   */
+  dailyAiLimit?: number | null;
+  dailyAiUsageCount?: number | null;
+  /**
+   * Formato YYYY-MM-DD (se reinicia automáticamente cada día).
+   */
+  lastAiUsageDate?: string | null;
+  /**
    * Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.
    */
   verified?: boolean | null;
@@ -2157,6 +2168,35 @@ export interface EmailTemplate {
   createdAt: string;
 }
 /**
+ * Historial de itinerarios inteligentes generados con IA por los agentes de Comunidad Promovêre.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-generations".
+ */
+export interface AiGeneration {
+  id: number;
+  user: number | User;
+  tool?: 'itinerary' | null;
+  destination: string;
+  travelMonth?: string | null;
+  travelProfile?: string | null;
+  hotelType?: string | null;
+  includedServices?: string | null;
+  interests?: string | null;
+  resultJson?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  resultText?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2231,6 +2271,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'email-templates';
         value: number | EmailTemplate;
+      } | null)
+    | ({
+        relationTo: 'ai-generations';
+        value: number | AiGeneration;
       } | null)
     | ({
         relationTo: 'media';
@@ -3417,6 +3461,9 @@ export interface UsersSelect<T extends boolean = true> {
   tags?: T;
   approvalStatus?: T;
   registeredAt?: T;
+  dailyAiLimit?: T;
+  dailyAiUsageCount?: T;
+  lastAiUsageDate?: T;
   verified?: T;
   notionPageId?: T;
   dashboardOrder?: T;
@@ -3480,6 +3527,24 @@ export interface EmailTemplatesSelect<T extends boolean = true> {
   subject?: T;
   htmlBody?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-generations_select".
+ */
+export interface AiGenerationsSelect<T extends boolean = true> {
+  user?: T;
+  tool?: T;
+  destination?: T;
+  travelMonth?: T;
+  travelProfile?: T;
+  hotelType?: T;
+  includedServices?: T;
+  interests?: T;
+  resultJson?: T;
+  resultText?: T;
   updatedAt?: T;
   createdAt?: T;
 }

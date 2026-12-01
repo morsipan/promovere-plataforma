@@ -320,3 +320,158 @@ export async function sendBatchGmailMessages(
 
   return results
 }
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function wrapBrandedEmail(title: string, bodyHtml: string): string {
+  return `<!DOCTYPE html>
+<html lang="es">
+  <body style="margin:0;padding:0;background-color:#f9f9f9;font-family:Roboto,Arial,sans-serif;color:#4d4e4f;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="padding:28px 16px;">
+      <tr>
+        <td align="center">
+          <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+            <tr>
+              <td style="background:linear-gradient(135deg,#4d4e4f 0%,#1b87c7 60%,#3cac59 100%);padding:24px 28px;color:#ffffff;">
+                <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;opacity:0.9;">Comunidad Promovêre · B2B</div>
+                <h1 style="margin:6px 0 0;font-size:22px;line-height:1.25;font-weight:700;color:#ffffff;">${escapeHtml(title)}</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px;font-size:15px;line-height:1.6;color:#4d4e4f;">
+                ${bodyHtml}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 28px;background:#f9f9f9;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">
+                Promovêre — Marketing &amp; Representación Turística en LATAM · <a href="https://promovere.com.ar" style="color:#1b87c7;text-decoration:none;">promovere.com.ar</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`
+}
+
+function getBaseSiteUrl(): string {
+  if (
+    process.env.NEXT_PUBLIC_SERVER_URL &&
+    !process.env.NEXT_PUBLIC_SERVER_URL.includes('localhost')
+  ) {
+    return process.env.NEXT_PUBLIC_SERVER_URL.replace(/\/$/, '')
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  }
+  return 'https://promovere.com.ar'
+}
+
+/**
+ * Envía correo automático de recepción de solicitud al registrarse en /register.
+ */
+export async function sendRegistrationPendingEmail(params: {
+  to: string
+  firstName?: string | null
+  agencyName?: string | null
+}): Promise<GmailSendResult> {
+  const nombre = (params.firstName || 'colega').trim()
+  const agencyNote = params.agencyName
+    ? ` (${escapeHtml(params.agencyName)})`
+    : ''
+
+  const html = wrapBrandedEmail(
+    'Recibimos tu solicitud de acceso',
+    `
+      <p style="margin:0 0 14px;">Hola <strong>${escapeHtml(nombre)}</strong>,</p>
+      <p style="margin:0 0 14px;">Recibimos tu solicitud para <strong>Comunidad Promovêre</strong>${agencyNote}. Nuestro equipo comercial validará tus datos de agencia/operador a la brevedad.</p>
+      <p style="margin:0;color:#6b7280;font-size:13.5px;">Apenas aprobemos tu perfil B2B te enviaremos un correo de bienvenida con el acceso directo a tu panel privado.</p>
+    `
+  )
+
+  return sendGmailMessage({
+    to: params.to,
+    subject: 'Recibimos tu solicitud — Comunidad Promovêre',
+    html,
+  })
+}
+
+/**
+ * Envía correo de bienvenida diferenciado por rol (`mayorista` vs `minorista`)
+ * al aprobar una cuenta (`approvalStatus`: pending -> approved).
+ */
+export async function sendApprovalWelcomeEmail(params: {
+  to: string
+  firstName?: string | null
+  role?: string | null
+  agencyName?: string | null
+}): Promise<GmailSendResult> {
+  const nombre = (params.firstName || 'colega').trim()
+  const isMayorista = params.role === 'mayorista'
+  const dashboardUrl = `${getBaseSiteUrl()}/comunidad/dashboard`
+
+  const subject = isMayorista
+    ? 'Bienvenido a Comunidad Promovêre Mayoristas'
+    : 'Bienvenido a Comunidad Promovêre'
+
+  const bodyHtml = isMayorista
+    ? `
+      <p style="margin:0 0 14px;">Hola <strong>${escapeHtml(nombre)}</strong>,</p>
+      <p style="margin:0 0 14px;">¡Tu cuenta de <strong>Operador Mayorista</strong> en <strong>Comunidad Promovêre</strong> fue aprobada!</p>
+      <p style="margin:0 0 14px;">Ya podés ingresar a tu panel privado para consultar tus <strong>acuerdos y contratos asignados</strong>, descargar materiales comerciales oficiales y utilizar nuestras <strong>Herramientas Inteligentes</strong> para potenciar tu gestión con las marcas que representamos.</p>
+      <p style="margin:24px 0;">
+        <a href="${dashboardUrl}" style="display:inline-block;background:#3cac59;color:#ffffff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;">Ingresar a Comunidad Mayoristas</a>
+      </p>
+    `
+    : `
+      <p style="margin:0 0 14px;">Hola <strong>${escapeHtml(nombre)}</strong>,</p>
+      <p style="margin:0 0 14px;">¡Tu cuenta en <strong>Comunidad Promovêre</strong> fue aprobada!</p>
+      <p style="margin:0 0 14px;">Ya tenés acceso directo a tu panel privado para utilizar las <strong>Herramientas Inteligentes</strong> (como el Generador de Itinerarios con IA), descargar <strong>kits listos para redes sociales</strong>, acceder a <strong>promociones</strong> y sumarte a nuestras capacitaciones y eventos del trade.</p>
+      <p style="margin:24px 0;">
+        <a href="${dashboardUrl}" style="display:inline-block;background:#3cac59;color:#ffffff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;">Ingresar a Comunidad Promovêre</a>
+      </p>
+    `
+
+  return sendGmailMessage({
+    to: params.to,
+    subject,
+    html: wrapBrandedEmail(subject, bodyHtml),
+  })
+}
+
+/**
+ * Envía al agente una copia de su itinerario generado con IA.
+ */
+export async function sendItineraryCopyEmail(params: {
+  to: string
+  firstName?: string | null
+  destination: string
+  plainText: string
+}): Promise<GmailSendResult> {
+  const nombre = (params.firstName || 'colega').trim()
+  const formattedBody = escapeHtml(params.plainText).replace(/\n/g, '<br/>')
+
+  const html = wrapBrandedEmail(
+    `Itinerario sugerido: ${params.destination}`,
+    `
+      <p style="margin:0 0 14px;">Hola <strong>${escapeHtml(nombre)}</strong>, acá tenés la copia de tu propuesta generada en Comunidad Promovêre lista para compartir con tu pasajero:</p>
+      <div style="background:#f9f9f9;border:1px solid #e5e7eb;border-radius:12px;padding:18px;font-size:14px;line-height:1.65;color:#4d4e4f;">
+        ${formattedBody}
+      </div>
+    `
+  )
+
+  return sendGmailMessage({
+    to: params.to,
+    subject: `Itinerario Promovêre IA — ${params.destination}`,
+    html,
+  })
+}
+

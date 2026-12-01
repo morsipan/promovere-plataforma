@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import type { ServerProps } from 'payload'
+import { PendingApprovalsQueue, type PendingApprovalUser } from './PendingApprovalsQueue'
 
 function formatSpanishDate(date: Date): string {
   const formatted = new Intl.DateTimeFormat('es-AR', {
@@ -73,6 +74,7 @@ export const AdminDailyDashboard: React.FC<ServerProps> = async ({ payload, user
   let latestContracts: any[] = []
   let latestInquiries: any[] = []
   let latestUsers: any[] = []
+  let pendingApprovalUsers: PendingApprovalUser[] = []
 
   const safeCount = async (
     collection: 'users' | 'contracts' | 'inquiries',
@@ -118,6 +120,7 @@ export const AdminDailyDashboard: React.FC<ServerProps> = async ({ payload, user
     contractsList,
     inquiriesList,
     usersList,
+    pendingUsersRes,
   ] = await Promise.all([
     safeCount('users', { role: { equals: 'mayorista' } }),
     safeCount('users', { role: { equals: 'minorista' } }),
@@ -132,6 +135,17 @@ export const AdminDailyDashboard: React.FC<ServerProps> = async ({ payload, user
     safeFind('contracts', 5, 1),
     safeFind('inquiries', 5, 0),
     safeFind('users', 5, 0),
+    payload
+      .find({
+        collection: 'users',
+        where: { approvalStatus: { equals: 'pending' } } as any,
+        sort: '-createdAt',
+        limit: 20,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .then((res) => res?.docs || [])
+      .catch(() => []),
   ])
 
   mayoristasCount = mayoristas
@@ -143,6 +157,18 @@ export const AdminDailyDashboard: React.FC<ServerProps> = async ({ payload, user
   latestContracts = contractsList
   latestInquiries = inquiriesList
   latestUsers = usersList.filter((u) => ['mayorista', 'minorista'].includes(u?.role))
+  pendingApprovalUsers = (pendingUsersRes || []).map((u: any) => ({
+    id: u.id,
+    name: u.name,
+    firstName: u.firstName,
+    lastName: u.lastName,
+    email: u.email,
+    agencyName: u.agencyName,
+    company: u.company,
+    role: u.role,
+    country: u.country,
+    createdAt: u.createdAt,
+  }))
 
   return (
     <section
@@ -400,6 +426,9 @@ export const AdminDailyDashboard: React.FC<ServerProps> = async ({ payload, user
           </Link>
         </div>
       </div>
+
+      {/* 2.5 Bandeja de Solicitudes de Registro Pendientes (Aprobar / Rechazar en 1 clic) */}
+      <PendingApprovalsQueue initialUsers={pendingApprovalUsers} />
 
       {/* 3. Módulos operativos del día */}
       <div

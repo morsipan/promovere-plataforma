@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { sendRegistrationPendingEmail } from '@/lib/gmailMailer'
 
 const ALLOWED_ROLES = new Set(['minorista', 'mayorista'])
 const ALLOWED_INTERESTS = new Set([
@@ -27,6 +28,7 @@ function clean(value: unknown, maxLen = 140): string {
  * Alta nativa B2B para la Comunidad Promovêre.
  * - Crea el usuario en Payload/PostgreSQL con `approvalStatus: 'pending'` y `verified: false`.
  * - Dispara automáticamente el hook `afterChange` de `Users` que sincroniza con Notion si está configurado.
+ * - Envía correo de confirmación de recepción vía Gmail API (no bloqueante).
  */
 export async function POST(request: Request) {
   try {
@@ -110,7 +112,6 @@ export async function POST(request: Request) {
 
     const payload = await getPayload({ config })
 
-    // Verificar si ya existe el correo
     const existing = await payload.find({
       collection: 'users',
       where: { email: { equals: email } },
@@ -130,7 +131,6 @@ export async function POST(request: Request) {
 
     const fullName = `${firstName} ${lastName}`.trim()
 
-    // Crear usuario en Payload (dispara afterChange -> syncUserToNotion si NOTION_API_KEY está configurado)
     const created = await payload.create({
       collection: 'users',
       overrideAccess: true,
@@ -151,6 +151,14 @@ export async function POST(request: Request) {
         registeredAt: new Date().toISOString(),
         verified: false,
       } as any,
+    })
+
+    void sendRegistrationPendingEmail({
+      to: email,
+      firstName,
+      agencyName,
+    }).catch((err) => {
+      console.error('[API /api/auth/register] Error enviando email de recepción:', err)
     })
 
     return NextResponse.json(

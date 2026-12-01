@@ -19,6 +19,7 @@ import { Users } from './collections/Users'
 import { Contracts } from './collections/Contracts'
 import { Inquiries } from './collections/Inquiries'
 import { EmailTemplates } from './collections/EmailTemplates'
+import { AiGenerations } from './collections/AiGenerations'
 import { Pages } from './collections/Pages'
 import { CommunityContent } from './collections/CommunityContent'
 import { Representations } from './collections/Representations'
@@ -114,6 +115,7 @@ export default buildConfig({
     Contracts,
     Inquiries,
     EmailTemplates,
+    AiGenerations,
     Media,
   ],
   globals: [Header, Footer, FaqSettings, SiteSettings, BlogSettings, CommunitySettings],
