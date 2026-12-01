@@ -490,13 +490,21 @@ export default function RepresentationsSection({
                 </div>
               ) : null}
 
-              <div>
-                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#1b87c7] mb-2 font-sans">
+              <div className="space-y-3.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#1b87c7] font-sans">
                   Servicio brindado por Promovêre
                 </span>
-                <p className="text-sm sm:text-base text-[#4d4e4f] leading-relaxed font-sans">
-                  {activeRep.popupSummary || activeRep.description}
-                </p>
+                {activeRep.description ? (
+                  <p className="text-sm sm:text-base text-[#4d4e4f] leading-relaxed font-sans">
+                    {activeRep.description}
+                  </p>
+                ) : null}
+                {activeRep.popupSummary &&
+                activeRep.popupSummary.trim() !== (activeRep.description || '').trim() ? (
+                  <p className="text-sm sm:text-base text-[#4d4e4f]/90 leading-relaxed font-sans">
+                    {activeRep.popupSummary}
+                  </p>
+                ) : null}
               </div>
             </div>
 

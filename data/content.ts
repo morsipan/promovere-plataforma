@@ -224,8 +224,13 @@ export const representationsContent = {
       brand: "Caribe Mexicano",
       country: "México",
       category: "Destino",
+      serviceBadge: "Destino",
+      locationSubtitle: "12 destinos para explorar",
       description:
         "Promoción turística de los destinos del Caribe Mexicano, conectando su diversidad cultural, gastronómica y hotelera.",
+      popupSummary:
+        "Desarrollamos los servicios de relaciones públicas y gestión de prensa para el destino con foco en el mercado argentino logrando generar posicionamiento tanto en el trade como en el público B2C.",
+      popupHighlights: "12 destinos",
       image: "/assets/reps/rep-hero-caribe-mexicano.jpg",
       tag: "Cultura, arqueología y playas",
     },
@@ -235,8 +240,13 @@ export const representationsContent = {
       brand: "Atelier de Hoteles",
       country: "México",
       category: "Cadena hotelera solo adultos",
+      serviceBadge: "Cadena hotelera solo adultos",
+      locationSubtitle: "Playa Mujeres",
       description:
         "Cadena hotelera 100% mexicana reconocida por su concepto de Hospitalidad Hecha a Mano, lujo y arte contemporáneo, con experiencias gastronómicas y de wellness.",
+      popupSummary:
+        "Desde su inauguración en el año 2019 impulsamos la promoción de su propiedad ATELIER Playa Mujeres para mayores de 16 años en segmento lujo, tailor made, serendipians y virtuoso con foco en leisure, romance, bodas y MICE.",
+      popupHighlights: "+25 centros de consumo",
       image: "/assets/reps/rep-hero-atelier-de-hoteles.jpg",
       tag: "Lujo descalzo, gastronomía a la carta",
     },
@@ -246,8 +256,13 @@ export const representationsContent = {
       brand: "Hoteles Solaris",
       country: "México",
       category: "Cadena hotelera familiar y solo adultos",
+      serviceBadge: "Cadena hotelera familiar y solo adultos",
+      locationSubtitle: "Cancún y Los Cabos",
       description:
         "Hoteles todo incluido ubicados en el Caribe y el Pacífico mexicano con propuestas pensadas para familias, parejas y solo adultos, combinando servicio personalizado, entretenimiento y gastronomía.",
+      popupSummary:
+        "Acercamos la propuesta hotelera a tour operadores con venta de paquetes con cupos aéreos confirmados, y agencias especializadas en comercialización de FIT, y grupos tanto sociales como de segmento Bodas.",
+      popupHighlights: "5 propiedades",
       image: "/assets/reps/rep-hero-hoteles-solaris.jpg",
       tag: "Resorts 4* y 5*",
     },
@@ -257,8 +272,13 @@ export const representationsContent = {
       brand: "Enjoy Travel Group",
       country: "América y Europa",
       category: "DMC - Receptivo",
+      serviceBadge: "DMC - Receptivo",
+      locationSubtitle: "Multidestino",
       description:
         "DMC con más de 20 años de trayectoria con operación receptiva en diversos destinos de América y Europa. Cuenta con EnjoyPro una plataforma dedicada al trade con confirmación inmediata de hotelería y servicios.",
+      popupSummary:
+        "Desde el año 2021 trabajamos en el posicionamiento de los servicios de este DMC que se destaca por su servicio personalizado más allá de su plataforma online. Durante los últimos 2 años acompañamos las aperturas de sus nuevos receptivos en México, República Dominicana, Canadá, Argentina y Europa.",
+      popupHighlights: "+10 países",
       image: "/assets/reps/rep-hero-enjoy-travel-group.jpg",
       tag: "Plataforma de confirmación inmediata",
     },
@@ -268,8 +288,13 @@ export const representationsContent = {
       brand: "Islas Caimán",
       country: "Islas Caimán",
       category: "Destino",
+      serviceBadge: "Destino",
+      locationSubtitle: "Capital culinaria del Caribe",
       description:
         "Promoción turística de las tres islas que conforman este maravilloso destino: Grand Cayman, Cayman Brac y Little Cayman, que destacan por su gastronomía y hotelería de primer nivel, sus atractivos naturales y playas y sus +365 sitios de buceo.",
+      popupSummary:
+        "Desde hace 5 años gestionamos tanto actividades trade como de PR para el destino en el mercado de Argentina, desarrollando acciones consistentes a aumentar el volumen de turistas argentinos con ingreso y pernocte en el destino.",
+      popupHighlights: "+365 sitios de buceo",
       image: "/assets/reps/rep-hero-islas-caiman.jpg",
       tag: "Ultra lujo, gastronomía, playas",
     },
@@ -279,8 +304,13 @@ export const representationsContent = {
       brand: "Xplorer USA",
       country: "Estados Unidos",
       category: "DMC - Receptivo",
+      serviceBadge: "DMC - Receptivo",
+      locationSubtitle: "La Florida, Costa Oeste y Costa Este",
       description:
         "Operador receptivo integral en los Estados Unidos, especializado en circuitos guiados en español, hotelería y servicios así como experiencias a medida para pasajeros exigentes, VIP y que buscan lujo.",
+      popupSummary:
+        "Nos enfocamos en la promoción, comercialización y distribución entre tour operadores y agencias de viajes de los mercados de Cono Sur que buscan soluciones de producto diferencial en USA.",
+      popupHighlights: "+500 experiencias",
       image: "/assets/reps/rep-hero-xplorer-usa.jpg",
       tag: "Casas, yates, campervans, lujo",
     },
@@ -290,8 +320,13 @@ export const representationsContent = {
       brand: "Mais Brasil",
       country: "Brasil",
       category: "DMC - Receptivo",
+      serviceBadge: "DMC - Receptivo",
+      locationSubtitle: "+7.000 hoteles y servicios con confirmación inmediata",
       description:
         "Receptivo DMC con operación en todo el territorio brasilero que se destaca por su plataforma tecnológica, integrada a varios channels como también por su servicio personalizado, la comercialización de grandes eventos (Fórmula 1 y espectáculos internacionales), así como por el manejo de grupos tanto sociales como corporativos.",
+      popupSummary:
+        "Incorporada en 2026 como representación turística, promoveremos sus servicios y valores agregados entre tour operadores de Argentina, y la región, gestionando también su presencia en medios.",
+      popupHighlights: "+7.000 hoteles y servicios",
       image: "/assets/reps/rep-hero-mais-brasil.jpg",
       tag: "Plataforma online, eventos y grupos",
     },
@@ -301,8 +336,13 @@ export const representationsContent = {
       brand: "Hellenic Travel Network",
       country: "Europa",
       category: "DMC - Receptivo",
+      serviceBadge: "DMC - Receptivo",
+      locationSubtitle: "Grecia, Turquía y combinados",
       description:
         "DMC con sede en Atenas, y operación de circuitos garantizados en todo Grecia, Turquía y combinados con destinos de Europa y Oriente. Cuenta con un amplio catálogo así como con una plataforma de confirmación inmediata. Asimismo, ofrece armado a medida de propuestas tanto para individuales como para grupos.",
+      popupSummary:
+        "Desde el año 2023 somos sus representantes para toda la región, logrando no solo afianzar mercados maduros como Argentina y Uruguay sino también aperturar y generar ventas en nuevas plazas como Paraguay, Bolivia y Perú.",
+      popupHighlights: "+50 circuitos garantizados",
       image: "/assets/reps/rep-hero-hellenic-travel-network.jpg",
       tag: "+50 circuitos con salidas garantizadas",
     },
