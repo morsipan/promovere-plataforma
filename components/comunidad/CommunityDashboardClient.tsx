@@ -32,10 +32,16 @@ import {
   BookOpen,
   Cpu,
   Briefcase,
+  Award,
+  FileSignature,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import CommunityEventsCalendar from './CommunityEventsCalendar';
 import CommunityAdBannerSlot from './CommunityAdBannerSlot';
+import CommunityEngagementWidgets, {
+  type DashboardPoll,
+  type DashboardPromoSelectLink,
+} from './CommunityEngagementWidgets';
 import { DEFAULT_DASHBOARD_ORDER } from './ProfileSettingsClient';
 import { getBrandSlug } from '@/lib/brands';
 
@@ -152,7 +158,20 @@ export interface CommunityDashboardClientProps {
   events?: DashboardEvent[];
   registeredEventIds?: string[];
   settings?: DashboardCommunitySettings | null;
+  scoringPoints?: number;
+  userBadges?: string[];
+  contractsCount?: number;
+  activePolls?: DashboardPoll[];
+  promoSelectLinks?: DashboardPromoSelectLink[];
+  canSubmitPromoSelect?: boolean;
 }
+
+const BADGE_LABELS: Record<string, string> = {
+  promo_select: 'Promo Select Oficial',
+  elite_partner: 'Agencia Elite',
+  top_learner: 'Especialista Certificado Webinars',
+  embajador_comunidad: 'Embajador Activo',
+};
 
 const PROMO_TYPE_LABELS: Record<string, string> = {
   descuento: 'Descuento Especial',
@@ -277,7 +296,15 @@ export default function CommunityDashboardClient({
   events = [],
   registeredEventIds = [],
   settings,
+  scoringPoints: initialScoringPoints = 0,
+  userBadges = [],
+  contractsCount = 0,
+  activePolls = [],
+  promoSelectLinks = [],
+  canSubmitPromoSelect = false,
 }: CommunityDashboardClientProps) {
+  const [scoringPoints, setScoringPoints] = useState<number>(initialScoringPoints);
+  const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
   const [liveSettings, setLiveSettings] = useState<DashboardCommunitySettings | null>(null);
   const [inIframe, setInIframe] = useState(false);
 
@@ -1434,11 +1461,40 @@ export default function CommunityDashboardClient({
             </div>
           </div>
 
-          {/* Botón directo de Configuración de Perfil y Orden del Panel */}
-          <div className="shrink-0">
+          {/* Tarjeta de Scoring, Insignias y Configuración de Perfil */}
+          <div className="shrink-0 flex flex-col items-stretch sm:items-end gap-3 w-full lg:w-auto">
+            <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 px-4 py-3 text-white min-w-[230px]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/90">
+                  <Award className="w-4 h-4 text-[#3cac59]" />
+                  <span>Tu Scoring B2B</span>
+                </span>
+                <span className="font-baloo text-2xl font-black text-white leading-none">
+                  {scoringPoints} <span className="text-xs font-bold opacity-85">pts</span>
+                </span>
+              </div>
+              {userBadges.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 mt-2.5 pt-2 border-t border-white/15">
+                  {userBadges.map((b) => (
+                    <span
+                      key={b}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[#4d4e4f] text-[10px] font-extrabold shadow-2xs"
+                    >
+                      <Sparkles className="w-2.5 h-2.5 text-[#3cac59]" />
+                      <span>{BADGE_LABELS[b] || b}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-white/80 mt-1.5">
+                  Sumá puntos votando encuestas, en webinars y usando herramientas.
+                </p>
+              )}
+            </div>
+
             <Link
               href="/comunidad/dashboard/perfil"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-bold transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-bold transition-all shadow-sm no-underline"
             >
               <Settings className="w-4 h-4" />
               <span>Configurar mi perfil y orden</span>
@@ -1448,6 +1504,50 @@ export default function CommunityDashboardClient({
 
         <div className="absolute -right-10 -bottom-10 w-80 h-80 rounded-full bg-white/5 blur-2xl pointer-events-none" />
       </div>
+
+      {/* ACCESO PRIVADO EXCLUSIVO MAYORISTA: MIS CONTRATOS Y ACUERDOS */}
+      {isMayoristaOrAdmin && (
+        <div className="rounded-3xl bg-white border-2 border-[#3cac59]/30 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#3cac59]/10 text-[#3cac59] flex items-center justify-center shrink-0">
+              <FileSignature className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3cac59]">
+                <Lock className="w-3 h-3" />
+                <span>Exclusivo Operadores Mayoristas</span>
+              </div>
+              <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f] leading-tight">
+                Mis Contratos y Acuerdos Comerciales
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4d4e4f]/75 mt-0.5">
+                Consultá la vigencia, condiciones operativas y PDFs de tus acuerdos asignados ({contractsCount}{' '}
+                {contractsCount === 1 ? 'registro' : 'registros'}) o solicitá una actualización a tu ejecutivo.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/comunidad/dashboard/contratos"
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs sm:text-sm font-bold shadow-sm no-underline transition-colors"
+          >
+            <FileText className="w-4 h-4" />
+            <span>Ver Mis Contratos</span>
+          </Link>
+        </div>
+      )}
+
+      {/* ENCUESTA ACTIVA DEL MES + VIDRIERA PROMO SELECT */}
+      <CommunityEngagementWidgets
+        polls={activePolls}
+        promoSelectLinks={promoSelectLinks}
+        canSubmitPromoSelect={canSubmitPromoSelect}
+        representations={representations.map((r) => ({
+          id: r.id,
+          label: r.brand || r.title,
+        }))}
+        onPointsUpdated={(newTotal) => setScoringPoints(newTotal)}
+      />
 
       {/* ESPACIO PUBLICITARIO 1 (SUPERIOR) */}
       <CommunityAdBannerSlot blocks={activeSettings?.adBannerTop} />

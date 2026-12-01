@@ -487,6 +487,64 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: 'scoringPoints',
+      type: 'number',
+      label: 'Scoring de Comunidad (Puntos)',
+      defaultValue: 0,
+      min: 0,
+      access: {
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Puntos acumulados automáticamente por encuestas (+25), eventos (+20) y descargas/herramientas (+5 con tope diario).',
+      },
+    },
+    {
+      name: 'badges',
+      type: 'select',
+      hasMany: true,
+      enumName: 'enum_users_badges',
+      label: 'Insignias / Badges de Comunidad',
+      options: [
+        { label: 'Promo Select Oficial', value: 'promo_select' },
+        { label: 'Agencia Elite', value: 'elite_partner' },
+        { label: 'Especialista Certificado Webinars', value: 'top_learner' },
+        { label: 'Embajador Activo', value: 'embajador_comunidad' },
+      ],
+      access: {
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Insignias visibles en el perfil del agente. La insignia "Promo Select Oficial" habilita a mayoristas a publicar links en la vidriera.',
+      },
+    },
+    {
+      name: 'dailyToolPointsCount',
+      type: 'number',
+      label: 'Puntos por herramientas/descargas hoy',
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        hidden: true,
+        readOnly: true,
+      },
+    },
+    {
+      name: 'lastToolPointsDate',
+      type: 'text',
+      label: 'Última fecha de puntos por herramientas',
+      admin: {
+        hidden: true,
+        readOnly: true,
+      },
+    },
+    {
       name: 'verified',
       type: 'checkbox',
       label: 'Cuenta Verificada de Comunidad',

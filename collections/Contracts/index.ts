@@ -68,6 +68,7 @@ export const Contracts: CollectionConfig = {
           defaultValue: 'activo',
           options: [
             { label: 'Activo', value: 'activo' },
+            { label: 'En renovación', value: 'en_renovacion' },
             { label: 'Pendiente', value: 'pendiente' },
             { label: 'Vencido', value: 'vencido' },
           ],
@@ -129,6 +130,25 @@ export const Contracts: CollectionConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'operationalConditions',
+      type: 'textarea',
+      label: 'Condiciones operativas y notas del acuerdo',
+      admin: {
+        rows: 4,
+        description:
+          'Resumen de condiciones operativas, alcance y notas visibles para la agencia mayorista en "Mis Contratos".',
+      },
+    },
+    {
+      name: 'attachment',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Adjunto PDF del Contrato / Acuerdo (opcional)',
+      admin: {
+        description: 'Archivo PDF descargable para el mayorista vinculado a este acuerdo.',
+      },
     },
     {
       name: 'internalNotes',

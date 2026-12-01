@@ -6,6 +6,7 @@ import {
   inferDeviceFromUserAgent,
   recordAnalyticsEventServer,
 } from '@/lib/analyticsServer'
+import { awardUserPoints } from '@/lib/scoring'
 
 export interface StructuredItinerary {
   introduccion: string
@@ -281,6 +282,14 @@ REGLAS ESTRICTAS:
         } as any,
       }),
     ])
+
+    // Sumar +5 pts de scoring (con tope diario anti-spam)
+    void awardUserPoints({
+      payload,
+      userId: user.id,
+      points: 5,
+      kind: 'tool_or_download',
+    })
 
     // Registrar evento de analítica vinculado al agente logueado (no bloqueante)
     void recordAnalyticsEventServer({

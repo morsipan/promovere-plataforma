@@ -6,6 +6,7 @@ import {
   inferDeviceFromUserAgent,
   recordAnalyticsEventServer,
 } from '@/lib/analyticsServer'
+import { awardUserPoints } from '@/lib/scoring'
 
 export type SocialPlatform = 'instagram' | 'whatsapp' | 'linkedin' | 'facebook'
 
@@ -412,6 +413,13 @@ ${jsonSchemaExample}
         } as any,
       }),
     ])
+
+    void awardUserPoints({
+      payload,
+      userId: user.id,
+      points: 5,
+      kind: 'tool_or_download',
+    })
 
     void recordAnalyticsEventServer({
       eventType: 'conversion',

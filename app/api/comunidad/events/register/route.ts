@@ -6,6 +6,7 @@ import {
   inferDeviceFromUserAgent,
   recordAnalyticsEventServer,
 } from '@/lib/analyticsServer';
+import { awardUserPoints } from '@/lib/scoring';
 
 export async function POST(request: Request) {
   try {
@@ -111,18 +112,33 @@ export async function POST(request: Request) {
       overrideAccess: true,
     });
 
+    const scoring = await awardUserPoints({
+      payload,
+      userId: user.id,
+      points: 20,
+      kind: 'event',
+    });
+
     void recordAnalyticsEventServer({
       eventType: 'conversion',
       path: '/comunidad/dashboard',
       label: `webinar:${eventDoc.modality || 'inscripcion'}`,
       section: 'comunidad',
       device: inferDeviceFromUserAgent(request.headers.get('user-agent')),
+      userId: user.id,
+      metadata: {
+        eventId: String(eventDoc.id),
+        eventTitle: eventDoc.title,
+        pointsAwarded: scoring.awarded,
+      },
     });
 
     return NextResponse.json({
       registered: true,
       alreadyRegistered: false,
       registrationId: created.id,
+      pointsAwarded: scoring.awarded,
+      totalPoints: scoring.totalPoints,
     });
   } catch (err: any) {
     console.error('Error en inscripción 1 clic:', err);

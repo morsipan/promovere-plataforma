@@ -28,6 +28,8 @@ import { CommunityEvents } from './collections/CommunityEvents'
 import { EventRegistrations } from './collections/EventRegistrations'
 import { MarketingAssets } from './collections/MarketingAssets'
 import { FlyerTemplates } from './collections/FlyerTemplates'
+import { CommunityPolls } from './collections/CommunityPolls'
+import { PromoSelectLinks } from './collections/PromoSelectLinks'
 import { BlogPosts } from './collections/BlogPosts'
 import { PressItems } from './collections/PressItems'
 import { AnalyticsEvents } from './collections/AnalyticsEvents'
@@ -114,6 +116,8 @@ export default buildConfig({
     EventRegistrations,
     MarketingAssets,
     FlyerTemplates,
+    CommunityPolls,
+    PromoSelectLinks,
     AnalyticsEvents,
     Users,
     Contracts,

@@ -10,6 +10,10 @@ import CommunityDashboardClient, {
   type DashboardEvent,
   type DashboardCommunitySettings,
 } from '@/components/comunidad/CommunityDashboardClient';
+import type {
+  DashboardPoll,
+  DashboardPromoSelectLink,
+} from '@/components/comunidad/CommunityEngagementWidgets';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,9 +110,28 @@ export default async function ComunidadDashboardPage() {
   let events: DashboardEvent[] = [];
   let settings: DashboardCommunitySettings | null = null;
   let registeredEventIds: string[] = [];
+  let activePolls: DashboardPoll[] = [];
+  let promoSelectLinks: DashboardPromoSelectLink[] = [];
+  let contractsCount = 0;
+  let scoringPoints = 0;
+  let userBadges: string[] = [];
+  let canSubmitPromoSelect = false;
+
+  const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
 
   try {
-    const [repsRes, contentRes, promosRes, eventsRes, settingsRes, regsRes] = await Promise.all([
+    const [
+      repsRes,
+      contentRes,
+      promosRes,
+      eventsRes,
+      settingsRes,
+      regsRes,
+      freshUserDoc,
+      pollsRes,
+      promoLinksRes,
+      contractsRes,
+    ] = await Promise.all([
       payload
         .find({
           collection: 'representations',
@@ -169,7 +192,123 @@ export default async function ComunidadDashboardPage() {
           overrideAccess: true,
         })
         .catch(() => null),
+      payload
+        .findByID({
+          collection: 'users',
+          id: user.id,
+          depth: 0,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'community-polls' as any,
+          where: {
+            isActive: { equals: true },
+          },
+          sort: '-createdAt',
+          limit: 5,
+          depth: 0,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'promo-select-links' as any,
+          where: {
+            or: [
+              { status: { equals: 'approved' } },
+              { mayoristaUser: { equals: user.id } },
+            ],
+          },
+          sort: '-updatedAt',
+          limit: 60,
+          depth: 1,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      isMayoristaOrAdmin
+        ? payload
+            .count({
+              collection: 'contracts',
+              where: { agent: { equals: user.id } },
+              overrideAccess: true,
+            })
+            .catch(() => null)
+        : Promise.resolve(null),
     ]);
+
+    if (freshUserDoc) {
+      const u = freshUserDoc as any;
+      scoringPoints = typeof u.scoringPoints === 'number' ? u.scoringPoints : 0;
+      userBadges = Array.isArray(u.badges)
+        ? u.badges.filter((b: unknown): b is string => typeof b === 'string')
+        : [];
+      const userTags: string[] = Array.isArray(u.tags)
+        ? u.tags.filter((t: unknown): t is string => typeof t === 'string')
+        : [];
+      canSubmitPromoSelect =
+        userRole === 'admin' ||
+        (userRole === 'mayorista' &&
+          (userBadges.includes('promo_select') ||
+            userTags.includes('promo_select') ||
+            userTags.includes('Promo Select')));
+    }
+
+    if (contractsRes && typeof contractsRes.totalDocs === 'number') {
+      contractsCount = contractsRes.totalDocs;
+    }
+
+    if (pollsRes?.docs) {
+      const now = Date.now();
+      const userKey = String(user.id);
+      activePolls = (pollsRes.docs as any[])
+        .filter((doc) => !doc.expiresAt || new Date(doc.expiresAt).getTime() >= now)
+        .map((doc) => {
+          const votedUsers =
+            doc.votedUsers && typeof doc.votedUsers === 'object' ? doc.votedUsers : {};
+          const userVote =
+            typeof votedUsers[userKey] === 'number' ? votedUsers[userKey] : null;
+          return {
+            id: doc.id,
+            question: doc.question,
+            categoryTag: doc.categoryTag || null,
+            pointsReward: typeof doc.pointsReward === 'number' ? doc.pointsReward : 25,
+            expiresAt: doc.expiresAt || null,
+            options: Array.isArray(doc.options)
+              ? doc.options.map((o: any) => ({
+                  label: o.label || '',
+                  votesCount: typeof o.votesCount === 'number' ? o.votesCount : 0,
+                }))
+              : [],
+            userVotedOptionIndex: userVote,
+          };
+        });
+    }
+
+    if (promoLinksRes?.docs) {
+      promoSelectLinks = (promoLinksRes.docs as any[])
+        .filter((doc) => doc.status === 'approved' || doc.status === 'pending')
+        .map((doc) => {
+          const rep =
+            typeof doc.brandOrRep === 'object' && doc.brandOrRep !== null
+              ? doc.brandOrRep
+              : null;
+          const mayorista =
+            typeof doc.mayoristaUser === 'object' && doc.mayoristaUser !== null
+              ? doc.mayoristaUser
+              : null;
+          return {
+            id: doc.id,
+            campaignTitle: doc.campaignTitle || '',
+            brandName: doc.brandName || rep?.brand || rep?.title || 'Marca Promovêre',
+            mayoristaName:
+              mayorista?.agencyName || mayorista?.company || mayorista?.name || 'Operador Oficial',
+            externalPromoUrl: doc.externalPromoUrl || '#',
+            status: doc.status || 'approved',
+          };
+        });
+    }
 
     if (repsRes?.docs && repsRes.docs.length > 0) {
       representations = repsRes.docs.map((doc: any) => ({
@@ -289,6 +428,12 @@ export default async function ComunidadDashboardPage() {
       events={events}
       registeredEventIds={registeredEventIds}
       settings={settings}
+      scoringPoints={scoringPoints}
+      userBadges={userBadges}
+      contractsCount={contractsCount}
+      activePolls={activePolls}
+      promoSelectLinks={promoSelectLinks}
+      canSubmitPromoSelect={canSubmitPromoSelect}
     />
   );
 }

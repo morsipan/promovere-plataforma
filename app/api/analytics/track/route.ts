@@ -6,6 +6,7 @@ import {
   inferDeviceFromUserAgent,
   recordAnalyticsEventServer,
 } from '@/lib/analyticsServer';
+import { awardUserPoints } from '@/lib/scoring';
 
 const ALLOWED_TYPES = new Set(['page_view', 'click', 'conversion']);
 
@@ -59,10 +60,11 @@ export async function POST(request: Request) {
 
     // Inferir automáticamente el usuario logueado si existe cookie de sesión válida
     let inferredUserId: string | number | undefined;
+    let payloadInstance: Awaited<ReturnType<typeof getPayload>> | null = null;
     try {
-      const payload = await getPayload({ config });
+      payloadInstance = await getPayload({ config });
       const headersList = await headers();
-      const { user } = await payload.auth({ headers: headersList });
+      const { user } = await payloadInstance.auth({ headers: headersList });
       if (user?.id) {
         inferredUserId = user.id;
       }
@@ -80,6 +82,26 @@ export async function POST(request: Request) {
       userId: inferredUserId,
       metadata,
     });
+
+    // Otorgar +5 pts de scoring (con tope diario) al descargar piezas o generar placas
+    const lowerLabel = label.toLowerCase();
+    if (
+      payloadInstance &&
+      inferredUserId &&
+      (lowerLabel.includes('download') ||
+        lowerLabel.includes('descarga') ||
+        lowerLabel.includes('flyer') ||
+        lowerLabel.includes('placa') ||
+        lowerLabel.includes('piezas') ||
+        lowerLabel.includes('asset'))
+    ) {
+      void awardUserPoints({
+        payload: payloadInstance,
+        userId: inferredUserId,
+        points: 5,
+        kind: 'tool_or_download',
+      });
+    }
 
     return NextResponse.json({ ok: true }, { status: 202 });
   } catch {

@@ -77,6 +77,8 @@ export interface Config {
     'event-registrations': EventRegistration;
     'marketing-assets': MarketingAsset;
     'flyer-templates': FlyerTemplate;
+    'community-polls': CommunityPoll;
+    'promo-select-links': PromoSelectLink;
     'analytics-events': AnalyticsEvent;
     users: User;
     contracts: Contract;
@@ -101,6 +103,8 @@ export interface Config {
     'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
     'marketing-assets': MarketingAssetsSelect<false> | MarketingAssetsSelect<true>;
     'flyer-templates': FlyerTemplatesSelect<false> | FlyerTemplatesSelect<true>;
+    'community-polls': CommunityPollsSelect<false> | CommunityPollsSelect<true>;
+    'promo-select-links': PromoSelectLinksSelect<false> | PromoSelectLinksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     contracts: ContractsSelect<false> | ContractsSelect<true>;
@@ -2061,6 +2065,16 @@ export interface User {
    */
   lastAiUsageDate?: string | null;
   /**
+   * Puntos acumulados automáticamente por encuestas (+25), eventos (+20) y descargas/herramientas (+5 con tope diario).
+   */
+  scoringPoints?: number | null;
+  /**
+   * Insignias visibles en el perfil del agente. La insignia "Promo Select Oficial" habilita a mayoristas a publicar links en la vidriera.
+   */
+  badges?: ('promo_select' | 'elite_partner' | 'top_learner' | 'embajador_comunidad')[] | null;
+  dailyToolPointsCount?: number | null;
+  lastToolPointsDate?: string | null;
+  /**
    * Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.
    */
   verified?: boolean | null;
@@ -2154,6 +2168,72 @@ export interface FlyerTemplate {
   createdAt: string;
 }
 /**
+ * Encuestas rápidas del mes para el portal de Comunidad. Al votar, el agente suma puntos de scoring y enriquece sus etiquetas de interés.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "community-polls".
+ */
+export interface CommunityPoll {
+  id: number;
+  question: string;
+  /**
+   * Al votar, esta etiqueta se agrega automáticamente al campo Intereses del agente si aún no la tenía.
+   */
+  categoryTag?:
+    | (
+        | 'lujo'
+        | 'caribe'
+        | 'brasil'
+        | 'europa'
+        | 'usa'
+        | 'all_inclusive'
+        | 'solo_adultos'
+        | 'familiar'
+        | 'grupos_bodas'
+        | 'cruceros_circuitos'
+      )
+    | null;
+  pointsReward?: number | null;
+  options: {
+    label: string;
+    votesCount?: number | null;
+    id?: string | null;
+  }[];
+  isActive?: boolean | null;
+  expiresAt?: string | null;
+  votedUsers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Vidriera "Dónde Comprar — Operadores Oficiales Promo Select". Los mayoristas con insignia Promo Select pueden proponer enlaces (pendientes de aprobación comercial).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-select-links".
+ */
+export interface PromoSelectLink {
+  id: number;
+  campaignTitle: string;
+  mayoristaUser: number | User;
+  status: 'pending' | 'approved' | 'expired';
+  brandOrRep?: (number | null) | Representation;
+  brandName?: string | null;
+  /**
+   * URL directa a la landing o paquete cargado en el sitio del operador mayorista oficial.
+   */
+  externalPromoUrl: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analytics-events".
  */
@@ -2191,7 +2271,7 @@ export interface Contract {
    * Solo este usuario (si es mayorista) podrá visualizar el acuerdo en el portal privado.
    */
   agent: number | User;
-  status: 'activo' | 'pendiente' | 'vencido';
+  status: 'activo' | 'en_renovacion' | 'pendiente' | 'vencido';
   representation?: (number | null) | Representation;
   /**
    * Útil si la marca no figura en la colección de Representaciones.
@@ -2199,6 +2279,14 @@ export interface Contract {
   brandName?: string | null;
   startDate?: string | null;
   endDate?: string | null;
+  /**
+   * Resumen de condiciones operativas, alcance y notas visibles para la agencia mayorista en "Mis Contratos".
+   */
+  operationalConditions?: string | null;
+  /**
+   * Archivo PDF descargable para el mayorista vinculado a este acuerdo.
+   */
+  attachment?: (number | null) | Media;
   /**
    * Comentarios comerciales internos. Este campo nunca se expone al usuario mayorista.
    */
@@ -2346,6 +2434,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'flyer-templates';
         value: number | FlyerTemplate;
+      } | null)
+    | ({
+        relationTo: 'community-polls';
+        value: number | CommunityPoll;
+      } | null)
+    | ({
+        relationTo: 'promo-select-links';
+        value: number | PromoSelectLink;
       } | null)
     | ({
         relationTo: 'analytics-events';
@@ -3554,6 +3650,41 @@ export interface FlyerTemplatesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "community-polls_select".
+ */
+export interface CommunityPollsSelect<T extends boolean = true> {
+  question?: T;
+  categoryTag?: T;
+  pointsReward?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        votesCount?: T;
+        id?: T;
+      };
+  isActive?: T;
+  expiresAt?: T;
+  votedUsers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-select-links_select".
+ */
+export interface PromoSelectLinksSelect<T extends boolean = true> {
+  campaignTitle?: T;
+  mayoristaUser?: T;
+  status?: T;
+  brandOrRep?: T;
+  brandName?: T;
+  externalPromoUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analytics-events_select".
  */
 export interface AnalyticsEventsSelect<T extends boolean = true> {
@@ -3594,6 +3725,10 @@ export interface UsersSelect<T extends boolean = true> {
   dailyAiLimit?: T;
   dailyAiUsageCount?: T;
   lastAiUsageDate?: T;
+  scoringPoints?: T;
+  badges?: T;
+  dailyToolPointsCount?: T;
+  lastToolPointsDate?: T;
   verified?: T;
   notionPageId?: T;
   dashboardOrder?: T;
@@ -3627,6 +3762,8 @@ export interface ContractsSelect<T extends boolean = true> {
   brandName?: T;
   startDate?: T;
   endDate?: T;
+  operationalConditions?: T;
+  attachment?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
