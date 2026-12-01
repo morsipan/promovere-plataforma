@@ -75,6 +75,8 @@ export interface Config {
     'community-promotions': CommunityPromotion;
     'community-events': CommunityEvent;
     'event-registrations': EventRegistration;
+    'marketing-assets': MarketingAsset;
+    'flyer-templates': FlyerTemplate;
     'analytics-events': AnalyticsEvent;
     users: User;
     contracts: Contract;
@@ -97,6 +99,8 @@ export interface Config {
     'community-promotions': CommunityPromotionsSelect<false> | CommunityPromotionsSelect<true>;
     'community-events': CommunityEventsSelect<false> | CommunityEventsSelect<true>;
     'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
+    'marketing-assets': MarketingAssetsSelect<false> | MarketingAssetsSelect<true>;
+    'flyer-templates': FlyerTemplatesSelect<false> | FlyerTemplatesSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     contracts: ContractsSelect<false> | ContractsSelect<true>;
@@ -2097,6 +2101,59 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Repositorio descargable de reels, placas 1:1, stories 9:16 y kits comerciales por destino/marca para los agentes de la Comunidad.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-assets".
+ */
+export interface MarketingAsset {
+  id: number;
+  title: string;
+  assetType: 'video_reel' | 'image_post' | 'image_story' | 'kit_pdf';
+  destinationOrBrand:
+    | 'Caribe Mexicano'
+    | 'Atelier de Hoteles'
+    | 'Hoteles Solaris'
+    | 'Enjoy Travel Group'
+    | 'Islas Caimán'
+    | 'Xplorer USA'
+    | 'Mais Brasil'
+    | 'Hellenic Travel Network'
+    | 'General';
+  file: number | Media;
+  thumbnail?: (number | null) | Media;
+  /**
+   * Texto comercial listo para que el agente copie en 1 clic junto con la pieza (nunca incluir tarifas ni precios públicos).
+   */
+  suggestedCaption?: string | null;
+  visibleFor?: ('mayorista' | 'minorista')[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Imágenes base limpias (1080×1080 y 1080×1920) para que los agentes personalicen y descarguen sus placas en el navegador.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flyer-templates".
+ */
+export interface FlyerTemplate {
+  id: number;
+  name: string;
+  aspectRatio: 'post_1_1' | 'story_9_16';
+  accentColor: '#3cac59' | '#1b87c7';
+  overlayOpacity?: number | null;
+  /**
+   * Fotografía de fondo con zona segura para textos y logo de agencia.
+   */
+  backgroundImage?: (number | null) | Media;
+  /**
+   * Texto orientativo precargado al seleccionar esta base (nunca incluir precios ni tarifas).
+   */
+  defaultHeadline?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analytics-events".
  */
@@ -2281,6 +2338,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'event-registrations';
         value: number | EventRegistration;
+      } | null)
+    | ({
+        relationTo: 'marketing-assets';
+        value: number | MarketingAsset;
+      } | null)
+    | ({
+        relationTo: 'flyer-templates';
+        value: number | FlyerTemplate;
       } | null)
     | ({
         relationTo: 'analytics-events';
@@ -3460,6 +3525,35 @@ export interface EventRegistrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "marketing-assets_select".
+ */
+export interface MarketingAssetsSelect<T extends boolean = true> {
+  title?: T;
+  assetType?: T;
+  destinationOrBrand?: T;
+  file?: T;
+  thumbnail?: T;
+  suggestedCaption?: T;
+  visibleFor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flyer-templates_select".
+ */
+export interface FlyerTemplatesSelect<T extends boolean = true> {
+  name?: T;
+  aspectRatio?: T;
+  accentColor?: T;
+  overlayOpacity?: T;
+  backgroundImage?: T;
+  defaultHeadline?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analytics-events_select".
  */
 export interface AnalyticsEventsSelect<T extends boolean = true> {
@@ -4003,6 +4097,10 @@ export interface CommunitySetting {
     subtitle?: string | null;
     b2bPolicyTitle?: string | null;
     b2bPolicyText?: string | null;
+    /**
+     * Opcional. Solo si se carga una URL aquí se mostrará un enlace complementario en el módulo de Banco de Piezas y Generador de Placas.
+     */
+    canvaGuideUrl?: string | null;
   };
   whatsappChannel?: {
     enabled?: boolean | null;
@@ -4691,6 +4789,7 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
         subtitle?: T;
         b2bPolicyTitle?: T;
         b2bPolicyText?: T;
+        canvaGuideUrl?: T;
       };
   whatsappChannel?:
     | T

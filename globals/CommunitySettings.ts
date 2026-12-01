@@ -143,6 +143,15 @@ export const CommunitySettings: GlobalConfig = {
                   defaultValue:
                     'Por normativas de confidencialidad del trade, este portal no publica tarifas ni precios confidenciales al público. Los materiales están destinados a soporte de ventas, formación y cotización directa con operadores habilitados.',
                 },
+                {
+                  name: 'canvaGuideUrl',
+                  type: 'text',
+                  label: 'URL Opcional de Instructivo / Canva Externo',
+                  admin: {
+                    description:
+                      'Opcional. Solo si se carga una URL aquí se mostrará un enlace complementario en el módulo de Banco de Piezas y Generador de Placas.',
+                  },
+                },
               ],
             },
             {

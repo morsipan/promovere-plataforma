@@ -26,6 +26,8 @@ import { Representations } from './collections/Representations'
 import { CommunityPromotions } from './collections/CommunityPromotions'
 import { CommunityEvents } from './collections/CommunityEvents'
 import { EventRegistrations } from './collections/EventRegistrations'
+import { MarketingAssets } from './collections/MarketingAssets'
+import { FlyerTemplates } from './collections/FlyerTemplates'
 import { BlogPosts } from './collections/BlogPosts'
 import { PressItems } from './collections/PressItems'
 import { AnalyticsEvents } from './collections/AnalyticsEvents'
@@ -110,6 +112,8 @@ export default buildConfig({
     CommunityPromotions,
     CommunityEvents,
     EventRegistrations,
+    MarketingAssets,
+    FlyerTemplates,
     AnalyticsEvents,
     Users,
     Contracts,
