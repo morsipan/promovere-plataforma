@@ -48,13 +48,15 @@ export default async function TerminosYCondicionesPage() {
     console.warn('Cargando respaldo editorial de Términos y Condiciones:', error);
   }
 
-  // Si existe la página publicada en Payload CMS con bloques configurados, renderizar con Live Preview
-  if (
-    pageDoc &&
-    pageDoc.isPublished !== false &&
-    Array.isArray(pageDoc.layout) &&
-    pageDoc.layout.length > 0
-  ) {
+  // Verificar que el documento en Payload tenga contenido completo (>= 10 nodos Lexical)
+  const firstRichText = Array.isArray(pageDoc?.layout)
+    ? pageDoc.layout.find((b: any) => b?.blockType === 'richText')
+    : null;
+  const lexicalNodeCount = Array.isArray(firstRichText?.content?.root?.children)
+    ? firstRichText.content.root.children.length
+    : 0;
+
+  if (pageDoc && pageDoc.isPublished !== false && lexicalNodeCount >= 10) {
     return (
       <PageLivePreview
         initialData={pageDoc}
@@ -67,13 +69,13 @@ export default async function TerminosYCondicionesPage() {
     );
   }
 
-  // Respaldo editorial limpio y completo
+  // Respaldo editorial íntegro (100% de los artículos y párrafos oficiales)
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-sans">
       <Navbar data={headerData} />
 
       <div className="pt-28 pb-16 sm:pt-32 sm:pb-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-[#1b87c7] hover:underline mb-6"
@@ -96,18 +98,19 @@ export default async function TerminosYCondicionesPage() {
           </header>
 
           {/* SECCIÓN 1: TÉRMINOS Y CONDICIONES DE USO */}
-          <article className="bg-white rounded-3xl border border-gray-200/80 shadow-xs p-6 sm:p-10 space-y-8 mb-10">
-            <div>
-              <h2 className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f] mb-2">
-                1. Términos y Condiciones de Uso
+          <article className="bg-white rounded-3xl border border-gray-200/80 shadow-xs p-6 sm:p-10 space-y-7 mb-10">
+            <div className="space-y-3">
+              <h2 className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f]">
+                1. TÉRMINOS Y CONDICIONES DE USO
               </h2>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#1b87c7] mb-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#1b87c7]">
                 Última actualización: Diciembre de 2026
               </p>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Bienvenido al sitio web institucional de <strong>Promovêre</strong> (
-                <span className="font-medium">www.promovere.com.ar</span>) y a su plataforma digital{' '}
-                <strong>Comunidad Promovêre</strong>, con domicilio legal en la Ciudad Autónoma de Buenos Aires, República Argentina. El acceso, la navegación y la utilización de este sitio web implican la aceptación plena y sin reservas de los presentes Términos y Condiciones de Uso.
+                El presente documento establece los Términos y Condiciones Generales de Uso (en adelante, los &ldquo;Términos&rdquo;) que regulan el acceso y la utilización del sitio web www.promovere.com.ar y de los entornos digitales asociados, incluyendo Comunidad Promovêre (en adelante, el &ldquo;Sitio&rdquo;), titularidad de Promovêre (en adelante, la &ldquo;Empresa&rdquo;), con domicilio en la Ciudad Autónoma de Buenos Aires, República Argentina.
+              </p>
+              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                El acceso y navegación en el Sitio atribuyen la condición de usuario (en adelante, el &ldquo;Usuario&rdquo;) e implican la aceptación plena y sin reservas de todas las disposiciones incluidas en estos Términos.
               </p>
             </div>
 
@@ -116,11 +119,16 @@ export default async function TerminosYCondicionesPage() {
                 1. Objeto y Naturaleza Exclusivamente B2B
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Exclusión de venta directa (B2C):</strong> Promovêre es una agencia de representación comercial, marketing y relaciones públicas turísticas que opera exclusivamente bajo un modelo B2B (Business-to-Business) dirigido a operadores mayoristas, agencias de viajes y profesionales del trade turístico. Promovêre no comercializa paquetes turísticos, pasajes aéreos ni reservas hoteleras al pasajero final.
+                El Sitio tiene carácter estrictamente institucional, informativo y comercial, orientado de manera exclusiva al sector turístico profesional bajo la modalidad Business-to-Business (B2B), abarcando agencias de viajes, operadores mayoristas, prensa especializada y socios comerciales.
               </p>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Ausencia de vínculo contractual por reservas:</strong> La información publicada sobre destinos, cadenas hoteleras, DMCs y proveedores turísticos representados tiene carácter estrictamente informativo y promocional para el trade. Toda reserva, contratación o emisión de servicios deberá realizarse a través de los operadores mayoristas autorizados o canales oficiales de cada marca, sin que Promovêre asuma responsabilidad contractual por prestaciones entre terceros.
-              </p>
+              <ul className="list-disc pl-6 space-y-2 text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                <li>
+                  <strong>Exclusión de venta directa (B2C):</strong> Promovêre actúa únicamente como representante comercial, de marketing y comunicación de destinos turísticos, cadenas hoteleras, operadores receptivos y empresas de servicios vinculados al turismo. Promovêre no comercializa paquetes turísticos, pasajes ni servicios directamente al público consumidor o pasajero final, ni actúa como agencia de viajes minorista.
+                </li>
+                <li>
+                  <strong>Ausencia de vínculo contractual por reservas:</strong> Toda contratación, emisión o reserva de servicios turísticos de las marcas representadas se realiza exclusivamente a través de operadores mayoristas autorizados o mediante los canales directos habilitados por cada proveedor internacional. Promovêre no es parte en dichos contratos ni asume responsabilidad por la ejecución, cancelación o prestación efectiva de los servicios turísticos.
+                </li>
+              </ul>
             </section>
 
             <section className="space-y-2.5">
@@ -128,38 +136,47 @@ export default async function TerminosYCondicionesPage() {
                 2. Uso de Información Comercial, Tarifas y Materiales
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Carácter referencial:</strong> Las descripciones de servicios, novedades editoriales, fichas técnicas, capacitaciones y comunicaciones comerciales publicadas en el sitio o en Comunidad Promovêre tienen carácter orientativo y están sujetas a modificaciones sin previo aviso por parte de los proveedores representados. En el sitio público no se exhiben tarifas ni precios al consumidor final.
+                La información sobre destinos, hoteles, promociones, tarifarios referenciales y herramientas de venta publicada en el Sitio o disponible en Comunidad Promovêre está dirigida exclusivamente a profesionales del turismo debidamente acreditados.
               </p>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Veracidad de los datos:</strong> Los usuarios que completen formularios de contacto o se registren en Comunidad Promovêre se comprometen a proporcionar datos veraces, exactos y actualizados, declarando desempeñarse como profesionales o entidades del sector turístico.
-              </p>
+              <ul className="list-disc pl-6 space-y-2 text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                <li>
+                  <strong>Carácter referencial:</strong> Las tarifas, cupos, vigencias y condiciones comerciales exhibidas tienen carácter meramente informativo y están sujetas a modificación sin previo aviso y a disponibilidad efectiva al momento de la reserva ante el operador o proveedor correspondiente.
+                </li>
+                <li>
+                  <strong>Veracidad de los datos:</strong> El Usuario que complete formularios de registro, contacto o solicitud de visitas comerciales garantiza que los datos proporcionados son exactos, actuales y veraces, y que actúa en representación legítima de una empresa del sector.
+                </li>
+              </ul>
             </section>
 
             <section className="space-y-2.5">
               <h3 className="font-heading text-lg sm:text-xl font-bold text-[#4d4e4f]">
                 3. Propiedad Intelectual y Licencia de Uso de Materiales
               </h3>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Titularidad de Promovêre:</strong> Todos los contenidos, diseños gráficos, logotipos, textos, piezas editoriales, software y estructura del sitio son propiedad exclusiva de Promovêre o cuentan con las debidas autorizaciones de uso, encontrándose protegidos por las leyes de propiedad intelectual y derechos de autor vigentes.
-              </p>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Marcas Representadas:</strong> Las marcas, logotipos, fotografías y materiales de los destinos, cadenas hoteleras y DMCs representados pertenecen a sus respectivos titulares y se exhiben en el marco de acuerdos oficiales de representación y promoción comercial.
-              </p>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Uso permitido para agencias de viajes:</strong> Los kits promocionales, piezas para redes sociales y fichas técnicas puestos a disposición dentro de Comunidad Promovêre se otorgan bajo una licencia limitada, no exclusiva y revocable únicamente para que agencias de viajes y operadores mayoristas promocionen dichos destinos y productos ante sus clientes, respetando la identidad visual de cada marca y sin alterar sus términos oficiales.
-              </p>
+              <ul className="list-disc pl-6 space-y-2 text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                <li>
+                  <strong>Titularidad de Promovêre:</strong> El diseño del Sitio, código fuente, textos, estructura, logotipos, marcas, desarrollos digitales y metodologías propias son propiedad exclusiva de Promovêre y se encuentran protegidos por las leyes de propiedad intelectual e industrial de la República Argentina y tratados internacionales.
+                </li>
+                <li>
+                  <strong>Marcas Representadas:</strong> Los nombres comerciales, logotipos, fotografías, videos, folletos y demás activos digitales correspondientes a los destinos, cadenas hoteleras y empresas representadas pertenecen a sus respectivos titulares, quienes han autorizado su difusión a Promovêre con fines promocionales.
+                </li>
+                <li>
+                  <strong>Uso permitido para agencias de viajes:</strong> Se autoriza a las agencias de viajes y operadores registrados a descargar y utilizar el material gráfico y promocional puesto a disposición en el Sitio únicamente para la promoción comercial de los productos de dichas marcas en sus propios canales de venta. Queda estrictamente prohibida su alteración, reproducción con fines ajenos a la comercialización del producto representado, reventa o cesión a terceros no autorizados.
+                </li>
+              </ul>
             </section>
 
             <section className="space-y-2.5">
               <h3 className="font-heading text-lg sm:text-xl font-bold text-[#4d4e4f]">
                 4. Enlaces a Sitios de Terceros y Disponibilidad Técnica
               </h3>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Sitios externos:</strong> Este sitio puede contener enlaces a portales externos de marcas representadas, medios de prensa o plataformas asociadas. Promovêre no controla ni asume responsabilidad por el contenido, las políticas de privacidad ni el funcionamiento de dichos sitios de terceros.
-              </p>
-              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>Continuidad del servicio:</strong> Promovêre realiza esfuerzos razonables para mantener el sitio disponible y actualizado, pero no garantiza la inexistencia de interrupciones temporales por tareas de mantenimiento, actualizaciones técnicas o causas de fuerza mayor.
-              </p>
+              <ul className="list-disc pl-6 space-y-2 text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                <li>
+                  <strong>Sitios externos:</strong> El Sitio puede contener enlaces (links) hacia plataformas de reservas, portales oficiales de destinos, herramientas de emisión o sitios web de terceros. Dichos enlaces se facilitan únicamente a modo operativo y de referencia. Promovêre no ejerce control sobre dichos sitios ni asume responsabilidad alguna por sus contenidos, disponibilidad técnica, seguridad o políticas de privacidad.
+                </li>
+                <li>
+                  <strong>Continuidad del servicio:</strong> Promovêre no garantiza la disponibilidad ininterrumpida del Sitio y no será responsable por fallas técnicas, tareas de mantenimiento, interrupciones en las redes de telecomunicaciones o eventos de fuerza mayor.
+                </li>
+              </ul>
             </section>
 
             <section className="space-y-2.5">
@@ -167,7 +184,7 @@ export default async function TerminosYCondicionesPage() {
                 5. Modificaciones
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Promovêre se reserva el derecho de modificar, actualizar o reemplazar total o parcialmente los presentes Términos y Condiciones en cualquier momento. Las modificaciones entrarán en vigencia a partir de su publicación en esta misma sección.
+                Promovêre se reserva el derecho de modificar, actualizar o eliminar en cualquier momento y sin previo aviso los contenidos del Sitio, así como los presentes Términos. Las modificaciones entrarán en vigencia desde el momento de su publicación en el Sitio.
               </p>
             </section>
 
@@ -176,23 +193,22 @@ export default async function TerminosYCondicionesPage() {
                 6. Legislación Aplicable y Jurisdicción
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Estos Términos y Condiciones se rigen e interpretan de acuerdo con las leyes vigentes de la República Argentina. Ante cualquier controversia derivada de su interpretación o cumplimiento, las partes se someten a la jurisdicción de los Tribunales Ordinarios de la Ciudad Autónoma de Buenos Aires, renunciando a cualquier otro fuero o jurisdicción.
+                Los presentes Términos se rigen e interpretan de acuerdo con las leyes vigentes en la República Argentina. Para cualquier controversia que pudiera derivarse de la interpretación, validez o cumplimiento de los mismos, las partes se someten a la jurisdicción de los Tribunales Ordinarios con asiento en la Ciudad Autónoma de Buenos Aires, renunciando a cualquier otro fuero o jurisdicción que pudiera corresponder.
               </p>
             </section>
           </article>
 
           {/* SECCIÓN 2: POLÍTICA DE PRIVACIDAD Y PROTECCIÓN DE DATOS PERSONALES */}
-          <article className="bg-white rounded-3xl border border-gray-200/80 shadow-xs p-6 sm:p-10 space-y-8">
-            <div>
-              <h2 className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f] mb-2">
-                2. Política de Privacidad y Protección de Datos Personales
+          <article className="bg-white rounded-3xl border border-gray-200/80 shadow-xs p-6 sm:p-10 space-y-7">
+            <div className="space-y-3">
+              <h2 className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f]">
+                2. POLÍTICA DE PRIVACIDAD Y PROTECCIÓN DE DATOS PERSONALES
               </h2>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#3cac59] mb-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3cac59]">
                 Última actualización: Diciembre de 2026
               </p>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Promovêre protege la privacidad y los datos personales de los profesionales, agencias de viajes, operadores mayoristas y contactos comerciales que interactúan con nuestros canales digitales, en estricto cumplimiento de la{' '}
-                <strong>Ley N° 25.326 de Protección de Datos Personales</strong>, su Decreto Reglamentario N° 1558/2001 y demás normativa complementaria de la República Argentina.
+                En Promovêre respetamos la privacidad de nuestros usuarios, aliados comerciales y contactos profesionales, y garantizamos la protección de sus datos personales en estricto cumplimiento de la Ley N° 25.326 de Protección de Datos Personales de la República Argentina, su Decreto Reglamentario N° 1558/2001 y normas complementarias.
               </p>
             </div>
 
@@ -201,7 +217,7 @@ export default async function TerminosYCondicionesPage() {
                 1. Datos Recopilados
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                A través de los formularios de contacto, inscripciones a eventos/capacitaciones y registro en Comunidad Promovêre podemos recopilar datos de identificación y contacto profesional tales como: nombre y apellido, correo electrónico laboral, teléfono o WhatsApp comercial, nombre de la agencia u operador, cargo/perfil comercial, país de operación e intereses de destinos o segmentos turísticos.
+                A través de los formularios de contacto, suscripción a boletines informativos (newsletters), inscripción a eventos/capacitaciones y registro en Comunidad Promovêre, podemos recopilar datos de carácter profesional y de contacto, tales como: nombre y apellido, cargo, razón social o nombre de fantasía de la agencia/operador, CUIT/identificación fiscal, ciudad, país, correo electrónico corporativo y teléfono de contacto.
               </p>
             </section>
 
@@ -210,16 +226,16 @@ export default async function TerminosYCondicionesPage() {
                 2. Finalidad del Tratamiento
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Los datos personales proporcionados serán tratados exclusivamente con las siguientes finalidades vinculadas a nuestra actividad B2B:
+                Los datos personales recabados serán incorporados a bases de datos titularidad de Promovêre y utilizados exclusivamente para las siguientes finalidades:
               </p>
-              <ul className="list-disc pl-6 space-y-1.5 text-sm sm:text-base text-[#4d4e4f]/85">
-                <li>Responder consultas comerciales, solicitudes de información y requerimientos de marcas o agencias de viajes.</li>
-                <li>Gestionar el acceso, validación de perfil y participación en Comunidad Promovêre, webinars, capacitaciones, roadshows y eventos del trade.</li>
-                <li>Enviar novedades editoriales, kits de promoción, calendarios de capacitación y comunicaciones comerciales relevantes de Promovêre y sus marcas representadas.</li>
-                <li>Elaborar estadísticas internas agregadas y no identificables para mejorar nuestros contenidos, herramientas y servicio al trade turístico.</li>
+              <ul className="list-disc pl-6 space-y-1.5 text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                <li>Gestionar consultas comerciales y coordinar visitas o reuniones con nuestros ejecutivos de cuentas.</li>
+                <li>Brindar acceso a herramientas digitales, kits de comunicación, tarifarios y novedades de las marcas representadas.</li>
+                <li>Enviar invitaciones a capacitaciones, webinars, caravanas comerciales, desayunos de trabajo y eventos del sector turístico.</li>
+                <li>Realizar estadísticas internas y análisis de mercado para optimizar nuestros servicios de representación comercial.</li>
               </ul>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                <strong>No cesión a terceros:</strong> Promovêre no vende, alquila ni cede bases de datos personales a terceros ajenos a su operación, salvo obligación legal o autorización expresa del titular.
+                Promovêre no vende, alquila ni cede datos personales a terceros ajenos a su operación comercial, salvo requerimiento judicial o de autoridad administrativa competente, o cuando resulte estrictamente necesario para coordinar acciones conjuntas con las marcas representadas dentro del marco de la relación comercial solicitada por el Usuario.
               </p>
             </section>
 
@@ -228,7 +244,7 @@ export default async function TerminosYCondicionesPage() {
                 3. Seguridad y Confidencialidad
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Adoptamos medidas técnicas y organizativas razonables para garantizar la seguridad, integridad y confidencialidad de los datos personales, evitando su adulteración, pérdida, consulta o tratamiento no autorizado.
+                Promovêre adopta las medidas técnicas y organizativas necesarias para garantizar la seguridad y confidencialidad de los datos personales, evitando su adulteración, pérdida, consulta o tratamiento no autorizado.
               </p>
             </section>
 
@@ -237,24 +253,33 @@ export default async function TerminosYCondicionesPage() {
                 4. Uso de Cookies
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                Este sitio utiliza cookies técnicas esenciales para el funcionamiento seguro de las sesiones de usuario (como el acceso a Comunidad Promovêre) y métricas agregadas de navegación con el fin de optimizar la experiencia de uso. El usuario puede configurar o deshabilitar las cookies desde las preferencias de su navegador.
+                El Sitio puede utilizar cookies propias y de terceros (como herramientas de analítica web) con el objetivo de mejorar la experiencia de navegación, analizar el tráfico del sitio y optimizar el rendimiento de los contenidos. El Usuario puede configurar su navegador para rechazar o eliminar las cookies en cualquier momento, aunque esto podría limitar algunas funcionalidades del Sitio.
               </p>
             </section>
 
-            <section className="space-y-2.5">
+            <section className="space-y-3">
               <h3 className="font-heading text-lg sm:text-xl font-bold text-[#4d4e4f]">
                 5. Derechos de los Titulares de los Datos (Derechos ARCO)
               </h3>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                El titular de los datos personales podrá ejercer en cualquier momento sus derechos de <strong>Acceso, Rectificación, Actualización y Supresión (Derechos ARCO)</strong>, así como solicitar la baja de comunicaciones comerciales utilizando la opción de <em>&ldquo;Desuscribirse&rdquo;</em> incluida en nuestros envíos o escribiendo a{' '}
-                <a
-                  href="mailto:marketing@promovere.com.ar?subject=Protecci%C3%B3n%20de%20Datos%20Personales"
-                  className="text-[#1b87c7] font-semibold hover:underline"
-                >
-                  marketing@promovere.com.ar
-                </a>{' '}
-                con el asunto <strong>&ldquo;Protección de Datos Personales&rdquo;</strong>.
+                El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. Asimismo, podrá solicitar en cualquier momento la rectificación, actualización o supresión de sus datos de nuestras bases.
               </p>
+              <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                Para ejercer estos derechos o darse de baja de nuestras comunicaciones comerciales, el Usuario puede:
+              </p>
+              <ol className="list-decimal pl-6 space-y-1.5 text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
+                <li>Utilizar el enlace de &ldquo;Desuscribirse&rdquo; incluido al pie de todos nuestros correos electrónicos informativos.</li>
+                <li>
+                  Enviar una solicitud por correo electrónico a{' '}
+                  <a
+                    href="mailto:marketing@promovere.com.ar?subject=Protecci%C3%B3n%20de%20Datos%20Personales"
+                    className="text-[#1b87c7] font-semibold hover:underline"
+                  >
+                    marketing@promovere.com.ar
+                  </a>{' '}
+                  indicando en el asunto <strong>&ldquo;Protección de Datos Personales&rdquo;</strong>.
+                </li>
+              </ol>
             </section>
 
             {/* Recuadro destacado: Leyenda obligatoria Disposición 10/2008 DNPDP / AAIP */}
@@ -263,11 +288,10 @@ export default async function TerminosYCondicionesPage() {
                 <ShieldCheck className="w-5 h-5 text-[#1b87c7] shrink-0 mt-0.5" />
                 <div className="space-y-1.5">
                   <h4 className="font-heading text-sm sm:text-base font-bold text-[#4d4e4f]">
-                    Leyenda obligatoria — Disposición 10/2008 (DNPDP / AAIP — República Argentina)
+                    Leyenda obligatoria según Disposición 10/2008 de la DNPDP / AAIP (Argentina):
                   </h4>
                   <p className="text-xs sm:text-sm text-[#4d4e4f]/85 leading-relaxed">
-                    El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La{' '}
-                    <strong>AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA</strong>, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
+                    &ldquo;La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.&rdquo;
                   </p>
                 </div>
               </div>
