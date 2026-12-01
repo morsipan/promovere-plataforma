@@ -37,6 +37,9 @@ export interface SyncableUserDoc {
   role?: string | null
   interests?: string[] | null
   tags?: Array<string | { tag?: string | null }> | null
+  approvalStatus?: 'pending' | 'approved' | 'rejected' | string | null
+  registeredAt?: string | null
+  createdAt?: string | null
   notionPageId?: string | null
 }
 
@@ -112,33 +115,73 @@ export async function syncUserToNotion(user: SyncableUserDoc): Promise<NotionSyn
     const interests = Array.isArray(user.interests) ? user.interests.filter(Boolean) : []
     const tags = normalizeTagList(user.tags)
 
+    const roleLabelMap: Record<string, string> = {
+      mayorista: 'Mayorista',
+      minorista: 'Minorista',
+      admin: 'Admin',
+      editor: 'Editor',
+    }
+
+    const approvalLabelMap: Record<string, string> = {
+      pending: 'Pendiente',
+      approved: 'Aprobado',
+      rejected: 'Rechazado',
+    }
+
+    const interestLabelMap: Record<string, string> = {
+      caribe: 'Caribe',
+      brasil: 'Brasil',
+      europa: 'Europa',
+      eeuu: 'USA',
+      lujo: 'Lujo',
+      bodas: 'Grupos / Bodas',
+      cruceros: 'Cruceros',
+      mice: 'MICE',
+      aventura: 'Aventura',
+      dmc: 'DMC',
+    }
+
+    const registeredDateIso = (user.registeredAt || user.createdAt || new Date().toISOString()).trim()
+
     const properties: Record<string, unknown> = {
-      Nombre: {
+      'Nombre y Apellido': {
         title: [{ text: { content: fullName.slice(0, 200) } }],
       },
       PayloadID: {
         rich_text: [{ text: { content: String(user.id) } }],
       },
+      'Fecha de registro': {
+        date: { start: registeredDateIso },
+      },
+      'Estado de aprobación': {
+        select: {
+          name: approvalLabelMap[String(user.approvalStatus || 'pending')] || 'Pendiente',
+        },
+      },
     }
 
     if (user.email) {
-      properties.Email = { email: user.email }
+      properties.Correo = { email: user.email }
     }
     if (agency) {
-      properties.Agencia = { rich_text: [{ text: { content: agency.slice(0, 200) } }] }
+      properties.Empresa = { rich_text: [{ text: { content: agency.slice(0, 200) } }] }
     }
     if (whatsapp) {
       properties.WhatsApp = { phone_number: whatsapp.slice(0, 50) }
     }
     if (country) {
-      properties.Pais = { rich_text: [{ text: { content: country.slice(0, 100) } }] }
+      properties['País'] = { rich_text: [{ text: { content: country.slice(0, 100) } }] }
     }
     if (user.role) {
-      properties.Rol = { select: { name: user.role } }
+      properties['Mayorista/Minorista'] = {
+        select: { name: roleLabelMap[user.role] || user.role },
+      }
     }
     if (interests.length > 0) {
       properties.Intereses = {
-        multi_select: interests.slice(0, 20).map((name) => ({ name })),
+        multi_select: interests
+          .slice(0, 20)
+          .map((val) => ({ name: interestLabelMap[val] || val })),
       }
     }
     if (tags.length > 0) {

@@ -199,6 +199,8 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
 
             <Link
               href="/comunidad/login"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#3cac59] hover:bg-[#2e934a] text-white font-black text-xs sm:text-sm shadow-xl shadow-[#3cac59]/30 hover:-translate-y-0.5 transition-all shrink-0"
             >
               <span>Iniciá sesión para usar la IA</span>

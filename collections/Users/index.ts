@@ -110,6 +110,8 @@ export const Users: CollectionConfig = {
             role: doc.role,
             interests: doc.interests,
             tags: doc.tags,
+            approvalStatus: doc.approvalStatus,
+            registeredAt: doc.registeredAt || doc.createdAt,
             notionPageId: doc.notionPageId,
           })
 
@@ -335,6 +337,20 @@ export const Users: CollectionConfig = {
         position: 'sidebar',
         description:
           'Los usuarios registrados desde /register inician en "Pendiente" y no pueden ingresar al dashboard hasta ser aprobados.',
+      },
+    },
+    {
+      name: 'registeredAt',
+      type: 'date',
+      label: 'Fecha de registro',
+      defaultValue: () => new Date().toISOString(),
+      admin: {
+        position: 'sidebar',
+        date: {
+          pickerAppearance: 'dayAndTime',
+          displayFormat: 'dd/MM/yyyy HH:mm',
+        },
+        description: 'Fecha y hora en que el agente se registró en Comunidad Promovêre.',
       },
     },
     {

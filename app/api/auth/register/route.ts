@@ -148,6 +148,7 @@ export async function POST(request: Request) {
         role,
         interests: interests as any,
         approvalStatus: 'pending',
+        registeredAt: new Date().toISOString(),
         verified: false,
       } as any,
     })

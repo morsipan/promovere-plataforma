@@ -139,6 +139,8 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
                 </p>
                 <Link
                   href="/comunidad/login"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3cac59] hover:bg-[#2e934a] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#3cac59]/25 hover:-translate-y-0.5 transition-all"
                 >
                   <span>Iniciá sesión para usar esta herramienta</span>
@@ -214,6 +216,8 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
                 </p>
                 <Link
                   href="/comunidad/login"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#1571a8] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all"
                 >
                   <span>Iniciá sesión para usar esta herramienta</span>

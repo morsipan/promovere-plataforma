@@ -98,6 +98,8 @@ export default function WhatsAppBanner({ data }: WhatsAppBannerProps = {}) {
 
               <Link
                 href="/comunidad/login"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-black/20 hover:bg-black/30 text-white font-bold text-sm border border-white/25 backdrop-blur-sm transition-all"
               >
                 <span>Acceder al Portal Web</span>

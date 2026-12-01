@@ -217,8 +217,10 @@ export default function Navbar({ data }: NavbarProps) {
               </nav>
 
               <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-                <Link
+                <a
                   href={secondaryActionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 no-underline ${
                     scrolled
                       ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-gray-100'
@@ -227,15 +229,17 @@ export default function Navbar({ data }: NavbarProps) {
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{secondaryActionLabel}</span>
-                </Link>
+                </a>
 
-                <Link
+                <a
                   href={primaryCtaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#31964c] text-white font-bold text-sm shadow-lg shadow-[#3cac59]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
                 >
                   <UserPlus className="w-4 h-4 text-white" />
                   <span>{primaryCtaLabel}</span>
-                </Link>
+                </a>
               </div>
             </>
           ) : (
@@ -317,22 +321,26 @@ export default function Navbar({ data }: NavbarProps) {
                 </a>
               ))}
               <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
-                <Link
+                <a
                   href={secondaryActionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-gray-200 text-[#4d4e4f] font-bold text-sm no-underline"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{secondaryActionLabel}</span>
-                </Link>
-                <Link
+                </a>
+                <a
                   href={primaryCtaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#3cac59] text-white font-bold text-sm shadow-md shadow-[#3cac59]/30 no-underline"
                 >
                   <UserPlus className="w-4 h-4 text-white" />
                   <span>{primaryCtaLabel}</span>
-                </Link>
+                </a>
               </div>
             </>
           ) : (

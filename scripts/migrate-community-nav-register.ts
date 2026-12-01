@@ -48,9 +48,11 @@ async function ensureSchema() {
     END $$;
 
     ALTER TABLE IF EXISTS users
-      ADD COLUMN IF NOT EXISTS approval_status enum_users_approval_status DEFAULT 'approved';
+      ADD COLUMN IF NOT EXISTS approval_status enum_users_approval_status DEFAULT 'approved',
+      ADD COLUMN IF NOT EXISTS registered_at TIMESTAMP(3) WITH TIME ZONE DEFAULT now();
 
     UPDATE users SET approval_status = 'approved' WHERE approval_status IS NULL;
+    UPDATE users SET registered_at = created_at WHERE registered_at IS NULL;
   `)
 
   await client.end()

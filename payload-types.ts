@@ -2026,6 +2026,10 @@ export interface User {
    */
   approvalStatus?: ('pending' | 'approved' | 'rejected') | null;
   /**
+   * Fecha y hora en que el agente se registró en Comunidad Promovêre.
+   */
+  registeredAt?: string | null;
+  /**
    * Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.
    */
   verified?: boolean | null;
@@ -3412,6 +3416,7 @@ export interface UsersSelect<T extends boolean = true> {
   interests?: T;
   tags?: T;
   approvalStatus?: T;
+  registeredAt?: T;
   verified?: T;
   notionPageId?: T;
   dashboardOrder?: T;

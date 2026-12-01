@@ -158,6 +158,8 @@ export default function PromotionsEventsPreview({ data }: PromotionsEventsPrevie
                   </span>
                   <Link
                     href="/comunidad/login"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#1571a8] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#1b87c7]/20 transition-all hover:gap-2.5"
                   >
                     <span>Ver más</span>

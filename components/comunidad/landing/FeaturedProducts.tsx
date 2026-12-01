@@ -192,6 +192,8 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
                   </span>
                   <Link
                     href="/comunidad/login"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7] hover:text-[#0e6aa3] transition-colors"
                   >
                     <span>Ver ficha</span>
@@ -253,6 +255,8 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
 
                   <Link
                     href="/comunidad/login"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#f9f9f9] transition-colors"
                   >
                     <span>Explorar catálogo</span>
