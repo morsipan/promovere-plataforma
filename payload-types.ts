@@ -2263,7 +2263,7 @@ export interface EmailTemplate {
 export interface AiGeneration {
   id: number;
   user: number | User;
-  tool?: 'itinerary' | null;
+  tool?: ('itinerary' | 'social_copy') | null;
   destination: string;
   travelMonth?: string | null;
   travelProfile?: string | null;

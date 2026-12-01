@@ -48,7 +48,10 @@ export const AiGenerations: CollectionConfig = {
           enumName: 'enum_ai_gen_tool',
           label: 'Herramienta',
           defaultValue: 'itinerary',
-          options: [{ label: 'Generador de Itinerarios IA', value: 'itinerary' }],
+          options: [
+            { label: 'Generador de Itinerarios IA', value: 'itinerary' },
+            { label: 'Generador de Copies para Redes IA', value: 'social_copy' },
+          ],
           admin: { width: '30%' },
         },
         {

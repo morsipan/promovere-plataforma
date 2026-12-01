@@ -828,8 +828,8 @@ export default function CommunityDashboardClient({
               </span>
             </div>
 
-            {/* Accesos directos a Herramientas Nativas: Generador IA + Banco de Piezas & Placas */}
-            <div className="mb-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Accesos directos a Herramientas Nativas: Generador IA + Copies Redes IA + Banco de Piezas & Placas */}
+            <div className="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="rounded-2xl bg-gradient-to-r from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-5 sm:p-6 text-white shadow-md flex flex-col justify-between gap-4">
                 <div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2">
@@ -850,6 +850,30 @@ export default function CommunityDashboardClient({
                   >
                     <Sparkles className="w-4 h-4 text-[#1b87c7]" />
                     <span>Abrir Generador IA</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-gradient-to-r from-[#1b87c7] to-[#4d4e4f] p-5 sm:p-6 text-white shadow-md flex flex-col justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2">
+                    <Sparkles className="w-3.5 h-3.5 text-[#1b87c7]" />
+                    <span>Herramienta Inteligente IA</span>
+                  </div>
+                  <h3 className="font-baloo text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                    Generador de Copies para Redes Sociales
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/90 mt-1">
+                    Creá posteos creativos sin frases repetidas para Instagram, WhatsApp, LinkedIn o Facebook en un clic.
+                  </p>
+                </div>
+                <div>
+                  <Link
+                    href="/comunidad/dashboard/herramientas/redes"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm no-underline transition-colors"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#1b87c7]" />
+                    <span>Abrir Copies para Redes</span>
                   </Link>
                 </div>
               </div>

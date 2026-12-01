@@ -55,7 +55,12 @@ export default async function ItinerariosIAPage() {
   try {
     const res = await payload.find({
       collection: 'ai-generations' as any,
-      where: { user: { equals: user.id } },
+      where: {
+        and: [
+          { user: { equals: user.id } },
+          { tool: { equals: 'itinerary' } },
+        ],
+      },
       sort: '-createdAt',
       limit: 15,
       depth: 0,

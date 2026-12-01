@@ -24,10 +24,12 @@ async function run() {
       ADD COLUMN IF NOT EXISTS last_ai_usage_date VARCHAR;
 
     DO $$ BEGIN
-      CREATE TYPE enum_ai_gen_tool AS ENUM ('itinerary');
+      CREATE TYPE enum_ai_gen_tool AS ENUM ('itinerary', 'social_copy');
     EXCEPTION
       WHEN duplicate_object THEN null;
     END $$;
+
+    ALTER TYPE enum_ai_gen_tool ADD VALUE IF NOT EXISTS 'social_copy';
 
     CREATE TABLE IF NOT EXISTS ai_generations (
       id SERIAL PRIMARY KEY,
