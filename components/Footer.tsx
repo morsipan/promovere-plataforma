@@ -1,8 +1,10 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Phone, Mail, ArrowUpRight, HelpCircle } from 'lucide-react';
 import { faqContent, footerContent, siteConfig } from '@/data/content';
 import { getMediaUrl } from '@/lib/media';
+import { resolveOverlayPresentation } from '@/lib/overlay';
 import FooterFaqAccordion, { type FooterFaqItem } from '@/components/FooterFaqAccordion';
 
 function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -66,6 +68,19 @@ export interface FooterProps {
       subtitle?: string | null;
       items?: FooterFaqItem[] | null;
     } | null;
+    faqAppearance?: {
+      backgroundStyle?: 'solid' | 'gradient' | 'image' | null;
+      backgroundColor?:
+        | 'blanco_humo'
+        | 'blanco_puro'
+        | 'gris_antracita'
+        | 'azul_brillante'
+        | 'verde_corporativo'
+        | null;
+      backgroundImage?: any;
+      overlayColor?: string | null;
+      overlayIntensity?: number | null;
+    } | null;
   } | null;
   settings?: {
     companyName?: string;
@@ -115,6 +130,49 @@ export default function Footer({ data, settings }: FooterProps) {
       ? data.faqSection.items
       : faqContent.items;
 
+  // Resolución de estilo y contraste automático para la sección global de FAQs
+  const faqAppearance = data?.faqAppearance;
+  const faqBgStyle = faqAppearance?.backgroundStyle || 'solid';
+  const faqBgColorKey = faqAppearance?.backgroundColor || 'blanco_humo';
+  const faqBgImageUrl =
+    faqBgStyle === 'image' ? getMediaUrl(faqAppearance?.backgroundImage, '') : '';
+
+  const SOLID_BG_HEX: Record<string, string> = {
+    blanco_humo: '#f9f9f9',
+    blanco_puro: '#ffffff',
+    gris_antracita: '#4d4e4f',
+    azul_brillante: '#1b87c7',
+    verde_corporativo: '#3cac59',
+  };
+
+  const faqOverlay =
+    faqBgStyle === 'image'
+      ? resolveOverlayPresentation({
+          overlayColor: faqAppearance?.overlayColor,
+          overlayIntensity: faqAppearance?.overlayIntensity,
+          defaultColor: 'antracita',
+          defaultIntensity: 55,
+        })
+      : null;
+
+  const isLightSolid =
+    faqBgStyle === 'solid' &&
+    (faqBgColorKey === 'blanco_humo' || faqBgColorKey === 'blanco_puro');
+
+  const isLightImageOverlay =
+    faqBgStyle === 'image' &&
+    faqOverlay?.color?.key === 'blancoHumo' &&
+    (faqOverlay?.intensity ?? 0) >= 60;
+
+  const isFaqDarkSurface = !isLightSolid && !isLightImageOverlay;
+
+  const faqSectionInlineStyle: CSSProperties =
+    faqBgStyle === 'gradient'
+      ? { background: 'linear-gradient(135deg, #1b87c7 0%, #3cac59 100%)' }
+      : faqBgStyle === 'image'
+        ? { backgroundColor: '#4d4e4f' }
+        : { backgroundColor: SOLID_BG_HEX[faqBgColorKey] || '#f9f9f9' };
+
   // Schema.org FAQPage JSON-LD para Answer Engine Optimization (AEO)
   const faqJsonLd =
     showFaqs && faqItems.length > 0
@@ -149,33 +207,77 @@ export default function Footer({ data, settings }: FooterProps) {
         />
       ) : null}
 
-      {/* Bloque Semántico de Preguntas Frecuentes (AEO) — Diferenciado visualmente del Footer oscuro */}
+      {/* Bloque Semántico de Preguntas Frecuentes (AEO) — Grilla 1/3 izquierda + 2/3 derecha apilada 1×4 */}
       {showFaqs && faqItems.length > 0 ? (
         <section
           id="faq"
           aria-labelledby="footer-faq-heading"
-          className="bg-[#f9f9f9] text-[#4d4e4f] border-t border-b border-gray-200"
+          style={faqSectionInlineStyle}
+          className={`relative overflow-hidden border-t border-b ${
+            isFaqDarkSurface
+              ? 'text-white border-white/15'
+              : 'text-[#4d4e4f] border-gray-200'
+          }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-            <div className="max-w-2xl mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-3 shadow-2xs">
-                <HelpCircle className="w-3.5 h-3.5 text-[#4d4e4f]" />
-                <span>Preguntas Frecuentes</span>
-              </div>
-              <h2
-                id="footer-faq-heading"
-                className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f] tracking-tight"
-              >
-                {faqTitle}
-              </h2>
-              {faqSubtitle ? (
-                <p className="text-xs sm:text-sm text-[#4d4e4f]/75 mt-1.5 leading-relaxed">
-                  {faqSubtitle}
-                </p>
-              ) : null}
-            </div>
+          {/* Imagen de fondo administrable desde Media + Overlay controlado (0-95%) */}
+          {faqBgStyle === 'image' && faqBgImageUrl ? (
+            <img
+              src={faqBgImageUrl}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+            />
+          ) : null}
+          {faqBgStyle === 'image' && faqOverlay?.hasOverlay ? (
+            <div
+              aria-hidden="true"
+              className={`absolute inset-0 ${faqOverlay.className}`}
+              style={faqOverlay.style}
+            />
+          ) : null}
 
-            <FooterFaqAccordion items={faqItems} />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 lg:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* Columna Izquierda — 1/3 (Sticky en desktop) */}
+              <div className="lg:col-span-4 lg:sticky lg:top-24">
+                <div
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider mb-4 ${
+                    isFaqDarkSurface
+                      ? 'bg-white/15 border border-white/25 text-white backdrop-blur-xs'
+                      : 'bg-white border border-gray-200 text-[#4d4e4f] shadow-2xs'
+                  }`}
+                >
+                  <HelpCircle
+                    className={`w-3.5 h-3.5 ${
+                      isFaqDarkSurface ? 'text-white' : 'text-[#4d4e4f]'
+                    }`}
+                  />
+                  <span>Preguntas Frecuentes</span>
+                </div>
+                <h2
+                  id="footer-faq-heading"
+                  className={`font-heading text-2xl sm:text-3xl lg:text-[34px] font-black tracking-tight leading-tight ${
+                    isFaqDarkSurface ? 'text-white' : 'text-[#4d4e4f]'
+                  }`}
+                >
+                  {faqTitle}
+                </h2>
+                {faqSubtitle ? (
+                  <p
+                    className={`font-sans text-sm sm:text-base mt-3 leading-relaxed ${
+                      isFaqDarkSurface ? 'text-white/85' : 'text-[#4d4e4f]/75'
+                    }`}
+                  >
+                    {faqSubtitle}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Columna Derecha — 2/3 (4 preguntas apiladas verticalmente 1×4) */}
+              <div className="lg:col-span-8">
+                <FooterFaqAccordion items={faqItems} isDarkSurface={isFaqDarkSurface} />
+              </div>
+            </div>
           </div>
         </section>
       ) : null}

@@ -177,5 +177,94 @@ export const Footer: GlobalConfig = {
         },
       ],
     },
+    {
+      name: 'faqAppearance',
+      type: 'group',
+      label: 'Estilo / Fondo de Preguntas Frecuentes',
+      admin: {
+        description:
+          'Personalizá el fondo de la sección global de Preguntas Frecuentes (color sólido de marca, gradiente institucional o imagen desde Media con overlay).',
+      },
+      fields: [
+        {
+          name: 'backgroundStyle',
+          type: 'select',
+          enumName: 'enum_footer_faq_bg_style',
+          label: 'Tipo de Fondo',
+          defaultValue: 'solid',
+          options: [
+            { label: 'Color sólido de marca', value: 'solid' },
+            { label: 'Gradiente institucional (#1b87c7 → #3cac59)', value: 'gradient' },
+            { label: 'Imagen de fondo desde Media', value: 'image' },
+          ],
+        },
+        {
+          name: 'backgroundColor',
+          type: 'select',
+          enumName: 'enum_footer_faq_bg_color',
+          label: 'Color de Fondo',
+          defaultValue: 'blanco_humo',
+          options: [
+            { label: 'Blanco Humo (#f9f9f9)', value: 'blanco_humo' },
+            { label: 'Blanco Puro (#ffffff)', value: 'blanco_puro' },
+            { label: 'Gris Antracita (#4d4e4f)', value: 'gris_antracita' },
+            { label: 'Azul Brillante (#1b87c7)', value: 'azul_brillante' },
+            { label: 'Verde Corporativo (#3cac59)', value: 'verde_corporativo' },
+          ],
+          admin: {
+            condition: (_, siblingData) =>
+              !siblingData?.backgroundStyle || siblingData.backgroundStyle === 'solid',
+          },
+        },
+        {
+          name: 'backgroundImage',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Imagen de Fondo (Media)',
+          admin: {
+            condition: (_, siblingData) => siblingData?.backgroundStyle === 'image',
+            description:
+              'Imagen cargada en la biblioteca Media (/api/media/file/[filename]). Se recomienda formato horizontal.',
+          },
+        },
+        {
+          type: 'row',
+          admin: {
+            condition: (_, siblingData) => siblingData?.backgroundStyle === 'image',
+          },
+          fields: [
+            {
+              name: 'overlayColor',
+              type: 'text',
+              label: 'Color del Overlay',
+              defaultValue: 'antracita',
+              admin: {
+                width: '50%',
+                components: {
+                  Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
+                },
+                description: 'Color de la capa superpuesta sobre la imagen de fondo.',
+              },
+            },
+            {
+              name: 'overlayIntensity',
+              type: 'number',
+              label: 'Intensidad del Overlay (0% a 95%)',
+              min: 0,
+              max: 95,
+              defaultValue: 55,
+              admin: {
+                width: '50%',
+                components: {
+                  Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+                },
+                description:
+                  '0% desactiva el overlay; máximo 95% para preservar visibilidad de la imagen.',
+              },
+            },
+          ],
+        },
+      ],
+    },
   ],
 }

@@ -3494,6 +3494,26 @@ export interface Footer {
         }[]
       | null;
   };
+  /**
+   * Personalizá el fondo de la sección global de Preguntas Frecuentes (color sólido de marca, gradiente institucional o imagen desde Media con overlay).
+   */
+  faqAppearance?: {
+    backgroundStyle?: ('solid' | 'gradient' | 'image') | null;
+    backgroundColor?:
+      ('blanco_humo' | 'blanco_puro' | 'gris_antracita' | 'azul_brillante' | 'verde_corporativo') | null;
+    /**
+     * Imagen cargada en la biblioteca Media (/api/media/file/[filename]). Se recomienda formato horizontal.
+     */
+    backgroundImage?: (number | null) | Media;
+    /**
+     * Color de la capa superpuesta sobre la imagen de fondo.
+     */
+    overlayColor?: string | null;
+    /**
+     * 0% desactiva el overlay; máximo 95% para preservar visibilidad de la imagen.
+     */
+    overlayIntensity?: number | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4187,6 +4207,15 @@ export interface FooterSelect<T extends boolean = true> {
               answer?: T;
               id?: T;
             };
+      };
+  faqAppearance?:
+    | T
+    | {
+        backgroundStyle?: T;
+        backgroundColor?: T;
+        backgroundImage?: T;
+        overlayColor?: T;
+        overlayIntensity?: T;
       };
   updatedAt?: T;
   createdAt?: T;

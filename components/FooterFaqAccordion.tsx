@@ -11,17 +11,21 @@ export interface FooterFaqItem {
 
 interface FooterFaqAccordionProps {
   items: FooterFaqItem[];
+  isDarkSurface?: boolean;
 }
 
 /**
- * Acordeón simple de un solo nivel para las Preguntas Frecuentes en el Footer.
- * Accesible por teclado y semántico para AEO (sin acordeones anidados ni rutas externas).
+ * Acordeón semántico de un solo nivel (1×4 vertical) para las Preguntas Frecuentes globales.
+ * Accesible por teclado, optimizado para AEO y con contraste automático sobre fondos claros y oscuros.
  */
-export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
+export default function FooterFaqAccordion({
+  items,
+  isDarkSurface = false,
+}: FooterFaqAccordionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+    <div className="flex flex-col gap-4">
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
         const panelId = `footer-faq-panel-${idx}`;
@@ -30,7 +34,11 @@ export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
         return (
           <div
             key={item.id || `footer-faq-${idx}`}
-            className="rounded-2xl border border-gray-200/90 bg-white hover:border-[#1b87c7]/50 shadow-xs transition-colors overflow-hidden"
+            className={
+              isDarkSurface
+                ? 'rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md hover:border-white/40 transition-colors overflow-hidden'
+                : 'rounded-2xl border border-gray-200/90 bg-white hover:border-[#1b87c7]/50 shadow-xs transition-colors overflow-hidden'
+            }
           >
             <h3 className="m-0">
               <button
@@ -39,15 +47,19 @@ export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
-                className="w-full text-left cursor-pointer px-5 py-4 flex items-center justify-between gap-3"
+                className="w-full text-left cursor-pointer px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4"
               >
-                <span className="font-heading text-sm sm:text-base font-bold text-[#4d4e4f] leading-snug">
+                <span
+                  className={`font-heading text-base sm:text-lg font-bold leading-snug ${
+                    isDarkSurface ? 'text-white' : 'text-[#4d4e4f]'
+                  }`}
+                >
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#1b87c7] shrink-0 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180' : ''
-                  }`}
+                  className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                    isDarkSurface ? 'text-white' : 'text-[#4d4e4f]'
+                  } ${isOpen ? 'rotate-180' : ''}`}
                 />
               </button>
             </h3>
@@ -57,9 +69,15 @@ export default function FooterFaqAccordion({ items }: FooterFaqAccordionProps) {
                 id={panelId}
                 role="region"
                 aria-labelledby={buttonId}
-                className="px-5 pb-4 pt-2.5 border-t border-gray-100"
+                className={`px-5 sm:px-6 pb-5 pt-3 border-t ${
+                  isDarkSurface ? 'border-white/15' : 'border-gray-100'
+                }`}
               >
-                <p className="text-xs sm:text-sm text-[#4d4e4f]/80 leading-relaxed font-sans">
+                <p
+                  className={`text-sm sm:text-[15px] leading-relaxed font-sans ${
+                    isDarkSurface ? 'text-white/90' : 'text-[#4d4e4f]/80'
+                  }`}
+                >
                   {item.answer}
                 </p>
               </div>
