@@ -23,6 +23,8 @@ import {
   CommunityFeaturedProductsBlock,
   CommunityWhatsAppBlock,
 } from './blocks/CommunityLandingBlocks'
+import { CommunityNewsBlogBlock } from './blocks/CommunityNewsBlog'
+import { CommunityPressMediaBlock } from './blocks/CommunityPressMedia'
 import { FullWidthImageBlock } from './blocks/FullWidthImage'
 import { ImpactBannerBlock } from './blocks/ImpactBanner'
 import { PartnersMarqueeBlock } from './blocks/PartnersMarquee'
@@ -275,6 +277,8 @@ export const Pages: CollectionConfig = {
         CommunityPromotionsPreviewBlock,
         CommunitySmartToolsBlock,
         CommunityFeaturedProductsBlock,
+        CommunityNewsBlogBlock,
+        CommunityPressMediaBlock,
         CommunityWhatsAppBlock,
         CommunityLandingBlock,
         FullWidthImageBlock,

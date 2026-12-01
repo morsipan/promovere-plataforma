@@ -37,6 +37,8 @@ import CommercialToolsPreview from '@/components/comunidad/landing/CommercialToo
 import PromotionsEventsPreview from '@/components/comunidad/landing/PromotionsEventsPreview';
 import SmartToolsPreview from '@/components/comunidad/landing/SmartToolsPreview';
 import FeaturedProducts from '@/components/comunidad/landing/FeaturedProducts';
+import CommunityNewsBlogSection from '@/components/comunidad/landing/CommunityNewsBlogSection';
+import CommunityPressMediaSection from '@/components/comunidad/landing/CommunityPressMediaSection';
 import WhatsAppBanner from '@/components/comunidad/landing/WhatsAppBanner';
 import type { CSSProperties } from 'react';
 
@@ -299,6 +301,23 @@ export default function PageLivePreview({
         return <SmartToolsPreview key={`block-${index}`} data={block} />;
       case 'communityFeaturedProducts':
         return <FeaturedProducts key={`block-${index}`} data={block} />;
+      case 'communityNewsBlog':
+        return (
+          <CommunityNewsBlogSection
+            key={`block-${index}`}
+            data={block}
+            collectionPosts={blogPosts}
+            blogSettings={blogSettings}
+          />
+        );
+      case 'communityPressMedia':
+        return (
+          <CommunityPressMediaSection
+            key={`block-${index}`}
+            data={block}
+            collectionItems={pressItems}
+          />
+        );
       case 'communityWhatsApp':
         return <WhatsAppBanner key={`block-${index}`} data={block} />;
       case 'communityLanding':

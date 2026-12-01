@@ -200,6 +200,7 @@ export const Header: GlobalConfig = {
             { label: 'Promos y Eventos', href: '#promociones' },
             { label: 'Herramientas IA', href: '#ia' },
             { label: 'Destinos y Marcas', href: '#destinos' },
+            { label: 'Novedades y Prensa', href: '#novedades' },
           ],
           fields: [
             {

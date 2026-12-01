@@ -16,23 +16,46 @@ export default async function ComunidadLandingPage() {
   let headerData: any = null;
   let footerData: any = null;
   let siteSettings: any = null;
+  let blogSettings: any = null;
+  let blogPosts: any[] = [];
+  let pressItems: any[] = [];
 
   try {
     const payload = await getPayload({ config });
 
-    const [pageRes, headerRes, footerRes, settingsRes] = await Promise.all([
-      payload.find({
-        collection: 'pages',
-        where: {
-          slug: { equals: 'comunidad' },
-        },
-        depth: 3,
-        limit: 1,
-      }),
-      payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
-      payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
-      payload.findGlobal({ slug: 'site-settings', depth: 2 }).catch(() => null),
-    ]);
+    const [pageRes, headerRes, footerRes, settingsRes, blogSettingsRes, blogPostsRes, pressRes] =
+      await Promise.all([
+        payload.find({
+          collection: 'pages',
+          where: {
+            slug: { equals: 'comunidad' },
+          },
+          depth: 3,
+          limit: 1,
+        }),
+        payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
+        payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
+        payload.findGlobal({ slug: 'site-settings', depth: 2 }).catch(() => null),
+        payload.findGlobal({ slug: 'blog-settings', depth: 2 }).catch(() => null),
+        payload
+          .find({
+            collection: 'blog-posts',
+            where: { status: { equals: 'published' } },
+            sort: '-publishedDate',
+            depth: 2,
+            limit: 12,
+          })
+          .catch(() => null),
+        payload
+          .find({
+            collection: 'press-items',
+            where: { status: { equals: 'published' } },
+            sort: '-publishedDate',
+            depth: 2,
+            limit: 20,
+          })
+          .catch(() => null),
+      ]);
 
     if (pageRes.docs && pageRes.docs.length > 0) {
       comunidadPage = pageRes.docs[0];
@@ -40,6 +63,9 @@ export default async function ComunidadLandingPage() {
     headerData = headerRes;
     footerData = footerRes;
     siteSettings = settingsRes;
+    blogSettings = blogSettingsRes;
+    blogPosts = blogPostsRes?.docs || [];
+    pressItems = pressRes?.docs || [];
   } catch (error) {
     console.warn('Payload Comunidad Landing: usando configuración base.', error);
   }
@@ -50,6 +76,9 @@ export default async function ComunidadLandingPage() {
       headerData={headerData}
       footerData={footerData}
       siteSettings={siteSettings}
+      blogSettings={blogSettings}
+      blogPosts={blogPosts}
+      pressItems={pressItems}
       slug="comunidad"
     />
   );

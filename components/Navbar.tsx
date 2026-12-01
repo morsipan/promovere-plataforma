@@ -46,6 +46,7 @@ const DEFAULT_COMMUNITY_LINKS = [
   { label: 'Promos y Eventos', href: '#promociones' },
   { label: 'Herramientas IA', href: '#ia' },
   { label: 'Destinos y Marcas', href: '#destinos' },
+  { label: 'Novedades y Prensa', href: '#novedades' },
 ];
 
 export default function Navbar({ data }: NavbarProps) {

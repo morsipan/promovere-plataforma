@@ -1166,6 +1166,83 @@ export interface Page {
            */
           backgroundImage?: (number | null) | Media;
         };
+        badge?: string | null;
+        title: string;
+        subtitle?: string | null;
+        itemsLimit?: number | null;
+        ctaLabel?: string | null;
+        ctaUrl?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'communityNewsBlog';
+      }
+    | {
+        /**
+         * Seleccioná con 1 clic los colores del fondo y de cada elemento (iconos, botones, badges) manteniendo la identidad oficial.
+         */
+        appearance: {
+          backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
+          theme: 'light' | 'dark';
+          overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
+          accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
+          buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
+          badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
+          /**
+           * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
+           */
+          backgroundImage?: (number | null) | Media;
+        };
+        badge?: string | null;
+        title: string;
+        subtitle?: string | null;
+        pressLimit?: number | null;
+        videosLimit?: number | null;
+        ctaLabel?: string | null;
+        ctaUrl?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'communityPressMedia';
+      }
+    | {
+        /**
+         * Seleccioná con 1 clic los colores del fondo y de cada elemento (iconos, botones, badges) manteniendo la identidad oficial.
+         */
+        appearance: {
+          backgroundColor: 'blancoHumo' | 'blanco' | 'grisOscuro' | 'verde' | 'azul' | 'transparente';
+          theme: 'light' | 'dark';
+          overlayOpacity?: ('ninguna' | 'sutil' | 'media' | 'intensa') | null;
+          /**
+           * Color individual de la capa superpuesta sobre el fondo de este bloque.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.
+           */
+          overlayIntensity?: number | null;
+          accentColor?: ('azul' | 'verde' | 'grisOscuro' | 'blanco') | null;
+          buttonColor?: ('azul' | 'verde' | 'blanco' | 'oscuro') | null;
+          badgeColor?: ('verde' | 'azul' | 'gris' | 'blanco') | null;
+          /**
+           * Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.
+           */
+          backgroundPreset?: string | null;
+          /**
+           * Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.
+           */
+          backgroundImage?: (number | null) | Media;
+        };
         title: string;
         subtitle?: string | null;
         ctaText?: string | null;
@@ -3157,6 +3234,59 @@ export interface PagesSelect<T extends boolean = true> {
               badge?: T;
               title?: T;
               subtitle?: T;
+              id?: T;
+              blockName?: T;
+            };
+        communityNewsBlog?:
+          | T
+          | {
+              appearance?:
+                | T
+                | {
+                    backgroundColor?: T;
+                    theme?: T;
+                    overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    accentColor?: T;
+                    buttonColor?: T;
+                    badgeColor?: T;
+                    backgroundPreset?: T;
+                    backgroundImage?: T;
+                  };
+              badge?: T;
+              title?: T;
+              subtitle?: T;
+              itemsLimit?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
+              id?: T;
+              blockName?: T;
+            };
+        communityPressMedia?:
+          | T
+          | {
+              appearance?:
+                | T
+                | {
+                    backgroundColor?: T;
+                    theme?: T;
+                    overlayOpacity?: T;
+                    overlayColor?: T;
+                    overlayIntensity?: T;
+                    accentColor?: T;
+                    buttonColor?: T;
+                    badgeColor?: T;
+                    backgroundPreset?: T;
+                    backgroundImage?: T;
+                  };
+              badge?: T;
+              title?: T;
+              subtitle?: T;
+              pressLimit?: T;
+              videosLimit?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
               id?: T;
               blockName?: T;
             };
