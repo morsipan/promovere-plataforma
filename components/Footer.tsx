@@ -54,6 +54,28 @@ export interface FooterColumn {
 
 export type { FooterFaqItem };
 
+export interface FaqAppearanceData {
+  backgroundStyle?: 'solid' | 'gradient' | 'image' | null;
+  backgroundColor?:
+    | 'blanco_humo'
+    | 'blanco_puro'
+    | 'gris_antracita'
+    | 'azul_brillante'
+    | 'verde_corporativo'
+    | null;
+  backgroundImage?: any;
+  overlayColor?: string | null;
+  overlayIntensity?: number | null;
+}
+
+export interface FaqSettingsData {
+  enabled?: boolean | null;
+  title?: string | null;
+  subtitle?: string | null;
+  items?: FooterFaqItem[] | null;
+  appearance?: FaqAppearanceData | null;
+}
+
 export interface FooterProps {
   data?: {
     logoImage?: any;
@@ -62,26 +84,16 @@ export interface FooterProps {
     columns?: FooterColumn[];
     copyrightText?: string;
     disclaimerText?: string;
+    faqSettings?: FaqSettingsData | null;
     faqSection?: {
       enabled?: boolean | null;
       title?: string | null;
       subtitle?: string | null;
       items?: FooterFaqItem[] | null;
     } | null;
-    faqAppearance?: {
-      backgroundStyle?: 'solid' | 'gradient' | 'image' | null;
-      backgroundColor?:
-        | 'blanco_humo'
-        | 'blanco_puro'
-        | 'gris_antracita'
-        | 'azul_brillante'
-        | 'verde_corporativo'
-        | null;
-      backgroundImage?: any;
-      overlayColor?: string | null;
-      overlayIntensity?: number | null;
-    } | null;
+    faqAppearance?: FaqAppearanceData | null;
   } | null;
+  faqData?: FaqSettingsData | null;
   settings?: {
     companyName?: string;
     legalName?: string;
@@ -97,7 +109,7 @@ export interface FooterProps {
   } | null;
 }
 
-export default function Footer({ data, settings }: FooterProps) {
+export default function Footer({ data, faqData, settings }: FooterProps) {
   const companyName = settings?.companyName || siteConfig.name;
   const brandDescription = data?.brandDescription || footerContent.description;
   const phone = settings?.phone || siteConfig.phone;
@@ -122,16 +134,28 @@ export default function Footer({ data, settings }: FooterProps) {
     })),
   }));
 
-  const showFaqs = data?.faqSection?.enabled !== false;
-  const faqTitle = data?.faqSection?.title || faqContent.title;
-  const faqSubtitle = data?.faqSection?.subtitle || faqContent.subtitle;
+  // Fuente principal: Global `faq-settings` (explícito vía faqData o adjunto desde Payload),
+  // con respaldo seguro a `footer.faqSection` y al contenido estático `faqContent`.
+  const resolvedFaqSettings = faqData || data?.faqSettings;
+
+  const showFaqs =
+    resolvedFaqSettings !== undefined && resolvedFaqSettings !== null
+      ? resolvedFaqSettings.enabled !== false
+      : data?.faqSection?.enabled !== false;
+
+  const faqTitle =
+    resolvedFaqSettings?.title || data?.faqSection?.title || faqContent.title;
+  const faqSubtitle =
+    resolvedFaqSettings?.subtitle ?? data?.faqSection?.subtitle ?? faqContent.subtitle;
   const faqItems: FooterFaqItem[] =
-    data?.faqSection?.items && data.faqSection.items.length > 0
-      ? data.faqSection.items
-      : faqContent.items;
+    resolvedFaqSettings?.items && resolvedFaqSettings.items.length > 0
+      ? resolvedFaqSettings.items
+      : data?.faqSection?.items && data.faqSection.items.length > 0
+        ? data.faqSection.items
+        : faqContent.items;
 
   // Resolución de estilo y contraste automático para la sección global de FAQs
-  const faqAppearance = data?.faqAppearance;
+  const faqAppearance = resolvedFaqSettings?.appearance || data?.faqAppearance;
   const faqBgStyle = faqAppearance?.backgroundStyle || 'solid';
   const faqBgColorKey = faqAppearance?.backgroundColor || 'blanco_humo';
   const faqBgImageUrl =

@@ -9,6 +9,30 @@ export const Footer: GlobalConfig = {
     update: ({ req: { user } }) => Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
   },
   hooks: {
+    afterRead: [
+      async ({ doc, req }) => {
+        if (!doc || !req?.payload || req.context?.skipFaqSettingsAttach) {
+          return doc;
+        }
+        // Evitar adjuntar propiedades extra cuando el Admin edita el global Footer vía REST
+        if (req.url && req.url.includes('/api/globals/footer')) {
+          return doc;
+        }
+        try {
+          const faqSettings = await req.payload.findGlobal({
+            slug: 'faq-settings' as any,
+            depth: 1,
+            overrideAccess: true,
+          });
+          if (faqSettings) {
+            (doc as any).faqSettings = faqSettings;
+          }
+        } catch {
+          // Fallback silencioso a faqSection/faqContent
+        }
+        return doc;
+      },
+    ],
     afterChange: [
       ({ doc }) => {
         try {

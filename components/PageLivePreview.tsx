@@ -69,6 +69,7 @@ export interface PageLivePreviewProps {
   initialData: any;
   headerData?: any;
   footerData?: any;
+  faqSettings?: any;
   siteSettings?: any;
   blogSettings?: any;
   blogPosts?: any[];
@@ -112,6 +113,7 @@ export default function PageLivePreview({
   initialData,
   headerData,
   footerData,
+  faqSettings,
   siteSettings,
   blogSettings,
   blogPosts,
@@ -411,7 +413,7 @@ export default function PageLivePreview({
         </div>
       )}
 
-      <Footer data={footerData} settings={siteSettings} />
+      <Footer data={footerData} faqData={faqSettings} settings={siteSettings} />
     </main>
   );
 }

@@ -114,6 +114,7 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'faq-settings': FaqSetting;
     'site-settings': SiteSetting;
     'blog-settings': BlogSetting;
     'community-settings': CommunitySetting;
@@ -121,6 +122,7 @@ export interface Config {
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'faq-settings': FaqSettingsSelect<false> | FaqSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'blog-settings': BlogSettingsSelect<false> | BlogSettingsSelect<true>;
     'community-settings': CommunitySettingsSelect<false> | CommunitySettingsSelect<true>;
@@ -3518,6 +3520,47 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Gestión global de las Preguntas Frecuentes (AEO) y su estilo/fondo visual (layout 1/3 izquierda + 2/3 derecha apilada).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-settings".
+ */
+export interface FaqSetting {
+  id: number;
+  enabled?: boolean | null;
+  title: string;
+  subtitle?: string | null;
+  /**
+   * Recomendado: 4 preguntas estratégicas optimizadas para AEO (se muestran apiladas una debajo de la otra).
+   */
+  items?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  appearance?: {
+    backgroundStyle?: ('solid' | 'gradient' | 'image') | null;
+    backgroundColor?:
+      ('blanco_humo' | 'blanco_puro' | 'gris_antracita' | 'azul_brillante' | 'verde_corporativo') | null;
+    /**
+     * Imagen cargada en la biblioteca Media (/api/media/file/[filename]). Se recomienda formato horizontal.
+     */
+    backgroundImage?: (number | null) | Media;
+    /**
+     * Color de la capa superpuesta sobre la imagen de fondo.
+     */
+    overlayColor?: string | null;
+    /**
+     * 0% desactiva el overlay; máximo 95% para preservar visibilidad de la imagen.
+     */
+    overlayIntensity?: number | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Datos de contacto oficiales, enlaces a redes sociales y códigos de analítica.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4209,6 +4252,34 @@ export interface FooterSelect<T extends boolean = true> {
             };
       };
   faqAppearance?:
+    | T
+    | {
+        backgroundStyle?: T;
+        backgroundColor?: T;
+        backgroundImage?: T;
+        overlayColor?: T;
+        overlayIntensity?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-settings_select".
+ */
+export interface FaqSettingsSelect<T extends boolean = true> {
+  enabled?: T;
+  title?: T;
+  subtitle?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  appearance?:
     | T
     | {
         backgroundStyle?: T;

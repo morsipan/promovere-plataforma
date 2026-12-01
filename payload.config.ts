@@ -31,6 +31,7 @@ import { AnalyticsEvents } from './collections/AnalyticsEvents'
 import { Media } from './collections/Media'
 import { Header } from './globals/Header'
 import { Footer } from './globals/Footer'
+import { FaqSettings } from './globals/FaqSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { BlogSettings } from './globals/BlogSettings'
 import { CommunitySettings } from './globals/CommunitySettings'
@@ -115,7 +116,7 @@ export default buildConfig({
     EmailTemplates,
     Media,
   ],
-  globals: [Header, Footer, SiteSettings, BlogSettings, CommunitySettings],
+  globals: [Header, Footer, FaqSettings, SiteSettings, BlogSettings, CommunitySettings],
   plugins: [
     // 1. Almacenamiento en Vercel Blob (se activa si existe token válido de Blob)
     vercelBlobStorage({

@@ -53,6 +53,7 @@ export default async function Home() {
   let homePage = null;
   let headerData: any = null;
   let footerData: any = null;
+  let faqSettings: any = null;
   let siteSettings: any = null;
   let blogSettings: any = null;
   let blogPosts: any[] = [];
@@ -61,7 +62,7 @@ export default async function Home() {
 
   try {
     const payload = await getPayload({ config });
-    const [pagesRes, headerRes, footerRes, settingsRes, blogSettingsRes, blogRes, pressRes, repsRes] = await Promise.all([
+    const [pagesRes, headerRes, footerRes, faqSettingsRes, settingsRes, blogSettingsRes, blogRes, pressRes, repsRes] = await Promise.all([
       payload
         .find({
           collection: 'pages',
@@ -76,6 +77,7 @@ export default async function Home() {
         }),
       payload.findGlobal({ slug: 'header', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 1 }).catch(() => null),
+      payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'site-settings', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'blog-settings', depth: 1 }).catch(() => null),
       payload
@@ -112,6 +114,7 @@ export default async function Home() {
     }
     headerData = headerRes;
     footerData = footerRes;
+    faqSettings = faqSettingsRes;
     siteSettings = settingsRes;
     blogSettings = blogSettingsRes;
     blogPosts = blogRes?.docs || [];
@@ -128,6 +131,7 @@ export default async function Home() {
       initialData={homePage}
       headerData={headerData}
       footerData={footerData}
+      faqSettings={faqSettings}
       siteSettings={siteSettings}
       blogSettings={blogSettings}
       blogPosts={blogPosts}

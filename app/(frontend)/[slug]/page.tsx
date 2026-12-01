@@ -62,11 +62,12 @@ export default async function DynamicInternalPage({ params }: PageProps) {
   let pageDoc = null;
   let headerData: any = null;
   let footerData: any = null;
+  let faqSettings: any = null;
   let siteSettings: any = null;
 
   try {
     const payload = await getPayload({ config });
-    const [{ docs }, headerRes, footerRes, settingsRes] = await Promise.all([
+    const [{ docs }, headerRes, footerRes, faqSettingsRes, settingsRes] = await Promise.all([
       payload.find({
         collection: 'pages',
         where: {
@@ -77,6 +78,7 @@ export default async function DynamicInternalPage({ params }: PageProps) {
       }),
       payload.findGlobal({ slug: 'header', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 1 }).catch(() => null),
+      payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'site-settings', depth: 1 }).catch(() => null),
     ]);
 
@@ -85,6 +87,7 @@ export default async function DynamicInternalPage({ params }: PageProps) {
     }
     headerData = headerRes;
     footerData = footerRes;
+    faqSettings = faqSettingsRes;
     siteSettings = settingsRes;
   } catch (error) {
     console.error(`Error al consultar página con slug "${slug}":`, error);
@@ -99,6 +102,7 @@ export default async function DynamicInternalPage({ params }: PageProps) {
       initialData={pageDoc}
       headerData={headerData}
       footerData={footerData}
+      faqSettings={faqSettings}
       siteSettings={siteSettings}
       slug={slug}
     />
