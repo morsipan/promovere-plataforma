@@ -2022,6 +2022,10 @@ export interface User {
    */
   tags?: ('Promo Select' | 'FAMs' | 'VIP' | 'Eventos Trade' | 'Capacitación' | 'Prensa')[] | null;
   /**
+   * Los usuarios registrados desde /register inician en "Pendiente" y no pueden ingresar al dashboard hasta ser aprobados.
+   */
+  approvalStatus?: ('pending' | 'approved' | 'rejected') | null;
+  /**
    * Marca si la cuenta fue validada formalmente por el equipo comercial de Promovêre.
    */
   verified?: boolean | null;
@@ -3407,6 +3411,7 @@ export interface UsersSelect<T extends boolean = true> {
   country?: T;
   interests?: T;
   tags?: T;
+  approvalStatus?: T;
   verified?: T;
   notionPageId?: T;
   dashboardOrder?: T;
@@ -3571,6 +3576,24 @@ export interface Header {
   ctaLabel?: string | null;
   ctaHref?: string | null;
   ctaShowIcon?: boolean | null;
+  /**
+   * Variante contextual del menú superior cuando el usuario navega en la landing de Comunidad y sus pantallas de acceso.
+   */
+  communityNav?: {
+    backToSiteLabel?: string | null;
+    backToSiteUrl?: string | null;
+    communityLinks?:
+      | {
+          label: string;
+          href: string;
+          id?: string | null;
+        }[]
+      | null;
+    secondaryActionLabel?: string | null;
+    secondaryActionUrl?: string | null;
+    primaryCtaLabel?: string | null;
+    primaryCtaUrl?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4335,6 +4358,23 @@ export interface HeaderSelect<T extends boolean = true> {
   ctaLabel?: T;
   ctaHref?: T;
   ctaShowIcon?: T;
+  communityNav?:
+    | T
+    | {
+        backToSiteLabel?: T;
+        backToSiteUrl?: T;
+        communityLinks?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+        secondaryActionLabel?: T;
+        secondaryActionUrl?: T;
+        primaryCtaLabel?: T;
+        primaryCtaUrl?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

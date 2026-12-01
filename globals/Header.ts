@@ -159,5 +159,109 @@ export const Header: GlobalConfig = {
         },
       ],
     },
+    {
+      name: 'communityNav',
+      type: 'group',
+      label: 'Navegación Comunidad (/comunidad, /login, /register)',
+      admin: {
+        description:
+          'Variante contextual del menú superior cuando el usuario navega en la landing de Comunidad y sus pantallas de acceso.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'backToSiteLabel',
+              type: 'text',
+              label: 'Texto "Volver al sitio"',
+              defaultValue: 'Volver al sitio',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'backToSiteUrl',
+              type: 'text',
+              label: 'URL "Volver al sitio"',
+              defaultValue: '/',
+              admin: { width: '50%' },
+            },
+          ],
+        },
+        {
+          name: 'communityLinks',
+          type: 'array',
+          label: 'Enlaces Internos de Comunidad',
+          labels: {
+            singular: 'Enlace Comunidad',
+            plural: 'Enlaces Comunidad',
+          },
+          defaultValue: [
+            { label: 'Herramientas', href: '#herramientas' },
+            { label: 'Promos y Eventos', href: '#promociones' },
+            { label: 'Herramientas IA', href: '#ia' },
+            { label: 'Destinos y Marcas', href: '#destinos' },
+          ],
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  label: 'Texto visible',
+                  required: true,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'href',
+                  type: 'text',
+                  label: 'Ancla o URL (ej: #herramientas)',
+                  required: true,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'secondaryActionLabel',
+              type: 'text',
+              label: 'Texto Acción Secundaria (Login)',
+              defaultValue: 'Iniciar sesión',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'secondaryActionUrl',
+              type: 'text',
+              label: 'URL Acción Secundaria',
+              defaultValue: '/login',
+              admin: { width: '50%' },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'primaryCtaLabel',
+              type: 'text',
+              label: 'Texto CTA Principal (Registro)',
+              defaultValue: 'Registrarme',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'primaryCtaUrl',
+              type: 'text',
+              label: 'URL CTA Principal',
+              defaultValue: '/register',
+              admin: { width: '50%' },
+            },
+          ],
+        },
+      ],
+    },
   ],
 }

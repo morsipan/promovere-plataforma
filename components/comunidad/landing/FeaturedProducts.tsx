@@ -113,7 +113,7 @@ export default function FeaturedProducts({ data }: FeaturedProductsProps = {}) {
   });
 
   return (
-    <section className={`relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
+    <section id="destinos" className={`scroll-mt-24 relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
       {app.backgroundImageUrl && (
         <>
           <div

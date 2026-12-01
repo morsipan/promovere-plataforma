@@ -317,6 +317,27 @@ export const Users: CollectionConfig = {
       ],
     },
     {
+      name: 'approvalStatus',
+      type: 'select',
+      enumName: 'enum_users_approval_status',
+      label: 'Estado de Aprobación Comercial',
+      defaultValue: 'approved',
+      options: [
+        { label: 'Pendiente de validación', value: 'pending' },
+        { label: 'Aprobado', value: 'approved' },
+        { label: 'Rechazado', value: 'rejected' },
+      ],
+      access: {
+        update: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+      },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Los usuarios registrados desde /register inician en "Pendiente" y no pueden ingresar al dashboard hasta ser aprobados.',
+      },
+    },
+    {
       name: 'verified',
       type: 'checkbox',
       label: 'Cuenta Verificada de Comunidad',

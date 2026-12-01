@@ -40,7 +40,8 @@ export default function WhatsAppBanner({ data }: WhatsAppBannerProps = {}) {
 
   return (
     <section
-      className={`relative overflow-hidden ${sectionBgClass} ${app.isDark ? 'text-white' : 'text-[#4d4e4f]'} py-16 sm:py-20`}
+      id="whatsapp"
+      className={`scroll-mt-24 relative overflow-hidden ${sectionBgClass} ${app.isDark ? 'text-white' : 'text-[#4d4e4f]'} py-16 sm:py-20`}
     >
       {app.backgroundImageUrl && (
         <>

@@ -39,7 +39,8 @@ export default function CommunityHero({ data }: CommunityHeroProps = {}) {
 
   return (
     <section
-      className={`relative overflow-hidden ${sectionBgClass} ${app.isDark ? 'text-white' : 'text-[#4d4e4f]'} pt-28 pb-20 md:pt-36 md:pb-28`}
+      id="inicio"
+      className={`scroll-mt-24 relative overflow-hidden ${sectionBgClass} ${app.isDark ? 'text-white' : 'text-[#4d4e4f]'} pt-28 pb-20 md:pt-36 md:pb-28`}
     >
       {app.backgroundImageUrl && (
         <>

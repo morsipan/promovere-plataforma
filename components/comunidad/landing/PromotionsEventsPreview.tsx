@@ -77,7 +77,7 @@ export default function PromotionsEventsPreview({ data }: PromotionsEventsPrevie
   });
 
   return (
-    <section className={`relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
+    <section id="promociones" className={`scroll-mt-24 relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
       {app.backgroundImageUrl && (
         <>
           <div

@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu, X, ArrowUpRight, ArrowLeft, Sparkles, UserPlus, LogIn } from 'lucide-react';
 import { navLinks, siteConfig } from '@/data/content';
 import { getMediaUrl } from '@/lib/media';
 
@@ -12,6 +13,16 @@ export interface NavItem {
   label: string;
   href: string;
   newTab?: boolean;
+}
+
+export interface CommunityNavConfig {
+  backToSiteLabel?: string | null;
+  backToSiteUrl?: string | null;
+  communityLinks?: Array<{ id?: string | null; label: string; href: string }> | null;
+  secondaryActionLabel?: string | null;
+  secondaryActionUrl?: string | null;
+  primaryCtaLabel?: string | null;
+  primaryCtaUrl?: string | null;
 }
 
 export interface NavbarProps {
@@ -26,10 +37,19 @@ export interface NavbarProps {
     ctaLabel?: string;
     ctaHref?: string;
     ctaShowIcon?: boolean;
+    communityNav?: CommunityNavConfig | null;
   } | null;
 }
 
+const DEFAULT_COMMUNITY_LINKS = [
+  { label: 'Herramientas', href: '#herramientas' },
+  { label: 'Promos y Eventos', href: '#promociones' },
+  { label: 'Herramientas IA', href: '#ia' },
+  { label: 'Destinos y Marcas', href: '#destinos' },
+];
+
 export default function Navbar({ data }: NavbarProps) {
+  const pathname = usePathname() || '/';
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -38,6 +58,13 @@ export default function Navbar({ data }: NavbarProps) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const isCommunityRoute =
+    pathname.startsWith('/comunidad') ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register');
+
+  const isCommunityLanding = pathname === '/comunidad';
 
   const logoText = data?.logoText || siteConfig.name;
   const rawTagline = data?.tagline || 'Marketing Turístico';
@@ -71,6 +98,26 @@ export default function Navbar({ data }: NavbarProps) {
   const rawCtaHref = data?.ctaHref || '/comunidad';
   const ctaHref = rawCtaHref === '/comunidad/login' ? '/comunidad' : rawCtaHref;
 
+  // Configuración contextual de Comunidad
+  const communityNav = data?.communityNav;
+  const backToSiteLabel = communityNav?.backToSiteLabel || 'Volver al sitio';
+  const backToSiteUrl = communityNav?.backToSiteUrl || '/';
+  const rawCommunityLinks =
+    Array.isArray(communityNav?.communityLinks) && communityNav.communityLinks.length > 0
+      ? communityNav.communityLinks
+      : DEFAULT_COMMUNITY_LINKS;
+
+  const communityLinks = rawCommunityLinks.map((lnk) => ({
+    ...lnk,
+    resolvedHref:
+      lnk.href.startsWith('#') && !isCommunityLanding ? `/comunidad${lnk.href}` : lnk.href,
+  }));
+
+  const secondaryActionLabel = communityNav?.secondaryActionLabel || 'Iniciar sesión';
+  const secondaryActionUrl = communityNav?.secondaryActionUrl || '/login';
+  const primaryCtaLabel = communityNav?.primaryCtaLabel || 'Registrarme';
+  const primaryCtaUrl = communityNav?.primaryCtaUrl || '/register';
+
   return (
     <header
       suppressHydrationWarning
@@ -80,10 +127,13 @@ export default function Navbar({ data }: NavbarProps) {
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center justify-between h-16 md:h-20 gap-3">
           {/* Logo & Marca */}
-          <Link href="/" suppressHydrationWarning className="flex items-center gap-2.5 sm:gap-3 group no-underline hover:no-underline">
-            {/* 1. Isotipo / Ícono (solo si existe imagen cargada en CMS) */}
+          <Link
+            href={isCommunityRoute ? '/comunidad' : '/'}
+            suppressHydrationWarning
+            className="flex items-center gap-2.5 sm:gap-3 group no-underline hover:no-underline shrink-0"
+          >
             {activeIsotypeUrl ? (
               <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform shrink-0">
                 <Image
@@ -97,7 +147,6 @@ export default function Navbar({ data }: NavbarProps) {
               </div>
             ) : null}
 
-            {/* 2. Logotipo: Imagen oficial (CMS o SVG de marca) O Texto */}
             {activeLogoTypeUrl ? (
               <div className={`relative h-8 sm:h-9 w-36 sm:w-44 transition-all duration-300 ${!scrolled ? 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]' : ''}`}>
                 <Image
@@ -122,7 +171,7 @@ export default function Navbar({ data }: NavbarProps) {
                 {tagline ? (
                   <span
                     suppressHydrationWarning
-                    className={`text-[10px] font-bold uppercase tracking-widest transition-colors text-[#3cac59]`}
+                    className="text-[10px] font-bold uppercase tracking-widest transition-colors text-[#3cac59]"
                   >
                     {tagline}
                   </span>
@@ -131,45 +180,106 @@ export default function Navbar({ data }: NavbarProps) {
             )}
           </Link>
 
-          {/* Desktop Nav */}
-          <nav suppressHydrationWarning className="hidden md:flex items-center gap-1 lg:gap-2">
-            {items.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target={link.newTab ? '_blank' : undefined}
-                rel={link.newTab ? 'noopener noreferrer' : undefined}
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${scrolled
-                  ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#1b87c7]/5'
-                  : 'text-white/90 hover:text-white hover:bg-white/10'
+          {/* Desktop Nav: Variante Contextual Comunidad vs Institucional */}
+          {isCommunityRoute ? (
+            <>
+              <nav suppressHydrationWarning className="hidden lg:flex items-center gap-1">
+                <Link
+                  href={backToSiteUrl}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-200 no-underline ${
+                    scrolled
+                      ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#1b87c7]/5'
+                      : 'text-white/90 hover:text-white hover:bg-white/10'
                   }`}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>{backToSiteLabel}</span>
+                </Link>
 
-          {/* CTA Comunidad (abre en pestaña nueva hacia vista pública de Comunidad) */}
-          <div className="hidden md:flex items-center gap-3">
-            <a
-              href={ctaHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              suppressHydrationWarning
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
-            >
-              {data?.ctaShowIcon !== false && (
-                <Sparkles className="w-4 h-4 text-white" />
-              )}
-              <span suppressHydrationWarning>{ctaLabel}</span>
-            </a>
-          </div>
+                <span
+                  aria-hidden="true"
+                  className={`h-4 w-px mx-1 ${scrolled ? 'bg-gray-200' : 'bg-white/25'}`}
+                />
+
+                {communityLinks.map((link) => (
+                  <a
+                    key={`${link.label}-${link.href}`}
+                    href={link.resolvedHref}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 no-underline ${
+                      scrolled
+                        ? 'text-[#4d4e4f] hover:text-[#3cac59] hover:bg-[#3cac59]/5'
+                        : 'text-white/90 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+
+              <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+                <Link
+                  href={secondaryActionUrl}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 no-underline ${
+                    scrolled
+                      ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-gray-100'
+                      : 'text-white hover:bg-white/15 border border-white/25'
+                  }`}
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>{secondaryActionLabel}</span>
+                </Link>
+
+                <Link
+                  href={primaryCtaUrl}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#31964c] text-white font-bold text-sm shadow-lg shadow-[#3cac59]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+                >
+                  <UserPlus className="w-4 h-4 text-white" />
+                  <span>{primaryCtaLabel}</span>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <nav suppressHydrationWarning className="hidden md:flex items-center gap-1 lg:gap-2">
+                {items.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target={link.newTab ? '_blank' : undefined}
+                    rel={link.newTab ? 'noopener noreferrer' : undefined}
+                    className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${scrolled
+                      ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#1b87c7]/5'
+                      : 'text-white/90 hover:text-white hover:bg-white/10'
+                      }`}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+
+              {/* CTA Comunidad (abre en pestaña nueva hacia vista pública de Comunidad) */}
+              <div className="hidden md:flex items-center gap-3">
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  suppressHydrationWarning
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+                >
+                  {data?.ctaShowIcon !== false && (
+                    <Sparkles className="w-4 h-4 text-white" />
+                  )}
+                  <span suppressHydrationWarning>{ctaLabel}</span>
+                </a>
+              </div>
+            </>
+          )}
 
           {/* Mobile menu button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
             suppressHydrationWarning
-            className={`md:hidden p-2 rounded-lg transition-colors ${scrolled
+            className={`${isCommunityRoute ? 'lg:hidden' : 'md:hidden'} p-2 rounded-lg transition-colors ${scrolled
               ? 'text-[#4d4e4f] hover:bg-gray-100'
               : 'text-white hover:bg-white/10'
               }`}
@@ -182,37 +292,80 @@ export default function Navbar({ data }: NavbarProps) {
 
       {/* Mobile Menu */}
       <div
-        className={`md:hidden transition-all duration-300 overflow-hidden ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        className={`${isCommunityRoute ? 'lg:hidden' : 'md:hidden'} transition-all duration-300 overflow-hidden ${isOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0'
           }`}
       >
         <div className="bg-[#f9f9f9] border-t border-gray-200 px-4 py-4 space-y-1 shadow-xl">
-          {items.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              target={link.newTab ? '_blank' : undefined}
-              rel={link.newTab ? 'noopener noreferrer' : undefined}
-              onClick={() => setIsOpen(false)}
-              className="block px-4 py-2.5 rounded-lg text-sm font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-white transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-          <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
-            <a
-              href={ctaHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
-            >
-              {data?.ctaShowIcon !== false && (
-                <Sparkles className="w-4 h-4 text-white" />
-              )}
-              <span>{ctaLabel}</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
+          {isCommunityRoute ? (
+            <>
+              <Link
+                href={backToSiteUrl}
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold text-[#1b87c7] hover:bg-white transition-colors no-underline"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>{backToSiteLabel}</span>
+              </Link>
+              {communityLinks.map((link) => (
+                <a
+                  key={`${link.label}-${link.href}`}
+                  href={link.resolvedHref}
+                  onClick={() => setIsOpen(false)}
+                  className="block px-4 py-2.5 rounded-lg text-sm font-semibold text-[#4d4e4f] hover:text-[#3cac59] hover:bg-white transition-colors no-underline"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
+                <Link
+                  href={secondaryActionUrl}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-gray-200 text-[#4d4e4f] font-bold text-sm no-underline"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>{secondaryActionLabel}</span>
+                </Link>
+                <Link
+                  href={primaryCtaUrl}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#3cac59] text-white font-bold text-sm shadow-md shadow-[#3cac59]/30 no-underline"
+                >
+                  <UserPlus className="w-4 h-4 text-white" />
+                  <span>{primaryCtaLabel}</span>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              {items.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target={link.newTab ? '_blank' : undefined}
+                  rel={link.newTab ? 'noopener noreferrer' : undefined}
+                  onClick={() => setIsOpen(false)}
+                  className="block px-4 py-2.5 rounded-lg text-sm font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-white transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
+                >
+                  {data?.ctaShowIcon !== false && (
+                    <Sparkles className="w-4 h-4 text-white" />
+                  )}
+                  <span>{ctaLabel}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>
