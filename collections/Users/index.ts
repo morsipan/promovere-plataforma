@@ -527,6 +527,7 @@ export const Users: CollectionConfig = {
         { label: 'Agencia Elite', value: 'elite_partner' },
         { label: 'Especialista Certificado Webinars', value: 'top_learner' },
         { label: 'Embajador Activo', value: 'embajador_comunidad' },
+        { label: 'Amante de las Encuestas', value: 'amante_encuestas' },
       ],
       access: {
         update: ({ req: { user } }) =>
@@ -536,6 +537,19 @@ export const Users: CollectionConfig = {
         position: 'sidebar',
         description:
           'Insignias visibles en el perfil del agente. La insignia "Promo Select Oficial" habilita a mayoristas a publicar links en la vidriera.',
+      },
+    },
+    {
+      name: 'completedPollsCount',
+      type: 'number',
+      label: 'Encuestas Completadas',
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Cantidad de encuestas respondidas por el agente. Al llegar a 5 desbloquea la insignia "Amante de las Encuestas" (+50 pts).',
       },
     },
     {

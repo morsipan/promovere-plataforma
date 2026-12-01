@@ -106,6 +106,61 @@ export async function POST(request: Request) {
       interestTagToAdd: pollDoc.categoryTag || null,
     })
 
+    // Actualizar completedPollsCount y desbloquear insignia "Amante de las Encuestas" al llegar a 5 (+50 pts bono)
+    let completedPollsCount = 1
+    let badgeUnlocked: string | null = null
+    let badgeBonusPoints = 0
+    let finalTotalPoints = scoring.totalPoints
+    let finalBadges: string[] = []
+
+    try {
+      const freshUser = (await payload.findByID({
+        collection: 'users',
+        id: user.id,
+        depth: 0,
+        overrideAccess: true,
+      })) as any
+
+      const prevCount =
+        typeof freshUser?.completedPollsCount === 'number' && freshUser.completedPollsCount >= 0
+          ? freshUser.completedPollsCount
+          : 0
+      completedPollsCount = prevCount + 1
+
+      const currentBadges: string[] = Array.isArray(freshUser?.badges)
+        ? freshUser.badges.filter((b: unknown): b is string => typeof b === 'string')
+        : []
+      finalBadges = [...currentBadges]
+
+      const userUpdate: Record<string, any> = {
+        completedPollsCount,
+      }
+
+      if (completedPollsCount >= 5 && !currentBadges.includes('amante_encuestas')) {
+        badgeUnlocked = 'amante_encuestas'
+        badgeBonusPoints = 50
+        finalBadges = [...currentBadges, 'amante_encuestas']
+        const currentScore =
+          typeof freshUser?.scoringPoints === 'number' ? freshUser.scoringPoints : scoring.totalPoints
+        finalTotalPoints = currentScore + badgeBonusPoints
+        userUpdate.badges = finalBadges
+        userUpdate.scoringPoints = finalTotalPoints
+      } else {
+        finalTotalPoints =
+          typeof freshUser?.scoringPoints === 'number' ? freshUser.scoringPoints : scoring.totalPoints
+      }
+
+      await payload.update({
+        collection: 'users',
+        id: user.id,
+        overrideAccess: true,
+        context: { skipNotionSync: true },
+        data: userUpdate,
+      })
+    } catch (err) {
+      console.error('[POST /api/comunidad/polls/vote] Error actualizando completedPollsCount/badge:', err)
+    }
+
     void recordAnalyticsEventServer({
       eventType: 'conversion',
       path: '/comunidad/dashboard',
@@ -117,7 +172,9 @@ export async function POST(request: Request) {
         pollId: String(pollDoc.id),
         categoryTag: pollDoc.categoryTag || '',
         selectedOption: updatedOptions[optionIndex]?.label || '',
-        pointsAwarded: scoring.awarded,
+        pointsAwarded: scoring.awarded + badgeBonusPoints,
+        completedPollsCount,
+        badgeUnlocked: badgeUnlocked || '',
       },
     })
 
@@ -133,7 +190,11 @@ export async function POST(request: Request) {
       })),
       totalVotes,
       pointsAwarded: scoring.awarded,
-      totalPoints: scoring.totalPoints,
+      badgeBonusPoints,
+      badgeUnlocked,
+      completedPollsCount,
+      userBadges: finalBadges,
+      totalPoints: finalTotalPoints,
       interestAdded: scoring.interestAdded ? pollDoc.categoryTag : null,
     })
   } catch (err) {

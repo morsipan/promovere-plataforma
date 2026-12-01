@@ -114,6 +114,7 @@ export default async function ComunidadDashboardPage() {
   let promoSelectLinks: DashboardPromoSelectLink[] = [];
   let contractsCount = 0;
   let scoringPoints = 0;
+  let completedPollsCount = 0;
   let userBadges: string[] = [];
   let canSubmitPromoSelect = false;
 
@@ -206,8 +207,8 @@ export default async function ComunidadDashboardPage() {
           where: {
             isActive: { equals: true },
           },
-          sort: '-createdAt',
-          limit: 5,
+          sort: 'id',
+          limit: 50,
           depth: 0,
           overrideAccess: true,
         })
@@ -241,6 +242,8 @@ export default async function ComunidadDashboardPage() {
     if (freshUserDoc) {
       const u = freshUserDoc as any;
       scoringPoints = typeof u.scoringPoints === 'number' ? u.scoringPoints : 0;
+      completedPollsCount =
+        typeof u.completedPollsCount === 'number' ? u.completedPollsCount : 0;
       userBadges = Array.isArray(u.badges)
         ? u.badges.filter((b: unknown): b is string => typeof b === 'string')
         : [];
@@ -429,6 +432,7 @@ export default async function ComunidadDashboardPage() {
       registeredEventIds={registeredEventIds}
       settings={settings}
       scoringPoints={scoringPoints}
+      completedPollsCount={completedPollsCount}
       userBadges={userBadges}
       contractsCount={contractsCount}
       activePolls={activePolls}

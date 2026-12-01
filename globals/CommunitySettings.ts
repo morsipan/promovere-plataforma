@@ -452,6 +452,118 @@ export const CommunitySettings: GlobalConfig = {
             },
           ],
         },
+
+        // =====================================================================
+        // TAB 4: Cajas de Herramientas del Panel Privado
+        // =====================================================================
+        {
+          label: 'Cajas de Herramientas',
+          fields: [
+            {
+              name: 'dashboardToolsCards',
+              type: 'array',
+              label: 'Cajas de Herramientas del Panel Privado',
+              labels: {
+                singular: 'Caja de Herramienta',
+                plural: 'Cajas de Herramientas',
+              },
+              admin: {
+                description:
+                  'Administrá las tarjetas destacadas de herramientas que ven los agentes en /comunidad/dashboard.',
+              },
+              defaultValue: [
+                {
+                  title: 'Generador de Itinerarios Inteligentes',
+                  badge: 'Herramienta Inteligente IA',
+                  description:
+                    'Armá propuestas día por día con clima, datos técnicos, hotelería y tips de experto listas para enviar a tu pasajero.',
+                  ctaLabel: 'Abrir Generador IA',
+                  href: '/comunidad/dashboard/herramientas/itinerarios',
+                  isActive: true,
+                },
+                {
+                  title: 'Generador de Copies para Redes Sociales',
+                  badge: 'Herramienta Inteligente IA',
+                  description:
+                    'Creá posteos creativos sin frases repetidas para Instagram, WhatsApp, LinkedIn o Facebook en un clic.',
+                  ctaLabel: 'Abrir Copies para Redes',
+                  href: '/comunidad/dashboard/herramientas/redes',
+                  isActive: true,
+                },
+                {
+                  title: 'Banco de Piezas y Generador de Placas',
+                  badge: 'Estudio de Marketing B2B',
+                  description:
+                    'Descargá reels y placas oficiales listas en 1 clic o personalizá flyers con tu logo y colores propios sin salir del portal.',
+                  ctaLabel: 'Abrir Piezas y Placas',
+                  href: '/comunidad/dashboard/herramientas/piezas',
+                  isActive: true,
+                },
+                {
+                  title: 'Buscador de Pasaportes y Requisitos',
+                  badge: 'Herramienta Operativa',
+                  description:
+                    'Consultá documentación migratoria, requisitos de ingreso y herramientas operativas para tus pasajeros.',
+                  ctaLabel: 'Ver Herramientas Operativas',
+                  href: '#herramientas',
+                  isActive: true,
+                },
+              ],
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Título de la Herramienta',
+                      required: true,
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'badge',
+                      type: 'text',
+                      label: 'Etiqueta Superior (Opcional — fondo blanco)',
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+                {
+                  name: 'description',
+                  type: 'textarea',
+                  label: 'Descripción Breve',
+                  admin: { rows: 2 },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'ctaLabel',
+                      type: 'text',
+                      label: 'Texto del Botón',
+                      defaultValue: 'Abrir herramienta',
+                      admin: { width: '35%' },
+                    },
+                    {
+                      name: 'href',
+                      type: 'text',
+                      label: 'Ruta o Enlace (href)',
+                      required: true,
+                      admin: { width: '45%' },
+                    },
+                    {
+                      name: 'isActive',
+                      type: 'checkbox',
+                      label: 'Activa / Visible',
+                      defaultValue: true,
+                      admin: { width: '20%' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

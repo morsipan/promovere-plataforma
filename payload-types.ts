@@ -2148,7 +2148,11 @@ export interface User {
   /**
    * Insignias visibles en el perfil del agente. La insignia "Promo Select Oficial" habilita a mayoristas a publicar links en la vidriera.
    */
-  badges?: ('promo_select' | 'elite_partner' | 'top_learner' | 'embajador_comunidad')[] | null;
+  badges?: ('promo_select' | 'elite_partner' | 'top_learner' | 'embajador_comunidad' | 'amante_encuestas')[] | null;
+  /**
+   * Cantidad de encuestas respondidas por el agente. Al llegar a 5 desbloquea la insignia "Amante de las Encuestas" (+50 pts).
+   */
+  completedPollsCount?: number | null;
   dailyToolPointsCount?: number | null;
   lastToolPointsDate?: string | null;
   /**
@@ -3868,6 +3872,7 @@ export interface UsersSelect<T extends boolean = true> {
   lastAiUsageDate?: T;
   scoringPoints?: T;
   badges?: T;
+  completedPollsCount?: T;
   dailyToolPointsCount?: T;
   lastToolPointsDate?: T;
   verified?: T;
@@ -4833,6 +4838,20 @@ export interface CommunitySetting {
           }
       )[]
     | null;
+  /**
+   * Administrá las tarjetas destacadas de herramientas que ven los agentes en /comunidad/dashboard.
+   */
+  dashboardToolsCards?:
+    | {
+        title: string;
+        badge?: string | null;
+        description?: string | null;
+        ctaLabel?: string | null;
+        href: string;
+        isActive?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5288,6 +5307,17 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+      };
+  dashboardToolsCards?:
+    | T
+    | {
+        title?: T;
+        badge?: T;
+        description?: T;
+        ctaLabel?: T;
+        href?: T;
+        isActive?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

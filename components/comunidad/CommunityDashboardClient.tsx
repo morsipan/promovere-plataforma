@@ -146,6 +146,15 @@ export interface DashboardCommunitySettings {
   adBannerTop?: any[] | null;
   adBannerMiddle?: any[] | null;
   adBannerBottom?: any[] | null;
+  dashboardToolsCards?: Array<{
+    id?: string | null;
+    title: string;
+    badge?: string | null;
+    description?: string | null;
+    ctaLabel?: string | null;
+    href: string;
+    isActive?: boolean | null;
+  }> | null;
 }
 
 export interface CommunityDashboardClientProps {
@@ -159,6 +168,7 @@ export interface CommunityDashboardClientProps {
   registeredEventIds?: string[];
   settings?: DashboardCommunitySettings | null;
   scoringPoints?: number;
+  completedPollsCount?: number;
   userBadges?: string[];
   contractsCount?: number;
   activePolls?: DashboardPoll[];
@@ -171,7 +181,47 @@ const BADGE_LABELS: Record<string, string> = {
   elite_partner: 'Agencia Elite',
   top_learner: 'Especialista Certificado Webinars',
   embajador_comunidad: 'Embajador Activo',
+  amante_encuestas: 'Amante de las Encuestas',
 };
+
+const DEFAULT_DASHBOARD_TOOLS_CARDS = [
+  {
+    title: 'Generador de Itinerarios Inteligentes',
+    badge: 'Herramienta Inteligente IA',
+    description:
+      'Armá propuestas día por día con clima, datos técnicos, hotelería y tips de experto listas para enviar a tu pasajero.',
+    ctaLabel: 'Abrir Generador IA',
+    href: '/comunidad/dashboard/herramientas/itinerarios',
+    isActive: true,
+  },
+  {
+    title: 'Generador de Copies para Redes Sociales',
+    badge: 'Herramienta Inteligente IA',
+    description:
+      'Creá posteos creativos sin frases repetidas para Instagram, WhatsApp, LinkedIn o Facebook en un clic.',
+    ctaLabel: 'Abrir Copies para Redes',
+    href: '/comunidad/dashboard/herramientas/redes',
+    isActive: true,
+  },
+  {
+    title: 'Banco de Piezas y Generador de Placas',
+    badge: 'Estudio de Marketing B2B',
+    description:
+      'Descargá reels y placas oficiales listas en 1 clic o personalizá flyers con tu logo y colores propios sin salir del portal.',
+    ctaLabel: 'Abrir Piezas y Placas',
+    href: '/comunidad/dashboard/herramientas/piezas',
+    isActive: true,
+  },
+  {
+    title: 'Buscador de Pasaportes y Requisitos',
+    badge: 'Herramienta Operativa',
+    description:
+      'Consultá documentación migratoria, requisitos de ingreso y herramientas operativas para tus pasajeros.',
+    ctaLabel: 'Ver Herramientas Operativas',
+    href: '#herramientas',
+    isActive: true,
+  },
+];
 
 const PROMO_TYPE_LABELS: Record<string, string> = {
   descuento: 'Descuento Especial',
@@ -297,13 +347,15 @@ export default function CommunityDashboardClient({
   registeredEventIds = [],
   settings,
   scoringPoints: initialScoringPoints = 0,
-  userBadges = [],
+  completedPollsCount = 0,
+  userBadges: initialUserBadges = [],
   contractsCount = 0,
   activePolls = [],
   promoSelectLinks = [],
   canSubmitPromoSelect = false,
 }: CommunityDashboardClientProps) {
   const [scoringPoints, setScoringPoints] = useState<number>(initialScoringPoints);
+  const [userBadges, setUserBadges] = useState<string[]>(initialUserBadges);
   const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
   const [liveSettings, setLiveSettings] = useState<DashboardCommunitySettings | null>(null);
   const [inIframe, setInIframe] = useState(false);
@@ -513,8 +565,8 @@ export default function CommunityDashboardClient({
           <section key="representaciones" id="representaciones" className="scroll-mt-24">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3cac59] mb-1">
-                  <Compass className="w-4 h-4" />
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4d4e4f] mb-1">
+                  <Compass className="w-4 h-4 text-[#4d4e4f]" />
                   <span>Marcas Comerciales & Destinos</span>
                 </div>
                 <h2 className={`font-baloo text-2xl sm:text-3xl font-extrabold ${headingTextClass} tracking-tight`}>
@@ -531,7 +583,7 @@ export default function CommunityDashboardClient({
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#1b87c7] hover:underline"
                 >
                   <span>Catálogo libre</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#4d4e4f]" />
                 </Link>
               </div>
             </div>
@@ -553,24 +605,24 @@ export default function CommunityDashboardClient({
                 return (
                   <div
                     key={String(item.id)}
-                    className="group relative overflow-hidden rounded-3xl bg-[#4d4e4f] shadow-md hover:shadow-xl transition-all duration-300 min-h-[390px] flex flex-col justify-between border border-slate-200"
+                    className="group relative overflow-hidden rounded-3xl bg-[#4d4e4f] shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 min-h-[390px] flex flex-col justify-between border border-slate-200"
                   >
                     <img
                       src={imgSrc}
                       alt={`${item.title} - ${item.brand}`}
                       loading="lazy"
-                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 brightness-90"
+                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 brightness-90"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#2a2b2c] via-[#4d4e4f]/50 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-transparent" />
 
                     <div className="relative z-10 p-5 flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold uppercase tracking-wider border border-white/20">
-                        <Building2 className="w-3.5 h-3.5 text-[#3cac59]" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider shadow-xs">
+                        <Building2 className="w-3.5 h-3.5 text-[#4d4e4f]" />
                         {item.category}
                       </span>
                       {item.tag && (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#1b87c7] text-white text-[11px] font-bold shadow-sm">
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold shadow-xs">
                           {item.tag}
                         </span>
                       )}
@@ -587,19 +639,19 @@ export default function CommunityDashboardClient({
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-1">
-                        <MapPin className="w-3.5 h-3.5" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-white/95 uppercase tracking-wider mb-1">
+                        <MapPin className="w-3.5 h-3.5 text-white" />
                         <span>
                           {item.country}
                           {item.title && item.title !== item.country ? ` · ${item.title}` : ''}
                         </span>
                       </div>
 
-                      <h3 className="font-baloo text-xl sm:text-2xl font-black text-white mb-1 leading-tight group-hover:text-[#3cac59] transition-colors">
+                      <h3 className="font-baloo text-xl sm:text-2xl font-black text-white mb-1 leading-tight">
                         {item.brand}
                       </h3>
 
-                      <p className="text-xs text-white/80 leading-relaxed line-clamp-3 mb-4">
+                      <p className="text-xs text-white/85 leading-relaxed line-clamp-3 mb-4">
                         {item.description}
                       </p>
 
@@ -608,16 +660,16 @@ export default function CommunityDashboardClient({
                           href={`/comunidad/marcas/${getBrandSlug(item)}`}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1b87c7] hover:bg-[#156d9f] text-white text-[11px] font-bold transition-colors"
                         >
-                          <Building2 className="w-3.5 h-3.5" />
+                          <Building2 className="w-3.5 h-3.5 text-white" />
                           <span>Landing de Marca</span>
                         </Link>
                         {repResourceCount > 0 && (
                           <button
                             type="button"
                             onClick={() => handleFilterByRep(item.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3cac59] hover:bg-[#32964c] text-white text-[11px] font-bold transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#f9f9f9] text-[#4d4e4f] text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
                           >
-                            <FolderOpen className="w-3.5 h-3.5" />
+                            <FolderOpen className="w-3.5 h-3.5 text-[#4d4e4f]" />
                             <span>Ver herramientas ({repResourceCount})</span>
                           </button>
                         )}
@@ -628,7 +680,7 @@ export default function CommunityDashboardClient({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-[11px] font-semibold transition-colors"
                           >
-                            <Images className="w-3.5 h-3.5" />
+                            <Images className="w-3.5 h-3.5 text-white" />
                             <span>Banco de Fotos</span>
                           </a>
                         )}
@@ -639,25 +691,25 @@ export default function CommunityDashboardClient({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-[11px] font-semibold transition-colors"
                           >
-                            <Globe className="w-3.5 h-3.5" />
+                            <Globe className="w-3.5 h-3.5 text-white" />
                             <span>Web</span>
                           </a>
                         )}
                       </div>
 
                       <div className="pt-3 border-t border-white/20 flex items-center justify-between text-xs text-white">
-                        <span className="flex items-center gap-1 text-[#3cac59] font-bold">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span className="flex items-center gap-1 text-white font-bold">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                           Representación Activa
                         </span>
                         <a
                           href={contactHref}
                           target={contactHref.startsWith('http') ? '_blank' : undefined}
                           rel={contactHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                          className="inline-flex items-center gap-1 font-bold text-white hover:text-[#7bc1ea] transition-colors"
+                          className="inline-flex items-center gap-1 font-bold text-white hover:text-white/80 transition-colors"
                         >
                           <span>{item.contactWhatsapp ? 'WhatsApp' : 'Solicitar Material'}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <ArrowUpRight className="w-3.5 h-3.5 text-white" />
                         </a>
                       </div>
                     </div>
@@ -855,80 +907,79 @@ export default function CommunityDashboardClient({
               </span>
             </div>
 
-            {/* Accesos directos a Herramientas Nativas: Generador IA + Copies Redes IA + Banco de Piezas & Placas */}
-            <div className="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="rounded-2xl bg-gradient-to-r from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-5 sm:p-6 text-white shadow-md flex flex-col justify-between gap-4">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2">
-                    <Sparkles className="w-3.5 h-3.5 text-[#4d4e4f]" />
-                    <span>Herramienta Inteligente IA</span>
-                  </div>
-                  <h3 className="font-baloo text-xl sm:text-2xl font-extrabold text-white leading-tight">
-                    Generador de Itinerarios Inteligentes
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/90 mt-1">
-                    Armá propuestas día por día con clima, datos técnicos, hotelería y tips de experto listas para enviar a tu pasajero.
-                  </p>
+            {/* Cajas de Herramientas editables desde CommunitySettings.dashboardToolsCards */}
+            {(() => {
+              const configuredCards =
+                Array.isArray(activeSettings?.dashboardToolsCards) &&
+                activeSettings.dashboardToolsCards.length > 0
+                  ? activeSettings.dashboardToolsCards.filter((c) => c.isActive !== false)
+                  : DEFAULT_DASHBOARD_TOOLS_CARDS;
+              const gradients = [
+                'from-[#4d4e4f] via-[#1b87c7] to-[#3cac59]',
+                'from-[#1b87c7] to-[#4d4e4f]',
+                'from-[#3cac59] to-[#1b87c7]',
+                'from-[#4d4e4f] to-[#1b87c7]',
+              ];
+              return (
+                <div
+                  className={`mb-6 grid grid-cols-1 md:grid-cols-2 ${
+                    configuredCards.length >= 4
+                      ? 'xl:grid-cols-4'
+                      : configuredCards.length === 3
+                        ? 'lg:grid-cols-3'
+                        : 'lg:grid-cols-2'
+                  } gap-4`}
+                >
+                  {configuredCards.map((card, idx) => {
+                    const isExternal = card.href?.startsWith('http');
+                    return (
+                      <div
+                        key={('id' in card && card.id) ? card.id : `${card.title}-${idx}`}
+                        className={`rounded-2xl bg-gradient-to-r ${gradients[idx % gradients.length]} p-5 sm:p-6 text-white shadow-md flex flex-col justify-between gap-4`}
+                      >
+                        <div>
+                          {card.badge && (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2 shadow-2xs">
+                              <Sparkles className="w-3.5 h-3.5 text-[#4d4e4f]" />
+                              <span>{card.badge}</span>
+                            </div>
+                          )}
+                          <h3 className="font-baloo text-xl font-extrabold text-white leading-tight">
+                            {card.title}
+                          </h3>
+                          {card.description && (
+                            <p className="text-xs sm:text-sm text-white/90 mt-1">
+                              {card.description}
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          {isExternal ? (
+                            <a
+                              href={card.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm no-underline transition-colors"
+                            >
+                              <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
+                              <span>{card.ctaLabel || 'Abrir herramienta'}</span>
+                            </a>
+                          ) : (
+                            <Link
+                              href={card.href || '#herramientas'}
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm no-underline transition-colors"
+                            >
+                              <Sparkles className="w-4 h-4 text-[#1b87c7]" />
+                              <span>{card.ctaLabel || 'Abrir herramienta'}</span>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div>
-                  <Link
-                    href="/comunidad/dashboard/herramientas/itinerarios"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm no-underline transition-colors"
-                  >
-                    <Sparkles className="w-4 h-4 text-[#1b87c7]" />
-                    <span>Abrir Generador IA</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-gradient-to-r from-[#1b87c7] to-[#4d4e4f] p-5 sm:p-6 text-white shadow-md flex flex-col justify-between gap-4">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2">
-                    <Sparkles className="w-3.5 h-3.5 text-[#1b87c7]" />
-                    <span>Herramienta Inteligente IA</span>
-                  </div>
-                  <h3 className="font-baloo text-xl sm:text-2xl font-extrabold text-white leading-tight">
-                    Generador de Copies para Redes Sociales
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/90 mt-1">
-                    Creá posteos creativos sin frases repetidas para Instagram, WhatsApp, LinkedIn o Facebook en un clic.
-                  </p>
-                </div>
-                <div>
-                  <Link
-                    href="/comunidad/dashboard/herramientas/redes"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm no-underline transition-colors"
-                  >
-                    <Sparkles className="w-4 h-4 text-[#1b87c7]" />
-                    <span>Abrir Copies para Redes</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-gradient-to-r from-[#3cac59] to-[#1b87c7] p-5 sm:p-6 text-white shadow-md flex flex-col justify-between gap-4">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider mb-2">
-                    <Download className="w-3.5 h-3.5 text-[#4d4e4f]" />
-                    <span>Estudio de Marketing B2B</span>
-                  </div>
-                  <h3 className="font-baloo text-xl sm:text-2xl font-extrabold text-white leading-tight">
-                    Banco de Piezas y Generador de Placas
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/90 mt-1">
-                    Descargá reels y placas oficiales listas en 1 clic o personalizá flyers con tu logo y WhatsApp sin salir del portal.
-                  </p>
-                </div>
-                <div>
-                  <Link
-                    href="/comunidad/dashboard/herramientas/piezas"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] font-bold text-xs sm:text-sm shadow-sm no-underline transition-colors"
-                  >
-                    <Download className="w-4 h-4 text-[#3cac59]" />
-                    <span>Abrir Piezas y Placas</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Tabs Herramientas Comerciales vs Inteligentes + Buscador + Marca */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs mb-6 space-y-4">
@@ -1537,9 +1588,11 @@ export default function CommunityDashboardClient({
         </div>
       )}
 
-      {/* ENCUESTA ACTIVA DEL MES + VIDRIERA PROMO SELECT */}
+      {/* ENCUESTAS ENCADENADAS + VIDRIERA PROMO SELECT */}
       <CommunityEngagementWidgets
         polls={activePolls}
+        completedPollsCount={completedPollsCount}
+        currentTotalPoints={scoringPoints}
         promoSelectLinks={promoSelectLinks}
         canSubmitPromoSelect={canSubmitPromoSelect}
         representations={representations.map((r) => ({
@@ -1547,6 +1600,7 @@ export default function CommunityDashboardClient({
           label: r.brand || r.title,
         }))}
         onPointsUpdated={(newTotal) => setScoringPoints(newTotal)}
+        onBadgesUpdated={(nextBadges) => setUserBadges(nextBadges)}
       />
 
       {/* ESPACIO PUBLICITARIO 1 (SUPERIOR) */}

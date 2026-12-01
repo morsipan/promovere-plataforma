@@ -40,22 +40,32 @@ export interface SimpleRepOption {
 
 interface CommunityEngagementWidgetsProps {
   polls: DashboardPoll[];
+  completedPollsCount?: number;
+  currentTotalPoints?: number;
   promoSelectLinks: DashboardPromoSelectLink[];
   canSubmitPromoSelect: boolean;
   representations: SimpleRepOption[];
   onPointsUpdated?: (newTotalPoints: number) => void;
+  onBadgesUpdated?: (newBadges: string[]) => void;
 }
 
 export default function CommunityEngagementWidgets({
   polls: initialPolls,
+  completedPollsCount: initialCompletedPollsCount = 0,
+  currentTotalPoints = 0,
   promoSelectLinks: initialLinks,
   canSubmitPromoSelect,
   representations,
   onPointsUpdated,
+  onBadgesUpdated,
 }: CommunityEngagementWidgetsProps) {
   const [polls, setPolls] = useState<DashboardPoll[]>(initialPolls);
+  const [completedCount, setCompletedCount] = useState<number>(initialCompletedPollsCount);
   const [votingPollId, setVotingPollId] = useState<string | null>(null);
-  const [pollFeedback, setPollFeedback] = useState<Record<string, string>>({});
+  const [transitionNotice, setTransitionNotice] = useState<string | null>(null);
+  const [badgeUnlockNotice, setBadgeUnlockNotice] = useState<string | null>(null);
+  const [pollError, setPollError] = useState<string | null>(null);
+  const [sessionBonusPoints, setSessionBonusPoints] = useState<number>(0);
 
   const [links, setLinks] = useState<DashboardPromoSelectLink[]>(initialLinks);
   const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>('all');
@@ -94,7 +104,8 @@ export default function CommunityEngagementWidgets({
   const handleVote = async (pollId: string | number, optionIndex: number) => {
     const key = String(pollId);
     setVotingPollId(key);
-    setPollFeedback((prev) => ({ ...prev, [key]: '' }));
+    setPollError(null);
+    setTransitionNotice(null);
 
     try {
       const res = await fetch('/api/comunidad/polls/vote', {
@@ -105,38 +116,49 @@ export default function CommunityEngagementWidgets({
 
       const data = await res.json();
       if (!res.ok) {
-        setPollFeedback((prev) => ({
-          ...prev,
-          [key]: data?.error || 'No se pudo registrar tu voto.',
-        }));
+        setPollError(data?.error || 'No se pudo registrar tu voto.');
         return;
       }
-
-      setPolls((prev) =>
-        prev.map((p) =>
-          String(p.id) === key
-            ? {
-                ...p,
-                options: data.options || p.options,
-                userVotedOptionIndex: optionIndex,
-              }
-            : p,
-        ),
-      );
 
       if (typeof data.totalPoints === 'number') {
         onPointsUpdated?.(data.totalPoints);
       }
 
-      setPollFeedback((prev) => ({
-        ...prev,
-        [key]: `¡Gracias por participar! Sumaste +${data.pointsAwarded ?? 25} pts a tu Scoring de Comunidad.`,
-      }));
+      if (typeof data.completedPollsCount === 'number') {
+        setCompletedCount(data.completedPollsCount);
+      }
+
+      if (Array.isArray(data.userBadges)) {
+        onBadgesUpdated?.(data.userBadges);
+      }
+
+      if (data.badgeUnlocked === 'amante_encuestas') {
+        setSessionBonusPoints((prev) => prev + (data.badgeBonusPoints || 50));
+        setBadgeUnlockNotice(
+          '¡Premio desbloqueado! Obtuviste la insignia Amante de las Encuestas por completar 5 encuestas de la comunidad (+50 pts extra).'
+        );
+      }
+
+      const awarded = typeof data.pointsAwarded === 'number' ? data.pointsAwarded : 25;
+      setTransitionNotice(`¡Voto registrado! Sumaste +${awarded} pts.`);
+
+      // Avanzar suavemente a la siguiente encuesta pendiente
+      setTimeout(() => {
+        setPolls((prev) =>
+          prev.map((p) =>
+            String(p.id) === key
+              ? {
+                  ...p,
+                  options: data.options || p.options,
+                  userVotedOptionIndex: optionIndex,
+                }
+              : p,
+          ),
+        );
+        setTransitionNotice(null);
+      }, 650);
     } catch {
-      setPollFeedback((prev) => ({
-        ...prev,
-        [key]: 'Error de conexión al registrar tu voto.',
-      }));
+      setPollError('Error de conexión al registrar tu voto.');
     } finally {
       setVotingPollId(null);
     }
@@ -232,11 +254,23 @@ export default function CommunityEngagementWidgets({
     }
   };
 
-  const activePoll = polls[0] || null;
+  const pendingPolls = useMemo(
+    () => polls.filter((p) => p.userVotedOptionIndex === null),
+    [polls],
+  );
+  const answeredInList = polls.length - pendingPolls.length;
+  const activePoll = pendingPolls[0] || null;
+  const totalPollPointsEarned = useMemo(() => {
+    const basePts = polls
+      .filter((p) => p.userVotedOptionIndex !== null)
+      .reduce((sum, p) => sum + (p.pointsReward || 25), 0);
+    const hasFiveBonus = completedCount >= 5 ? 50 : sessionBonusPoints;
+    return basePts + hasFiveBonus;
+  }, [polls, completedCount, sessionBonusPoints]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* 1. WIDGET ENCUESTA ACTIVA DEL MES */}
+      {/* 1. WIDGET ENCUESTAS ENCADENADAS DE LA COMUNIDAD */}
       <section
         id="encuesta-mes"
         className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4"
@@ -244,100 +278,123 @@ export default function CommunityEngagementWidgets({
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1b87c7]">
             <BarChart3 className="w-4 h-4" />
-            <span>Encuesta Activa del Mes</span>
+            <span>
+              {activePoll
+                ? `Encuesta disponible ${Math.min(answeredInList + 1, polls.length)} de ${polls.length}`
+                : 'Encuestas de la Comunidad'}
+            </span>
           </div>
           {activePoll && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#3cac59]/10 text-[#266f39] text-[11px] font-bold">
-              <Sparkles className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold">
+              <Sparkles className="w-3 h-3 text-[#1b87c7]" />
               <span>+{activePoll.pointsReward} pts</span>
             </span>
           )}
         </div>
 
+        {/* Barra de progreso encadenada */}
+        {polls.length > 0 && (
+          <div className="space-y-1">
+            <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#1b87c7] transition-all duration-500"
+                style={{
+                  width: `${Math.round((answeredInList / polls.length) * 100)}%`,
+                }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[#4d4e4f]/70">
+              <span>
+                {answeredInList} de {polls.length} completadas
+              </span>
+              {completedCount < 5 && (
+                <span>
+                  Faltan {Math.max(0, 5 - completedCount)} para insignia <strong>Amante de las Encuestas</strong>
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Aviso destacado al desbloquear insignia a las 5 encuestas */}
+        {badgeUnlockNotice && (
+          <div className="rounded-2xl bg-[#1b87c7]/10 border border-[#1b87c7]/30 p-3.5 text-xs font-bold text-[#156ea3] flex items-start gap-2.5">
+            <Award className="w-5 h-5 shrink-0 text-[#1b87c7] mt-0.5" />
+            <span>{badgeUnlockNotice}</span>
+          </div>
+        )}
+
         {activePoll ? (
           (() => {
             const key = String(activePoll.id);
-            const hasVoted = activePoll.userVotedOptionIndex !== null;
-            const totalVotes = activePoll.options.reduce((sum, o) => sum + (o.votesCount || 0), 0);
             const isVoting = votingPollId === key;
 
             return (
-              <div className="space-y-3">
+              <div key={key} className="space-y-3 transition-opacity duration-300">
                 <h3 className="font-baloo text-lg sm:text-xl font-extrabold text-[#4d4e4f] leading-snug">
                   {activePoll.question}
                 </h3>
 
                 <div className="space-y-2">
-                  {activePoll.options.map((opt, idx) => {
-                    const pct =
-                      totalVotes > 0 ? Math.round(((opt.votesCount || 0) / totalVotes) * 100) : 0;
-                    const isMine = activePoll.userVotedOptionIndex === idx;
-
-                    if (hasVoted) {
-                      return (
-                        <div
-                          key={`${key}-opt-${idx}`}
-                          className={`relative overflow-hidden rounded-xl border p-3 text-xs ${
-                            isMine
-                              ? 'border-[#3cac59] bg-[#3cac59]/5'
-                              : 'border-slate-200 bg-[#f9f9f9]'
-                          }`}
-                        >
-                          <div
-                            className={`absolute inset-y-0 left-0 transition-all duration-500 ${
-                              isMine ? 'bg-[#3cac59]/15' : 'bg-[#1b87c7]/10'
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
-                          <div className="relative z-10 flex items-center justify-between gap-2">
-                            <span className="font-bold text-[#4d4e4f] flex items-center gap-1.5">
-                              {isMine && <CheckCircle2 className="w-3.5 h-3.5 text-[#3cac59]" />}
-                              <span>{opt.label}</span>
-                            </span>
-                            <span className="font-extrabold text-[#1b87c7] shrink-0">{pct}%</span>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <button
-                        key={`${key}-opt-${idx}`}
-                        type="button"
-                        disabled={isVoting}
-                        onClick={() => void handleVote(activePoll.id, idx)}
-                        className="w-full text-left rounded-xl border border-slate-200 hover:border-[#1b87c7] hover:bg-[#1b87c7]/5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#4d4e4f] transition-all flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60"
-                      >
-                        <span>{opt.label}</span>
-                        {isVoting ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-[#1b87c7]" />
-                        ) : (
-                          <span className="text-[11px] font-bold text-[#1b87c7]">Votar</span>
-                        )}
-                      </button>
-                    );
-                  })}
+                  {activePoll.options.map((opt, idx) => (
+                    <button
+                      key={`${key}-opt-${idx}`}
+                      type="button"
+                      disabled={isVoting || Boolean(transitionNotice)}
+                      onClick={() => void handleVote(activePoll.id, idx)}
+                      className="w-full text-left rounded-xl border border-slate-200 hover:border-[#1b87c7] hover:bg-[#1b87c7]/5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#4d4e4f] transition-all flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60"
+                    >
+                      <span>{opt.label}</span>
+                      {isVoting ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-[#1b87c7]" />
+                      ) : (
+                        <span className="text-[11px] font-bold text-[#1b87c7] shrink-0">Votar</span>
+                      )}
+                    </button>
+                  ))}
                 </div>
 
-                {pollFeedback[key] && (
-                  <p className="text-xs font-bold text-[#266f39] bg-[#3cac59]/10 border border-[#3cac59]/25 rounded-xl px-3 py-2">
-                    {pollFeedback[key]}
+                {transitionNotice && (
+                  <p className="text-xs font-bold text-[#156ea3] bg-[#1b87c7]/10 border border-[#1b87c7]/25 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{transitionNotice} Cargando siguiente encuesta...</span>
+                  </p>
+                )}
+
+                {pollError && (
+                  <p className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    {pollError}
                   </p>
                 )}
 
                 <p className="text-[11px] text-[#4d4e4f]/65">
-                  {hasVoted
-                    ? `Voto registrado · ${totalVotes} ${totalVotes === 1 ? 'participación' : 'participaciones'} de la Comunidad.`
-                    : 'Respondé en 1 clic para sumar puntos a tu Scoring y personalizar tus novedades.'}
+                  Respondé en 1 clic para sumar puntos a tu Scoring y pasar automáticamente a la siguiente encuesta.
                 </p>
               </div>
             );
           })()
+        ) : polls.length > 0 ? (
+          <div className="rounded-2xl bg-[#f9f9f9] border border-slate-200 p-6 text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#1b87c7]/10 text-[#1b87c7] flex items-center justify-center mx-auto">
+              <Award className="w-6 h-6" />
+            </div>
+            <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f]">
+              ¡Todas las encuestas completadas!
+            </h3>
+            <p className="text-sm text-[#4d4e4f]/85 leading-relaxed">
+              ¡Muy bien! Ya completaste todas las encuestas disponibles y sumaste{' '}
+              <strong>{totalPollPointsEarned}</strong> puntos en total, que ya figuran en tu panel superior.
+            </p>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#4d4e4f]">
+              <Sparkles className="w-3.5 h-3.5 text-[#1b87c7]" />
+              <span>Puntaje total actual: {currentTotalPoints} pts</span>
+            </div>
+          </div>
         ) : (
           <div className="rounded-2xl bg-[#f9f9f9] border border-dashed border-slate-200 p-5 text-center space-y-1.5">
             <p className="text-sm font-bold text-[#4d4e4f]">Sin encuestas activas hoy</p>
             <p className="text-xs text-[#4d4e4f]/70">
-              Muy pronto publicaremos la próxima encuesta rápida del mes para sumar +25 pts de scoring.
+              Muy pronto publicaremos nuevas encuestas rápidas para sumar puntos de scoring.
             </p>
           </div>
         )}
