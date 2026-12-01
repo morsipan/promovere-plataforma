@@ -51,6 +51,14 @@ export const ServicesBlock: Block = {
           label: 'Subtítulo / Tagline',
         },
         {
+          name: 'slug',
+          type: 'text',
+          label: 'Slug / Enlace opcional',
+          admin: {
+            description: 'Opcional. Identificador interno o URL de referencia del servicio.',
+          },
+        },
+        {
           name: 'description',
           type: 'textarea',
           label: 'Descripción detallada',

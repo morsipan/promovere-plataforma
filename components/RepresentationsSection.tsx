@@ -10,6 +10,7 @@ import { resolveAppearance, AppearanceData } from '@/lib/appearance';
 interface RepresentationItemCMS {
   id?: string | number;
   slug?: string | null;
+  cardType?: 'rep' | 'cta' | null;
   title: string;
   brand: string;
   country: string;
@@ -19,6 +20,9 @@ interface RepresentationItemCMS {
   tag?: string;
   description: string;
   popupSummary?: string | null;
+  popupHighlights?: string | null;
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
   image?: unknown;
   coverImage?: unknown;
   logo?: unknown;
@@ -46,7 +50,7 @@ interface ExtractedMetric {
 }
 
 function extractNumericHighlights(item: RepresentationItemCMS): ExtractedMetric[] {
-  const combined = `${item.tag || ''} · ${item.locationSubtitle || ''} · ${item.description || ''} · ${item.popupSummary || ''}`;
+  const combined = `${item.popupHighlights || ''} · ${item.tag || ''} · ${item.locationSubtitle || ''} · ${item.description || ''} · ${item.popupSummary || ''}`;
   const results: ExtractedMetric[] = [];
   const seen = new Set<string>();
 
@@ -150,14 +154,32 @@ export default function RepresentationsSection({
   const title = data?.title || representationsContent.title;
   const subtitle = data?.subtitle || representationsContent.subtitle;
 
-  const hasCmsCollection = Array.isArray(collectionReps);
-  const items: RepresentationItemCMS[] = hasCmsCollection
-    ? collectionReps.filter((rep) => rep.isPublished !== false)
-    : data?.items && data.items.length > 0
-    ? data.items
-    : representationsContent.items;
+  const hasBlockItems = Array.isArray(data?.items) && data.items.length > 0;
+  const hasCmsCollection = Array.isArray(collectionReps) && collectionReps.length > 0;
 
-  if (hasCmsCollection && items.length === 0) {
+  // Priorizar los ítems configurados en el bloque de la página Home (9 ítems: 8 REPs + 1 CTA editable),
+  // con respaldo automático a la colección Reps y luego al contenido estático.
+  const rawSourceItems: RepresentationItemCMS[] = hasBlockItems
+    ? data!.items!
+    : hasCmsCollection
+      ? collectionReps!
+      : representationsContent.items;
+
+  const items: RepresentationItemCMS[] = rawSourceItems.filter(
+    (rep) => rep.cardType !== 'cta' && rep.isPublished !== false
+  );
+
+  const ctaCardFromCms = rawSourceItems.find((rep) => rep.cardType === 'cta');
+  const showCtaCard = ctaCardFromCms ? ctaCardFromCms.isPublished !== false : true;
+  const ctaCardBadge = ctaCardFromCms?.tag || 'Vê REPS® LATAM';
+  const ctaCardTitle = ctaCardFromCms?.brand || ctaCardFromCms?.title || 'Tu marca puede estar acá';
+  const ctaCardDescription =
+    ctaCardFromCms?.description ||
+    'Impulsamos destinos, cadenas hoteleras y DMCs internacionales en los mercados de Argentina y Cono Sur con representación comercial dedicada, PR y marketing turístico.';
+  const ctaCardButtonLabel = ctaCardFromCms?.ctaLabel || 'Sumar mi marca a las representaciones';
+  const ctaCardHref = ctaCardFromCms?.ctaHref || '#contacto';
+
+  if (items.length === 0 && !showCtaCard) {
     return null;
   }
 
@@ -307,38 +329,40 @@ export default function RepresentationsSection({
             );
           })}
 
-          {/* 9.ª Tarjeta Final Integrada en la Grilla: Invitación a Nuevas Marcas */}
-          <a
-            href="#contacto"
-            className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-7 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-white hover:-translate-y-1 no-underline"
-          >
-            <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-[#3cac59]/25 blur-2xl" />
+          {/* 9.ª Tarjeta Final Integrada en la Grilla: Invitación a Nuevas Marcas (100% editable desde Payload) */}
+          {showCtaCard ? (
+            <a
+              href={ctaCardHref}
+              className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-7 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-white hover:-translate-y-1 no-underline"
+            >
+              <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-[#3cac59]/25 blur-2xl" />
 
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider font-sans">
-                <Sparkles className="w-3.5 h-3.5 text-[#f9f9f9]" />
-                <span>Vê REPS® LATAM</span>
-              </span>
-              <PlusCircle className="w-6 h-6 text-white/80 group-hover:scale-110 transition-transform" />
-            </div>
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider font-sans">
+                  <Sparkles className="w-3.5 h-3.5 text-[#f9f9f9]" />
+                  <span>{ctaCardBadge}</span>
+                </span>
+                <PlusCircle className="w-6 h-6 text-white/80 group-hover:scale-110 transition-transform" />
+              </div>
 
-            <div className="relative z-10 my-auto py-6">
-              <h3 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight mb-3">
-                Tu marca puede estar acá
-              </h3>
-              <p className="text-sm text-[#f9f9f9]/90 leading-relaxed font-sans">
-                Impulsamos destinos, cadenas hoteleras y DMCs internacionales en los mercados de Argentina y Cono Sur con representación comercial dedicada, PR y marketing turístico.
-              </p>
-            </div>
+              <div className="relative z-10 my-auto py-6">
+                <h3 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight mb-3">
+                  {ctaCardTitle}
+                </h3>
+                <p className="text-sm text-[#f9f9f9]/90 leading-relaxed font-sans">
+                  {ctaCardDescription}
+                </p>
+              </div>
 
-            <div className="relative z-10">
-              <span className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-white text-[#4d4e4f] group-hover:bg-[#f9f9f9] font-bold text-sm shadow-md transition-all font-sans">
-                <span>Sumar mi marca a las representaciones</span>
-                <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
-              </span>
-            </div>
-          </a>
+              <div className="relative z-10">
+                <span className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-white text-[#4d4e4f] group-hover:bg-[#f9f9f9] font-bold text-sm shadow-md transition-all font-sans">
+                  <span>{ctaCardButtonLabel}</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
+                </span>
+              </div>
+            </a>
+          ) : null}
         </div>
       </div>
 

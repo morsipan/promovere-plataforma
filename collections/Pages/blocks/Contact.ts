@@ -77,5 +77,51 @@ export const ContactBlock: Block = {
       label: 'Horario de Atención',
       defaultValue: 'Lunes a Viernes 09:00 - 18:00 (GMT-3)',
     },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'officeTitle',
+          type: 'text',
+          label: 'Título de Tarjeta de Oficina',
+          defaultValue: 'Oficinas Centrales en Buenos Aires',
+          admin: { width: '50%' },
+        },
+        {
+          name: 'submitButtonLabel',
+          type: 'text',
+          label: 'Texto del Botón de Envío del Formulario',
+          defaultValue: 'Enviar Consulta Comercial',
+          admin: { width: '50%' },
+        },
+      ],
+    },
+    {
+      name: 'officeDescription',
+      type: 'textarea',
+      label: 'Descripción de Oficinas',
+      defaultValue:
+        'Representamos y conectamos destinos internacionales desde el corazón financiero y turístico de la región.',
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'successTitle',
+          type: 'text',
+          label: 'Título de Confirmación del Formulario',
+          defaultValue: '¡Mensaje Enviado con Éxito!',
+          admin: { width: '40%' },
+        },
+        {
+          name: 'successMessage',
+          type: 'text',
+          label: 'Mensaje de Confirmación del Formulario',
+          defaultValue:
+            'Muchas gracias por comunicarte con Promovêre. Un asesor de nuestro equipo comercial te responderá a la brevedad.',
+          admin: { width: '60%' },
+        },
+      ],
+    },
   ],
 }

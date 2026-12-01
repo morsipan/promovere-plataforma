@@ -57,6 +57,14 @@ export const BlogBlock: Block = {
       ],
     },
     {
+      name: 'maxItems',
+      type: 'number',
+      label: 'Cantidad de notas a mostrar en Home',
+      defaultValue: 6,
+      min: 1,
+      max: 12,
+    },
+    {
       name: 'posts',
       type: 'array',
       label: 'Artículos del Blog Propio',

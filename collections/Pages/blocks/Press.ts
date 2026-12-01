@@ -57,6 +57,14 @@ export const PressBlock: Block = {
       ],
     },
     {
+      name: 'maxItems',
+      type: 'number',
+      label: 'Cantidad de coberturas a mostrar en Home',
+      defaultValue: 6,
+      min: 1,
+      max: 12,
+    },
+    {
       name: 'showCommunityBanner',
       type: 'checkbox',
       label: 'Mostrar Franja de Acceso a Comunidad Promovêre',

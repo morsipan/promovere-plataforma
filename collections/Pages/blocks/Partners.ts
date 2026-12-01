@@ -96,6 +96,14 @@ export const PartnersBlock: Block = {
           type: 'textarea',
           label: 'Descripción de la alianza o servicios compartidos',
         },
+        {
+          name: 'url',
+          type: 'text',
+          label: 'Enlace Externo (Opcional)',
+          admin: {
+            description: 'URL opcional de la marca o campaña (abre en pestaña nueva).',
+          },
+        },
       ],
     },
   ],

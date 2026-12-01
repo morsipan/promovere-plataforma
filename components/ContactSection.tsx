@@ -28,6 +28,11 @@ interface ContactSectionProps {
     address?: string;
     addressDetail?: string;
     schedule?: string;
+    officeTitle?: string;
+    officeDescription?: string;
+    submitButtonLabel?: string;
+    successTitle?: string;
+    successMessage?: string;
   };
 }
 
@@ -47,6 +52,15 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
   const address = data?.address || siteConfig.address;
   const addressDetail = data?.addressDetail || siteConfig.addressDetail;
   const schedule = data?.schedule || 'Lunes a Viernes 09:00 - 18:00 (GMT-3)';
+  const officeTitle = data?.officeTitle || 'Oficinas Centrales en Buenos Aires';
+  const officeDescription =
+    data?.officeDescription ||
+    'Representamos y conectamos destinos internacionales desde el corazón financiero y turístico de la región.';
+  const submitButtonLabel = data?.submitButtonLabel || contactContent.form.submitLabel;
+  const successTitle = data?.successTitle || '¡Mensaje Enviado con Éxito!';
+  const successMessage =
+    data?.successMessage ||
+    'Muchas gracias por comunicarte con Promovêre. Un asesor de nuestro equipo comercial te responderá a la brevedad.';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -139,11 +153,11 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
               <div className="flex items-center gap-2 mb-3">
                 <span className={`w-2.5 h-2.5 rounded-full ${sectionAppearance.accentBgClass}`} />
                 <h3 className={`text-lg font-bold ${sectionAppearance.titleClass}`}>
-                  Oficinas Centrales en Buenos Aires
+                  {officeTitle}
                 </h3>
               </div>
               <p className={`text-xs sm:text-sm leading-relaxed mb-6 ${sectionAppearance.subtitleClass}`}>
-                Representamos y conectamos destinos internacionales desde el corazón financiero y turístico de la región.
+                {officeDescription}
               </p>
 
               <div className="space-y-4">
@@ -246,10 +260,10 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                   <CheckCircle className="w-10 h-10" />
                 </div>
                 <h3 className="text-2xl font-bold text-[#4d4e4f] mb-2 font-heading">
-                  ¡Mensaje Enviado con Éxito!
+                  {successTitle}
                 </h3>
                 <p className="text-sm text-[#4d4e4f]/80 max-w-md mx-auto mb-6 font-sans">
-                  Muchas gracias por comunicarte con Promovêre. Un asesor de nuestro equipo comercial te responderá a la brevedad.
+                  {successMessage}
                 </p>
                 <button
                   type="button"
@@ -393,7 +407,7 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>{contactContent.form.submitLabel}</span>
+                      <span>{submitButtonLabel}</span>
                     </>
                   )}
                 </button>

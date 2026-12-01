@@ -286,6 +286,10 @@ export interface Page {
           | {
               title: string;
               subtitle?: string | null;
+              /**
+               * Opcional. Identificador interno o URL de referencia del servicio.
+               */
+              slug?: string | null;
               description: string;
               /**
                * Cargá aquí el elemento de branding o ilustración característica de Promovêre. Si no se carga nada ni se elige ícono, la tarjeta no ocupará espacio visual en la cabecera.
@@ -363,20 +367,34 @@ export interface Page {
         badge?: string | null;
         title?: string | null;
         subtitle?: string | null;
+        /**
+         * Administrá las 8 representaciones oficiales y la 9.ª tarjeta de cierre comercial ("Tu marca puede estar acá").
+         */
         items?:
           | {
-              title: string;
+              cardType?: ('rep' | 'cta') | null;
+              isPublished?: boolean | null;
               brand: string;
+              title: string;
+              locationSubtitle?: string | null;
               country: string;
-              category?: string | null;
+              serviceBadge?: string | null;
               tag?: string | null;
+              category?: string | null;
               description: string;
               /**
-               * Subí la foto representativa directamente arrastrando el archivo o seleccionándolo de la biblioteca.
+               * Texto completo que se muestra al hacer clic en la tarjeta dentro del pop-up.
+               */
+              popupSummary?: string | null;
+              popupHighlights?: string | null;
+              ctaLabel?: string | null;
+              ctaHref?: string | null;
+              /**
+               * Imagen vinculada a Media (/api/media/file/[filename]).
                */
               image?: (number | null) | Media;
               /**
-               * Enlace web alternativo si no se sube un archivo multimedia.
+               * Ruta local de respaldo (ej: /assets/reps/rep-hero-*.jpg).
                */
               imageUrl?: string | null;
               id?: string | null;
@@ -507,6 +525,10 @@ export interface Page {
               initials?: string | null;
               category?: string | null;
               description?: string | null;
+              /**
+               * URL opcional de la marca o campaña (abre en pestaña nueva).
+               */
+              url?: string | null;
               id?: string | null;
             }[]
           | null;
@@ -550,6 +572,11 @@ export interface Page {
         address?: string | null;
         addressDetail?: string | null;
         schedule?: string | null;
+        officeTitle?: string | null;
+        submitButtonLabel?: string | null;
+        officeDescription?: string | null;
+        successTitle?: string | null;
+        successMessage?: string | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'contact';
@@ -1361,6 +1388,7 @@ export interface Page {
         subtitle?: string | null;
         ctaLabel?: string | null;
         ctaHref?: string | null;
+        maxItems?: number | null;
         posts?:
           | {
               title: string;
@@ -1411,6 +1439,7 @@ export interface Page {
         subtitle?: string | null;
         allPressLabel?: string | null;
         allPressHref?: string | null;
+        maxItems?: number | null;
         showCommunityBanner?: boolean | null;
         communityCtaLabel?: string | null;
         communityCtaHref?: string | null;
@@ -2270,6 +2299,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     title?: T;
                     subtitle?: T;
+                    slug?: T;
                     description?: T;
                     image?: T;
                     icon?: T;
@@ -2308,12 +2338,20 @@ export interface PagesSelect<T extends boolean = true> {
               items?:
                 | T
                 | {
-                    title?: T;
+                    cardType?: T;
+                    isPublished?: T;
                     brand?: T;
+                    title?: T;
+                    locationSubtitle?: T;
                     country?: T;
-                    category?: T;
+                    serviceBadge?: T;
                     tag?: T;
+                    category?: T;
                     description?: T;
+                    popupSummary?: T;
+                    popupHighlights?: T;
+                    ctaLabel?: T;
+                    ctaHref?: T;
                     image?: T;
                     imageUrl?: T;
                     id?: T;
@@ -2408,6 +2446,7 @@ export interface PagesSelect<T extends boolean = true> {
                     initials?: T;
                     category?: T;
                     description?: T;
+                    url?: T;
                     id?: T;
                   };
               id?: T;
@@ -2438,6 +2477,11 @@ export interface PagesSelect<T extends boolean = true> {
               address?: T;
               addressDetail?: T;
               schedule?: T;
+              officeTitle?: T;
+              submitButtonLabel?: T;
+              officeDescription?: T;
+              successTitle?: T;
+              successMessage?: T;
               id?: T;
               blockName?: T;
             };
@@ -2968,6 +3012,7 @@ export interface PagesSelect<T extends boolean = true> {
               subtitle?: T;
               ctaLabel?: T;
               ctaHref?: T;
+              maxItems?: T;
               posts?:
                 | T
                 | {
@@ -3006,6 +3051,7 @@ export interface PagesSelect<T extends boolean = true> {
               subtitle?: T;
               allPressLabel?: T;
               allPressHref?: T;
+              maxItems?: T;
               showCommunityBanner?: T;
               communityCtaLabel?: T;
               communityCtaHref?: T;
