@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { headers } from 'next/headers';
+import { getPayload } from 'payload';
+import config from '@payload-config';
 import {
   inferDeviceFromUserAgent,
   recordAnalyticsEventServer,
@@ -9,6 +12,21 @@ const ALLOWED_TYPES = new Set(['page_view', 'click', 'conversion']);
 function cleanStr(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
   return val.trim().slice(0, maxLen);
+}
+
+function sanitizeMetadata(raw: unknown): Record<string, unknown> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, unknown> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= 10) break;
+    const key = cleanStr(k, 40);
+    if (!key) continue;
+    if (typeof v === 'string') out[key] = v.trim().slice(0, 240);
+    else if (typeof v === 'number' || typeof v === 'boolean') out[key] = v;
+    count++;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 export async function POST(request: Request) {
@@ -32,11 +50,25 @@ export async function POST(request: Request) {
     const label = cleanStr(body.label, 180) || path;
     const bannerId = cleanStr(body.bannerId, 120) || undefined;
     const section = cleanStr(body.section, 80) || undefined;
+    const metadata = sanitizeMetadata(body.metadata);
 
     const device =
       body.device === 'mobile' || body.device === 'desktop'
         ? body.device
         : inferDeviceFromUserAgent(request.headers.get('user-agent'));
+
+    // Inferir automáticamente el usuario logueado si existe cookie de sesión válida
+    let inferredUserId: string | number | undefined;
+    try {
+      const payload = await getPayload({ config });
+      const headersList = await headers();
+      const { user } = await payload.auth({ headers: headersList });
+      if (user?.id) {
+        inferredUserId = user.id;
+      }
+    } catch {
+      // Visitante anónimo
+    }
 
     await recordAnalyticsEventServer({
       eventType: eventType as 'page_view' | 'click' | 'conversion',
@@ -45,6 +77,8 @@ export async function POST(request: Request) {
       bannerId,
       section,
       device,
+      userId: inferredUserId,
+      metadata,
     });
 
     return NextResponse.json({ ok: true }, { status: 202 });

@@ -129,16 +129,31 @@ export async function syncUserToNotion(user: SyncableUserDoc): Promise<NotionSyn
     }
 
     const interestLabelMap: Record<string, string> = {
-      caribe: 'Caribe',
+      caribe: 'Caribe / México',
       brasil: 'Brasil',
-      europa: 'Europa',
-      eeuu: 'USA',
-      lujo: 'Lujo',
-      bodas: 'Grupos / Bodas',
-      cruceros: 'Cruceros',
-      mice: 'MICE',
-      aventura: 'Aventura',
-      dmc: 'DMC',
+      europa: 'Europa / Grecia y Turquía',
+      usa: 'Estados Unidos',
+      eeuu: 'Estados Unidos',
+      lujo: 'Turismo de Lujo / Tailor Made',
+      all_inclusive: 'All Inclusive',
+      solo_adultos: 'Solo Adultos',
+      familiar: 'Familiar',
+      grupos_bodas: 'Grupos, MICE y Bodas',
+      cruceros_circuitos: 'Circuitos y Experiencias',
+      bodas: 'Grupos, MICE y Bodas',
+      cruceros: 'Circuitos y Experiencias',
+      mice: 'Grupos, MICE y Bodas',
+      aventura: 'Circuitos y Experiencias',
+      dmc: 'Circuitos y Experiencias',
+    }
+
+    const tagLabelMap: Record<string, string> = {
+      promo_select: 'Promo Select',
+      vip: 'VIP / Cuenta Clave',
+      top_producer: 'Top Producer',
+      fams: 'Candidato FAMs',
+      webinar_activo: 'Asistente Webinars',
+      seguimiento: 'Requiere Seguimiento',
     }
 
     const registeredDateIso = (user.registeredAt || user.createdAt || new Date().toISOString()).trim()
@@ -186,7 +201,9 @@ export async function syncUserToNotion(user: SyncableUserDoc): Promise<NotionSyn
     }
     if (tags.length > 0) {
       properties.Etiquetas = {
-        multi_select: tags.slice(0, 20).map((name) => ({ name })),
+        multi_select: tags
+          .slice(0, 20)
+          .map((val) => ({ name: tagLabelMap[val] || val })),
       }
     }
 

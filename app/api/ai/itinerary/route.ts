@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import {
+  inferDeviceFromUserAgent,
+  recordAnalyticsEventServer,
+} from '@/lib/analyticsServer'
 
 export interface StructuredItinerary {
   introduccion: string
@@ -277,6 +281,22 @@ REGLAS ESTRICTAS:
         } as any,
       }),
     ])
+
+    // Registrar evento de analítica vinculado al agente logueado (no bloqueante)
+    void recordAnalyticsEventServer({
+      eventType: 'conversion',
+      path: '/comunidad/dashboard/herramientas/itinerarios',
+      label: 'tool:itinerario_ia',
+      section: 'herramientas_ia',
+      device: inferDeviceFromUserAgent(request.headers.get('user-agent')),
+      userId: user.id,
+      metadata: {
+        tool: 'itinerario_ia',
+        destination,
+        travelMonth,
+        travelProfile,
+      },
+    })
 
     return NextResponse.json({
       ok: true,

@@ -8,6 +8,8 @@ export interface ServerAnalyticsEvent {
   bannerId?: string;
   section?: string;
   device?: 'desktop' | 'mobile';
+  userId?: string | number;
+  metadata?: Record<string, unknown>;
 }
 
 export function inferDeviceFromUserAgent(ua?: string | null): 'desktop' | 'mobile' {
@@ -27,7 +29,9 @@ export async function recordAnalyticsEventServer(input: ServerAnalyticsEvent): P
         ...(input.bannerId ? { bannerId: input.bannerId.trim().slice(0, 120) } : {}),
         ...(input.section ? { section: input.section.trim().slice(0, 80) } : {}),
         device: input.device === 'mobile' ? 'mobile' : 'desktop',
-      },
+        ...(input.userId ? { userId: input.userId as any } : {}),
+        ...(input.metadata ? { metadata: input.metadata } : {}),
+      } as any,
       overrideAccess: true,
     });
   } catch {

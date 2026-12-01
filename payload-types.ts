@@ -2015,14 +2015,26 @@ export interface User {
   phone?: string | null;
   country?: string | null;
   /**
-   * Segmentos y destinos de interés comercial para campañas y capacitaciones.
+   * Selección múltiple: elegí 1, varios o todos los destinos/segmentos de interés comercial.
    */
   interests?:
-    ('lujo' | 'caribe' | 'europa' | 'eeuu' | 'brasil' | 'cruceros' | 'mice' | 'bodas' | 'aventura' | 'dmc')[] | null;
+    | (
+        | 'caribe'
+        | 'brasil'
+        | 'europa'
+        | 'usa'
+        | 'lujo'
+        | 'all_inclusive'
+        | 'solo_adultos'
+        | 'familiar'
+        | 'grupos_bodas'
+        | 'cruceros_circuitos'
+      )[]
+    | null;
   /**
-   * Etiquetas comerciales para segmentación y envíos puntuales.
+   * Selección múltiple de clasificación comercial CRM (independiente de intereses de destino).
    */
-  tags?: ('Promo Select' | 'FAMs' | 'VIP' | 'Eventos Trade' | 'Capacitación' | 'Prensa')[] | null;
+  tags?: ('promo_select' | 'vip' | 'top_producer' | 'fams' | 'webinar_activo' | 'seguimiento')[] | null;
   /**
    * Los usuarios registrados desde /register inician en "Pendiente" y no pueden ingresar al dashboard hasta ser aprobados.
    */
@@ -2092,6 +2104,16 @@ export interface AnalyticsEvent {
   bannerId?: string | null;
   section?: string | null;
   device: 'desktop' | 'mobile';
+  userId?: (number | null) | User;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3439,6 +3461,8 @@ export interface AnalyticsEventsSelect<T extends boolean = true> {
   bannerId?: T;
   section?: T;
   device?: T;
+  userId?: T;
+  metadata?: T;
   updatedAt?: T;
   createdAt?: T;
 }

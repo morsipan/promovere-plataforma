@@ -30,12 +30,16 @@ const COUNTRIES = [
 ];
 
 const INTEREST_OPTIONS = [
-  { value: 'caribe', label: 'Caribe' },
+  { value: 'caribe', label: 'Caribe / México' },
   { value: 'brasil', label: 'Brasil' },
-  { value: 'europa', label: 'Europa' },
-  { value: 'eeuu', label: 'USA' },
-  { value: 'lujo', label: 'Lujo' },
-  { value: 'bodas', label: 'Grupos / Bodas' },
+  { value: 'europa', label: 'Europa / Grecia y Turquía' },
+  { value: 'usa', label: 'Estados Unidos' },
+  { value: 'lujo', label: 'Turismo de Lujo / Tailor Made' },
+  { value: 'all_inclusive', label: 'All Inclusive' },
+  { value: 'solo_adultos', label: 'Solo Adultos' },
+  { value: 'familiar', label: 'Familiar' },
+  { value: 'grupos_bodas', label: 'Grupos, MICE y Bodas' },
+  { value: 'cruceros_circuitos', label: 'Circuitos y Experiencias' },
 ];
 
 export default function RegisterPage() {

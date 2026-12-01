@@ -5,16 +5,16 @@ import { sendRegistrationPendingEmail } from '@/lib/gmailMailer'
 
 const ALLOWED_ROLES = new Set(['minorista', 'mayorista'])
 const ALLOWED_INTERESTS = new Set([
-  'lujo',
   'caribe',
-  'europa',
-  'eeuu',
   'brasil',
-  'cruceros',
-  'mice',
-  'bodas',
-  'aventura',
-  'dmc',
+  'europa',
+  'usa',
+  'lujo',
+  'all_inclusive',
+  'solo_adultos',
+  'familiar',
+  'grupos_bodas',
+  'cruceros_circuitos',
 ])
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 

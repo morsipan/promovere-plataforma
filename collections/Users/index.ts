@@ -301,22 +301,23 @@ export const Users: CollectionConfig = {
           name: 'interests',
           type: 'select',
           hasMany: true,
-          label: 'Intereses (Destinos / Segmentos)',
+          label: 'Intereses (Destinos y Segmentos)',
           options: [
-            { label: 'Lujo', value: 'lujo' },
-            { label: 'Caribe', value: 'caribe' },
-            { label: 'Europa', value: 'europa' },
-            { label: 'Estados Unidos', value: 'eeuu' },
+            { label: 'Caribe / México', value: 'caribe' },
             { label: 'Brasil', value: 'brasil' },
-            { label: 'Cruceros', value: 'cruceros' },
-            { label: 'MICE & Corporativo', value: 'mice' },
-            { label: 'Bodas & Romance', value: 'bodas' },
-            { label: 'Aventura & Naturaleza', value: 'aventura' },
-            { label: 'DMC & Receptivos', value: 'dmc' },
+            { label: 'Europa / Grecia y Turquía', value: 'europa' },
+            { label: 'Estados Unidos', value: 'usa' },
+            { label: 'Turismo de Lujo / Tailor Made', value: 'lujo' },
+            { label: 'All Inclusive', value: 'all_inclusive' },
+            { label: 'Solo Adultos', value: 'solo_adultos' },
+            { label: 'Familiar', value: 'familiar' },
+            { label: 'Grupos, MICE y Bodas', value: 'grupos_bodas' },
+            { label: 'Circuitos y Experiencias', value: 'cruceros_circuitos' },
           ],
           admin: {
             width: '50%',
-            description: 'Segmentos y destinos de interés comercial para campañas y capacitaciones.',
+            description:
+              'Selección múltiple: elegí 1, varios o todos los destinos/segmentos de interés comercial.',
           },
         },
         {
@@ -325,16 +326,17 @@ export const Users: CollectionConfig = {
           hasMany: true,
           label: 'Etiquetas CRM',
           options: [
-            { label: 'Promo Select', value: 'Promo Select' },
-            { label: 'FAMs', value: 'FAMs' },
-            { label: 'VIP', value: 'VIP' },
-            { label: 'Eventos Trade', value: 'Eventos Trade' },
-            { label: 'Capacitación', value: 'Capacitación' },
-            { label: 'Prensa', value: 'Prensa' },
+            { label: 'Promo Select', value: 'promo_select' },
+            { label: 'VIP / Cuenta Clave', value: 'vip' },
+            { label: 'Top Producer', value: 'top_producer' },
+            { label: 'Candidato FAMs', value: 'fams' },
+            { label: 'Asistente Webinars', value: 'webinar_activo' },
+            { label: 'Requiere Seguimiento', value: 'seguimiento' },
           ],
           admin: {
             width: '50%',
-            description: 'Etiquetas comerciales para segmentación y envíos puntuales.',
+            description:
+              'Selección múltiple de clasificación comercial CRM (independiente de intereses de destino).',
           },
         },
       ],
@@ -442,6 +444,15 @@ export const Users: CollectionConfig = {
       admin: {
         description:
           'Preferencia guardada por el usuario con el orden de las secciones en su panel de bienvenida.',
+      },
+    },
+    {
+      name: 'userAnalyticsBlock',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/UserAnalyticsBlock#UserAnalyticsBlock',
+        },
       },
     },
   ],

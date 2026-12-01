@@ -74,5 +74,17 @@ export const AnalyticsEvents: CollectionConfig = {
         { label: 'Móvil', value: 'mobile' },
       ],
     },
+    {
+      name: 'userId',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Agente / Usuario Logueado (Opcional)',
+      index: true,
+    },
+    {
+      name: 'metadata',
+      type: 'json',
+      label: 'Metadata de Actividad (Destino / Herramienta / Material)',
+    },
   ],
 }
