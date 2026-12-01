@@ -1693,6 +1693,10 @@ export interface Representation {
    */
   popupSummary?: string | null;
   /**
+   * Separar múltiples cifras con "·". Ej: "+7.000 hoteles y servicios" o "+50 circuitos garantizados".
+   */
+  popupHighlights?: string | null;
+  /**
    * Contenido editorial de la página pública de la Rep (nunca incluir tarifas ni precios públicos).
    */
   content?: {
@@ -3196,6 +3200,7 @@ export interface RepresentationsSelect<T extends boolean = true> {
   locationSubtitle?: T;
   description?: T;
   popupSummary?: T;
+  popupHighlights?: T;
   content?: T;
   coverImage?: T;
   logo?: T;

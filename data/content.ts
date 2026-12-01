@@ -518,24 +518,24 @@ export const faqContent = {
     "Respuestas claras sobre nuestra representación comercial B2B, alcance en LATAM y acceso a la Comunidad Promovêre.",
   items: [
     {
-      question: "¿Qué es Promovêre y qué servicios ofrece en Latinoamérica?",
+      question: "¿Qué es Promovêre y cuál es su modelo de negocio?",
       answer:
-        "Promovêre es una agencia de representación, marketing y relaciones públicas turísticas con una década de experiencia comercial en el trade de LATAM. Conectamos destinos, cadenas hoteleras y DMCs internacionales con operadores mayoristas y agencias de viajes.",
+        "Somos una empresa líder en representación comercial, marketing y posicionamiento estratégico de destinos turísticos, cadenas hoteleras, operadores receptivos (DMCs) y proveedores de servicios turísticos. Actuamos como el nexo directo entre marcas internacionales y el canal de distribución de viajes de la región Cono Sur y LATAM.",
     },
     {
-      question: "¿Promovêre comercializa viajes o publica tarifas al pasajero final?",
+      question: "¿En qué mercados operan?",
       answer:
-        "No. Nuestro modelo es 100% B2B enfocado en el trade turístico. No realizamos venta directa al consumidor final ni publicamos tarifas públicas; trabajamos junto a operadores mayoristas y agencias minoristas.",
+        "Nuestra base operativa está en Argentina y gestionamos estrategias comerciales con alcance regional en todo el Cono Sur, incluyendo Chile, Uruguay, Paraguay, Bolivia, Colombia, Brasil y Perú.",
     },
     {
-      question: "¿Cómo pueden sumarse las agencias de viajes a la Comunidad Promovêre?",
+      question: "¿Promovêre vende paquetes o servicios directamente al pasajero final?",
       answer:
-        "Los profesionales de agencias de viajes y operadores mayoristas pueden ingresar a través de la sección Comunidad para acceder a fichas técnicas, capacitaciones, webinars, calendario de eventos y herramientas comerciales.",
+        "No. Nuestro enfoque es exclusivamente B2B (Business-to-Business). Trabajamos de forma conjunta con operadores mayoristas y agencias de viajes minoristas para potenciar sus ventas, sin competir con el canal tradicional. A través de nuestro ecosistema digital Comunidad Promovêre (comunidad.promovere.com.ar), diseñado exclusivamente para profesionales del turismo, los agentes encontrarán promociones exclusivas, kits de promoción listos para redes sociales, calendarios de capacitación y herramientas de gestión.",
     },
     {
-      question: "¿Qué diferencia hay entre el Blog de Promovêre y la sección de Prensa?",
+      question: "¿Qué servicios ofrece Promovêre a una marca que busca expandirse en Latinoamérica?",
       answer:
-        "El Blog reúne novedades propias de Promovêre y de las marcas que representamos, mientras que la sección unificada de Prensa agrupa apariciones en medios externos, entrevistas y coberturas en video.",
+        "Ofrecemos representación comercial integral: desarrollo de canales de venta, visitas a operadores y agencias clave, organización de eventos y roadshows, estrategia de prensa y relaciones públicas, diseño de campañas de marketing B2B y reportes periódicos de inteligencia de mercado. Cuidamos la sinergia de nuestro portafolio para evitar conflictos de interés directos, asegurando que cada destino, cadena hotelera o servicio cuente con foco comercial dedicado y estrategias personalizadas.",
     },
   ] as FooterFaqItem[],
 };

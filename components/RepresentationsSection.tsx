@@ -50,13 +50,42 @@ interface ExtractedMetric {
 }
 
 function extractNumericHighlights(item: RepresentationItemCMS): ExtractedMetric[] {
-  const combined = `${item.popupHighlights || ''} · ${item.tag || ''} · ${item.locationSubtitle || ''} · ${item.description || ''} · ${item.popupSummary || ''}`;
   const results: ExtractedMetric[] = [];
   const seen = new Set<string>();
 
+  // 1. Priorizar cifras explícitas configuradas en `popupHighlights` (ej: "+25 centros de consumo")
+  if (typeof item.popupHighlights === 'string' && item.popupHighlights.trim().length > 0) {
+    const segments = item.popupHighlights
+      .split(/[·|;]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    for (const seg of segments) {
+      const match = seg.match(/^(\+?)(\d[\d.]*)\s+(.+)$/);
+      if (!match) continue;
+      const prefix = match[1] || '';
+      const rawNumber = match[2];
+      const label = match[3].trim();
+      const numeric = Number(rawNumber.replace(/\./g, ''));
+      if (!Number.isFinite(numeric) || numeric <= 0 || !label) continue;
+      const dedupeKey = `${rawNumber}-${label.toLowerCase()}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      results.push({ prefix, value: numeric, rawNumber, label });
+      if (results.length >= 3) return results;
+    }
+
+    if (results.length > 0) {
+      return results;
+    }
+  }
+
+  // 2. Respaldo automático extrayendo cifras de los textos descriptivos
+  const combined = `${item.tag || ''} · ${item.locationSubtitle || ''} · ${item.description || ''} · ${item.popupSummary || ''}`;
+
   const patterns: Array<{ regex: RegExp; labelFn: (m: RegExpExecArray) => string }> = [
     {
-      regex: /(\+?)(\d[\d.]*)\s*(destinos|sitios de buceo|hoteles y servicios|hoteles|circuitos|años)/gi,
+      regex: /(\+?)(\d[\d.]*)\s*(centros de consumo|circuitos garantizados|sitios de buceo|hoteles y servicios|propiedades|experiencias|países|paises|destinos|hoteles|circuitos|años)/gi,
       labelFn: (m) => m[3].trim(),
     },
     {

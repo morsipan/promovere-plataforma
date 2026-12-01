@@ -161,6 +161,16 @@ export const Representations: CollectionConfig = {
       },
     },
     {
+      name: 'popupHighlights',
+      type: 'text',
+      label: 'Cifras / Contadores del Pop-up',
+      admin: {
+        placeholder: 'Ej: 12 destinos · +25 centros de consumo',
+        description:
+          'Separar múltiples cifras con "·". Ej: "+7.000 hoteles y servicios" o "+50 circuitos garantizados".',
+      },
+    },
+    {
       name: 'content',
       type: 'richText',
       label: 'Contenido de la Página de la Rep (/reps/[slug])',

@@ -442,9 +442,9 @@ export default function Footer({ data, faqData, settings }: FooterProps) {
               Prensa
             </Link>
             <span className="w-1.5 h-1.5 rounded-full bg-[#1b87c7]" />
-            <a href="#faq" className="hover:text-white transition-colors font-semibold">
+            <Link href="/terminos-y-condiciones" className="hover:text-white transition-colors font-semibold">
               Términos y Condiciones
-            </a>
+            </Link>
             <span className="w-1.5 h-1.5 rounded-full bg-[#3cac59]" />
             <span>promovere.com.ar</span>
             <span className="w-1.5 h-1.5 rounded-full bg-[#3cac59]" />
