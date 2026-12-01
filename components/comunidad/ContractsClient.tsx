@@ -61,6 +61,7 @@ function formatDate(iso?: string | null): string {
   if (!iso) return 'A confirmar';
   try {
     return new Intl.DateTimeFormat('es-AR', {
+      timeZone: 'America/Argentina/Buenos_Aires',
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

@@ -250,6 +250,7 @@ export default function SocialCopyGeneratorClient({
     if (!iso) return '';
     try {
       return new Intl.DateTimeFormat('es-AR', {
+        timeZone: 'America/Argentina/Buenos_Aires',
         day: '2-digit',
         month: 'short',
         hour: '2-digit',

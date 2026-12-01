@@ -98,11 +98,14 @@ function formatMonthTitle(d: Date): string {
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
+const ARG_TZ = 'America/Argentina/Buenos_Aires';
+
 function formatShortDate(dateIso?: string | null, includeTime = false): string {
   if (!dateIso) return '';
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('es-AR', {
+    timeZone: ARG_TZ,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -114,7 +117,11 @@ function formatTimeOnly(dateIso?: string | null): string {
   if (!dateIso) return '';
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString('es-AR', {
+    timeZone: ARG_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export default function CommunityEventsCalendar({
@@ -696,10 +703,10 @@ export default function CommunityEventsCalendar({
                         {validDate ? (
                           <>
                             <span className="text-[10px] font-extrabold uppercase text-[#1b87c7]">
-                              {d.toLocaleDateString('es-AR', { month: 'short' })}
+                              {d.toLocaleDateString('es-AR', { timeZone: ARG_TZ, month: 'short' })}
                             </span>
                             <span className="font-baloo text-xl font-black text-[#4d4e4f] leading-none">
-                              {d.getDate()}
+                              {d.toLocaleDateString('es-AR', { timeZone: ARG_TZ, day: 'numeric' })}
                             </span>
                           </>
                         ) : (

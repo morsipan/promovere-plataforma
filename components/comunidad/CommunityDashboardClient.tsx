@@ -279,13 +279,24 @@ const CATEGORY_META: Record<string, { label: string; badgeClass: string; dotClas
   },
 };
 
+const ARG_TZ = 'America/Argentina/Buenos_Aires';
+
+function toArgDayNumber(d: Date): number {
+  const iso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: ARG_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+  const [y, m, day] = iso.split('-').map(Number);
+  return Math.floor(Date.UTC(y, (m || 1) - 1, day || 1) / 86400000);
+}
+
 function getDaysRemaining(dateIso?: string | null): number | null {
   if (!dateIso) return null;
   const target = new Date(dateIso);
   if (Number.isNaN(target.getTime())) return null;
-  const now = new Date();
-  const diffMs = target.setHours(23, 59, 59, 999) - now.getTime();
-  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  return toArgDayNumber(target) - toArgDayNumber(new Date());
 }
 
 function formatDateAR(dateIso?: string | null): string {
@@ -293,6 +304,7 @@ function formatDateAR(dateIso?: string | null): string {
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('es-AR', {
+    timeZone: ARG_TZ,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
