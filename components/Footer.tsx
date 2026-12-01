@@ -410,19 +410,29 @@ export default function Footer({ data, faqData, settings }: FooterProps) {
                   {col.title}
                 </h3>
                 <ul className="space-y-2.5">
-                  {(col.links || []).map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-xs sm:text-sm text-[#f9f9f9]/75 hover:text-white hover:translate-x-0.5 transition-all inline-flex items-center gap-1 group"
-                      >
-                        <span>{link.label}</span>
-                        {link.href.startsWith('#') ? null : (
-                          <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                        )}
-                      </a>
-                    </li>
-                  ))}
+                  {(col.links || []).map((link) => {
+                    const isLegalTerms =
+                      link.href === '/terminos-y-condiciones' ||
+                      link.label.toLowerCase().includes('términos');
+                    const resolvedHref = isLegalTerms
+                      ? '/terminos-y-condiciones'
+                      : link.href;
+                    return (
+                      <li key={link.label}>
+                        <a
+                          href={resolvedHref}
+                          target={isLegalTerms ? '_blank' : undefined}
+                          rel={isLegalTerms ? 'noopener noreferrer' : undefined}
+                          className="text-xs sm:text-sm text-[#f9f9f9]/75 hover:text-white hover:translate-x-0.5 transition-all inline-flex items-center gap-1 group"
+                        >
+                          <span>{link.label}</span>
+                          {resolvedHref.startsWith('#') ? null : (
+                            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          )}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
@@ -440,10 +450,6 @@ export default function Footer({ data, faqData, settings }: FooterProps) {
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/prensa" className="hover:text-white transition-colors font-semibold">
               Prensa
-            </Link>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1b87c7]" />
-            <Link href="/terminos-y-condiciones" className="hover:text-white transition-colors font-semibold">
-              Términos y Condiciones
             </Link>
             <span className="w-1.5 h-1.5 rounded-full bg-[#3cac59]" />
             <span>promovere.com.ar</span>

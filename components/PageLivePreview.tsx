@@ -30,6 +30,7 @@ import PartnersMarquee from '@/components/blocks/PartnersMarquee';
 import BlogSection from '@/components/blocks/BlogSection';
 import PressSection from '@/components/blocks/PressSection';
 import PrMetricsSection from '@/components/blocks/PrMetricsSection';
+import PressCtaBannerSection from '@/components/blocks/PressCtaBannerSection';
 import CommunityTradeBannerSection from '@/components/blocks/CommunityTradeBannerSection';
 import CommunityHero from '@/components/comunidad/landing/CommunityHero';
 import CommercialToolsPreview from '@/components/comunidad/landing/CommercialToolsPreview';
@@ -273,6 +274,14 @@ export default function PageLivePreview({
       case 'prMetrics':
         return (
           <PrMetricsSection
+            key={`block-${index}`}
+            data={block}
+            pressItems={pressItems}
+          />
+        );
+      case 'pressCtaBanner':
+        return (
+          <PressCtaBannerSection
             key={`block-${index}`}
             data={block}
             pressItems={pressItems}

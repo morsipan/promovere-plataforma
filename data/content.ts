@@ -647,7 +647,7 @@ export const footerContent = {
       links: [
         { label: "Comunidad Promovêre", href: "/comunidad" },
         { label: "Preguntas Frecuentes", href: "#faq" },
-        { label: "Términos y Condiciones", href: "#faq" },
+        { label: "Términos y Condiciones", href: "/terminos-y-condiciones" },
         { label: "Contacto Institucional", href: "#contacto" },
       ],
     },

@@ -119,6 +119,8 @@ export default function CommunityHero({ data }: CommunityHeroProps = {}) {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
           <Link
             href="/comunidad/login"
+            target="_blank"
+            rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-[#4d4e4f] font-black text-base hover:bg-[#f9f9f9] transition-all duration-200 shadow-2xl shadow-black/20 hover:-translate-y-0.5 active:translate-y-0"
           >
             <Lock className="w-5 h-5 text-[#4d4e4f]" />

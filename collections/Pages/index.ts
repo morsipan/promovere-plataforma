@@ -29,6 +29,7 @@ import { PartnersMarqueeBlock } from './blocks/PartnersMarquee'
 import { BlogBlock } from './blocks/Blog'
 import { PressBlock } from './blocks/Press'
 import { PrMetricsBlock } from './blocks/PrMetrics'
+import { PressCtaBannerBlock } from './blocks/PressCtaBanner'
 import { CommunityTradeBannerBlock } from './blocks/CommunityTradeBanner'
 
 export const Pages: CollectionConfig = {
@@ -282,6 +283,7 @@ export const Pages: CollectionConfig = {
         BlogBlock,
         PressBlock,
         PrMetricsBlock,
+        PressCtaBannerBlock,
         CommunityTradeBannerBlock,
       ],
     },
