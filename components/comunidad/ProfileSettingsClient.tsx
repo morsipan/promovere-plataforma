@@ -18,6 +18,10 @@ import {
   Globe,
   LayoutList,
   Loader2,
+  Palette,
+  Plus,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 
@@ -57,6 +61,11 @@ export const SECTION_LABELS: Record<string, { title: string; subtitle: string }>
   },
 };
 
+export interface UserBrandColor {
+  label: string;
+  hex: string;
+}
+
 export interface ProfileSettingsClientProps {
   initialUser: {
     id: string | number;
@@ -67,6 +76,8 @@ export interface ProfileSettingsClientProps {
     phone: string;
     country: string;
     avatar?: any;
+    agencyLogo?: any;
+    brandColors?: UserBrandColor[];
     dashboardOrder?: string[] | null;
   };
 }
@@ -81,15 +92,24 @@ function normalizeOrder(order?: string[] | null): string[] {
 export default function ProfileSettingsClient({ initialUser }: ProfileSettingsClientProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(initialUser.name || '');
   const [company, setCompany] = useState(initialUser.company || '');
   const [phone, setPhone] = useState(initialUser.phone || '');
   const [country, setCountry] = useState(initialUser.country || '');
   const [avatarUrl, setAvatarUrl] = useState<string>(getMediaUrl(initialUser.avatar, ''));
+  const [agencyLogoUrl, setAgencyLogoUrl] = useState<string>(
+    getMediaUrl(initialUser.agencyLogo, '')
+  );
+  const [brandColors, setBrandColors] = useState<UserBrandColor[]>(
+    Array.isArray(initialUser.brandColors) ? initialUser.brandColors.slice(0, 3) : []
+  );
   const [order, setOrder] = useState<string[]>(() => normalizeOrder(initialUser.dashboardOrder));
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [savingBranding, setSavingBranding] = useState(false);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -132,6 +152,112 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
     }
   };
 
+  const handleAgencyLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingLogo(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/comunidad/profile/branding', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'No se pudo subir el logo de tu agencia.');
+      }
+
+      if (data.agencyLogoUrl) {
+        setAgencyLogoUrl(data.agencyLogoUrl);
+      }
+      setSuccessMsg(
+        'Logo de agencia guardado. Se precargará automáticamente en el Generador de Placas.'
+      );
+      router.refresh();
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Error al subir el logo de tu agencia.');
+    } finally {
+      setUploadingLogo(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveAgencyLogo = async () => {
+    setUploadingLogo(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/comunidad/profile/branding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ removeLogo: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'No se pudo quitar el logo.');
+      }
+      setAgencyLogoUrl('');
+      setSuccessMsg('Logo de agencia quitado de tu perfil.');
+      router.refresh();
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Error al quitar el logo.');
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
+  const handleAddBrandColor = () => {
+    if (brandColors.length >= 3) return;
+    const defaults = [
+      { label: 'Color Principal', hex: '#D32F2F' },
+      { label: 'Color Secundario', hex: '#1E293B' },
+      { label: 'Acento', hex: '#F59E0B' },
+    ];
+    setBrandColors((prev) => [...prev, defaults[prev.length] || { label: 'Acento', hex: '#1b87c7' }]);
+  };
+
+  const handleUpdateBrandColor = (index: number, patch: Partial<UserBrandColor>) => {
+    setBrandColors((prev) =>
+      prev.map((c, i) => (i === index ? { ...c, ...patch } : c))
+    );
+  };
+
+  const handleRemoveBrandColor = (index: number) => {
+    setBrandColors((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const saveBrandColorsNow = async () => {
+    setSavingBranding(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/comunidad/profile/branding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brandColors }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'No se pudieron guardar los colores de marca.');
+      }
+      if (Array.isArray(data.brandColors)) {
+        setBrandColors(data.brandColors);
+      }
+      setSuccessMsg('Colores de marca guardados correctamente.');
+      router.refresh();
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Error al guardar colores de marca.');
+    } finally {
+      setSavingBranding(false);
+    }
+  };
+
   const moveSection = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= order.length) return;
@@ -169,7 +295,18 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
         throw new Error(data.error || 'No se pudieron guardar los cambios.');
       }
 
-      setSuccessMsg('Tus datos y el orden de tu panel se guardaron correctamente.');
+      // Sincronizar también colores de marca si fueron configurados/editados
+      const brandingRes = await fetch('/api/comunidad/profile/branding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brandColors }),
+      });
+      const brandingData = await brandingRes.json();
+      if (!brandingRes.ok) {
+        throw new Error(brandingData.error || 'Se guardó tu perfil, pero hubo un error en los colores de marca.');
+      }
+
+      setSuccessMsg('Tus datos, branding de agencia y orden del panel se guardaron correctamente.');
       router.refresh();
     } catch (err: any) {
       setErrorMsg(err?.message || 'Ocurrió un error al guardar.');
@@ -348,6 +485,185 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
                 />
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* 1B. Branding de Mi Agencia (Logo + hasta 3 colores opcionales) */}
+        <div
+          id="branding"
+          className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6 scroll-mt-24"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-1">
+                <Palette className="w-4 h-4" />
+                <span>Branding de Agencia (Opcional)</span>
+              </div>
+              <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f]">
+                Logo y Colores Propios de tu Marca
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Si cargás tu logo y hasta 3 colores de tu agencia, se aplicarán automáticamente en el Generador de Placas para que cada pieza combine con tu identidad.
+              </p>
+            </div>
+            <Link
+              href="/comunidad/dashboard/herramientas/piezas"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1b87c7]/10 hover:bg-[#1b87c7]/20 text-[#1b87c7] text-xs font-bold no-underline transition-colors"
+            >
+              <span>Probar en Generador de Placas →</span>
+            </Link>
+          </div>
+
+          {/* Logo de Agencia */}
+          <div className="rounded-2xl border border-slate-200/80 bg-[#f9f9f9] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-2 shrink-0">
+                {agencyLogoUrl ? (
+                  <img
+                    src={agencyLogoUrl}
+                    alt="Logo de agencia"
+                    className="max-w-full max-h-full object-contain"
+                  />
+                ) : (
+                  <Building2 className="w-7 h-7 text-slate-300" />
+                )}
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#4d4e4f]">Logo Oficial de tu Agencia</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  PNG con fondo transparente, JPG o WebP (máx. 5 MB). Totalmente opcional.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleAgencyLogoUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploadingLogo}
+                onClick={() => logoInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] disabled:opacity-60 text-white text-xs font-bold cursor-pointer transition-colors"
+              >
+                {uploadingLogo ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span>{agencyLogoUrl ? 'Reemplazar logo' : 'Subir logo'}</span>
+              </button>
+              {agencyLogoUrl && (
+                <button
+                  type="button"
+                  disabled={uploadingLogo}
+                  onClick={() => void handleRemoveAgencyLogo()}
+                  aria-label="Quitar logo de agencia"
+                  className="p-2.5 rounded-xl border border-slate-200 bg-white text-red-600 hover:bg-red-50 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Hasta 3 colores de marca */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-[#4d4e4f] uppercase tracking-wider">
+                  Paleta de tu Marca ({brandColors.length}/3 colores)
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Elegí 1, 2 o 3 colores en formato HEX (#RRGGBB) o dejalo vacío para usar el estilo base.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {brandColors.length < 3 && (
+                  <button
+                    type="button"
+                    onClick={handleAddBrandColor}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#3cac59] bg-[#3cac59]/10 hover:bg-[#3cac59]/20 text-[#266f39] text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Agregar color</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={savingBranding}
+                  onClick={() => void saveBrandColorsNow()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4d4e4f] hover:bg-[#3a3b3c] disabled:opacity-60 text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  {savingBranding ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Save className="w-3.5 h-3.5" />
+                  )}
+                  <span>Guardar paleta</span>
+                </button>
+              </div>
+            </div>
+
+            {brandColors.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-[#f9f9f9] p-4 text-center text-xs text-slate-500">
+                Aún no cargaste colores propios. Hacé clic en <strong>Agregar color</strong> si querés que el Generador de Placas use la paleta de tu agencia.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {brandColors.map((color, idx) => (
+                  <div
+                    key={`brand-color-${idx}`}
+                    className="rounded-2xl border border-slate-200 bg-[#f9f9f9] p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={color.label}
+                        onChange={(e) =>
+                          handleUpdateBrandColor(idx, { label: e.target.value })
+                        }
+                        placeholder={`Color ${idx + 1}`}
+                        maxLength={40}
+                        className="w-full text-xs font-bold text-[#4d4e4f] bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#1b87c7]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveBrandColor(idx)}
+                        aria-label="Quitar color"
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={/^#[0-9A-Fa-f]{6}$/.test(color.hex) ? color.hex : '#1b87c7'}
+                        onChange={(e) =>
+                          handleUpdateBrandColor(idx, { hex: e.target.value.toUpperCase() })
+                        }
+                        className="w-10 h-10 rounded-lg border border-slate-200 cursor-pointer bg-white p-0.5 shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={color.hex}
+                        onChange={(e) =>
+                          handleUpdateBrandColor(idx, { hex: e.target.value.toUpperCase() })
+                        }
+                        maxLength={7}
+                        placeholder="#D32F2F"
+                        className="w-full font-mono text-xs font-bold text-[#4d4e4f] bg-white border border-slate-200 rounded-lg px-2.5 py-2 outline-none focus:border-[#1b87c7]"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

@@ -174,6 +174,20 @@ export const Users: CollectionConfig = {
             // Keep original doc if findByID fails
           }
         }
+        if (doc && doc.agencyLogo && typeof doc.agencyLogo === 'number' && req?.payload) {
+          try {
+            const media = await req.payload.findByID({
+              collection: 'media',
+              id: doc.agencyLogo,
+              depth: 0,
+            })
+            if (media) {
+              doc.agencyLogo = media
+            }
+          } catch {
+            // Keep original doc if findByID fails
+          }
+        }
         return doc
       },
     ],
@@ -567,6 +581,65 @@ export const Users: CollectionConfig = {
         position: 'sidebar',
         description: 'ID interno de la ficha sincronizada en Notion (solo lectura).',
       },
+    },
+    {
+      type: 'collapsible',
+      label: 'Branding de Agencia (Logo y Colores Propios)',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Identidad visual opcional de la agencia o mayorista para aplicar automáticamente en el Generador de Placas.',
+      },
+      fields: [
+        {
+          name: 'agencyLogo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Logo de Agencia / Mayorista (Opcional)',
+          admin: {
+            description:
+              'Logotipo en PNG/JPG/WebP que se precarga automáticamente en el Generador de Placas.',
+          },
+        },
+        {
+          name: 'brandColors',
+          type: 'array',
+          label: 'Colores de Marca (hasta 3 colores opcionales)',
+          maxRows: 3,
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  label: 'Etiqueta (opcional)',
+                  admin: {
+                    width: '50%',
+                    placeholder: 'Ej: Color Principal, Acento, Secundario',
+                  },
+                },
+                {
+                  name: 'hex',
+                  type: 'text',
+                  label: 'Color Hexadecimal (#RRGGBB)',
+                  required: true,
+                  validate: (val: unknown) => {
+                    if (typeof val !== 'string' || !/^#[0-9A-Fa-f]{6}$/.test(val.trim())) {
+                      return 'Ingresá un color hexadecimal válido en formato #RRGGBB (ej: #D32F2F).'
+                    }
+                    return true
+                  },
+                  admin: {
+                    width: '50%',
+                    placeholder: '#D32F2F',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       name: 'dashboardOrder',

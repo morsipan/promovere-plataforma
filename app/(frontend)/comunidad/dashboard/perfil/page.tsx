@@ -37,6 +37,16 @@ export default async function ComunidadPerfilPage() {
         phone: fullUser.phone || '',
         country: fullUser.country || '',
         avatar: fullUser.avatar ?? null,
+        agencyLogo: fullUser.agencyLogo ?? null,
+        brandColors: Array.isArray(fullUser.brandColors)
+          ? fullUser.brandColors
+              .filter((c: any) => c && typeof c.hex === 'string')
+              .slice(0, 3)
+              .map((c: any) => ({
+                label: typeof c.label === 'string' ? c.label : '',
+                hex: c.hex,
+              }))
+          : [],
         dashboardOrder: Array.isArray(fullUser.dashboardOrder) ? fullUser.dashboardOrder : null,
       }}
     />

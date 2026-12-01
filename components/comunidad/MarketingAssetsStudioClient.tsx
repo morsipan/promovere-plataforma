@@ -15,6 +15,7 @@ import {
   ExternalLink,
   Layers,
   Trash2,
+  Palette,
 } from 'lucide-react';
 
 export interface StudioMarketingAsset {
@@ -38,10 +39,17 @@ export interface StudioFlyerTemplate {
   defaultHeadline: string;
 }
 
+export interface StudioBrandColor {
+  label?: string;
+  hex: string;
+}
+
 interface MarketingAssetsStudioClientProps {
   userName: string;
   defaultContact: string;
   defaultAgency: string;
+  defaultAgencyLogoUrl?: string;
+  userBrandColors?: StudioBrandColor[];
   assets: StudioMarketingAsset[];
   templates: StudioFlyerTemplate[];
   canvaGuideUrl?: string;
@@ -131,6 +139,8 @@ export default function MarketingAssetsStudioClient({
   userName,
   defaultContact,
   defaultAgency,
+  defaultAgencyLogoUrl = '',
+  userBrandColors = [],
   assets,
   templates,
   canvaGuideUrl,
@@ -176,7 +186,13 @@ export default function MarketingAssetsStudioClient({
   const [contactLine, setContactLine] = useState(
     [defaultAgency, defaultContact].filter(Boolean).join(' · ') || 'WhatsApp: +54 9 11 ...'
   );
-  const [agencyLogoDataUrl, setAgencyLogoDataUrl] = useState<string | null>(null);
+  const [agencyLogoDataUrl, setAgencyLogoDataUrl] = useState<string | null>(
+    defaultAgencyLogoUrl || null
+  );
+  const [colorStyleMode, setColorStyleMode] = useState<'brand' | 'template'>(
+    userBrandColors.length > 0 ? 'brand' : 'template'
+  );
+  const [selectedBrandColorIndex, setSelectedBrandColorIndex] = useState<number>(0);
   const [downloadingFlyer, setDownloadingFlyer] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -263,7 +279,22 @@ export default function MarketingAssetsStudioClient({
       ctx.fillRect(0, H * 0.42, W, H * 0.58);
 
       const padX = 84;
-      const accent = activeTemplate.accentColor || '#3cac59';
+      const useCustomBrand =
+        colorStyleMode === 'brand' && userBrandColors.length > 0;
+      const primaryBrandColor =
+        userBrandColors[selectedBrandColorIndex]?.hex ||
+        userBrandColors[0]?.hex ||
+        activeTemplate.accentColor ||
+        '#3cac59';
+      const secondaryBrandColor =
+        userBrandColors.length > 1
+          ? userBrandColors[(selectedBrandColorIndex + 1) % userBrandColors.length]?.hex ||
+            primaryBrandColor
+          : primaryBrandColor;
+      const accent = useCustomBrand
+        ? primaryBrandColor
+        : activeTemplate.accentColor || '#3cac59';
+      const ribbonAccent = useCustomBrand ? secondaryBrandColor : accent;
 
       // 3. Logo de la agencia en zona segura superior (si fue subido)
       if (logoImg) {
@@ -303,7 +334,7 @@ export default function MarketingAssetsStudioClient({
       const startY = footerBarY - totalTextH - 44;
 
       // Pill / Barra de acento sobre el titular
-      ctx.fillStyle = accent;
+      ctx.fillStyle = ribbonAccent;
       ctx.beginPath();
       ctx.roundRect(padX, startY - 30, 128, 12, 6);
       ctx.fill();
@@ -343,7 +374,17 @@ export default function MarketingAssetsStudioClient({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, activeTemplate, headline, subtitle, contactLine, agencyLogoDataUrl]);
+  }, [
+    activeTab,
+    activeTemplate,
+    headline,
+    subtitle,
+    contactLine,
+    agencyLogoDataUrl,
+    colorStyleMode,
+    selectedBrandColorIndex,
+    userBrandColors,
+  ]);
 
   const handleDownloadFlyer = () => {
     const canvas = canvasRef.current;
@@ -704,6 +745,90 @@ export default function MarketingAssetsStudioClient({
                   maxLength={62}
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-[#f9f9f9] text-sm text-[#4d4e4f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3cac59]"
                 />
+              </div>
+
+              {/* Selector de Estilo de Color (Colores de Marca vs Estilo Base) */}
+              <div className="rounded-2xl border border-gray-200 bg-[#f9f9f9] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-[#4d4e4f] uppercase tracking-wider flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5 text-[#1b87c7]" />
+                    <span>Estilo de Color</span>
+                  </label>
+                  <Link
+                    href="/comunidad/dashboard/perfil#branding"
+                    className="text-[11px] font-bold text-[#1b87c7] hover:underline no-underline"
+                  >
+                    Editar en Mi Perfil
+                  </Link>
+                </div>
+
+                {userBrandColors.length > 0 ? (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setColorStyleMode('brand')}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          colorStyleMode === 'brand'
+                            ? 'bg-[#4d4e4f] text-white border-[#4d4e4f]'
+                            : 'bg-white text-[#4d4e4f] border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        Usar colores de mi marca
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setColorStyleMode('template')}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          colorStyleMode === 'template'
+                            ? 'bg-[#4d4e4f] text-white border-[#4d4e4f]'
+                            : 'bg-white text-[#4d4e4f] border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        Usar estilo base
+                      </button>
+                    </div>
+
+                    {colorStyleMode === 'brand' && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {userBrandColors.map((c, idx) => {
+                          const active = selectedBrandColorIndex === idx;
+                          return (
+                            <button
+                              key={`swatch-${idx}-${c.hex}`}
+                              type="button"
+                              onClick={() => setSelectedBrandColorIndex(idx)}
+                              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                                active
+                                  ? 'border-[#4d4e4f] bg-white shadow-xs ring-2 ring-[#4d4e4f]/15'
+                                  : 'border-gray-200 bg-white/70 hover:bg-white'
+                              }`}
+                            >
+                              <span
+                                className="w-4 h-4 rounded-full border border-black/15 shrink-0"
+                                style={{ backgroundColor: c.hex }}
+                              />
+                              <span className="text-[#4d4e4f]">
+                                {c.label || c.hex}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-[#4d4e4f]/75 leading-relaxed">
+                    Usando el estilo base de la plantilla. Si querés aplicar tus propios colores (hasta 3) y precargar tu logo, configuralos en{' '}
+                    <Link
+                      href="/comunidad/dashboard/perfil#branding"
+                      className="font-bold text-[#1b87c7] underline"
+                    >
+                      Mi Perfil → Branding de Agencia
+                    </Link>
+                    .
+                  </p>
+                )}
               </div>
 
               <div>

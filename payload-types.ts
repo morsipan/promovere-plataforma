@@ -2083,6 +2083,17 @@ export interface User {
    */
   notionPageId?: string | null;
   /**
+   * Logotipo en PNG/JPG/WebP que se precarga automáticamente en el Generador de Placas.
+   */
+  agencyLogo?: (number | null) | Media;
+  brandColors?:
+    | {
+        label?: string | null;
+        hex: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Preferencia guardada por el usuario con el orden de las secciones en su panel de bienvenida.
    */
   dashboardOrder?:
@@ -3731,6 +3742,14 @@ export interface UsersSelect<T extends boolean = true> {
   lastToolPointsDate?: T;
   verified?: T;
   notionPageId?: T;
+  agencyLogo?: T;
+  brandColors?:
+    | T
+    | {
+        label?: T;
+        hex?: T;
+        id?: T;
+      };
   dashboardOrder?: T;
   updatedAt?: T;
   createdAt?: T;

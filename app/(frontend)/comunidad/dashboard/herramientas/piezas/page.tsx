@@ -23,7 +23,7 @@ export default async function PiezasYPlacasPage() {
     .findByID({
       collection: 'users',
       id: user.id,
-      depth: 0,
+      depth: 1,
       overrideAccess: true,
     })
     .catch(() => user)) as any;
@@ -100,11 +100,24 @@ export default async function PiezasYPlacasPage() {
   const canvaGuideUrl =
     (communitySettings as any)?.welcome?.canvaGuideUrl || '';
 
+  const defaultAgencyLogoUrl = getMediaUrl(userDoc?.agencyLogo, '');
+  const userBrandColors = Array.isArray(userDoc?.brandColors)
+    ? userDoc.brandColors
+        .filter((c: any) => c && typeof c.hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c.hex.trim()))
+        .slice(0, 3)
+        .map((c: any) => ({
+          label: typeof c.label === 'string' ? c.label : '',
+          hex: c.hex.trim().toUpperCase(),
+        }))
+    : [];
+
   return (
     <MarketingAssetsStudioClient
       userName={userName}
       defaultContact={userDoc?.whatsapp || userDoc?.phone || ''}
       defaultAgency={userDoc?.agencyName || userDoc?.company || ''}
+      defaultAgencyLogoUrl={defaultAgencyLogoUrl}
+      userBrandColors={userBrandColors}
       assets={visibleAssets}
       templates={templates}
       canvaGuideUrl={canvaGuideUrl}
