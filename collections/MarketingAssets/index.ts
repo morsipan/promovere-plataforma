@@ -26,7 +26,7 @@ export const MarketingAssets: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'assetType', 'destinationOrBrand', 'updatedAt'],
+    defaultColumns: ['file', 'title', 'assetType', 'destinationOrBrand', 'updatedAt'],
     group: 'Comunidad',
     description:
       'Repositorio descargable de reels, placas 1:1, stories 9:16 y kits comerciales por destino/marca para los agentes de la Comunidad.',

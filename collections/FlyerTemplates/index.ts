@@ -11,7 +11,7 @@ export const FlyerTemplates: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'aspectRatio', 'accentColor', 'updatedAt'],
+    defaultColumns: ['backgroundImage', 'name', 'aspectRatio', 'accentColor', 'updatedAt'],
     group: 'Comunidad',
     description:
       'Imágenes base limpias (1080×1080 y 1080×1920) para que los agentes personalicen y descarguen sus placas en el navegador.',
