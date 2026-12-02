@@ -124,6 +124,16 @@ const nextConfig = {
       },
       // Novedades / Promo News históricos -> /blog
       {
+        source: '/novedades/promo-news',
+        destination: '/blog',
+        permanent: true,
+      },
+      {
+        source: '/novedades/promo-news/:slug',
+        destination: '/blog/:slug',
+        permanent: true,
+      },
+      {
         source: '/novedades',
         destination: '/blog',
         permanent: true,

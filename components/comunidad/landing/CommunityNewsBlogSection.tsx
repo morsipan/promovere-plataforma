@@ -102,9 +102,8 @@ export default function CommunityNewsBlogSection({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post, idx) => {
               const postSlug = getBlogPostSlug(post);
-              const href = post.externalUrl?.trim()
-                ? post.externalUrl.trim()
-                : `/blog/${postSlug}`;
+              // Ruta relativa siempre hacia el blog propio de la nueva plataforma
+              const href = `/blog/${postSlug}`;
               const coverSrc =
                 getMediaUrl(post.coverImage, '') ||
                 post.coverImageUrl ||

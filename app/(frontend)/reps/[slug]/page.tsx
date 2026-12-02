@@ -657,9 +657,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {relatedBlogs.map((post) => {
-                  const postHref = post.externalUrl?.trim()
-                    ? post.externalUrl.trim()
-                    : `/blog/${getBlogPostSlug(post)}`;
+                  // Ruta relativa siempre hacia el blog propio de la nueva plataforma
+                  const postHref = `/blog/${getBlogPostSlug(post)}`;
                   const imgSrc =
                     getMediaUrl(post.coverImage, '') ||
                     post.coverImageUrl ||
