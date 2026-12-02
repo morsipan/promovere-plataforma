@@ -55,11 +55,11 @@ export const ScoringSettings: GlobalConfig = {
               name: 'trainingCompletionPoints',
               type: 'number',
               label: 'Puntos por aprobar capacitación (mini-test)',
-              defaultValue: 80,
+              defaultValue: 50,
               min: 0,
               admin: {
                 width: '33.3%',
-                description: 'Recompensa al aprobar el mini-test de cierre.',
+                description: 'Recompensa por defecto al aprobar el mini-test de cierre (+50 pts).',
               },
             },
             {
@@ -82,7 +82,7 @@ export const ScoringSettings: GlobalConfig = {
               name: 'eventParticipationPoints',
               type: 'number',
               label: 'Puntos por eventos / webinars',
-              defaultValue: 40,
+              defaultValue: 15,
               min: 0,
               admin: { width: '33.3%' },
             },

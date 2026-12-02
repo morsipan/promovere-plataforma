@@ -1841,6 +1841,8 @@ export default function CommunityDashboardClient({
         polls={activePolls}
         completedPollsCount={completedPollsCount}
         currentTotalPoints={scoringPoints}
+        pollBadgeThreshold={scoringRules?.pollBadgeThreshold ?? 5}
+        pollBadgeName={scoringRules?.pollBadgeName || 'Amante de las Encuestas'}
         onPointsUpdated={(newTotal) => setScoringPoints(newTotal)}
         onBadgesUpdated={(nextBadges) => setUserBadges(nextBadges)}
         onPendingCountChange={(nextPending) => setPendingPollsCount(nextPending)}

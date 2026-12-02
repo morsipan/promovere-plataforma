@@ -45,6 +45,8 @@ interface CommunityPollsModalProps {
   polls: DashboardPoll[];
   completedPollsCount?: number;
   currentTotalPoints?: number;
+  pollBadgeThreshold?: number;
+  pollBadgeName?: string;
   onPointsUpdated?: (newTotalPoints: number) => void;
   onBadgesUpdated?: (newBadges: string[]) => void;
   onPendingCountChange?: (pendingCount: number) => void;
@@ -56,6 +58,8 @@ export function CommunityPollsModal({
   polls: initialPolls,
   completedPollsCount: initialCompletedPollsCount = 0,
   currentTotalPoints = 0,
+  pollBadgeThreshold = 5,
+  pollBadgeName = 'Amante de las Encuestas',
   onPointsUpdated,
   onBadgesUpdated,
   onPendingCountChange,
@@ -115,9 +119,10 @@ export function CommunityPollsModal({
       }
 
       if (data.badgeUnlocked === 'amante_encuestas') {
-        setSessionBonusPoints((prev) => prev + (data.badgeBonusPoints || 50));
+        const bonus = typeof data.badgeBonusPoints === 'number' ? data.badgeBonusPoints : 50;
+        setSessionBonusPoints((prev) => prev + bonus);
         setBadgeUnlockNotice(
-          '¡Premio desbloqueado! Obtuviste la insignia Amante de las Encuestas por completar 5 encuestas de la comunidad (+50 pts extra).'
+          `¡Premio desbloqueado! Obtuviste la insignia ${pollBadgeName} por completar ${pollBadgeThreshold} encuestas de la comunidad (+${bonus} pts extra).`
         );
       }
 

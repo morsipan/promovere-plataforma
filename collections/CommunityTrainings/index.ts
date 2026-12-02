@@ -259,11 +259,11 @@ export const CommunityTrainings: CollectionConfig = {
       name: 'pointsReward',
       type: 'number',
       label: 'Puntos al Aprobar Mini-Test',
-      defaultValue: 80,
+      defaultValue: 50,
       min: 0,
       admin: {
         position: 'sidebar',
-        description: 'Si queda vacío, aplica el valor configurado en Scoring e Insignias.',
+        description: 'Por defecto +50 pts. Si queda vacío, aplica el valor configurado en Scoring e Insignias.',
       },
     },
     {

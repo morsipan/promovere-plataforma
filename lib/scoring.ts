@@ -29,9 +29,9 @@ export interface ScoringRulesConfig {
 
 export const DEFAULT_SCORING_RULES: ScoringRulesConfig = {
   pollPoints: 25,
-  trainingCompletionPoints: 80,
+  trainingCompletionPoints: 50,
   capsuleWatchPoints: 10,
-  eventParticipationPoints: 40,
+  eventParticipationPoints: 15,
   toolOrDownloadPoints: 5,
   dailyToolPointsCap: 25,
   frequencyVisitPoints: 15,
