@@ -58,15 +58,6 @@ export const CommunitySettings: GlobalConfig = {
   },
   fields: [
     {
-      name: 'communitySettingsLivePreview',
-      type: 'ui',
-      admin: {
-        components: {
-          Field: '/components/admin/CommunitySettingsLivePreview#CommunitySettingsLivePreview',
-        },
-      },
-    },
-    {
       type: 'tabs',
       tabs: [
         // =====================================================================
@@ -421,42 +412,42 @@ export const CommunitySettings: GlobalConfig = {
         },
 
         // =====================================================================
-        // TAB 3: 3 Espacios de Banners Publicitarios (Full-Width & Impact)
+        // TAB 3: Banners Publicitarios (Impacto Promovêre, Influencers y WhatsApp)
         // =====================================================================
         {
-          label: 'Banners Publicitarios (3 Espacios)',
+          label: 'Banners Publicitarios',
           fields: [
             {
               name: 'adBannerTop',
               type: 'blocks',
-              label: 'Espacio Publicitario 1 (Superior — Debajo de Bienvenida)',
+              label: 'Banner 1 (Superior — Banner de Impacto Promovêre / Distribuidores Oficiales)',
               maxRows: 1,
-              blocks: [FullWidthImageBlock, ImpactBannerBlock],
+              blocks: [ImpactBannerBlock, FullWidthImageBlock],
               admin: {
                 description:
-                  'Cargá un Banner Full-Width o Banner de Impacto para mostrar en la zona superior del dashboard.',
+                  'Banner principal superior en formato Banner de Impacto (Promovêre — distribuidores oficiales).',
               },
             },
             {
               name: 'adBannerMiddle',
               type: 'blocks',
-              label: 'Espacio Publicitario 2 (Intermedio — Mitad del Dashboard)',
+              label: 'Banner Intermedio (Influencers / Prensa)',
               maxRows: 1,
-              blocks: [FullWidthImageBlock, ImpactBannerBlock],
+              blocks: [ImpactBannerBlock, FullWidthImageBlock],
               admin: {
                 description:
-                  'Cargá un Banner Full-Width o Banner de Impacto para mostrar en la zona intermedia del dashboard.',
+                  'Banner intermedio del dashboard (ej. postulación de influencers y prensa).',
               },
             },
             {
               name: 'adBannerBottom',
               type: 'blocks',
-              label: 'Espacio Publicitario 3 (Inferior — Antes del Canal de WhatsApp)',
+              label: 'Último Banner (Únicamente Banner de Impacto — Comunidad en WhatsApp)',
               maxRows: 1,
-              blocks: [FullWidthImageBlock, ImpactBannerBlock],
+              blocks: [ImpactBannerBlock],
               admin: {
                 description:
-                  'Cargá un Banner Full-Width o Banner de Impacto para mostrar al pie del dashboard.',
+                  'Banner final exclusivo en formato Banner de Impacto para sumarse a la Comunidad en WhatsApp (sin duplicados ni versión full-width).',
               },
             },
           ],

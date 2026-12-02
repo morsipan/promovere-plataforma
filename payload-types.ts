@@ -2492,7 +2492,7 @@ export interface CommunityTraining {
    */
   badgeKey?: string | null;
   /**
-   * Si queda vacío, aplica el valor configurado en Scoring e Insignias.
+   * Por defecto +50 pts. Si queda vacío, aplica el valor configurado en Scoring e Insignias.
    */
   pointsReward?: number | null;
   estimatedTotalMinutes?: number | null;
@@ -4730,62 +4730,11 @@ export interface CommunitySetting {
     headingTextColor?: ('grisOscuro' | 'azul' | 'verde') | null;
   };
   /**
-   * Cargá un Banner Full-Width o Banner de Impacto para mostrar en la zona superior del dashboard.
+   * Banner principal superior en formato Banner de Impacto (Promovêre — distribuidores oficiales).
    */
   adBannerTop?:
     | (
         | {
-            /**
-             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
-             */
-            backgroundVideo?: (number | null) | Media;
-            useImageOnMobile?: boolean | null;
-            /**
-             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
-             */
-            backgroundPreset?: string | null;
-            /**
-             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
-             */
-            image?: (number | null) | Media;
-            /**
-             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
-             */
-            mobileImage?: (number | null) | Media;
-            height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
-            overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
-            fullBleed?: boolean | null;
-            enableHoverEffect?: boolean | null;
-            /**
-             * Color del overlay individual para este banner.
-             */
-            overlayColor?: string | null;
-            /**
-             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
-             */
-            overlayIntensity?: number | null;
-            title?: string | null;
-            subtitle?: string | null;
-            /**
-             * Define si el enlace se activa únicamente en el botón CTA o en toda la superficie del banner.
-             */
-            linkType?: ('cta' | 'full') | null;
-            /**
-             * Destino al hacer clic (ej. /contacto o https://...).
-             */
-            buttonHref?: string | null;
-            /**
-             * Etiqueta del botón (opcional si es elemento completo).
-             */
-            buttonLabel?: string | null;
-            newTab?: boolean | null;
-            contentAlignment?: ('left' | 'center' | 'right') | null;
-            caption?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'fullWidthImage';
-          }
-        | {
             appearance: {
               /**
                * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
@@ -4867,65 +4816,65 @@ export interface CommunitySetting {
             blockName?: string | null;
             blockType: 'impactBanner';
           }
+        | {
+            /**
+             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
+             */
+            backgroundVideo?: (number | null) | Media;
+            useImageOnMobile?: boolean | null;
+            /**
+             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
+             */
+            backgroundPreset?: string | null;
+            /**
+             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
+             */
+            image?: (number | null) | Media;
+            /**
+             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
+             */
+            mobileImage?: (number | null) | Media;
+            height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
+            overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
+            fullBleed?: boolean | null;
+            enableHoverEffect?: boolean | null;
+            /**
+             * Color del overlay individual para este banner.
+             */
+            overlayColor?: string | null;
+            /**
+             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
+             */
+            overlayIntensity?: number | null;
+            title?: string | null;
+            subtitle?: string | null;
+            /**
+             * Define si el enlace se activa únicamente en el botón CTA o en toda la superficie del banner.
+             */
+            linkType?: ('cta' | 'full') | null;
+            /**
+             * Destino al hacer clic (ej. /contacto o https://...).
+             */
+            buttonHref?: string | null;
+            /**
+             * Etiqueta del botón (opcional si es elemento completo).
+             */
+            buttonLabel?: string | null;
+            newTab?: boolean | null;
+            contentAlignment?: ('left' | 'center' | 'right') | null;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fullWidthImage';
+          }
       )[]
     | null;
   /**
-   * Cargá un Banner Full-Width o Banner de Impacto para mostrar en la zona intermedia del dashboard.
+   * Banner intermedio del dashboard (ej. postulación de influencers y prensa).
    */
   adBannerMiddle?:
     | (
         | {
-            /**
-             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
-             */
-            backgroundVideo?: (number | null) | Media;
-            useImageOnMobile?: boolean | null;
-            /**
-             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
-             */
-            backgroundPreset?: string | null;
-            /**
-             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
-             */
-            image?: (number | null) | Media;
-            /**
-             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
-             */
-            mobileImage?: (number | null) | Media;
-            height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
-            overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
-            fullBleed?: boolean | null;
-            enableHoverEffect?: boolean | null;
-            /**
-             * Color del overlay individual para este banner.
-             */
-            overlayColor?: string | null;
-            /**
-             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
-             */
-            overlayIntensity?: number | null;
-            title?: string | null;
-            subtitle?: string | null;
-            /**
-             * Define si el enlace se activa únicamente en el botón CTA o en toda la superficie del banner.
-             */
-            linkType?: ('cta' | 'full') | null;
-            /**
-             * Destino al hacer clic (ej. /contacto o https://...).
-             */
-            buttonHref?: string | null;
-            /**
-             * Etiqueta del botón (opcional si es elemento completo).
-             */
-            buttonLabel?: string | null;
-            newTab?: boolean | null;
-            contentAlignment?: ('left' | 'center' | 'right') | null;
-            caption?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'fullWidthImage';
-          }
-        | {
             appearance: {
               /**
                * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
@@ -5006,148 +4955,146 @@ export interface CommunitySetting {
             id?: string | null;
             blockName?: string | null;
             blockType: 'impactBanner';
+          }
+        | {
+            /**
+             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
+             */
+            backgroundVideo?: (number | null) | Media;
+            useImageOnMobile?: boolean | null;
+            /**
+             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
+             */
+            backgroundPreset?: string | null;
+            /**
+             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
+             */
+            image?: (number | null) | Media;
+            /**
+             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
+             */
+            mobileImage?: (number | null) | Media;
+            height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
+            overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
+            fullBleed?: boolean | null;
+            enableHoverEffect?: boolean | null;
+            /**
+             * Color del overlay individual para este banner.
+             */
+            overlayColor?: string | null;
+            /**
+             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
+             */
+            overlayIntensity?: number | null;
+            title?: string | null;
+            subtitle?: string | null;
+            /**
+             * Define si el enlace se activa únicamente en el botón CTA o en toda la superficie del banner.
+             */
+            linkType?: ('cta' | 'full') | null;
+            /**
+             * Destino al hacer clic (ej. /contacto o https://...).
+             */
+            buttonHref?: string | null;
+            /**
+             * Etiqueta del botón (opcional si es elemento completo).
+             */
+            buttonLabel?: string | null;
+            newTab?: boolean | null;
+            contentAlignment?: ('left' | 'center' | 'right') | null;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fullWidthImage';
           }
       )[]
     | null;
   /**
-   * Cargá un Banner Full-Width o Banner de Impacto para mostrar al pie del dashboard.
+   * Banner final exclusivo en formato Banner de Impacto para sumarse a la Comunidad en WhatsApp (sin duplicados ni versión full-width).
    */
   adBannerBottom?:
-    | (
-        | {
-            /**
-             * Video ligero desde Biblioteca Multimedia para escritorio. Usa la imagen principal/móvil como poster y respaldo en celulares.
-             */
-            backgroundVideo?: (number | null) | Media;
-            useImageOnMobile?: boolean | null;
-            /**
-             * Elegí un fondo vectorial del repositorio para usar como base del banner (opcional si subís una imagen propia debajo).
-             */
-            backgroundPreset?: string | null;
-            /**
-             * Imagen horizontal de alta calidad para ocupar el ancho completo (tiene prioridad sobre el fondo SVG).
-             */
-            image?: (number | null) | Media;
-            /**
-             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
-             */
-            mobileImage?: (number | null) | Media;
-            height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
-            overlay?: ('none' | 'subtle' | 'medium' | 'strong' | 'gradient' | 'brand') | null;
-            fullBleed?: boolean | null;
-            enableHoverEffect?: boolean | null;
-            /**
-             * Color del overlay individual para este banner.
-             */
-            overlayColor?: string | null;
-            /**
-             * 0% sin overlay; máximo 95%. Si se define > 0, aplica este color e intensidad.
-             */
-            overlayIntensity?: number | null;
-            title?: string | null;
-            subtitle?: string | null;
-            /**
-             * Define si el enlace se activa únicamente en el botón CTA o en toda la superficie del banner.
-             */
-            linkType?: ('cta' | 'full') | null;
-            /**
-             * Destino al hacer clic (ej. /contacto o https://...).
-             */
-            buttonHref?: string | null;
-            /**
-             * Etiqueta del botón (opcional si es elemento completo).
-             */
-            buttonLabel?: string | null;
-            newTab?: boolean | null;
-            contentAlignment?: ('left' | 'center' | 'right') | null;
-            caption?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'fullWidthImage';
-          }
-        | {
-            appearance: {
-              /**
-               * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
-               */
-              backgroundStyle: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
-              /**
-               * Garantiza la legibilidad según la oscuridad del fondo elegido.
-               */
-              theme: 'dark' | 'light';
-              /**
-               * Define la separación vertical o respeta el 100% de la proporción de la imagen.
-               */
-              height: 'natural' | 'small' | 'medium' | 'large';
-              /**
-               * Distribución espacial de los textos y botones.
-               */
-              layout: 'centered' | 'split';
-              /**
-               * Efecto Framer Motion al entrar.
-               */
-              enableAnimations?: boolean | null;
-              /**
-               * Desmarcar para quitar zoom/hover.
-               */
-              enableHoverEffect?: boolean | null;
-              /**
-               * Seleccioná uno de los 4 colores oficiales del sistema de diseño Promovêre.
-               */
-              backgroundColor?: ('blancoHumo' | 'grisOscuro' | 'verde' | 'azul') | null;
-              /**
-               * Color de la capa superpuesta sobre el fondo de este banner.
-               */
-              overlayColor?: string | null;
-              /**
-               * 0% sin overlay; máximo 95% para no tapar completamente el fondo.
-               */
-              overlayIntensity?: number | null;
-              /**
-               * Elegí visualmente uno de los fondos vectoriales corporativos para este banner.
-               */
-              backgroundPreset?: string | null;
-              /**
-               * Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.
-               */
-              backgroundVideo?: (number | null) | Media;
-              /**
-               * Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.
-               */
-              backgroundImage?: (number | null) | Media;
-              /**
-               * Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.
-               */
-              useImageOnMobile?: boolean | null;
-            };
-            /**
-             * Texto principal en tipografía Baloo Da 2 (H2).
-             */
-            title: string;
-            /**
-             * Texto secundario en tipografía Roboto.
-             */
-            subtitle?: string | null;
-            /**
-             * Agregá 1 botón principal o un segundo botón CTA secundario (estilo Outline) si necesitás dos acciones.
-             */
-            buttons?:
-              | {
-                  label: string;
-                  url: string;
-                  style: 'primary' | 'secondary';
-                  id?: string | null;
-                }[]
-              | null;
-            /**
-             * Subí una tarjeta flotante, un logotipo (ej: Comunidad Promovêre) o un gráfico decorativo.
-             */
-            secondaryGraphic?: (number | null) | Media;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'impactBanner';
-          }
-      )[]
+    | {
+        appearance: {
+          /**
+           * Elegí entre un gradiente de marca, un color corporativo plano o una foto de fondo.
+           */
+          backgroundStyle: 'gradient' | 'solid' | 'image' | 'video' | 'preset';
+          /**
+           * Garantiza la legibilidad según la oscuridad del fondo elegido.
+           */
+          theme: 'dark' | 'light';
+          /**
+           * Define la separación vertical o respeta el 100% de la proporción de la imagen.
+           */
+          height: 'natural' | 'small' | 'medium' | 'large';
+          /**
+           * Distribución espacial de los textos y botones.
+           */
+          layout: 'centered' | 'split';
+          /**
+           * Efecto Framer Motion al entrar.
+           */
+          enableAnimations?: boolean | null;
+          /**
+           * Desmarcar para quitar zoom/hover.
+           */
+          enableHoverEffect?: boolean | null;
+          /**
+           * Seleccioná uno de los 4 colores oficiales del sistema de diseño Promovêre.
+           */
+          backgroundColor?: ('blancoHumo' | 'grisOscuro' | 'verde' | 'azul') | null;
+          /**
+           * Color de la capa superpuesta sobre el fondo de este banner.
+           */
+          overlayColor?: string | null;
+          /**
+           * 0% sin overlay; máximo 95% para no tapar completamente el fondo.
+           */
+          overlayIntensity?: number | null;
+          /**
+           * Elegí visualmente uno de los fondos vectoriales corporativos para este banner.
+           */
+          backgroundPreset?: string | null;
+          /**
+           * Video ligero (MP4/WebM) desde Biblioteca Multimedia. Se reproduce en loop silenciado en escritorio.
+           */
+          backgroundVideo?: (number | null) | Media;
+          /**
+           * Imagen horizontal en alta resolución. Sirve como poster del video y como fondo principal en celulares.
+           */
+          backgroundImage?: (number | null) | Media;
+          /**
+           * Recomendado: prioriza la imagen de fondo en pantallas móviles para mayor velocidad y ahorro de datos.
+           */
+          useImageOnMobile?: boolean | null;
+        };
+        /**
+         * Texto principal en tipografía Baloo Da 2 (H2).
+         */
+        title: string;
+        /**
+         * Texto secundario en tipografía Roboto.
+         */
+        subtitle?: string | null;
+        /**
+         * Agregá 1 botón principal o un segundo botón CTA secundario (estilo Outline) si necesitás dos acciones.
+         */
+        buttons?:
+          | {
+              label: string;
+              url: string;
+              style: 'primary' | 'secondary';
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Subí una tarjeta flotante, un logotipo (ej: Comunidad Promovêre) o un gráfico decorativo.
+         */
+        secondaryGraphic?: (number | null) | Media;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'impactBanner';
+      }[]
     | null;
   /**
    * Administrá las tarjetas destacadas de herramientas que ven los agentes en /comunidad/dashboard.
@@ -5179,7 +5126,7 @@ export interface ScoringSetting {
    */
   pollPoints?: number | null;
   /**
-   * Recompensa al aprobar el mini-test de cierre.
+   * Recompensa por defecto al aprobar el mini-test de cierre (+50 pts).
    */
   trainingCompletionPoints?: number | null;
   /**
@@ -5503,31 +5450,6 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
   adBannerTop?:
     | T
     | {
-        fullWidthImage?:
-          | T
-          | {
-              backgroundVideo?: T;
-              useImageOnMobile?: T;
-              backgroundPreset?: T;
-              image?: T;
-              mobileImage?: T;
-              height?: T;
-              overlay?: T;
-              fullBleed?: T;
-              enableHoverEffect?: T;
-              overlayColor?: T;
-              overlayIntensity?: T;
-              title?: T;
-              subtitle?: T;
-              linkType?: T;
-              buttonHref?: T;
-              buttonLabel?: T;
-              newTab?: T;
-              contentAlignment?: T;
-              caption?: T;
-              id?: T;
-              blockName?: T;
-            };
         impactBanner?:
           | T
           | {
@@ -5559,6 +5481,31 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
                     id?: T;
                   };
               secondaryGraphic?: T;
+              id?: T;
+              blockName?: T;
+            };
+        fullWidthImage?:
+          | T
+          | {
+              backgroundVideo?: T;
+              useImageOnMobile?: T;
+              backgroundPreset?: T;
+              image?: T;
+              mobileImage?: T;
+              height?: T;
+              overlay?: T;
+              fullBleed?: T;
+              enableHoverEffect?: T;
+              overlayColor?: T;
+              overlayIntensity?: T;
+              title?: T;
+              subtitle?: T;
+              linkType?: T;
+              buttonHref?: T;
+              buttonLabel?: T;
+              newTab?: T;
+              contentAlignment?: T;
+              caption?: T;
               id?: T;
               blockName?: T;
             };
@@ -5566,31 +5513,6 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
   adBannerMiddle?:
     | T
     | {
-        fullWidthImage?:
-          | T
-          | {
-              backgroundVideo?: T;
-              useImageOnMobile?: T;
-              backgroundPreset?: T;
-              image?: T;
-              mobileImage?: T;
-              height?: T;
-              overlay?: T;
-              fullBleed?: T;
-              enableHoverEffect?: T;
-              overlayColor?: T;
-              overlayIntensity?: T;
-              title?: T;
-              subtitle?: T;
-              linkType?: T;
-              buttonHref?: T;
-              buttonLabel?: T;
-              newTab?: T;
-              contentAlignment?: T;
-              caption?: T;
-              id?: T;
-              blockName?: T;
-            };
         impactBanner?:
           | T
           | {
@@ -5625,10 +5547,6 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-      };
-  adBannerBottom?:
-    | T
-    | {
         fullWidthImage?:
           | T
           | {
@@ -5654,6 +5572,10 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+      };
+  adBannerBottom?:
+    | T
+    | {
         impactBanner?:
           | T
           | {
