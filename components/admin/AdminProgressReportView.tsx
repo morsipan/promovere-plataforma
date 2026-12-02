@@ -2,6 +2,11 @@ import React from 'react'
 import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { AdminProgressReportClient, type ProgressLiveCounts } from './AdminProgressReportClient'
+import {
+  EMPTY_PROGRESS_OVERRIDES,
+  getProgressReportOverrides,
+  type ProgressReportOverrides,
+} from '@/lib/progressReportStore'
 
 export const AdminProgressReportView: React.FC<AdminViewServerProps> = async ({
   initPageResult,
@@ -21,17 +26,21 @@ export const AdminProgressReportView: React.FC<AdminViewServerProps> = async ({
     polls: 0,
   }
 
-  // Protección estricta: solo consultamos métricas reales si el usuario autenticado es `admin`
+  let initialOverrides: ProgressReportOverrides = { ...EMPTY_PROGRESS_OVERRIDES }
+
+  // Protección estricta: solo consultamos métricas reales y overrides si el usuario autenticado es `admin`
   if (isAdmin && payload) {
     try {
-      const [pagesRes, blogRes, pressRes, repsRes, usersRes, pollsRes] = await Promise.all([
-        payload.count({ collection: 'pages' }).catch(() => ({ totalDocs: 0 })),
-        payload.count({ collection: 'blog-posts' }).catch(() => ({ totalDocs: 0 })),
-        payload.count({ collection: 'press-items' }).catch(() => ({ totalDocs: 0 })),
-        payload.count({ collection: 'representations' }).catch(() => ({ totalDocs: 0 })),
-        payload.count({ collection: 'users' }).catch(() => ({ totalDocs: 0 })),
-        payload.count({ collection: 'community-polls' }).catch(() => ({ totalDocs: 0 })),
-      ])
+      const [pagesRes, blogRes, pressRes, repsRes, usersRes, pollsRes, loadedOverrides] =
+        await Promise.all([
+          payload.count({ collection: 'pages' }).catch(() => ({ totalDocs: 0 })),
+          payload.count({ collection: 'blog-posts' }).catch(() => ({ totalDocs: 0 })),
+          payload.count({ collection: 'press-items' }).catch(() => ({ totalDocs: 0 })),
+          payload.count({ collection: 'representations' }).catch(() => ({ totalDocs: 0 })),
+          payload.count({ collection: 'users' }).catch(() => ({ totalDocs: 0 })),
+          payload.count({ collection: 'community-polls' }).catch(() => ({ totalDocs: 0 })),
+          getProgressReportOverrides().catch(() => ({ ...EMPTY_PROGRESS_OVERRIDES })),
+        ])
 
       liveCounts = {
         pages: pagesRes?.totalDocs ?? 0,
@@ -41,6 +50,7 @@ export const AdminProgressReportView: React.FC<AdminViewServerProps> = async ({
         users: usersRes?.totalDocs ?? 0,
         polls: pollsRes?.totalDocs ?? 0,
       }
+      initialOverrides = loadedOverrides
     } catch {
       // Fallback seguro en 0 sin romper la vista
     }
@@ -66,6 +76,7 @@ export const AdminProgressReportView: React.FC<AdminViewServerProps> = async ({
         <AdminProgressReportClient
           adminName={adminDisplayName}
           liveCounts={liveCounts}
+          initialOverrides={initialOverrides}
         />
       ) : (
         <div

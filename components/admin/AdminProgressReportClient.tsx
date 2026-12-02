@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import {
   AlertCircle,
   BookMarked,
@@ -12,11 +12,15 @@ import {
   FileText,
   FileWarning,
   Lock,
+  Pencil,
   Rocket,
+  Save,
   ShieldCheck,
   Sparkles,
   Video,
+  X,
 } from 'lucide-react'
+import type { ProgressReportOverrides } from '@/lib/progressReportStore'
 
 export interface ProgressLiveCounts {
   pages: number
@@ -30,9 +34,29 @@ export interface ProgressLiveCounts {
 interface AdminProgressReportClientProps {
   adminName: string
   liveCounts: ProgressLiveCounts
+  initialOverrides?: ProgressReportOverrides
 }
 
-const STAGE_PROGRESS_PERCENT = 91
+const DEFAULT_STAGE_PROGRESS_PERCENT = 91
+
+const MATERIAL_STATUS_OPTIONS = [
+  'Pendiente de entrega',
+  'En revisión',
+  'Validación final',
+  'Pendiente parcial',
+  'A coordinar',
+  'Completado',
+]
+
+function formatDeterministicIsoDate(iso?: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const dd = String(d.getUTCDate()).padStart(2, '0')
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0')
+  const yyyy = d.getUTCFullYear()
+  return `${dd}/${mm}/${yyyy}`
+}
 
 const MILESTONES = [
   {
@@ -292,7 +316,91 @@ const NEXT_STEPS_AND_BACKLOG = [
 export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps> = ({
   adminName,
   liveCounts,
+  initialOverrides,
 }) => {
+  const [savedOverrides, setSavedOverrides] = useState<ProgressReportOverrides>({
+    stageProgress: initialOverrides?.stageProgress ?? null,
+    executiveNote: initialOverrides?.executiveNote ?? '',
+    itemStatuses: initialOverrides?.itemStatuses ?? {},
+    itemNotes: initialOverrides?.itemNotes ?? {},
+    updatedBy: initialOverrides?.updatedBy ?? null,
+    updatedAt: initialOverrides?.updatedAt ?? null,
+  })
+
+  const [isEditing, setIsEditing] = useState(false)
+  const [draftProgress, setDraftProgress] = useState<number>(
+    initialOverrides?.stageProgress ?? DEFAULT_STAGE_PROGRESS_PERCENT,
+  )
+  const [draftExecutiveNote, setDraftExecutiveNote] = useState<string>(
+    initialOverrides?.executiveNote ?? '',
+  )
+  const [draftStatuses, setDraftStatuses] = useState<Record<string, string>>(
+    initialOverrides?.itemStatuses ?? {},
+  )
+  const [draftNotes, setDraftNotes] = useState<Record<string, string>>(
+    initialOverrides?.itemNotes ?? {},
+  )
+  const [isSaving, setIsSaving] = useState(false)
+  const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+
+  const currentProgress = isEditing
+    ? draftProgress
+    : (savedOverrides.stageProgress ?? DEFAULT_STAGE_PROGRESS_PERCENT)
+  const activeStatuses = isEditing ? draftStatuses : savedOverrides.itemStatuses
+  const activeNotes = isEditing ? draftNotes : savedOverrides.itemNotes
+  const activeExecutiveNote = isEditing ? draftExecutiveNote : savedOverrides.executiveNote
+
+  const startEditing = () => {
+    setDraftProgress(savedOverrides.stageProgress ?? DEFAULT_STAGE_PROGRESS_PERCENT)
+    setDraftExecutiveNote(savedOverrides.executiveNote ?? '')
+    setDraftStatuses({ ...savedOverrides.itemStatuses })
+    setDraftNotes({ ...savedOverrides.itemNotes })
+    setFeedbackMsg(null)
+    setIsEditing(true)
+  }
+
+  const cancelEditing = () => {
+    setIsEditing(false)
+    setFeedbackMsg(null)
+  }
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    setFeedbackMsg(null)
+    try {
+      const res = await fetch('/api/admin/progress-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          stageProgress: Math.max(0, Math.min(100, Math.round(draftProgress))),
+          executiveNote: draftExecutiveNote,
+          itemStatuses: draftStatuses,
+          itemNotes: draftNotes,
+        }),
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error || 'No se pudieron guardar los cambios.')
+      }
+      setSavedOverrides(json.overrides)
+      setIsEditing(false)
+      setFeedbackMsg({ type: 'ok', text: 'Cambios guardados en base de datos.' })
+    } catch (err: any) {
+      setFeedbackMsg({
+        type: 'err',
+        text: err?.message || 'Ocurrió un error al guardar los cambios.',
+      })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const remainingMaterialsCount = PENDING_MATERIALS.filter((item) => {
+    const key = `material:${item.title}`
+    const st = activeStatuses[key] || item.status
+    return st !== 'Completado'
+  }).length
+
   const kpis = [
     { label: 'Páginas (Sitios)', value: liveCounts.pages, accent: '#1b87c7' },
     { label: 'Artículos de Blog', value: liveCounts.blogPosts, accent: '#1b87c7' },
@@ -353,24 +461,112 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
             Vista Ejecutiva · Exclusiva Administrador
           </span>
 
-          <span
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 12px',
+                borderRadius: '9999px',
+                backgroundColor: '#ecfdf5',
+                border: '1px solid #3cac59',
+                color: '#1f7a38',
+                fontSize: '12px',
+                fontWeight: 700,
+              }}
+            >
+              <CalendarClock size={14} />
+              Objetivo de cierre tentativo: 15 de diciembre
+            </span>
+
+            {!isEditing ? (
+              <button
+                type="button"
+                onClick={startEditing}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '5px 12px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#1b87c7',
+                  border: '1px solid #1b87c7',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                <Pencil size={13} />
+                Editar reporte
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 12px',
+                    borderRadius: '9999px',
+                    backgroundColor: '#3cac59',
+                    border: '1px solid #3cac59',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: isSaving ? 'not-allowed' : 'pointer',
+                    opacity: isSaving ? 0.7 : 1,
+                  }}
+                >
+                  <Save size={13} />
+                  {isSaving ? 'Guardando...' : 'Guardar cambios'}
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEditing}
+                  disabled={isSaving}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '5px 11px',
+                    borderRadius: '9999px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #d1d5db',
+                    color: '#4d4e4f',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={13} />
+                  Cancelar
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {feedbackMsg ? (
+          <div
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '4px 12px',
-              borderRadius: '9999px',
-              backgroundColor: '#ecfdf5',
-              border: '1px solid #3cac59',
-              color: '#1f7a38',
-              fontSize: '12px',
-              fontWeight: 700,
+              marginBottom: '14px',
+              padding: '9px 14px',
+              borderRadius: '10px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              backgroundColor: feedbackMsg.type === 'ok' ? '#ecfdf5' : '#fef2f2',
+              border: `1px solid ${feedbackMsg.type === 'ok' ? '#3cac59' : '#ef4444'}`,
+              color: feedbackMsg.type === 'ok' ? '#1f7a38' : '#b91c1c',
             }}
           >
-            <CalendarClock size={14} />
-            Objetivo de cierre tentativo: 15 de diciembre
-          </span>
-        </div>
+            {feedbackMsg.text}
+          </div>
+        ) : null}
 
         <h1
           style={{
@@ -440,13 +636,64 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 color: '#3cac59',
               }}
             >
-              {STAGE_PROGRESS_PERCENT}% completado
+              {currentProgress}% completado
             </span>
           </div>
 
+          {isEditing ? (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: '12px',
+                marginBottom: '12px',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                backgroundColor: '#ffffff',
+                border: '1px solid #d1d5db',
+              }}
+            >
+              <label
+                htmlFor="progress-percent-range"
+                style={{ fontSize: '12px', fontWeight: 700, color: '#4d4e4f' }}
+              >
+                Ajustar porcentaje de avance:
+              </label>
+              <input
+                id="progress-percent-range"
+                type="range"
+                min={0}
+                max={100}
+                value={draftProgress}
+                onChange={(e) => setDraftProgress(Number(e.target.value))}
+                style={{ flex: 1, minWidth: '160px', accentColor: '#3cac59' }}
+              />
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={draftProgress}
+                onChange={(e) =>
+                  setDraftProgress(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
+                }
+                style={{
+                  width: '68px',
+                  padding: '4px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid #d1d5db',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  color: '#4d4e4f',
+                  textAlign: 'center',
+                }}
+              />
+            </div>
+          ) : null}
+
           <div
             role="progressbar"
-            aria-valuenow={STAGE_PROGRESS_PERCENT}
+            aria-valuenow={currentProgress}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Nivel de avance general de la etapa"
@@ -460,7 +707,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
           >
             <div
               style={{
-                width: `${STAGE_PROGRESS_PERCENT}%`,
+                width: `${currentProgress}%`,
                 height: '100%',
                 borderRadius: '9999px',
                 background: 'linear-gradient(90deg, #1b87c7 0%, #3cac59 100%)',
@@ -484,6 +731,94 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
             <span>Resta: cierre de insumos + migración (7/12) + ciberseguridad (8/12)</span>
           </div>
         </div>
+
+        {/* Nota Ejecutiva / Seguimiento PM editable */}
+        {isEditing ? (
+          <div
+            style={{
+              marginTop: '16px',
+              padding: '14px 16px',
+              borderRadius: '12px',
+              backgroundColor: '#eff6ff',
+              border: '1px solid #1b87c744',
+            }}
+          >
+            <label
+              htmlFor="pm-executive-note"
+              style={{
+                display: 'block',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#146293',
+                marginBottom: '6px',
+              }}
+            >
+              Nota Ejecutiva / Seguimiento de Dirección y Project Manager (opcional)
+            </label>
+            <textarea
+              id="pm-executive-note"
+              rows={3}
+              value={draftExecutiveNote}
+              onChange={(e) => setDraftExecutiveNote(e.target.value)}
+              placeholder="Ej: Prioridades de la semana, acuerdos de la última call, observaciones de cierre..."
+              style={{
+                width: '100%',
+                padding: '9px 11px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                fontSize: '13px',
+                fontFamily: 'Roboto, sans-serif',
+                color: '#4d4e4f',
+                backgroundColor: '#ffffff',
+                resize: 'vertical',
+              }}
+            />
+          </div>
+        ) : activeExecutiveNote ? (
+          <div
+            style={{
+              marginTop: '16px',
+              padding: '14px 16px',
+              borderRadius: '12px',
+              backgroundColor: '#eff6ff',
+              borderLeft: '4px solid #1b87c7',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gap: '8px',
+                marginBottom: '4px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                color: '#146293',
+              }}
+            >
+              <span>Nota Ejecutiva · Seguimiento PM</span>
+              {savedOverrides.updatedBy ? (
+                <span style={{ fontWeight: 500, opacity: 0.85 }}>
+                  Actualizado por {savedOverrides.updatedBy}
+                  {savedOverrides.updatedAt
+                    ? ` · ${formatDeterministicIsoDate(savedOverrides.updatedAt)}`
+                    : ''}
+                </span>
+              ) : null}
+            </div>
+            <p
+              style={{
+                margin: 0,
+                fontSize: '13px',
+                lineHeight: 1.55,
+                color: '#4d4e4f',
+                whiteSpace: 'pre-wrap',
+              }}
+            >
+              {activeExecutiveNote}
+            </p>
+          </div>
+        ) : null}
       </div>
 
       {/* Hitos Clave de la Recta Final */}
@@ -696,22 +1031,24 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
           }}
         >
           {TIMELINE_ENTRIES.map((entry) => {
+            const timelineKey = `timeline:${entry.date}`
+            const resolvedStatus = (activeStatuses[timelineKey] as TimelineEntry['status']) || entry.status
             const dotColor =
-              entry.status === 'done'
+              resolvedStatus === 'done'
                 ? '#3cac59'
-                : entry.status === 'current'
+                : resolvedStatus === 'current'
                   ? '#1b87c7'
                   : '#4d4e4f'
             const statusText =
-              entry.status === 'done'
+              resolvedStatus === 'done'
                 ? 'Completado'
-                : entry.status === 'current'
+                : resolvedStatus === 'current'
                   ? 'En curso'
                   : 'Agendado'
             const badgeBg =
-              entry.status === 'done'
+              resolvedStatus === 'done'
                 ? '#ecfdf5'
-                : entry.status === 'current'
+                : resolvedStatus === 'current'
                   ? '#eff6ff'
                   : '#f3f4f6'
 
@@ -740,20 +1077,48 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                   >
                     {entry.date}
                   </div>
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      marginTop: '4px',
-                      padding: '2px 8px',
-                      borderRadius: '9999px',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      backgroundColor: badgeBg,
-                      color: dotColor,
-                    }}
-                  >
-                    {statusText}
-                  </span>
+                  {isEditing ? (
+                    <select
+                      aria-label={`Estado para ${entry.date}`}
+                      value={resolvedStatus}
+                      onChange={(e) =>
+                        setDraftStatuses((prev) => ({
+                          ...prev,
+                          [timelineKey]: e.target.value,
+                        }))
+                      }
+                      style={{
+                        marginTop: '6px',
+                        width: '100%',
+                        padding: '3px 6px',
+                        borderRadius: '6px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: '#4d4e4f',
+                        backgroundColor: '#ffffff',
+                      }}
+                    >
+                      <option value="done">Completado</option>
+                      <option value="current">En curso</option>
+                      <option value="upcoming">Agendado</option>
+                    </select>
+                  ) : (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        marginTop: '4px',
+                        padding: '2px 8px',
+                        borderRadius: '9999px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        backgroundColor: badgeBg,
+                        color: dotColor,
+                      }}
+                    >
+                      {statusText}
+                    </span>
+                  )}
                 </div>
 
                 <div>
@@ -887,15 +1252,15 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
               gap: '5px',
               padding: '3px 10px',
               borderRadius: '9999px',
-              backgroundColor: '#eff6ff',
-              border: '1px solid #1b87c7',
-              color: '#146293',
+              backgroundColor: remainingMaterialsCount === 0 ? '#ecfdf5' : '#eff6ff',
+              border: `1px solid ${remainingMaterialsCount === 0 ? '#3cac59' : '#1b87c7'}`,
+              color: remainingMaterialsCount === 0 ? '#1f7a38' : '#146293',
               fontSize: '11.5px',
               fontWeight: 700,
             }}
           >
             <AlertCircle size={13} />
-            {PENDING_MATERIALS.length} ítems a cerrar para el lanzamiento
+            {remainingMaterialsCount} ítems a cerrar para el lanzamiento
           </span>
         </div>
 
@@ -919,65 +1284,137 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
             gap: '12px',
           }}
         >
-          {PENDING_MATERIALS.map((item) => (
-            <div
-              key={item.title}
-              style={{
-                backgroundColor: '#f9f9f9',
-                borderRadius: '12px',
-                border: '1px solid #e5e7eb',
-                padding: '14px 16px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
+          {PENDING_MATERIALS.map((item) => {
+            const matKey = `material:${item.title}`
+            const currentStatus = activeStatuses[matKey] || item.status
+            const currentNote = activeNotes[matKey] || ''
+            const isCompleted = currentStatus === 'Completado'
+
+            return (
               <div
+                key={item.title}
                 style={{
+                  backgroundColor: isCompleted ? '#ecfdf5' : '#f9f9f9',
+                  borderRadius: '12px',
+                  border: `1px solid ${isCompleted ? '#3cac5955' : '#e5e7eb'}`,
+                  padding: '14px 16px',
                   display: 'flex',
-                  alignItems: 'flex-start',
-                  justifyContent: 'space-between',
-                  gap: '8px',
+                  flexDirection: 'column',
+                  gap: '6px',
                 }}
               >
-                <span
+                <div
                   style={{
-                    fontWeight: 700,
-                    fontSize: '13.5px',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 700,
+                      fontSize: '13.5px',
+                      color: '#4d4e4f',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {item.title}
+                  </span>
+                  {isEditing ? (
+                    <select
+                      aria-label={`Estado para ${item.title}`}
+                      value={currentStatus}
+                      onChange={(e) =>
+                        setDraftStatuses((prev) => ({
+                          ...prev,
+                          [matKey]: e.target.value,
+                        }))
+                      }
+                      style={{
+                        padding: '3px 7px',
+                        borderRadius: '8px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        backgroundColor: '#ffffff',
+                        color: isCompleted ? '#1f7a38' : '#1b87c7',
+                        border: '1px solid #cbd5e1',
+                      }}
+                    >
+                      {MATERIAL_STATUS_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '9999px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        backgroundColor: '#ffffff',
+                        color: isCompleted ? '#1f7a38' : '#1b87c7',
+                        border: `1px solid ${isCompleted ? '#3cac5966' : '#1b87c744'}`,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {currentStatus}
+                    </span>
+                  )}
+                </div>
+                <p
+                  style={{
+                    fontSize: '12.5px',
+                    lineHeight: 1.5,
                     color: '#4d4e4f',
-                    lineHeight: 1.3,
+                    opacity: 0.82,
+                    margin: 0,
                   }}
                 >
-                  {item.title}
-                </span>
-                <span
-                  style={{
-                    padding: '2px 8px',
-                    borderRadius: '9999px',
-                    fontSize: '10.5px',
-                    fontWeight: 700,
-                    backgroundColor: '#ffffff',
-                    color: '#1b87c7',
-                    border: '1px solid #1b87c744',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {item.status}
-                </span>
+                  {item.detail}
+                </p>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={currentNote}
+                    onChange={(e) =>
+                      setDraftNotes((prev) => ({
+                        ...prev,
+                        [matKey]: e.target.value,
+                      }))
+                    }
+                    placeholder="Nota de seguimiento (opcional)..."
+                    style={{
+                      marginTop: '4px',
+                      width: '100%',
+                      padding: '5px 8px',
+                      borderRadius: '6px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '11.5px',
+                      color: '#4d4e4f',
+                      backgroundColor: '#ffffff',
+                    }}
+                  />
+                ) : currentNote ? (
+                  <div
+                    style={{
+                      marginTop: '4px',
+                      padding: '6px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: '#ffffff',
+                      borderLeft: '3px solid #1b87c7',
+                      fontSize: '11.5px',
+                      color: '#4d4e4f',
+                    }}
+                  >
+                    <strong>Nota PM:</strong> {currentNote}
+                  </div>
+                ) : null}
               </div>
-              <p
-                style={{
-                  fontSize: '12.5px',
-                  lineHeight: 1.5,
-                  color: '#4d4e4f',
-                  opacity: 0.82,
-                  margin: 0,
-                }}
-              >
-                {item.detail}
-              </p>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 

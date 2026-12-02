@@ -2204,6 +2204,10 @@ export interface User {
    * Define los permisos del usuario. Roles "admin" y "editor" tienen acceso a /admin. Roles "mayorista" y "minorista" acceden exclusivamente al portal privado de la Comunidad.
    */
   role: 'admin' | 'editor' | 'mayorista' | 'minorista';
+  /**
+   * Acceso rápido privado a tu agenda personal (exclusivo para equipo interno admin/editor en /admin; nunca visible para agencias ni público).
+   */
+  agendaUrl?: string | null;
   agencyName?: string | null;
   whatsapp?: string | null;
   /**
@@ -4181,6 +4185,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   avatar?: T;
   role?: T;
+  agendaUrl?: T;
   agencyName?: T;
   whatsapp?: T;
   company?: T;

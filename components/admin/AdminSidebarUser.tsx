@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Settings, LogOut } from 'lucide-react';
+import { Settings, LogOut, Calendar, ExternalLink } from 'lucide-react';
 import { useAuth } from '@payloadcms/ui';
 import { formatBlobUrl } from '@/lib/blob';
 
@@ -102,6 +102,15 @@ export const AdminSidebarUser: React.FC<AdminSidebarUserProps> = ({ user: propUs
   const initialLetter = getInitial(currentUser.name, currentUser.email);
   const formattedRole = formatRole(currentUser.role);
   const showAvatarImage = Boolean(resolvedAvatarUrl && !imageError);
+
+  const isInternalStaff = Boolean(
+    currentUser.role && ['admin', 'editor'].includes(String(currentUser.role).toLowerCase()),
+  );
+  const rawAgendaUrl =
+    isInternalStaff && typeof currentUser.agendaUrl === 'string'
+      ? currentUser.agendaUrl.trim()
+      : '';
+  const safeAgendaUrl = /^https?:\/\//i.test(rawAgendaUrl) ? rawAgendaUrl : null;
 
   return (
     <div className="promovere-sidebar-user-wrap" suppressHydrationWarning>
@@ -221,6 +230,43 @@ export const AdminSidebarUser: React.FC<AdminSidebarUserProps> = ({ user: propUs
             </span>
           </div>
         </div>
+
+        {/* Acceso rápido interno a Mi Agenda Personal (solo admin/editor si configuró URL) */}
+        {safeAgendaUrl ? (
+          <a
+            href={safeAgendaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Abrir Mi Agenda Personal"
+            aria-label="Abrir Mi Agenda Personal"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              padding: '6px 10px',
+              borderRadius: '6px',
+              fontSize: '11px',
+              fontWeight: 600,
+              textDecoration: 'none',
+              color: '#ffffff',
+              backgroundColor: '#1b87c7',
+              border: '1px solid #1b87c7',
+              transition: 'opacity 0.15s ease',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = '0.9';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = '1';
+            }}
+          >
+            <Calendar size={13} style={{ flexShrink: 0 }} />
+            <span>Abrir Mi Agenda</span>
+            <ExternalLink size={11} style={{ flexShrink: 0, opacity: 0.85 }} />
+          </a>
+        ) : null}
 
         {/* Acciones minimalistas: Configurar + Salir */}
         <div

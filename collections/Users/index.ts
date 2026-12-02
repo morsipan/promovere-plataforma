@@ -259,6 +259,51 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: 'agendaUrl',
+      type: 'text',
+      label: 'Link de Mi Agenda Personal (Uso Interno)',
+      access: {
+        // Estrictamente aislado al equipo interno (admin / editor); jamás expuesto a mayoristas o minoristas
+        read: ({ req: { user } }) =>
+          Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+        update: ({ req: { user }, id }) =>
+          Boolean(
+            user &&
+              (user.role === 'admin' ||
+                (user.role === 'editor' && String(user.id) === String(id))),
+          ),
+      },
+      validate: (val: unknown) => {
+        if (val === null || val === undefined || String(val).trim() === '') return true
+        const str = String(val).trim()
+        if (!/^https?:\/\//i.test(str)) {
+          return 'Ingresá una URL válida que comience con https:// o http://.'
+        }
+        try {
+          new URL(str)
+          return true
+        } catch {
+          return 'La URL de agenda no tiene un formato válido.'
+        }
+      },
+      admin: {
+        condition: (data) => Boolean(data?.role && ['admin', 'editor'].includes(data.role)),
+        placeholder: 'https://calendar.google.com/... o https://calendly.com/...',
+        description:
+          'Acceso rápido privado a tu agenda personal (exclusivo para equipo interno admin/editor en /admin; nunca visible para agencias ni público).',
+      },
+    },
+    {
+      name: 'agendaQuickAccess',
+      type: 'ui',
+      admin: {
+        condition: (data) => Boolean(data?.role && ['admin', 'editor'].includes(data.role)),
+        components: {
+          Field: '/components/admin/UserAgendaQuickAccessField#UserAgendaQuickAccessField',
+        },
+      },
+    },
+    {
       type: 'row',
       fields: [
         {
