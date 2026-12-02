@@ -14,6 +14,13 @@ import type {
   DashboardPoll,
   DashboardPromoSelectLink,
 } from '@/components/comunidad/CommunityEngagementWidgets';
+import { getMediaUrl } from '@/lib/media';
+import { getScoringRules, DEFAULT_SCORING_RULES, type ScoringRulesConfig } from '@/lib/scoring';
+import type {
+  DashboardTrainingItem,
+  TrainingProgressEntry,
+  EarnedCertification,
+} from '@/components/comunidad/CommunityTrainingsSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,6 +124,10 @@ export default async function ComunidadDashboardPage() {
   let completedPollsCount = 0;
   let userBadges: string[] = [];
   let canSubmitPromoSelect = false;
+  let trainings: DashboardTrainingItem[] = [];
+  let trainingProgress: Record<string, TrainingProgressEntry> = {};
+  let earnedCertifications: EarnedCertification[] = [];
+  let scoringRules: ScoringRulesConfig = { ...DEFAULT_SCORING_RULES };
 
   const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
 
@@ -132,6 +143,8 @@ export default async function ComunidadDashboardPage() {
       pollsRes,
       promoLinksRes,
       contractsRes,
+      trainingsRes,
+      scoringRulesRes,
     ] = await Promise.all([
       payload
         .find({
@@ -237,7 +250,62 @@ export default async function ComunidadDashboardPage() {
             })
             .catch(() => null)
         : Promise.resolve(null),
+      payload
+        .find({
+          collection: 'community-trainings' as any,
+          where: { isActive: { equals: true } },
+          sort: 'order',
+          limit: 30,
+          depth: 1,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      getScoringRules(payload).catch(() => ({ ...DEFAULT_SCORING_RULES })),
     ]);
+
+    if (scoringRulesRes) {
+      scoringRules = scoringRulesRes;
+    }
+
+    if (trainingsRes?.docs) {
+      trainings = (trainingsRes.docs as any[]).map((t) => ({
+        id: t.id,
+        title: t.title || 'Capacitación',
+        brandOrDestination: t.brandOrDestination || 'Promovêre',
+        summary: t.summary || '',
+        coverImageUrl: getMediaUrl(t.coverImage, t.coverImageUrl || '') || null,
+        badgeLabel: t.badgeLabel || `Experto en ${t.brandOrDestination || t.title}`,
+        badgeKey: t.badgeKey || null,
+        pointsReward:
+          typeof t.pointsReward === 'number' && t.pointsReward >= 0
+            ? t.pointsReward
+            : scoringRules.trainingCompletionPoints,
+        estimatedTotalMinutes:
+          typeof t.estimatedTotalMinutes === 'number' && t.estimatedTotalMinutes > 0
+            ? t.estimatedTotalMinutes
+            : 15,
+        capsules: Array.isArray(t.capsules)
+          ? t.capsules.map((c: any) => ({
+              id: c.id,
+              title: c.title || 'Cápsula',
+              durationMinutes: typeof c.durationMinutes === 'number' ? c.durationMinutes : 5,
+              summary: c.summary || null,
+              videoUrl: c.videoUrl || null,
+              resourceUrl: getMediaUrl(c.resourceMedia, '') || null,
+            }))
+          : [],
+        quizQuestions: Array.isArray(t.quizQuestions)
+          ? t.quizQuestions.map((q: any) => ({
+              id: q.id,
+              question: q.question || '',
+              optionA: q.optionA || '',
+              optionB: q.optionB || '',
+              optionC: q.optionC || '',
+              optionD: q.optionD || null,
+            }))
+          : [],
+      }));
+    }
 
     if (freshUserDoc) {
       const u = freshUserDoc as any;
@@ -247,6 +315,12 @@ export default async function ComunidadDashboardPage() {
       userBadges = Array.isArray(u.badges)
         ? u.badges.filter((b: unknown): b is string => typeof b === 'string')
         : [];
+      if (u.trainingProgress && typeof u.trainingProgress === 'object' && !Array.isArray(u.trainingProgress)) {
+        trainingProgress = u.trainingProgress as Record<string, TrainingProgressEntry>;
+      }
+      if (Array.isArray(u.earnedCertifications)) {
+        earnedCertifications = u.earnedCertifications as EarnedCertification[];
+      }
       const userTags: string[] = Array.isArray(u.tags)
         ? u.tags.filter((t: unknown): t is string => typeof t === 'string')
         : [];
@@ -446,6 +520,10 @@ export default async function ComunidadDashboardPage() {
       activePolls={activePolls}
       promoSelectLinks={promoSelectLinks}
       canSubmitPromoSelect={canSubmitPromoSelect}
+      trainings={trainings}
+      trainingProgress={trainingProgress}
+      earnedCertifications={earnedCertifications}
+      scoringRules={scoringRules}
     />
   );
 }

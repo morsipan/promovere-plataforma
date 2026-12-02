@@ -45,6 +45,12 @@ import {
   type DashboardPoll,
   type DashboardPromoSelectLink,
 } from './CommunityEngagementWidgets';
+import CommunityTrainingsSection, {
+  type DashboardTrainingItem,
+  type TrainingProgressEntry,
+  type EarnedCertification,
+} from './CommunityTrainingsSection';
+import type { ScoringRulesConfig } from '@/lib/scoring';
 import { DEFAULT_DASHBOARD_ORDER } from './ProfileSettingsClient';
 import { getBrandSlug } from '@/lib/brands';
 
@@ -179,6 +185,10 @@ export interface CommunityDashboardClientProps {
   activePolls?: DashboardPoll[];
   promoSelectLinks?: DashboardPromoSelectLink[];
   canSubmitPromoSelect?: boolean;
+  trainings?: DashboardTrainingItem[];
+  trainingProgress?: Record<string, TrainingProgressEntry>;
+  earnedCertifications?: EarnedCertification[];
+  scoringRules?: ScoringRulesConfig;
 }
 
 const BADGE_LABELS: Record<string, string> = {
@@ -388,9 +398,16 @@ export default function CommunityDashboardClient({
   activePolls = [],
   promoSelectLinks = [],
   canSubmitPromoSelect = false,
+  trainings = [],
+  trainingProgress = {},
+  earnedCertifications: initialEarnedCertifications = [],
+  scoringRules,
 }: CommunityDashboardClientProps) {
   const [scoringPoints, setScoringPoints] = useState<number>(initialScoringPoints);
   const [userBadges, setUserBadges] = useState<string[]>(initialUserBadges);
+  const [earnedCertifications, setEarnedCertifications] = useState<EarnedCertification[]>(
+    initialEarnedCertifications,
+  );
   const [pollsModalOpen, setPollsModalOpen] = useState(false);
   const [pendingPollsCount, setPendingPollsCount] = useState<number>(
     () => activePolls.filter((p) => p.userVotedOptionIndex === null).length
@@ -1567,7 +1584,22 @@ export default function CommunityDashboardClient({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold shadow-2xs"
               >
                 <Sparkles className="w-3 h-3 text-[#1b87c7]" />
-                <span>{BADGE_LABELS[b] || b}</span>
+                <span>
+                  {b === 'amante_encuestas' && scoringRules?.pollBadgeName
+                    ? scoringRules.pollBadgeName
+                    : BADGE_LABELS[b] || b}
+                </span>
+              </span>
+            ))}
+
+            {/* Certificaciones de Experto en Cápsulas */}
+            {earnedCertifications.map((cert) => (
+              <span
+                key={cert.key}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#1b87c7]/35 text-[#4d4e4f] text-[11px] font-bold shadow-2xs"
+              >
+                <Award className="w-3 h-3 text-[#1b87c7]" />
+                <span>{cert.label}</span>
               </span>
             ))}
 
@@ -1785,6 +1817,18 @@ export default function CommunityDashboardClient({
           </Link>
         </div>
       )}
+
+      {/* 6B. CAPACITACIONES EN CÁPSULAS (~5 MIN) + MINI-TEST + INSIGNIAS */}
+      <CommunityTrainingsSection
+        trainings={trainings}
+        initialProgress={trainingProgress}
+        capsulePoints={scoringRules?.capsuleWatchPoints ?? 10}
+        passPercent={scoringRules?.trainingPassPercent ?? 75}
+        onPointsOrCertUpdated={({ totalPoints, earnedCertifications: nextCerts }) => {
+          if (typeof totalPoints === 'number') setScoringPoints(totalPoints);
+          if (Array.isArray(nextCerts)) setEarnedCertifications(nextCerts);
+        }}
+      />
 
       {/* 7. WEBINARS Y GUÍAS */}
       {renderSection('webinars')}

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { awardUserPoints } from '@/lib/scoring'
+import { awardUserPoints, getScoringRules } from '@/lib/scoring'
 import {
   inferDeviceFromUserAgent,
   recordAnalyticsEventServer,
@@ -93,10 +93,12 @@ export async function POST(request: Request) {
       } as any,
     })
 
+    const scoringRules = await getScoringRules(payload)
+
     const pointsReward =
       typeof pollDoc.pointsReward === 'number' && pollDoc.pointsReward >= 0
         ? pollDoc.pointsReward
-        : 25
+        : scoringRules.pollPoints
 
     const scoring = await awardUserPoints({
       payload,
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
       interestTagToAdd: pollDoc.categoryTag || null,
     })
 
-    // Actualizar completedPollsCount y desbloquear insignia "Amante de las Encuestas" al llegar a 5 (+50 pts bono)
+    // Actualizar completedPollsCount y desbloquear insignia según umbral editable en ScoringSettings
     let completedPollsCount = 1
     let badgeUnlocked: string | null = null
     let badgeBonusPoints = 0
@@ -136,9 +138,12 @@ export async function POST(request: Request) {
         completedPollsCount,
       }
 
-      if (completedPollsCount >= 5 && !currentBadges.includes('amante_encuestas')) {
+      if (
+        completedPollsCount >= scoringRules.pollBadgeThreshold &&
+        !currentBadges.includes('amante_encuestas')
+      ) {
         badgeUnlocked = 'amante_encuestas'
-        badgeBonusPoints = 50
+        badgeBonusPoints = scoringRules.pollBadgeBonusPoints
         finalBadges = [...currentBadges, 'amante_encuestas']
         const currentScore =
           typeof freshUser?.scoringPoints === 'number' ? freshUser.scoringPoints : scoring.totalPoints

@@ -665,6 +665,24 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: 'trainingProgress',
+      type: 'json',
+      label: 'Progreso en Capacitaciones (Cápsulas y Mini-Test)',
+      admin: {
+        description:
+          'Registro automático de cápsulas completadas y resultados de mini-tests aprobados.',
+      },
+    },
+    {
+      name: 'earnedCertifications',
+      type: 'json',
+      label: 'Insignias y Certificaciones de Experto',
+      admin: {
+        description:
+          'Insignias obtenidas por capacitaciones aprobadas (ej: Experto en Caribe Mexicano).',
+      },
+    },
+    {
       name: 'userAnalyticsBlock',
       type: 'ui',
       admin: {

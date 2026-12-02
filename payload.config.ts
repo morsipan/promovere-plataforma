@@ -29,6 +29,7 @@ import { EventRegistrations } from './collections/EventRegistrations'
 import { MarketingAssets } from './collections/MarketingAssets'
 import { FlyerTemplates } from './collections/FlyerTemplates'
 import { CommunityPolls } from './collections/CommunityPolls'
+import { CommunityTrainings } from './collections/CommunityTrainings'
 import { PromoSelectLinks } from './collections/PromoSelectLinks'
 import { BlogPosts } from './collections/BlogPosts'
 import { PressItems } from './collections/PressItems'
@@ -40,6 +41,7 @@ import { FaqSettings } from './globals/FaqSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { BlogSettings } from './globals/BlogSettings'
 import { CommunitySettings } from './globals/CommunitySettings'
+import { ScoringSettings } from './globals/ScoringSettings'
 import { getVercelBlobToken, getBlobAccess, isVercelBlobEnabled } from './lib/blob'
 
 const filename = fileURLToPath(import.meta.url)
@@ -121,6 +123,7 @@ export default buildConfig({
     MarketingAssets,
     FlyerTemplates,
     CommunityPolls,
+    CommunityTrainings,
     PromoSelectLinks,
     AnalyticsEvents,
     Users,
@@ -130,7 +133,15 @@ export default buildConfig({
     AiGenerations,
     Media,
   ],
-  globals: [Header, Footer, FaqSettings, SiteSettings, BlogSettings, CommunitySettings],
+  globals: [
+    Header,
+    Footer,
+    FaqSettings,
+    SiteSettings,
+    BlogSettings,
+    CommunitySettings,
+    ScoringSettings,
+  ],
   plugins: [
     // 1. Almacenamiento en Vercel Blob (se activa si existe token válido de Blob)
     vercelBlobStorage({

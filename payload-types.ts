@@ -78,6 +78,7 @@ export interface Config {
     'marketing-assets': MarketingAsset;
     'flyer-templates': FlyerTemplate;
     'community-polls': CommunityPoll;
+    'community-trainings': CommunityTraining;
     'promo-select-links': PromoSelectLink;
     'analytics-events': AnalyticsEvent;
     users: User;
@@ -104,6 +105,7 @@ export interface Config {
     'marketing-assets': MarketingAssetsSelect<false> | MarketingAssetsSelect<true>;
     'flyer-templates': FlyerTemplatesSelect<false> | FlyerTemplatesSelect<true>;
     'community-polls': CommunityPollsSelect<false> | CommunityPollsSelect<true>;
+    'community-trainings': CommunityTrainingsSelect<false> | CommunityTrainingsSelect<true>;
     'promo-select-links': PromoSelectLinksSelect<false> | PromoSelectLinksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -128,6 +130,7 @@ export interface Config {
     'site-settings': SiteSetting;
     'blog-settings': BlogSetting;
     'community-settings': CommunitySetting;
+    'scoring-settings': ScoringSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -136,6 +139,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'blog-settings': BlogSettingsSelect<false> | BlogSettingsSelect<true>;
     'community-settings': CommunitySettingsSelect<false> | CommunitySettingsSelect<true>;
+    'scoring-settings': ScoringSettingsSelect<false> | ScoringSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2298,6 +2302,30 @@ export interface User {
     | number
     | boolean
     | null;
+  /**
+   * Registro automático de cápsulas completadas y resultados de mini-tests aprobados.
+   */
+  trainingProgress?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Insignias obtenidas por capacitaciones aprobadas (ej: Experto en Caribe Mexicano).
+   */
+  earnedCertifications?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -2414,6 +2442,62 @@ export interface CommunityPoll {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Capacitaciones on-demand organizadas en cápsulas cortas (~5 min c/u) con mini-test de cierre (~4 preguntas), puntos de scoring e insignia de experto.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "community-trainings".
+ */
+export interface CommunityTraining {
+  id: number;
+  title: string;
+  brandOrDestination: string;
+  /**
+   * Explicá brevemente qué aprenderá el agente en estas cápsulas cortas (sin tarifas ni precios públicos).
+   */
+  summary: string;
+  coverImage?: (number | null) | Media;
+  coverImageUrl?: string | null;
+  capsules?:
+    | {
+        title: string;
+        durationMinutes?: number | null;
+        summary?: string | null;
+        videoUrl?: string | null;
+        resourceMedia?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  quizQuestions?:
+    | {
+        question: string;
+        optionA: string;
+        optionB: string;
+        optionC: string;
+        optionD?: string | null;
+        correctOption: 'A' | 'B' | 'C' | 'D';
+        explanation?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ej: "Experto en Caribe Mexicano" o "Experto en Atelier de Hoteles".
+   */
+  badgeLabel: string;
+  /**
+   * Ej: experto_caribe_mexicano (si queda vacío se genera automáticamente).
+   */
+  badgeKey?: string | null;
+  /**
+   * Si queda vacío, aplica el valor configurado en Scoring e Insignias.
+   */
+  pointsReward?: number | null;
+  estimatedTotalMinutes?: number | null;
+  isActive?: boolean | null;
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2642,6 +2726,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'community-polls';
         value: number | CommunityPoll;
+      } | null)
+    | ({
+        relationTo: 'community-trainings';
+        value: number | CommunityTraining;
       } | null)
     | ({
         relationTo: 'promo-select-links';
@@ -4014,6 +4102,47 @@ export interface CommunityPollsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "community-trainings_select".
+ */
+export interface CommunityTrainingsSelect<T extends boolean = true> {
+  title?: T;
+  brandOrDestination?: T;
+  summary?: T;
+  coverImage?: T;
+  coverImageUrl?: T;
+  capsules?:
+    | T
+    | {
+        title?: T;
+        durationMinutes?: T;
+        summary?: T;
+        videoUrl?: T;
+        resourceMedia?: T;
+        id?: T;
+      };
+  quizQuestions?:
+    | T
+    | {
+        question?: T;
+        optionA?: T;
+        optionB?: T;
+        optionC?: T;
+        optionD?: T;
+        correctOption?: T;
+        explanation?: T;
+        id?: T;
+      };
+  badgeLabel?: T;
+  badgeKey?: T;
+  pointsReward?: T;
+  estimatedTotalMinutes?: T;
+  isActive?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "promo-select-links_select".
  */
 export interface PromoSelectLinksSelect<T extends boolean = true> {
@@ -4084,6 +4213,8 @@ export interface UsersSelect<T extends boolean = true> {
         id?: T;
       };
   dashboardOrder?: T;
+  trainingProgress?: T;
+  earnedCertifications?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -5036,6 +5167,43 @@ export interface CommunitySetting {
   createdAt?: string | null;
 }
 /**
+ * Gestor centralizado y editable de puntos, topes anti-spam, frecuencia de uso e insignias de Comunidad Promovêre.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scoring-settings".
+ */
+export interface ScoringSetting {
+  id: number;
+  /**
+   * Valor por defecto si la encuesta no define otro puntaje.
+   */
+  pollPoints?: number | null;
+  /**
+   * Recompensa al aprobar el mini-test de cierre.
+   */
+  trainingCompletionPoints?: number | null;
+  /**
+   * Se acredita una sola vez por cápsula finalizada.
+   */
+  capsuleWatchPoints?: number | null;
+  eventParticipationPoints?: number | null;
+  toolOrDownloadPoints?: number | null;
+  /**
+   * Máximo de puntos diarios por herramientas y descargas.
+   */
+  dailyToolPointsCap?: number | null;
+  frequencyVisitPoints?: number | null;
+  /**
+   * Ej: 75% equivale a 3 de 4 preguntas correctas.
+   */
+  trainingPassPercent?: number | null;
+  pollBadgeThreshold?: number | null;
+  pollBadgeName?: string | null;
+  pollBadgeBonusPoints?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -5532,6 +5700,26 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
         isActive?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scoring-settings_select".
+ */
+export interface ScoringSettingsSelect<T extends boolean = true> {
+  pollPoints?: T;
+  trainingCompletionPoints?: T;
+  capsuleWatchPoints?: T;
+  eventParticipationPoints?: T;
+  toolOrDownloadPoints?: T;
+  dailyToolPointsCap?: T;
+  frequencyVisitPoints?: T;
+  trainingPassPercent?: T;
+  pollBadgeThreshold?: T;
+  pollBadgeName?: T;
+  pollBadgeBonusPoints?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -13,8 +13,102 @@ export const VALID_USER_INTERESTS = new Set([
   'cruceros_circuitos',
 ])
 
-// Tope diario de puntos por descargas / uso de herramientas (5 acciones x 5 pts = 25 pts/día)
-const DAILY_TOOL_POINTS_CAP = 25
+export interface ScoringRulesConfig {
+  pollPoints: number
+  trainingCompletionPoints: number
+  capsuleWatchPoints: number
+  eventParticipationPoints: number
+  toolOrDownloadPoints: number
+  dailyToolPointsCap: number
+  frequencyVisitPoints: number
+  trainingPassPercent: number
+  pollBadgeThreshold: number
+  pollBadgeName: string
+  pollBadgeBonusPoints: number
+}
+
+export const DEFAULT_SCORING_RULES: ScoringRulesConfig = {
+  pollPoints: 25,
+  trainingCompletionPoints: 80,
+  capsuleWatchPoints: 10,
+  eventParticipationPoints: 40,
+  toolOrDownloadPoints: 5,
+  dailyToolPointsCap: 25,
+  frequencyVisitPoints: 15,
+  trainingPassPercent: 75,
+  pollBadgeThreshold: 5,
+  pollBadgeName: 'Amante de las Encuestas',
+  pollBadgeBonusPoints: 50,
+}
+
+function numOrDefault(val: unknown, fallback: number, min = 0): number {
+  if (typeof val === 'number' && Number.isFinite(val) && val >= min) {
+    return Math.round(val)
+  }
+  return fallback
+}
+
+/**
+ * Lee las reglas editables del Global `scoring-settings` en /admin con respaldo seguro.
+ */
+export async function getScoringRules(payload: Payload): Promise<ScoringRulesConfig> {
+  try {
+    const doc = (await payload.findGlobal({
+      slug: 'scoring-settings' as any,
+      depth: 0,
+      overrideAccess: true,
+    })) as any
+
+    if (!doc) return { ...DEFAULT_SCORING_RULES }
+
+    return {
+      pollPoints: numOrDefault(doc.pollPoints, DEFAULT_SCORING_RULES.pollPoints),
+      trainingCompletionPoints: numOrDefault(
+        doc.trainingCompletionPoints,
+        DEFAULT_SCORING_RULES.trainingCompletionPoints,
+      ),
+      capsuleWatchPoints: numOrDefault(
+        doc.capsuleWatchPoints,
+        DEFAULT_SCORING_RULES.capsuleWatchPoints,
+      ),
+      eventParticipationPoints: numOrDefault(
+        doc.eventParticipationPoints,
+        DEFAULT_SCORING_RULES.eventParticipationPoints,
+      ),
+      toolOrDownloadPoints: numOrDefault(
+        doc.toolOrDownloadPoints,
+        DEFAULT_SCORING_RULES.toolOrDownloadPoints,
+      ),
+      dailyToolPointsCap: numOrDefault(
+        doc.dailyToolPointsCap,
+        DEFAULT_SCORING_RULES.dailyToolPointsCap,
+      ),
+      frequencyVisitPoints: numOrDefault(
+        doc.frequencyVisitPoints,
+        DEFAULT_SCORING_RULES.frequencyVisitPoints,
+      ),
+      trainingPassPercent: Math.min(
+        100,
+        Math.max(50, numOrDefault(doc.trainingPassPercent, DEFAULT_SCORING_RULES.trainingPassPercent, 50)),
+      ),
+      pollBadgeThreshold: numOrDefault(
+        doc.pollBadgeThreshold,
+        DEFAULT_SCORING_RULES.pollBadgeThreshold,
+        1,
+      ),
+      pollBadgeName:
+        typeof doc.pollBadgeName === 'string' && doc.pollBadgeName.trim()
+          ? doc.pollBadgeName.trim()
+          : DEFAULT_SCORING_RULES.pollBadgeName,
+      pollBadgeBonusPoints: numOrDefault(
+        doc.pollBadgeBonusPoints,
+        DEFAULT_SCORING_RULES.pollBadgeBonusPoints,
+      ),
+    }
+  } catch {
+    return { ...DEFAULT_SCORING_RULES }
+  }
+}
 
 export function getTodayIsoArg(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -29,23 +123,29 @@ export async function awardUserPoints(params: {
   payload: Payload
   userId: string | number
   points: number
-  kind: 'poll' | 'event' | 'tool_or_download'
+  kind: 'poll' | 'event' | 'tool_or_download' | 'training' | 'capsule' | 'frequency'
   interestTagToAdd?: string | null
+  dailyCapOverride?: number
 }): Promise<{
   awarded: number
   totalPoints: number
   dailyCapReached: boolean
   interestAdded: boolean
 }> {
-  const { payload, userId, points, kind, interestTagToAdd } = params
+  const { payload, userId, points, kind, interestTagToAdd, dailyCapOverride } = params
 
   try {
-    const userDoc = (await payload.findByID({
-      collection: 'users',
-      id: userId,
-      depth: 0,
-      overrideAccess: true,
-    })) as any
+    const [userDoc, rules] = await Promise.all([
+      payload.findByID({
+        collection: 'users',
+        id: userId,
+        depth: 0,
+        overrideAccess: true,
+      }) as Promise<any>,
+      kind === 'tool_or_download' && dailyCapOverride === undefined
+        ? getScoringRules(payload)
+        : Promise.resolve(DEFAULT_SCORING_RULES),
+    ])
 
     if (!userDoc) {
       return { awarded: 0, totalPoints: 0, dailyCapReached: false, interestAdded: false }
@@ -63,16 +163,17 @@ export async function awardUserPoints(params: {
     const updateData: Record<string, any> = {}
 
     if (kind === 'tool_or_download') {
+      const dailyCap = dailyCapOverride ?? rules.dailyToolPointsCap
       const usedToday =
         userDoc.lastToolPointsDate === today && typeof userDoc.dailyToolPointsCount === 'number'
           ? userDoc.dailyToolPointsCount
           : 0
 
-      if (usedToday >= DAILY_TOOL_POINTS_CAP) {
+      if (usedToday >= dailyCap) {
         awarded = 0
         dailyCapReached = true
       } else {
-        const remainingCap = DAILY_TOOL_POINTS_CAP - usedToday
+        const remainingCap = dailyCap - usedToday
         awarded = Math.min(awarded, remainingCap)
         updateData.dailyToolPointsCount = usedToday + awarded
         updateData.lastToolPointsDate = today
