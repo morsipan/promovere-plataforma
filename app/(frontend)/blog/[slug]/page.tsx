@@ -123,13 +123,19 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
-  const imageUrl = getMediaUrl(post.coverImage, post.coverImageUrl || '');
+  const metaTitle = post.seo?.metaTitle?.trim() || `${post.title} — Promo News | Promovêre`;
+  const metaDescription =
+    post.seo?.metaDescription?.trim() ||
+    post.excerpt ||
+    'Novedades de Promovêre y nuestras marcas representadas.';
+  const imageUrl =
+    getMediaUrl(post.seo?.ogImage, '') || getMediaUrl(post.coverImage, post.coverImageUrl || '');
   return {
-    title: `${post.title} — Promo News | Promovêre`,
-    description: post.excerpt || 'Novedades de Promovêre y nuestras marcas representadas.',
+    title: metaTitle,
+    description: metaDescription,
     openGraph: {
-      title: `${post.title} — Promo News | Promovêre`,
-      description: post.excerpt || undefined,
+      title: metaTitle,
+      description: metaDescription,
       images: imageUrl ? [{ url: imageUrl }] : undefined,
     },
   };

@@ -13,7 +13,7 @@ export const PressItems: CollectionConfig = {
   defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['coverImage', 'title', 'mediaOutlet', 'format', 'publishedDate', 'status'],
+    defaultColumns: ['coverImage', 'title', 'mediaOutlet', 'seoReady', 'aeoReady', 'format', 'status'],
     group: 'News',
     description:
       'Sección unificada de Prensa: gestioná notas en medios externos, entrevistas y coberturas en video.',
@@ -134,6 +134,104 @@ export const PressItems: CollectionConfig = {
       admin: {
         description: 'PDF de recorte de prensa, dossier o archivo multimedia descargable.',
       },
+    },
+    {
+      name: 'seoReady',
+      type: 'ui',
+      label: 'SEO Ready',
+      admin: {
+        components: {
+          Cell: '/components/admin/SeoAeoAuditCells#SeoReadyCell',
+          Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
+        },
+      },
+    },
+    {
+      name: 'aeoReady',
+      type: 'ui',
+      label: 'AEO Ready',
+      admin: {
+        components: {
+          Cell: '/components/admin/SeoAeoAuditCells#AeoReadyCell',
+          Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
+        },
+      },
+    },
+    {
+      type: 'collapsible',
+      label: 'SEO y AEO (Diagnóstico y Metadatos)',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Metadatos y resumen estructurado para indexación y motores de respuesta. Las notas externas siguen abriendo en nueva pestaña (target="_blank").',
+      },
+      fields: [
+        {
+          name: 'seoAeoAuditSummary',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: '/components/admin/SeoAeoAuditCells#PressSeoAeoBanner',
+            },
+          },
+        },
+        {
+          name: 'seo',
+          type: 'group',
+          label: 'SEO (Metadatos de Cobertura)',
+          fields: [
+            {
+              name: 'metaTitle',
+              type: 'text',
+              label: 'Título SEO',
+              admin: {
+                description: 'Si se deja vacío, utiliza el titular de la nota o entrevista.',
+              },
+            },
+            {
+              name: 'metaDescription',
+              type: 'textarea',
+              label: 'Meta Descripción (70–165 caracteres)',
+              admin: {
+                description: 'Descripción breve y precisa del impacto de la cobertura en prensa.',
+              },
+            },
+          ],
+        },
+        {
+          name: 'aeo',
+          type: 'group',
+          label: 'AEO (Resumen para Motores de Respuesta)',
+          fields: [
+            {
+              name: 'summary',
+              type: 'textarea',
+              label: 'Resumen Estructurado AEO',
+              admin: {
+                description:
+                  'Extracto concreto con qué medio publicó la cobertura y cuál es el mensaje clave.',
+              },
+            },
+            {
+              name: 'keyTakeaways',
+              type: 'array',
+              label: 'Claves de la Cobertura',
+              labels: {
+                singular: 'Clave',
+                plural: 'Claves',
+              },
+              fields: [
+                {
+                  name: 'point',
+                  type: 'text',
+                  label: 'Punto Clave',
+                  required: true,
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     // Campos en Sidebar
     {

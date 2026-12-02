@@ -42,7 +42,7 @@ export const Pages: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'isPublished', 'updatedAt'],
+    defaultColumns: ['title', 'slug', 'seoReady', 'aeoReady', 'isPublished', 'updatedAt'],
     group: 'Sitios',
     livePreview: {
       url: ({ data, req }) => {
@@ -289,6 +289,113 @@ export const Pages: CollectionConfig = {
         PrMetricsBlock,
         PressCtaBannerBlock,
         CommunityTradeBannerBlock,
+      ],
+    },
+    {
+      name: 'seoReady',
+      type: 'ui',
+      label: 'SEO Ready',
+      admin: {
+        components: {
+          Cell: '/components/admin/SeoAeoAuditCells#SeoReadyCell',
+          Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
+        },
+      },
+    },
+    {
+      name: 'aeoReady',
+      type: 'ui',
+      label: 'AEO Ready',
+      admin: {
+        components: {
+          Cell: '/components/admin/SeoAeoAuditCells#AeoReadyCell',
+          Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
+        },
+      },
+    },
+    {
+      type: 'collapsible',
+      label: 'Optimización AEO y Diagnóstico SEO/AEO',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Completá el resumen directo, puntos clave y Q&A de apoyo para Answer Engine Optimization. Los metadatos SEO (título, meta descripción e imagen OG) se editan en la pestaña "SEO".',
+      },
+      fields: [
+        {
+          name: 'seoAeoAuditSummary',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: '/components/admin/SeoAeoAuditCells#PagesSeoAeoBanner',
+            },
+          },
+        },
+        {
+          name: 'aeo',
+          type: 'group',
+          label: 'Campos AEO (Answer Engine Optimization)',
+          fields: [
+            {
+              name: 'summary',
+              type: 'textarea',
+              label: 'Resumen / Respuesta Directa (AEO)',
+              admin: {
+                description:
+                  'Respuesta clara y concisa (ideal 50–260 caracteres) sobre qué ofrece esta página para motores de respuesta e IA.',
+              },
+            },
+            {
+              name: 'targetQuery',
+              type: 'text',
+              label: 'Consulta Principal del Sector que Responde',
+              admin: {
+                description:
+                  'Ej: "¿Cómo trabaja Promovêre la representación de hoteles y destinos en LATAM?"',
+              },
+            },
+            {
+              name: 'keyTakeaways',
+              type: 'array',
+              label: 'Puntos Clave Estructurados',
+              labels: {
+                singular: 'Punto Clave',
+                plural: 'Puntos Clave',
+              },
+              fields: [
+                {
+                  name: 'point',
+                  type: 'text',
+                  label: 'Punto Clave',
+                  required: true,
+                },
+              ],
+            },
+            {
+              name: 'faqs',
+              type: 'array',
+              label: 'Preguntas y Respuestas de Apoyo AEO (Opcional)',
+              labels: {
+                singular: 'Pregunta AEO',
+                plural: 'Preguntas AEO',
+              },
+              fields: [
+                {
+                  name: 'question',
+                  type: 'text',
+                  label: 'Pregunta',
+                  required: true,
+                },
+                {
+                  name: 'answer',
+                  type: 'textarea',
+                  label: 'Respuesta Directa',
+                  required: true,
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

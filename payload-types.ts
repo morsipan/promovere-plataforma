@@ -1679,6 +1679,29 @@ export interface Page {
         blockType: 'communityTradeBanner';
       }
   )[];
+  aeo?: {
+    /**
+     * Respuesta clara y concisa (ideal 50–260 caracteres) sobre qué ofrece esta página para motores de respuesta e IA.
+     */
+    summary?: string | null;
+    /**
+     * Ej: "¿Cómo trabaja Promovêre la representación de hoteles y destinos en LATAM?"
+     */
+    targetQuery?: string | null;
+    keyTakeaways?:
+      | {
+          point: string;
+          id?: string | null;
+        }[]
+      | null;
+    faqs?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1742,6 +1765,36 @@ export interface BlogPost {
   coverImage?: (number | null) | Media;
   coverImageUrl?: string | null;
   externalUrl?: string | null;
+  seo?: {
+    /**
+     * Ideal entre 45 y 65 caracteres. Si se deja vacío, usa el título del artículo.
+     */
+    metaTitle?: string | null;
+    /**
+     * Resumen atractivo para resultados de Google y vistas previas en redes.
+     */
+    metaDescription?: string | null;
+    /**
+     * Si se deja vacía, se utiliza automáticamente la Imagen de Portada.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  aeo?: {
+    /**
+     * Síntesis clara de la novedad o respuesta concreta para agentes de viaje y motores de respuesta.
+     */
+    summary?: string | null;
+    /**
+     * Ej: "¿Qué novedades presenta la marca para la temporada 2026 en LATAM?"
+     */
+    targetQuery?: string | null;
+    keyTakeaways?:
+      | {
+          point: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   status: 'published' | 'draft';
   publishedDate?: string | null;
   slug?: string | null;
@@ -1774,6 +1827,28 @@ export interface PressItem {
    * PDF de recorte de prensa, dossier o archivo multimedia descargable.
    */
   mediaFile?: (number | null) | Media;
+  seo?: {
+    /**
+     * Si se deja vacío, utiliza el titular de la nota o entrevista.
+     */
+    metaTitle?: string | null;
+    /**
+     * Descripción breve y precisa del impacto de la cobertura en prensa.
+     */
+    metaDescription?: string | null;
+  };
+  aeo?: {
+    /**
+     * Extracto concreto con qué medio publicó la cobertura y cuál es el mensaje clave.
+     */
+    summary?: string | null;
+    keyTakeaways?:
+      | {
+          point: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   status: 'published' | 'draft';
   publishedDate?: string | null;
   updatedAt: string;
@@ -3636,6 +3711,25 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  aeo?:
+    | T
+    | {
+        summary?: T;
+        targetQuery?: T;
+        keyTakeaways?:
+          | T
+          | {
+              point?: T;
+              id?: T;
+            };
+        faqs?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
   meta?:
     | T
     | {
@@ -3657,6 +3751,25 @@ export interface BlogPostsSelect<T extends boolean = true> {
   coverImage?: T;
   coverImageUrl?: T;
   externalUrl?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  aeo?:
+    | T
+    | {
+        summary?: T;
+        targetQuery?: T;
+        keyTakeaways?:
+          | T
+          | {
+              point?: T;
+              id?: T;
+            };
+      };
   status?: T;
   publishedDate?: T;
   slug?: T;
@@ -3680,6 +3793,23 @@ export interface PressItemsSelect<T extends boolean = true> {
   coverImage?: T;
   coverImageUrl?: T;
   mediaFile?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  aeo?:
+    | T
+    | {
+        summary?: T;
+        keyTakeaways?:
+          | T
+          | {
+              point?: T;
+              id?: T;
+            };
+      };
   status?: T;
   publishedDate?: T;
   updatedAt?: T;

@@ -24,7 +24,7 @@ export const BlogPosts: CollectionConfig = {
   defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['coverImage', 'title', 'brand', 'category', 'publishedDate', 'status'],
+    defaultColumns: ['coverImage', 'title', 'seoReady', 'aeoReady', 'category', 'publishedDate', 'status'],
     group: 'News',
     description:
       'Blog propio de Promovêre: novedades institucionales, lanzamientos y actualizaciones de las marcas representadas.',
@@ -110,6 +110,121 @@ export const BlogPosts: CollectionConfig = {
       name: 'externalUrl',
       type: 'text',
       label: 'Enlace Externo Relacionado (Opcional)',
+    },
+    {
+      name: 'seoReady',
+      type: 'ui',
+      label: 'SEO Ready',
+      admin: {
+        components: {
+          Cell: '/components/admin/SeoAeoAuditCells#SeoReadyCell',
+          Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
+        },
+      },
+    },
+    {
+      name: 'aeoReady',
+      type: 'ui',
+      label: 'AEO Ready',
+      admin: {
+        components: {
+          Cell: '/components/admin/SeoAeoAuditCells#AeoReadyCell',
+          Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
+        },
+      },
+    },
+    {
+      type: 'collapsible',
+      label: 'SEO y AEO (Diagnóstico y Metadatos)',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Completá los metadatos de buscadores (SEO) y el resumen/puntos clave para motores de respuesta (AEO).',
+      },
+      fields: [
+        {
+          name: 'seoAeoAuditSummary',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: '/components/admin/SeoAeoAuditCells#BlogSeoAeoBanner',
+            },
+          },
+        },
+        {
+          name: 'seo',
+          type: 'group',
+          label: 'SEO (Buscadores y Redes)',
+          fields: [
+            {
+              name: 'metaTitle',
+              type: 'text',
+              label: 'Título SEO',
+              admin: {
+                description: 'Ideal entre 45 y 65 caracteres. Si se deja vacío, usa el título del artículo.',
+              },
+            },
+            {
+              name: 'metaDescription',
+              type: 'textarea',
+              label: 'Meta Descripción (70–165 caracteres)',
+              admin: {
+                description: 'Resumen atractivo para resultados de Google y vistas previas en redes.',
+              },
+            },
+            {
+              name: 'ogImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen OG / Social (Opcional)',
+              admin: {
+                description: 'Si se deja vacía, se utiliza automáticamente la Imagen de Portada.',
+              },
+            },
+          ],
+        },
+        {
+          name: 'aeo',
+          type: 'group',
+          label: 'AEO (Answer Engine Optimization)',
+          fields: [
+            {
+              name: 'summary',
+              type: 'textarea',
+              label: 'Resumen / Respuesta Directa (AEO)',
+              admin: {
+                description:
+                  'Síntesis clara de la novedad o respuesta concreta para agentes de viaje y motores de respuesta.',
+              },
+            },
+            {
+              name: 'targetQuery',
+              type: 'text',
+              label: 'Consulta Turística / B2B que Responde',
+              admin: {
+                description: 'Ej: "¿Qué novedades presenta la marca para la temporada 2026 en LATAM?"',
+              },
+            },
+            {
+              name: 'keyTakeaways',
+              type: 'array',
+              label: 'Puntos Clave del Artículo',
+              labels: {
+                singular: 'Punto Clave',
+                plural: 'Puntos Clave',
+              },
+              fields: [
+                {
+                  name: 'point',
+                  type: 'text',
+                  label: 'Punto Clave',
+                  required: true,
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     // Campos en Sidebar
     {
