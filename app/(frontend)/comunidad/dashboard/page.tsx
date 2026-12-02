@@ -316,6 +316,7 @@ export default async function ComunidadDashboardPage() {
     if (repsRes?.docs && repsRes.docs.length > 0) {
       representations = repsRes.docs.map((doc: any) => ({
         id: doc.id,
+        slug: doc.slug ?? null,
         title: doc.title,
         brand: doc.brand,
         country: doc.country,

@@ -50,6 +50,7 @@ import { getBrandSlug } from '@/lib/brands';
 
 export interface DashboardRepresentation {
   id: string | number;
+  slug?: string | null;
   title: string;
   brand: string;
   country: string;
@@ -517,8 +518,8 @@ export default function CommunityDashboardClient({
         typeof item.representation === 'object' && item.representation !== null
           ? String(item.representation.id)
           : item.representation
-          ? String(item.representation)
-          : null;
+            ? String(item.representation)
+            : null;
       if (repId) counts[repId] = (counts[repId] || 0) + 1;
     }
     return counts;
@@ -548,8 +549,8 @@ export default function CommunityDashboardClient({
           typeof item.representation === 'object' && item.representation !== null
             ? String(item.representation.id)
             : item.representation
-            ? String(item.representation)
-            : '';
+              ? String(item.representation)
+              : '';
         if (repId !== selectedRepId) return false;
       }
 
@@ -696,7 +697,7 @@ export default function CommunityDashboardClient({
 
                       <div className="flex flex-wrap items-center gap-2 mb-3">
                         <Link
-                          href={`/comunidad/marcas/${getBrandSlug(item)}`}
+                          href={`/reps/${item.slug || getBrandSlug(item)}`}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1b87c7] hover:bg-[#156d9f] text-white text-[11px] font-bold transition-colors"
                         >
                           <Building2 className="w-3.5 h-3.5 text-white" />
@@ -828,9 +829,8 @@ export default function CommunityDashboardClient({
                   return (
                     <article
                       key={String(promo.id)}
-                      className={`rounded-3xl transition-all overflow-hidden flex flex-col justify-between ${cardSurfaceClass} ${
-                        isExpired ? 'opacity-75' : ''
-                      }`}
+                      className={`rounded-3xl transition-all overflow-hidden flex flex-col justify-between ${cardSurfaceClass} ${isExpired ? 'opacity-75' : ''
+                        }`}
                     >
                       <div>
                         {coverSrc && (
@@ -950,7 +950,7 @@ export default function CommunityDashboardClient({
             {(() => {
               const configuredCards =
                 Array.isArray(activeSettings?.dashboardToolsCards) &&
-                activeSettings.dashboardToolsCards.length > 0
+                  activeSettings.dashboardToolsCards.length > 0
                   ? activeSettings.dashboardToolsCards.filter((c) => c.isActive !== false)
                   : DEFAULT_DASHBOARD_TOOLS_CARDS;
               const gradients = [
@@ -961,13 +961,12 @@ export default function CommunityDashboardClient({
               ];
               return (
                 <div
-                  className={`mb-6 grid grid-cols-1 md:grid-cols-2 ${
-                    configuredCards.length >= 4
-                      ? 'xl:grid-cols-4'
-                      : configuredCards.length === 3
-                        ? 'lg:grid-cols-3'
-                        : 'lg:grid-cols-2'
-                  } gap-4`}
+                  className={`mb-6 grid grid-cols-1 md:grid-cols-2 ${configuredCards.length >= 4
+                    ? 'xl:grid-cols-4'
+                    : configuredCards.length === 3
+                      ? 'lg:grid-cols-3'
+                      : 'lg:grid-cols-2'
+                    } gap-4`}
                 >
                   {configuredCards.map((card, idx) => {
                     const isExternal = card.href?.startsWith('http');
@@ -1026,11 +1025,10 @@ export default function CommunityDashboardClient({
                 <button
                   type="button"
                   onClick={() => setToolTab('all')}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    toolTab === 'all'
-                      ? accentBtnClass + ' shadow-sm'
-                      : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${toolTab === 'all'
+                    ? accentBtnClass + ' shadow-sm'
+                    : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
+                    }`}
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   <span>Todas</span>
@@ -1038,11 +1036,10 @@ export default function CommunityDashboardClient({
                 <button
                   type="button"
                   onClick={() => setToolTab('comerciales')}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    toolTab === 'comerciales'
-                      ? 'bg-[#1b87c7] text-white shadow-sm'
-                      : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${toolTab === 'comerciales'
+                    ? 'bg-[#1b87c7] text-white shadow-sm'
+                    : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
+                    }`}
                 >
                   <Briefcase className="w-3.5 h-3.5" />
                   <span>Herramientas Comerciales</span>
@@ -1050,11 +1047,10 @@ export default function CommunityDashboardClient({
                 <button
                   type="button"
                   onClick={() => setToolTab('inteligentes')}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    toolTab === 'inteligentes'
-                      ? 'bg-[#3cac59] text-white shadow-sm'
-                      : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${toolTab === 'inteligentes'
+                    ? 'bg-[#3cac59] text-white shadow-sm'
+                    : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
+                    }`}
                 >
                   <Cpu className="w-3.5 h-3.5" />
                   <span>Herramientas Inteligentes</span>
@@ -1063,11 +1059,10 @@ export default function CommunityDashboardClient({
                   <button
                     type="button"
                     onClick={() => setToolTab('contratos')}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      toolTab === 'contratos'
-                        ? 'bg-[#4d4e4f] text-white shadow-sm'
-                        : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${toolTab === 'contratos'
+                      ? 'bg-[#4d4e4f] text-white shadow-sm'
+                      : 'bg-slate-100 text-[#4d4e4f]/80 hover:bg-slate-200/80'
+                      }`}
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Contratos Mayoristas</span>
@@ -1607,19 +1602,19 @@ export default function CommunityDashboardClient({
         const q = aiSearchQuery.trim().toLowerCase();
         const filteredAiTools = q
           ? aiTools.filter(
-              (t) =>
-                t.title.toLowerCase().includes(q) ||
-                t.description.toLowerCase().includes(q) ||
-                t.keywords.includes(q)
-            )
+            (t) =>
+              t.title.toLowerCase().includes(q) ||
+              t.description.toLowerCase().includes(q) ||
+              t.keywords.includes(q)
+          )
           : aiTools;
 
         const matchingGuides = q
           ? blogNotes.filter(
-              (g) =>
-                g.title.toLowerCase().includes(q) ||
-                (g.plainDescription || '').toLowerCase().includes(q)
-            )
+            (g) =>
+              g.title.toLowerCase().includes(q) ||
+              (g.plainDescription || '').toLowerCase().includes(q)
+          )
           : [];
 
         return (

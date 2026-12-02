@@ -1866,6 +1866,43 @@ export interface Representation {
    * Ej: https://wa.me/5491112345678
    */
   contactWhatsapp?: string | null;
+  tagline?: string | null;
+  /**
+   * Texto extendido para el agente de viajes con el posicionamiento completo de la marca (sin precios públicos).
+   */
+  fullDescription?: string | null;
+  keyStats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  highlights?:
+    | {
+        title: string;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  targetSegments?:
+    | {
+        segment: string;
+        id?: string | null;
+      }[]
+    | null;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Abre en pestaña nueva desde la landing de marca.
+   */
+  officialWebsiteUrl?: string | null;
+  brochureOrKit?: (number | null) | Media;
   /**
    * Si se desmarca, la Rep desaparece automáticamente de la Home y su página /reps/[slug] devuelve 404.
    */
@@ -3671,6 +3708,37 @@ export interface RepresentationsSelect<T extends boolean = true> {
   mediaKitUrl?: T;
   contactEmail?: T;
   contactWhatsapp?: T;
+  tagline?: T;
+  fullDescription?: T;
+  keyStats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  highlights?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  targetSegments?:
+    | T
+    | {
+        segment?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  officialWebsiteUrl?: T;
+  brochureOrKit?: T;
   isPublished?: T;
   slug?: T;
   sourceUrl?: T;

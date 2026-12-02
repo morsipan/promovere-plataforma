@@ -262,6 +262,141 @@ export const Representations: CollectionConfig = {
         },
       ],
     },
+    {
+      type: 'collapsible',
+      label: 'Landing Completa de Marca (Comunidad — /reps/[slug])',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Campos editoriales y comerciales que alimentan la landing completa de la marca en /reps/[slug] (sin tarifas ni precios públicos).',
+      },
+      fields: [
+        {
+          name: 'tagline',
+          type: 'text',
+          label: 'Frase de Posicionamiento (Tagline)',
+          admin: {
+            placeholder: 'Ej: 12 destinos únicos en el corazón del Caribe Mexicano',
+          },
+        },
+        {
+          name: 'fullDescription',
+          type: 'textarea',
+          label: 'Descripción Completa de la Marca / Destino',
+          admin: {
+            rows: 6,
+            description:
+              'Texto extendido para el agente de viajes con el posicionamiento completo de la marca (sin precios públicos).',
+          },
+        },
+        {
+          name: 'keyStats',
+          type: 'array',
+          label: 'Hitos y Cifras Clave (Franja Numérica)',
+          labels: { singular: 'Hito / Cifra', plural: 'Hitos y Cifras' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'value',
+                  type: 'text',
+                  label: 'Valor / Cifra',
+                  required: true,
+                  admin: { width: '35%', placeholder: 'Ej: 12, +25, +7.000' },
+                },
+                {
+                  name: 'label',
+                  type: 'text',
+                  label: 'Etiqueta / Descripción corta',
+                  required: true,
+                  admin: { width: '65%', placeholder: 'Ej: Destinos turísticos' },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'highlights',
+          type: 'array',
+          label: 'Pilares y Diferenciales de Venta',
+          labels: { singular: 'Pilar / Diferencial', plural: 'Pilares y Diferenciales' },
+          fields: [
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Título del Pilar',
+              required: true,
+              admin: { placeholder: 'Ej: Hotelería All Inclusive de Lujo' },
+            },
+            {
+              name: 'description',
+              type: 'textarea',
+              label: 'Descripción Comercial',
+              required: true,
+              admin: { rows: 2 },
+            },
+          ],
+        },
+        {
+          name: 'targetSegments',
+          type: 'array',
+          label: 'Perfiles de Pasajero Ideales',
+          labels: { singular: 'Perfil de Pasajero', plural: 'Perfiles de Pasajero' },
+          fields: [
+            {
+              name: 'segment',
+              type: 'text',
+              label: 'Segmento / Perfil',
+              required: true,
+              admin: { placeholder: 'Ej: Parejas y Lunas de Miel, Familias, Solo Adultos...' },
+            },
+          ],
+        },
+        {
+          name: 'gallery',
+          type: 'array',
+          label: 'Galería de Imágenes Complementaria (Opcional)',
+          labels: { singular: 'Imagen', plural: 'Imágenes' },
+          fields: [
+            {
+              name: 'image',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen (Media)',
+              required: true,
+            },
+            {
+              name: 'caption',
+              type: 'text',
+              label: 'Epígrafe (Opcional)',
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'officialWebsiteUrl',
+              type: 'text',
+              label: 'Sitio Oficial / Portal B2B de la Marca (Opcional)',
+              admin: {
+                width: '50%',
+                placeholder: 'https://...',
+                description: 'Abre en pestaña nueva desde la landing de marca.',
+              },
+            },
+            {
+              name: 'brochureOrKit',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Presentación Comercial / Ficha Técnica PDF (Opcional)',
+              admin: { width: '50%' },
+            },
+          ],
+        },
+      ],
+    },
     // Sidebar metadata
     {
       name: 'isPublished',
