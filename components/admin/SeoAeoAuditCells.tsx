@@ -294,6 +294,34 @@ function LiveAuditPanel({ collection }: LiveAuditBannerProps) {
             </span>
           </div>
 
+          {result.passedItems.length > 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '4px',
+                marginBottom: result.missingItems.length > 0 ? '8px' : 0,
+              }}
+            >
+              {result.passedItems.map((item) => (
+                <span
+                  key={item}
+                  style={{
+                    fontSize: '11px',
+                    padding: '2px 7px',
+                    borderRadius: '9999px',
+                    backgroundColor: '#ecfdf5',
+                    color: '#1f7a38',
+                    border: '1px solid #bbf7d0',
+                    fontWeight: 500,
+                  }}
+                >
+                  ✓ {item}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
           {result.missingItems.length > 0 ? (
             <ul
               style={{

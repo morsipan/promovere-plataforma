@@ -66,6 +66,16 @@ function AuditCellBadge({ result }: { result: AuditCheckResult }) {
   const previewMissing = result.missingItems.slice(0, 2)
   const extraCount = Math.max(0, result.missingItems.length - previewMissing.length)
 
+  const tooltipParts: string[] = [
+    `${result.label} (${result.passedChecks}/${result.totalChecks})`,
+  ]
+  if (result.passedItems.length > 0) {
+    tooltipParts.push(`Cargado: ${result.passedItems.join(', ')}`)
+  }
+  if (result.missingItems.length > 0) {
+    tooltipParts.push(`Falta: ${result.missingItems.join(', ')}`)
+  }
+
   return (
     <div
       style={{
@@ -76,11 +86,7 @@ function AuditCellBadge({ result }: { result: AuditCheckResult }) {
         maxWidth: '240px',
         fontFamily: 'Roboto, sans-serif',
       }}
-      title={
-        result.missingItems.length > 0
-          ? `${result.label} (${result.passedChecks}/${result.totalChecks}): ${result.missingItems.join(' · ')}`
-          : `${result.label} (${result.passedChecks}/${result.totalChecks})`
-      }
+      title={tooltipParts.join(' | ')}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <span

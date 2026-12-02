@@ -8,6 +8,7 @@ export interface AuditCheckResult {
   score: number
   passedChecks: number
   totalChecks: number
+  passedItems: string[]
   missingItems: string[]
 }
 
@@ -160,9 +161,13 @@ function countNonEmptyItems(arr: unknown, key: string): number {
   }).length
 }
 
-function buildResult(passedChecks: number, totalChecks: number, missingItems: string[]): AuditCheckResult {
+function buildResult(
+  passedItems: string[],
+  totalChecks: number,
+  missingItems: string[],
+): AuditCheckResult {
   const safeTotal = Math.max(1, totalChecks)
-  const clampedPassed = Math.max(0, Math.min(safeTotal, passedChecks))
+  const clampedPassed = Math.max(0, Math.min(safeTotal, passedItems.length))
   const score = Math.round((clampedPassed / safeTotal) * 100)
 
   let status: AuditStatus = 'partial'
@@ -182,6 +187,7 @@ function buildResult(passedChecks: number, totalChecks: number, missingItems: st
     score,
     passedChecks: clampedPassed,
     totalChecks: safeTotal,
+    passedItems,
     missingItems,
   }
 }
@@ -197,25 +203,22 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   const slug = cleanText(doc.slug)
   const metaTitle = cleanText(meta.title)
   const metaDescription = cleanText(meta.description)
-  const pageTitle = cleanText(doc.title)
   const layoutStats = inspectPageBlocks(doc.layout)
 
   // --- SEO Checks (4) ---
+  const seoPassed: string[] = []
   const seoMissing: string[] = []
-  let seoPassed = 0
 
-  // 1. Título SEO
+  // 1. Título SEO (meta.title)
   if (metaTitle.length >= 12) {
-    seoPassed += 1
+    seoPassed.push('Título SEO')
   } else if (metaTitle.length > 0) {
     seoMissing.push('Título SEO muy breve')
-  } else if (pageTitle.length >= 12) {
-    seoMissing.push('Falta título SEO')
   } else {
     seoMissing.push('Falta título SEO')
   }
 
-  // 2. Meta descripción (ideal ~70-165, tolerancia 50-175)
+  // 2. Meta descripción (meta.description)
   if (!metaDescription) {
     seoMissing.push('Falta meta descripción')
   } else if (metaDescription.length < 50) {
@@ -223,12 +226,12 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   } else if (metaDescription.length > 175) {
     seoMissing.push('Meta descripción extensa (> 175 car.)')
   } else {
-    seoPassed += 1
+    seoPassed.push('Meta descripción')
   }
 
   // 3. Slug válido
   if (slug && SLUG_REGEX.test(slug)) {
-    seoPassed += 1
+    seoPassed.push('Slug válido')
   } else {
     seoMissing.push('Slug inválido o vacío')
   }
@@ -239,7 +242,7 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
     if (metaMedia.missingAlt) {
       seoMissing.push('Falta texto alt en imagen SEO')
     } else {
-      seoPassed += 1
+      seoPassed.push('Imagen OG / SEO')
     }
   } else if (layoutStats.hasVisualMedia) {
     seoMissing.push('Falta imagen OG / SEO')
@@ -248,13 +251,13 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   }
 
   // --- AEO Checks (3) ---
+  const aeoPassed: string[] = []
   const aeoMissing: string[] = []
-  let aeoPassed = 0
 
-  // 1. Resumen / respuesta directa AEO
+  // 1. Resumen / respuesta directa AEO (aeo.summary)
   const aeoSummary = cleanText(aeo.summary)
   if (aeoSummary.length >= 40) {
-    aeoPassed += 1
+    aeoPassed.push('Resumen AEO')
   } else if (aeoSummary.length > 0) {
     aeoMissing.push('Resumen AEO muy breve')
   } else {
@@ -263,7 +266,7 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
 
   // 2. Estructura clara de bloques / encabezados
   if (layoutStats.hasStructuredContent) {
-    aeoPassed += 1
+    aeoPassed.push('Estructura de bloques')
   } else {
     aeoMissing.push('Falta estructura de bloques/títulos')
   }
@@ -272,8 +275,13 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   const takeawaysCount = countNonEmptyItems(aeo.keyTakeaways, 'point')
   const aeoFaqsCount = countNonEmptyItems(aeo.faqs, 'question')
   const targetQuery = cleanText(aeo.targetQuery)
-  if (takeawaysCount > 0 || aeoFaqsCount > 0 || layoutStats.hasFaqBlock || targetQuery.length >= 10) {
-    aeoPassed += 1
+  if (
+    takeawaysCount > 0 ||
+    aeoFaqsCount > 0 ||
+    layoutStats.hasFaqBlock ||
+    targetQuery.length >= 10
+  ) {
+    aeoPassed.push('Puntos clave / Q&A AEO')
   } else {
     aeoMissing.push('Faltan puntos clave o Q&A AEO')
   }
@@ -300,17 +308,17 @@ function auditBlogDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   const metaDescription = cleanText(seo.metaDescription)
 
   // --- SEO Checks (4) ---
+  const seoPassed: string[] = []
   const seoMissing: string[] = []
-  let seoPassed = 0
 
-  // 1. Título / metaTitle descriptivo
+  // 1. Título / metaTitle descriptivo (seo.metaTitle o title)
   if (metaTitle.length >= 12) {
-    seoPassed += 1
+    seoPassed.push(cleanText(seo.metaTitle) ? 'Título SEO' : 'Título editorial')
   } else {
     seoMissing.push('Falta título SEO descriptivo')
   }
 
-  // 2. Meta descripción
+  // 2. Meta descripción (seo.metaDescription)
   if (!metaDescription) {
     seoMissing.push('Falta meta descripción')
   } else if (metaDescription.length < 50) {
@@ -318,17 +326,17 @@ function auditBlogDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   } else if (metaDescription.length > 175) {
     seoMissing.push('Meta descripción extensa (> 175 car.)')
   } else {
-    seoPassed += 1
+    seoPassed.push('Meta descripción')
   }
 
-  // 3. Slug válido
+  // 3. Slug válido (slug)
   if (slug && SLUG_REGEX.test(slug)) {
-    seoPassed += 1
+    seoPassed.push('Slug válido')
   } else {
     seoMissing.push('Falta slug válido')
   }
 
-  // 4. Imagen principal (Media o respaldo)
+  // 4. Imagen principal (seo.ogImage, coverImage o coverImageUrl)
   const ogMedia = inspectMediaField(seo.ogImage)
   const coverMedia = inspectMediaField(doc.coverImage, doc.coverImageUrl)
   const primaryMedia = ogMedia.hasImage ? ogMedia : coverMedia
@@ -337,40 +345,40 @@ function auditBlogDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   } else if (primaryMedia.missingAlt) {
     seoMissing.push('Falta texto alt en imagen')
   } else {
-    seoPassed += 1
+    seoPassed.push('Imagen principal')
   }
 
-  // --- AEO Checks (3) ---
+  // --- AEO Checks (3 criterios diferenciados sin solapamiento) ---
+  const aeoPassed: string[] = []
   const aeoMissing: string[] = []
-  let aeoPassed = 0
 
-  // 1. Extracto / resumen AEO claro
+  // 1. Bajada / extracto claro (excerpt)
   const aeoSummary = cleanText(aeo.summary)
-  if (aeoSummary.length >= 40) {
-    aeoPassed += 1
-  } else if (excerpt.length >= 60) {
-    aeoPassed += 1
+  if (excerpt.length >= 50) {
+    aeoPassed.push('Extracto editorial')
+  } else if (aeoSummary.length >= 40) {
+    aeoPassed.push('Resumen directo')
   } else {
-    aeoMissing.push('Falta resumen AEO / extracto claro')
+    aeoMissing.push('Falta extracto claro')
   }
 
-  // 2. Estructura editorial (encabezados H2/H3 o listas en contenido)
+  // 2. Estructura editorial en contenido Lexical (encabezados H2/H3 o listas)
   const lexical = inspectLexicalStructure(doc.content)
   if (lexical.hasHeadingsOrLists) {
-    aeoPassed += 1
+    aeoPassed.push('Estructura H2/H3 o listas')
   } else if (lexical.textLength < 120) {
     aeoMissing.push('Falta desarrollo de contenido')
   } else {
     aeoMissing.push('Faltan encabezados (H2/H3) o listas')
   }
 
-  // 3. Respuesta directa o puntos clave AEO explícitos
+  // 3. Resumen AEO explícito o puntos clave (aeo.summary / aeo.keyTakeaways / aeo.targetQuery)
   const takeawaysCount = countNonEmptyItems(aeo.keyTakeaways, 'point')
   const targetQuery = cleanText(aeo.targetQuery)
   if (aeoSummary.length >= 40 || takeawaysCount > 0 || targetQuery.length >= 10) {
-    aeoPassed += 1
+    aeoPassed.push('Resumen / claves AEO')
   } else {
-    aeoMissing.push('Falta resumen o puntos clave AEO')
+    aeoMissing.push('Falta resumen AEO o puntos clave')
   }
 
   return {
@@ -400,17 +408,17 @@ function auditPressDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
     format === 'video' ? isValidHttpUrl(doc.videoUrl) : isValidHttpUrl(doc.articleUrl)
 
   // --- SEO Checks (4) ---
+  const seoPassed: string[] = []
   const seoMissing: string[] = []
-  let seoPassed = 0
 
-  // 1. Título / metaTitle descriptivo
+  // 1. Título / metaTitle descriptivo (seo.metaTitle o title)
   if (metaTitle.length >= 12) {
-    seoPassed += 1
+    seoPassed.push(cleanText(seo.metaTitle) ? 'Título SEO' : 'Titular')
   } else {
     seoMissing.push('Falta título SEO descriptivo')
   }
 
-  // 2. Meta descripción
+  // 2. Meta descripción (seo.metaDescription)
   if (!metaDescription) {
     seoMissing.push('Falta meta descripción')
   } else if (metaDescription.length < 50) {
@@ -418,56 +426,56 @@ function auditPressDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   } else if (metaDescription.length > 175) {
     seoMissing.push('Meta descripción extensa (> 175 car.)')
   } else {
-    seoPassed += 1
+    seoPassed.push('Meta descripción')
   }
 
-  // 3. URL externa / video válida
+  // 3. URL externa / video válida (articleUrl para nota, videoUrl para video)
   if (hasValidExternalLink) {
-    seoPassed += 1
+    seoPassed.push(format === 'video' ? 'URL de video válida' : 'URL externa válida')
   } else {
     seoMissing.push(
       format === 'video' ? 'Falta URL de video válida' : 'Falta URL externa válida',
     )
   }
 
-  // 4. Imagen / miniatura vinculada
+  // 4. Imagen / miniatura vinculada (coverImage o coverImageUrl)
   const coverMedia = inspectMediaField(doc.coverImage, doc.coverImageUrl)
   if (!coverMedia.hasImage) {
     seoMissing.push('Falta imagen / miniatura')
   } else if (coverMedia.missingAlt) {
     seoMissing.push('Falta texto alt en miniatura')
   } else {
-    seoPassed += 1
+    seoPassed.push('Imagen / miniatura')
   }
 
   // --- AEO Checks (4) ---
+  const aeoPassed: string[] = []
   const aeoMissing: string[] = []
-  let aeoPassed = 0
 
-  // 1. Titular claro
+  // 1. Titular claro (title)
   if (title.length >= 15) {
-    aeoPassed += 1
+    aeoPassed.push('Titular claro')
   } else {
     aeoMissing.push('Titular poco descriptivo')
   }
 
-  // 2. Medio / fuente identificado
+  // 2. Medio / fuente identificado (mediaOutlet)
   if (mediaOutlet.length >= 2) {
-    aeoPassed += 1
+    aeoPassed.push('Medio / fuente')
   } else {
     aeoMissing.push('Falta medio / fuente')
   }
 
-  // 3. Extracto / resumen AEO útil
+  // 3. Extracto / resumen AEO útil (aeo.summary o summary)
   if (aeoSummary.length >= 40 || summary.length >= 50) {
-    aeoPassed += 1
+    aeoPassed.push(aeoSummary.length >= 40 ? 'Resumen AEO' : 'Resumen de cobertura')
   } else {
     aeoMissing.push('Falta resumen AEO útil')
   }
 
-  // 4. URL externa válida (target="_blank")
+  // 4. URL externa válida (target="_blank" en notas / modal en video)
   if (hasValidExternalLink) {
-    aeoPassed += 1
+    aeoPassed.push(format === 'video' ? 'Enlace de video' : 'Enlace externo')
   } else {
     aeoMissing.push(
       format === 'video' ? 'Falta enlace de video válido' : 'Falta enlace externo válido',
