@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLivePreview, RefreshRouteOnSave } from '@payloadcms/live-preview-react';
@@ -37,6 +37,11 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
+import {
+  collectPopulatedMedia,
+  rehydrateLivePreviewDoc,
+  type PopulatedMediaLike,
+} from '@/lib/livePreviewMedia';
 import CommunityEventsCalendar from './CommunityEventsCalendar';
 import CommunityAdBannerSlot from './CommunityAdBannerSlot';
 import {
@@ -417,6 +422,8 @@ export default function CommunityDashboardClient({
   const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
   const [liveSettings, setLiveSettings] = useState<DashboardCommunitySettings | null>(null);
   const [inIframe, setInIframe] = useState(false);
+  const [fetchedMedia, setFetchedMedia] = useState<Record<string, PopulatedMediaLike>>({});
+  const inFlightMediaRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const isInsideAdmin =
@@ -427,7 +434,72 @@ export default function CommunityDashboardClient({
     }
   }, []);
 
-  const activeSettings = inIframe && liveSettings ? liveSettings : settings;
+  // Rehidratar relaciones Media de banners publicitarios durante Live Preview
+  const settingsMediaMap = useMemo(() => {
+    const map = collectPopulatedMedia(settings);
+    if (liveSettings) {
+      collectPopulatedMedia(liveSettings, map);
+    }
+    for (const [id, item] of Object.entries(fetchedMedia)) {
+      map.set(id, item);
+    }
+    return map;
+  }, [settings, liveSettings, fetchedMedia]);
+
+  const { activeSettings, missingSettingsMediaIds } = useMemo(() => {
+    if (!inIframe || !liveSettings) {
+      return { activeSettings: settings, missingSettingsMediaIds: [] as string[] };
+    }
+    const rehydrated = rehydrateLivePreviewDoc(liveSettings, settings, settingsMediaMap);
+    return {
+      activeSettings: rehydrated.doc as DashboardCommunitySettings,
+      missingSettingsMediaIds: rehydrated.missingMediaIds,
+    };
+  }, [inIframe, liveSettings, settings, settingsMediaMap]);
+
+  useEffect(() => {
+    if (!inIframe || missingSettingsMediaIds.length === 0) return;
+    const toFetch = missingSettingsMediaIds.filter(
+      (id) => !fetchedMedia[id] && !inFlightMediaRef.current.has(id),
+    );
+    if (toFetch.length === 0) return;
+
+    let cancelled = false;
+    toFetch.forEach((id) => inFlightMediaRef.current.add(id));
+
+    Promise.all(
+      toFetch.map(async (id) => {
+        try {
+          const res = await fetch(`/api/media/${encodeURIComponent(id)}?depth=0`, {
+            credentials: 'include',
+          });
+          if (!res.ok) return null;
+          const m = await res.json();
+          if (m && (m.url || m.filename)) {
+            return [id, { id: m.id, url: m.url, filename: m.filename, alt: m.alt }] as const;
+          }
+          return null;
+        } catch {
+          return null;
+        } finally {
+          inFlightMediaRef.current.delete(id);
+        }
+      }),
+    ).then((entries) => {
+      if (cancelled) return;
+      const next: Record<string, PopulatedMediaLike> = {};
+      for (const e of entries) {
+        if (e) next[e[0]] = e[1];
+      }
+      if (Object.keys(next).length > 0) {
+        setFetchedMedia((prev) => ({ ...prev, ...next }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [inIframe, missingSettingsMediaIds, fetchedMedia]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [toolTab, setToolTab] = useState<'all' | 'comerciales' | 'inteligentes' | 'contratos'>('all');
@@ -1552,14 +1624,23 @@ export default function CommunityDashboardClient({
         </div>
       )}
 
-      {/* 1. CABECERA LIMPIA Y COMPACTA: Saludo + Agencia + Puntos + Insignias + Botón único "Hacer encuestas" */}
-      <header className="rounded-3xl bg-white border border-slate-200/90 px-5 py-5 sm:px-7 sm:py-6 shadow-xs">
+      {/* 1. CABECERA LIMPIA Y COMPACTA: Saludo + Insignias SVG + Agencia + Puntos + Botón "Hacer encuestas" (con estilos de diseño desde CommunitySettings) */}
+      <header
+        className={`rounded-3xl ${welcomeBgClass} px-5 py-5 sm:px-7 sm:py-6 shadow-sm border border-white/15`}
+      >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0">
+            {welcome?.badge ? (
+              <span
+                className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 mb-2 ${welcomeTextClass}`}
+              >
+                {welcome.badge}
+              </span>
+            ) : null}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <h1
                 suppressHydrationWarning
-                className="font-baloo text-2xl sm:text-3xl font-extrabold text-[#4d4e4f] tracking-tight leading-tight"
+                className={`font-baloo text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight ${welcomeTitleClass}`}
               >
                 {`Hola, ${userName}`}
               </h1>
@@ -1580,7 +1661,7 @@ export default function CommunityDashboardClient({
                         key={`hdr-badge-${b}`}
                         title={label}
                         aria-label={label}
-                        className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#f9f9f9] border border-slate-200 p-1 shadow-2xs shrink-0"
+                        className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-white border border-white/40 p-1 shadow-xs shrink-0"
                       >
                         <img
                           src={getBadgeSvgPath(b)}
@@ -1595,7 +1676,7 @@ export default function CommunityDashboardClient({
                       key={`hdr-cert-${cert.key}`}
                       title={cert.label}
                       aria-label={cert.label}
-                      className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#f9f9f9] border border-[#1b87c7]/35 p-1 shadow-2xs shrink-0"
+                      className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-white border border-white/40 p-1 shadow-xs shrink-0"
                     >
                       <img
                         src={getBadgeSvgPath(cert.key)}
@@ -1607,16 +1688,21 @@ export default function CommunityDashboardClient({
                 </div>
               )}
             </div>
-            {userAgencyName && (
-              <p className="text-xs sm:text-sm font-medium text-[#4d4e4f]/70 mt-0.5 truncate">
+            {userAgencyName ? (
+              <p className={`text-xs sm:text-sm font-semibold mt-0.5 truncate opacity-90 ${welcomeTextClass}`}>
                 {userAgencyName}
               </p>
-            )}
+            ) : null}
+            {welcome?.subtitle ? (
+              <p className={`text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed opacity-85 ${welcomeTextClass}`}>
+                {welcome.subtitle}
+              </p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {/* Puntos acumulados */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 border border-white/40 text-[#4d4e4f] shadow-2xs">
               <Award className="w-4 h-4 text-[#1b87c7] shrink-0" />
               <span className="font-baloo text-base font-extrabold leading-none">
                 {scoringPoints} <span className="text-xs font-bold text-[#4d4e4f]/70">pts</span>
@@ -1627,7 +1713,7 @@ export default function CommunityDashboardClient({
             <button
               type="button"
               onClick={() => setPollsModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ${accentBtnClass} text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer`}
             >
               <BarChart3 className="w-4 h-4 text-white" />
               <span>
@@ -1638,37 +1724,23 @@ export default function CommunityDashboardClient({
         </div>
       </header>
 
-      {/* 2. BUSCADOR ENFOCADO EN HERRAMIENTAS CON IA (Y GUÍAS PRÁCTICAS) */}
+      {/* 2. BUSCADOR ENFOCADO EN HERRAMIENTAS (Conectado en vivo a CommunitySettings.dashboardToolsCards) */}
       {(() => {
-        const aiTools = [
-          {
-            id: 'ai-itinerarios',
-            title: 'Generador de Itinerarios Inteligentes',
-            badge: 'IA · Propuestas',
-            description:
-              'Armá propuestas día por día con clima, hotelería y tips listos para enviar a tu pasajero.',
-            href: '/comunidad/dashboard/herramientas/itinerarios',
-            keywords: 'itinerario propuesta viaje dia por dia ia destino clima hotel',
-          },
-          {
-            id: 'ai-redes',
-            title: 'Generador de Copies para Redes Sociales',
-            badge: 'IA · Redes Sociales',
-            description:
-              'Creá posteos creativos sin frases repetidas para Instagram, WhatsApp, LinkedIn o Facebook.',
-            href: '/comunidad/dashboard/herramientas/redes',
-            keywords: 'copy redes sociales instagram whatsapp linkedin facebook posteo texto ia',
-          },
-          {
-            id: 'ai-piezas',
-            title: 'Banco de Piezas y Generador de Placas',
-            badge: 'Estudio Visual',
-            description:
-              'Descargá reels y placas oficiales o personalizá flyers con tu logo y colores propios.',
-            href: '/comunidad/dashboard/herramientas/piezas',
-            keywords: 'piezas placas flyers diseño logo colores reel historia post canvas',
-          },
-        ];
+        const configuredTools = Array.isArray(activeSettings?.dashboardToolsCards)
+          ? activeSettings.dashboardToolsCards.filter((t) => t && t.isActive !== false && t.title)
+          : [];
+        const resolvedToolsSource =
+          configuredTools.length > 0 ? configuredTools : DEFAULT_DASHBOARD_TOOLS_CARDS;
+
+        const aiTools = resolvedToolsSource.map((t, idx) => ({
+          id: ('id' in t && t.id) || `tool-card-${idx}`,
+          title: t.title || 'Herramienta',
+          badge: t.badge || 'Herramienta Comunidad',
+          description: t.description || '',
+          ctaLabel: t.ctaLabel || 'Abrir herramienta',
+          href: t.href || '#herramientas',
+          keywords: `${t.title || ''} ${t.badge || ''} ${t.description || ''}`.toLowerCase(),
+        }));
 
         const q = aiSearchQuery.trim().toLowerCase();
         const filteredAiTools = q
@@ -1692,8 +1764,8 @@ export default function CommunityDashboardClient({
           <section id="herramientas" className="space-y-4 scroll-mt-24">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-baloo text-xl sm:text-2xl font-extrabold text-[#4d4e4f] tracking-tight">
-                  Herramientas con IA
+                <h2 className={`font-baloo text-xl sm:text-2xl font-extrabold tracking-tight ${headingTextClass}`}>
+                  Herramientas con IA y Gestión
                 </h2>
                 <p className="text-xs text-[#4d4e4f]/70">
                   Buscá y abrí en 1 clic tus herramientas inteligentes de venta y marketing.
@@ -1724,30 +1796,37 @@ export default function CommunityDashboardClient({
 
             {filteredAiTools.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {filteredAiTools.map((tool) => (
-                  <Link
-                    key={tool.id}
-                    href={tool.href}
-                    className="group rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4 no-underline"
-                  >
-                    <div className="space-y-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f] text-[11px] font-bold">
-                        <Sparkles className="w-3 h-3 text-[#4d4e4f]" />
-                        <span>{tool.badge}</span>
+                {filteredAiTools.map((tool) => {
+                  const isExternal = tool.href.startsWith('http');
+                  return (
+                    <Link
+                      key={tool.id}
+                      href={tool.href}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      className={`group rounded-2xl p-5 transition-all flex flex-col justify-between gap-4 no-underline ${cardSurfaceClass}`}
+                    >
+                      <div className="space-y-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f] text-[11px] font-bold">
+                          <Sparkles className="w-3 h-3 text-[#4d4e4f]" />
+                          <span>{tool.badge}</span>
+                        </span>
+                        <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug">
+                          {tool.title}
+                        </h3>
+                        {tool.description ? (
+                          <p className="text-xs text-[#4d4e4f]/75 leading-relaxed">
+                            {tool.description}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${accentTextClass}`}>
+                        <span>{tool.ctaLabel}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
                       </span>
-                      <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug">
-                        {tool.title}
-                      </h3>
-                      <p className="text-xs text-[#4d4e4f]/75 leading-relaxed">
-                        {tool.description}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7]">
-                      <span>Abrir herramienta</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             ) : (
               <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-6 text-center text-xs text-[#4d4e4f]/70">
