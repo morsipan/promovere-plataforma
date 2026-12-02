@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <style>
+      .frame-outer { fill: #ffffff; stroke: #4d4e4f; stroke-width: 5; stroke-linejoin: round; }
+      .frame-inner { fill: none; stroke: #4d4e4f; stroke-width: 2.2; stroke-linejoin: round; }
+      .stroke-charcoal { stroke: #4d4e4f; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .fill-blue { fill: #1b87c7; }
+      .fill-green { fill: #3cac59; }
+      .fill-charcoal { fill: #4d4e4f; }
+      .fill-white { fill: #ffffff; }
+      .highlight { fill: #ffffff; opacity: 0.24; }
+    </style>
+  </defs>
+
+  
+  <path class="frame-outer" d="M100,12 C113,12 120,23 133,26 C146,29 158,24 167,33 C176,42 171,54 174,67 C177,80 188,87 188,100 C188,113 177,120 174,133 C171,146 176,158 167,167 C158,176 146,171 133,174 C120,177 113,188 100,188 C87,188 80,177 67,174 C54,171 42,176 33,167 C24,158 29,146 26,133 C23,120 12,113 12,100 C12,87 23,80 26,67 C29,54 24,42 33,33 C42,24 54,29 67,26 C80,23 87,12 100,12 Z" />
+  <path class="frame-inner" d="M100,22 C111.5,22 118,31.5 129.5,34.5 C141,37.5 151.5,33 159.5,41 C167.5,49 163,59.5 166,71 C169,82.5 178.5,88.5 178.5,100 C178.5,111.5 169,117.5 166,129 C163,140.5 167.5,151 159.5,159 C151.5,167 141,162.5 129.5,165.5 C118,168.5 111.5,178 100,178 C88.5,178 82,168.5 70.5,165.5 C59,162.5 48.5,167 40.5,159 C32.5,151 37,140.5 34,129 C31,117.5 21.5,111.5 21.5,100 C21.5,88.5 31,82.5 34,71 C37,59.5 32.5,49 40.5,41 C48.5,33 59,37.5 70.5,34.5 C82,31.5 88.5,22 100,22 Z" />
+
+  
+  <g transform="translate(0, 2)">
+    
+    <path class="fill-blue stroke-charcoal" d="M58,144 L58,92 C58,68 76,50 100,50 C124,50 142,68 142,92 L142,144 L125,144 L125,93 C125,78 114,67 100,67 C86,67 75,78 75,93 L75,144 Z" />
+    
+    <path class="highlight" d="M62,140 L62,92 C62,71 78,54 100,54 L100,63 C83,63 71,76 71,93 L71,140 Z" />
+
+    
+    <polygon class="fill-charcoal stroke-charcoal" points="92,46 108,46 105,63 95,63" />
+
+    
+    <rect class="fill-green stroke-charcoal" x="52" y="138" width="96" height="10" rx="3" />
+
+    
+    <rect class="fill-charcoal stroke-charcoal" x="88" y="114" width="24" height="24" rx="2" />
+
+    
+    <path class="fill-green stroke-charcoal" d="M100,114 C90,108 88,96 100,88 C112,96 110,108 100,114 Z" />
+    <line class="stroke-charcoal" x1="100" y1="89" x2="100" y2="113" />
+    
+    <circle fill="none" stroke="#1b87c7" stroke-width="4" cx="100" cy="79" r="7" />
+  </g>
+</svg>

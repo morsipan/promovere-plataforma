@@ -13,6 +13,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
+import { getBadgeSvgPath } from '@/lib/communityBadges'
 
 export interface DashboardTrainingCapsule {
   id?: string
@@ -344,9 +345,9 @@ export default function CommunityTrainingsSection({
 
                   <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#4d4e4f]/85">
                     <img
-                      src="/assets/badges/birrete.svg"
+                      src={getBadgeSvgPath(training.badgeKey || training.brandOrDestination)}
                       alt={training.badgeLabel}
-                      className="w-6 h-6 object-contain shrink-0"
+                      className="w-7 h-7 object-contain shrink-0"
                     />
                     <span>Insignia: {training.badgeLabel}</span>
                   </div>

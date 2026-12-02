@@ -356,90 +356,6 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
         </div>
       )}
 
-      {/* Resumen de Logros, Puntos y los 5 SVGs Oficiales de Insignias */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f]">
-              Mis Logros e Insignias de Comunidad
-            </h2>
-            <p className="text-xs sm:text-sm text-[#4d4e4f]/70 mt-0.5">
-              Sumá puntos participando en encuestas, capacitaciones en cápsulas, eventos y herramientas.
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f]">
-            <span className="font-baloo text-lg font-extrabold text-[#1b87c7]">
-              {initialUser.scoringPoints ?? 0}
-            </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70">
-              puntos acumulados
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {COMMUNITY_BADGE_CATALOG.map((badge) => {
-            const unlocked =
-              (initialUser.badges || []).includes(badge.key) ||
-              (badge.key === 'top_learner' && (initialUser.earnedCertifications || []).length > 0);
-            return (
-              <div
-                key={badge.key}
-                title={badge.description}
-                className={`rounded-2xl border p-4 flex flex-col items-center text-center gap-2 transition-all ${
-                  unlocked
-                    ? 'bg-[#f9f9f9] border-[#3cac59]/50 shadow-2xs'
-                    : 'bg-[#f9f9f9]/60 border-slate-200 opacity-60'
-                }`}
-              >
-                <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center p-2">
-                  <img
-                    src={badge.svgPath}
-                    alt={badge.label}
-                    className={`w-8 h-8 object-contain ${unlocked ? '' : 'grayscale opacity-70'}`}
-                  />
-                </div>
-                <div className="font-baloo text-xs font-extrabold text-[#4d4e4f] leading-tight">
-                  {badge.label}
-                </div>
-                <span
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                    unlocked
-                      ? 'bg-[#ecfdf5] text-[#1f7a38] border border-[#3cac59]/40'
-                      : 'bg-white text-[#4d4e4f]/60 border border-slate-200'
-                  }`}
-                >
-                  {unlocked ? 'Desbloqueada' : 'Por desbloquear'}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {(initialUser.earnedCertifications || []).length > 0 && (
-          <div className="pt-3 border-t border-slate-100">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70 mb-2.5">
-              Certificaciones de Experto Obtenidas
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(initialUser.earnedCertifications || []).map((cert) => (
-                <span
-                  key={cert.key}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f9f9f9] border border-[#1b87c7]/35 text-xs font-bold text-[#4d4e4f]"
-                >
-                  <img
-                    src={getBadgeSvgPath(cert.key)}
-                    alt={cert.label}
-                    className="w-5 h-5 object-contain"
-                  />
-                  <span>{cert.label}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
       <form onSubmit={handleSave} className="space-y-6">
         {/* 1. Tarjeta de Avatar y Datos Personales */}
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6">
@@ -846,6 +762,101 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
           </button>
         </div>
       </form>
+
+      {/* 2. Mis Logros e Insignias de Comunidad (ubicado en segundo lugar, debajo de la configuración del usuario) */}
+      <section
+        id="logros-e-insignias"
+        className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f]">
+              Mis Logros e Insignias de Comunidad
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4d4e4f]/70 mt-0.5">
+              Sumá puntos participando en encuestas, capacitaciones en cápsulas, eventos y herramientas.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f]">
+            <span className="font-baloo text-lg font-extrabold text-[#1b87c7]">
+              {initialUser.scoringPoints ?? 0}
+            </span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70">
+              puntos acumulados
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {COMMUNITY_BADGE_CATALOG.map((badge) => {
+            const hasCertification = (initialUser.earnedCertifications || []).some(
+              (c) => c.key === badge.key,
+            );
+            const unlocked =
+              (initialUser.badges || []).includes(badge.key) ||
+              hasCertification ||
+              (badge.key === 'top_learner' && (initialUser.earnedCertifications || []).length > 0);
+            return (
+              <div
+                key={badge.key}
+                title={badge.description}
+                className={`rounded-2xl border p-4 flex flex-col items-center text-center gap-2 transition-all ${
+                  unlocked
+                    ? 'bg-[#f9f9f9] border-[#3cac59]/50 shadow-2xs'
+                    : 'bg-[#f9f9f9]/60 border-slate-200 opacity-65'
+                }`}
+              >
+                <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center p-2">
+                  <img
+                    src={badge.svgPath}
+                    alt={badge.label}
+                    className={`w-8 h-8 object-contain ${unlocked ? '' : 'grayscale opacity-70'}`}
+                  />
+                </div>
+                <div className="font-baloo text-xs font-extrabold text-[#4d4e4f] leading-tight">
+                  {badge.label}
+                </div>
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    unlocked
+                      ? 'bg-[#ecfdf5] text-[#1f7a38] border border-[#3cac59]/40'
+                      : 'bg-white text-[#4d4e4f]/60 border border-slate-200'
+                  }`}
+                >
+                  {unlocked ? 'Desbloqueada' : 'Por desbloquear'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {(initialUser.earnedCertifications || []).some(
+          (c) => !COMMUNITY_BADGE_CATALOG.some((b) => b.key === c.key),
+        ) && (
+          <div className="pt-3 border-t border-slate-100">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70 mb-2.5">
+              Otras Certificaciones de Experto Obtenidas
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(initialUser.earnedCertifications || [])
+                .filter((c) => !COMMUNITY_BADGE_CATALOG.some((b) => b.key === c.key))
+                .map((cert) => (
+                  <span
+                    key={cert.key}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f9f9f9] border border-[#1b87c7]/35 text-xs font-bold text-[#4d4e4f]"
+                  >
+                    <img
+                      src={getBadgeSvgPath(cert.key)}
+                      alt={cert.label}
+                      className="w-5 h-5 object-contain"
+                    />
+                    <span>{cert.label}</span>
+                  </span>
+                ))}
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
