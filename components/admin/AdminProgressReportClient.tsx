@@ -237,7 +237,23 @@ const COMPLETED_ITEMS = [
   },
 ]
 
-const IN_PROGRESS_ITEMS = [
+interface ProgressStateItem {
+  title: string
+  detail: string
+  bullets?: string[]
+}
+
+const IN_PROGRESS_ITEMS: ProgressStateItem[] = [
+  {
+    title: 'Integraciones y códigos API pendientes de enlazar',
+    detail:
+      'Falta terminar de enlazar y validar las claves/credenciales productivas de las integraciones externas de la plataforma:',
+    bullets: [
+      'Integración de Notion: pendiente de terminar de enlazar y configurar en entorno productivo.',
+      'Integración de Google API o Gmail API: pendiente de enlazar y autorizar credenciales definitivas.',
+      'Integración de Google AI Studio: pendiente de enlazar/configurar para la creación de contenido inteligente, junto con otros códigos API o enlaces de integración pendientes de conexión.',
+    ],
+  },
   {
     title: 'Correspondencia y carga SEO Ready / AEO Ready',
     detail:
@@ -1100,6 +1116,25 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 >
                   {item.detail}
                 </div>
+                {item.bullets && item.bullets.length > 0 ? (
+                  <ul
+                    style={{
+                      margin: '8px 0 0 0',
+                      paddingLeft: '16px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '5px',
+                      fontSize: '12px',
+                      lineHeight: 1.45,
+                      color: '#4d4e4f',
+                      opacity: 0.9,
+                    }}
+                  >
+                    {item.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             ))}
           </div>
