@@ -48,6 +48,15 @@ export default async function ComunidadPerfilPage() {
               }))
           : [],
         dashboardOrder: Array.isArray(fullUser.dashboardOrder) ? fullUser.dashboardOrder : null,
+        scoringPoints: typeof fullUser.scoringPoints === 'number' ? fullUser.scoringPoints : 0,
+        completedPollsCount:
+          typeof fullUser.completedPollsCount === 'number' ? fullUser.completedPollsCount : 0,
+        badges: Array.isArray(fullUser.badges)
+          ? fullUser.badges.filter((b: unknown): b is string => typeof b === 'string')
+          : [],
+        earnedCertifications: Array.isArray(fullUser.earnedCertifications)
+          ? fullUser.earnedCertifications
+          : [],
       }}
     />
   );

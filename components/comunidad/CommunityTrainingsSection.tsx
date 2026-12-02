@@ -342,8 +342,12 @@ export default function CommunityTrainingsSection({
                     </div>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4d4e4f]/80">
-                    <Award className="w-3.5 h-3.5 text-[#1b87c7]" />
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#4d4e4f]/85">
+                    <img
+                      src="/assets/badges/birrete.svg"
+                      alt={training.badgeLabel}
+                      className="w-6 h-6 object-contain shrink-0"
+                    />
                     <span>Insignia: {training.badgeLabel}</span>
                   </div>
                 </div>

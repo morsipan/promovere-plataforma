@@ -51,6 +51,7 @@ import CommunityTrainingsSection, {
   type EarnedCertification,
 } from './CommunityTrainingsSection';
 import type { ScoringRulesConfig } from '@/lib/scoring';
+import { getBadgeSvgPath } from '@/lib/communityBadges';
 import { DEFAULT_DASHBOARD_ORDER } from './ProfileSettingsClient';
 import { getBrandSlug } from '@/lib/brands';
 
@@ -1555,12 +1556,57 @@ export default function CommunityDashboardClient({
       <header className="rounded-3xl bg-white border border-slate-200/90 px-5 py-5 sm:px-7 sm:py-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1
-              suppressHydrationWarning
-              className="font-baloo text-2xl sm:text-3xl font-extrabold text-[#4d4e4f] tracking-tight leading-tight"
-            >
-              {`Hola, ${userName}`}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <h1
+                suppressHydrationWarning
+                className="font-baloo text-2xl sm:text-3xl font-extrabold text-[#4d4e4f] tracking-tight leading-tight"
+              >
+                {`Hola, ${userName}`}
+              </h1>
+
+              {/* SVGs oficiales de insignias desbloqueadas junto al saludo */}
+              {(userBadges.length > 0 || earnedCertifications.length > 0) && (
+                <div
+                  className="inline-flex items-center gap-1.5"
+                  aria-label="Insignias obtenidas"
+                >
+                  {userBadges.map((b) => {
+                    const label =
+                      b === 'amante_encuestas' && scoringRules?.pollBadgeName
+                        ? scoringRules.pollBadgeName
+                        : BADGE_LABELS[b] || b;
+                    return (
+                      <span
+                        key={`hdr-badge-${b}`}
+                        title={label}
+                        aria-label={label}
+                        className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#f9f9f9] border border-slate-200 p-1 shadow-2xs shrink-0"
+                      >
+                        <img
+                          src={getBadgeSvgPath(b)}
+                          alt={label}
+                          className="w-7 h-7 md:w-8 md:h-8 object-contain"
+                        />
+                      </span>
+                    );
+                  })}
+                  {earnedCertifications.map((cert) => (
+                    <span
+                      key={`hdr-cert-${cert.key}`}
+                      title={cert.label}
+                      aria-label={cert.label}
+                      className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#f9f9f9] border border-[#1b87c7]/35 p-1 shadow-2xs shrink-0"
+                    >
+                      <img
+                        src={getBadgeSvgPath(cert.key)}
+                        alt={cert.label}
+                        className="w-7 h-7 md:w-8 md:h-8 object-contain"
+                      />
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
             {userAgencyName && (
               <p className="text-xs sm:text-sm font-medium text-[#4d4e4f]/70 mt-0.5 truncate">
                 {userAgencyName}
@@ -1576,32 +1622,6 @@ export default function CommunityDashboardClient({
                 {scoringPoints} <span className="text-xs font-bold text-[#4d4e4f]/70">pts</span>
               </span>
             </div>
-
-            {/* Insignias desbloqueadas */}
-            {userBadges.map((b) => (
-              <span
-                key={b}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold shadow-2xs"
-              >
-                <Sparkles className="w-3 h-3 text-[#1b87c7]" />
-                <span>
-                  {b === 'amante_encuestas' && scoringRules?.pollBadgeName
-                    ? scoringRules.pollBadgeName
-                    : BADGE_LABELS[b] || b}
-                </span>
-              </span>
-            ))}
-
-            {/* Certificaciones de Experto en Cápsulas */}
-            {earnedCertifications.map((cert) => (
-              <span
-                key={cert.key}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#1b87c7]/35 text-[#4d4e4f] text-[11px] font-bold shadow-2xs"
-              >
-                <Award className="w-3 h-3 text-[#1b87c7]" />
-                <span>{cert.label}</span>
-              </span>
-            ))}
 
             {/* Botón único de acceso a Encuestas Rápidas Encadenadas */}
             <button
