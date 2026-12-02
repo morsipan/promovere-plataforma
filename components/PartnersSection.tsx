@@ -112,38 +112,44 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
             return (
               <div
                 key={partner.name || `partner-${index}`}
-                className={`rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group ${sectionAppearance.cardClass}`}
+                className={`rounded-2xl p-5 sm:p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group ${sectionAppearance.cardClass}`}
               >
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  {/* Logo siempre a color y con mayor presencia visual, o Avatar con Iniciales */}
-                  {logoSrc ? (
-                    <div className="relative w-28 sm:w-32 h-16 flex items-center justify-center p-1.5 rounded-xl bg-white/95 border border-gray-100 overflow-hidden shadow-xs shrink-0">
-                      <img
-                        src={logoSrc}
-                        alt={partner.name}
-                        className="max-h-full max-w-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#1b87c7]/10 to-[#3cac59]/10 text-[#1b87c7] font-black text-lg flex items-center justify-center border border-gray-100 group-hover:from-[#1b87c7] group-hover:to-[#3cac59] group-hover:text-white transition-all duration-300 font-heading shrink-0">
-                      {fallbackInitials}
-                    </div>
-                  )}
+                {/* 1. Logo a ancho completo (100% del ancho de la tarjeta, siempre a color) */}
+                {logoSrc ? (
+                  <div className="relative w-full h-28 sm:h-32 flex items-center justify-center px-5 py-4 mb-5 rounded-xl bg-white border border-gray-100 overflow-hidden shadow-2xs shrink-0">
+                    <img
+                      src={logoSrc}
+                      alt={partner.name}
+                      className="max-h-full max-w-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-full h-28 sm:h-32 mb-5 rounded-xl bg-gradient-to-tr from-[#1b87c7]/10 to-[#3cac59]/10 text-[#1b87c7] font-black text-2xl flex items-center justify-center border border-gray-100 group-hover:from-[#1b87c7] group-hover:to-[#3cac59] group-hover:text-white transition-all duration-300 font-heading shrink-0">
+                    {fallbackInitials}
+                  </div>
+                )}
 
-                  {partner.category ? (
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border font-sans text-right ${
-                      sectionAppearance.isDark
-                        ? 'bg-white/10 text-white/90 border-white/20'
-                        : 'bg-[#f9f9f9] text-[#4d4e4f]/70 border-gray-200'
-                    }`}>
-                      {partner.category}
-                    </span>
-                  ) : null}
-                </div>
-
-                <h3 className={`font-heading text-lg font-bold mb-2 group-hover:text-[#1b87c7] transition-colors ${sectionAppearance.cardTitleClass}`}>
+                {/* 2. Nombre de la marca o campaña (Baloo Da 2) */}
+                <h3
+                  className={`font-heading text-lg sm:text-xl font-bold leading-snug group-hover:text-[#1b87c7] transition-colors ${
+                    partner.category ? 'mb-1' : 'mb-2.5'
+                  } ${sectionAppearance.cardTitleClass}`}
+                >
                   {partner.name}
                 </h3>
+
+                {/* 3. Subtítulo de categoría / segmento (Roboto, reemplaza badge superior) */}
+                {partner.category ? (
+                  <p
+                    className={`font-sans text-xs sm:text-[13px] font-semibold tracking-wide mb-3 ${
+                      sectionAppearance.isDark ? 'text-white/80' : 'text-[#1b87c7]'
+                    }`}
+                  >
+                    {partner.category}
+                  </p>
+                ) : null}
+
+                {/* 4. Texto descriptivo de la campaña */}
                 {partner.description ? (
                   <p className={`text-xs sm:text-sm leading-relaxed font-sans ${sectionAppearance.cardSubtextClass}`}>
                     {partner.description}
