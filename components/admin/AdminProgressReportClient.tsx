@@ -3,15 +3,19 @@
 import React from 'react'
 import {
   AlertCircle,
+  BookMarked,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  ExternalLink,
+  FileText,
   FileWarning,
   Lock,
   Rocket,
   ShieldCheck,
   Sparkles,
+  Video,
 } from 'lucide-react'
 
 export interface ProgressLiveCounts {
@@ -63,60 +67,103 @@ const MILESTONES = [
   },
 ]
 
-const TIMELINE_ENTRIES = [
+interface TimelineResourceLink {
+  label: string
+  href: string
+  kind: 'doc' | 'video'
+}
+
+interface TimelineEntry {
+  date: string
+  phase: string
+  status: 'done' | 'current' | 'upcoming'
+  summary: string
+  resources?: TimelineResourceLink[]
+  archivedNote?: string
+}
+
+const TIMELINE_ENTRIES: TimelineEntry[] = [
   {
     date: '13/11/2026',
     phase: 'Inicio · Identidad y Arquitectura Base',
-    status: 'done' as const,
+    status: 'done',
     summary:
       'Definición del sistema visual Promovêre (#4d4e4f, #3cac59, #1b87c7, #f9f9f9; Baloo Da 2 y Roboto), estructura Next.js App Router y maquetación base del sitio institucional.',
+    archivedNote: 'Transcripción archivada en el cuaderno del proyecto',
   },
   {
     date: '15–16/11/2026',
     phase: 'Setup CMS, Base de Datos y Roadmap',
-    status: 'done' as const,
+    status: 'done',
     summary:
       'Instalación y configuración de Payload CMS 3.0, conexión a PostgreSQL (Supabase), almacenamiento de medios en Vercel Blob, colecciones núcleo y hoja de ruta por etapas.',
   },
   {
     date: '18/11/2026',
     phase: 'Cierre de Semana 1',
-    status: 'done' as const,
+    status: 'done',
     summary:
       'Páginas modulares administrables con Live Preview, bloques base de Home, Servicios y Representaciones (REPs), Header/Footer globales y primeros flujos de carga editorial.',
   },
   {
     date: '20/11/2026',
-    phase: 'Reunión de Alineación y Acuerdos',
-    status: 'done' as const,
+    phase: '[Sync] Proyecto Promovere · Reunión de Alineación y Acuerdos',
+    status: 'done',
     summary:
       'Revisión conjunta de avances y prioridades: validación de estructura comercial/editorial, definición del portal Comunidad B2B por roles (admin, editor, mayorista, minorista) y criterios de UX.',
+    resources: [
+      {
+        label: 'Ver transcripción / notas (20/11)',
+        href: 'https://docs.google.com/document/d/18Pgi7ku7gVR6Q1EGFJXjxJupggwjiyKVe1cysc4fyLY/edit?usp=drivesdk&ouid=105733426105854498364',
+        kind: 'doc',
+      },
+    ],
   },
   {
-    date: '24–27/11/2026',
+    date: '24–26/11/2026',
     phase: 'Prensa, Videos, Banners, Sidebar y Analíticas',
-    status: 'done' as const,
+    status: 'done',
     summary:
       'Reorganización del sidebar en Sitios y News (colapsados por defecto), BlogSettings con vistas previas en vivo y banners desktop/mobile, apertura externa target="_blank" en Prensa, modal único de video, Knowledge Base y Dashboard de Analíticas 360°.',
   },
   {
+    date: '27/11/2026',
+    phase: '[Sync] Proyecto Promovere · Revisión de Avances y Definiciones',
+    status: 'done',
+    summary:
+      'Sincronización de seguimiento sobre el estado de Sitios, News, Prensa/Videos, Analíticas y prioridades finales para el portal de Comunidad y cierre de etapa.',
+    resources: [
+      {
+        label: 'Ver notas de reunión (27/11)',
+        href: 'https://docs.google.com/document/d/1XNx7PhrG7dgrFhlojasXkNJ7kW7XyHqEsHdWFVsPvMo/edit?usp=drivesdk&ouid=105733426105854498364',
+        kind: 'doc',
+      },
+      {
+        label: 'Ver grabación (27/11)',
+        href: 'https://drive.google.com/file/d/1G6q3cxh6uKIsEUJ6NEzuRmULA1gcWiHW/view?usp=drivesdk',
+        kind: 'video',
+      },
+    ],
+  },
+  {
     date: '30/11/2026',
     phase: 'Ajustes de Sitio y Ecosistema Comunidad',
-    status: 'done' as const,
+    status: 'done',
     summary:
       'Consolidación de Comunidad: 3 herramientas IA (itinerarios, redes, piezas), Branding de Agencia, Mis Contratos (solo mayorista), 10 encuestas encadenadas + insignia, PromoSelectLinks, landings enriquecidas de las 8 REPs, grilla balanceada de Webinars, notionSync y gmailMailer.',
+    archivedNote: 'Transcripción archivada en el cuaderno del proyecto',
   },
   {
     date: '01/12/2026',
     phase: 'Recta Final · FAQs, SEO/AEO y Reporte Ejecutivo',
-    status: 'current' as const,
+    status: 'current',
     summary:
       'Restricción de FAQs exclusivamente a Home, Nosotros y Comunidad pública; columnas de diagnóstico SEO Ready y AEO Ready en Páginas, Blog y Prensa; script idempotente de base SEO/AEO y Reporte de Progreso exclusivo para dirección.',
   },
   {
     date: '07–15/12/2026',
     phase: 'Migración, Ciberseguridad y Cierre Tentativo',
-    status: 'upcoming' as const,
+    status: 'upcoming',
     summary:
       'Traspaso y migración llave en mano (7/12 tentativo), auditoría y refuerzo de ciberseguridad (8/12), carga de materiales finales y cierre tentativo de etapa el 15/12.',
   },
@@ -722,6 +769,64 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                   >
                     {entry.summary}
                   </p>
+
+                  {entry.resources && entry.resources.length > 0 ? (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '8px',
+                        marginTop: '10px',
+                      }}
+                    >
+                      {entry.resources.map((res) => (
+                        <a
+                          key={res.href}
+                          href={res.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '5px 11px',
+                            borderRadius: '9999px',
+                            backgroundColor: '#ffffff',
+                            border: '1px solid #1b87c7',
+                            color: '#1b87c7',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                          }}
+                        >
+                          {res.kind === 'video' ? <Video size={13} /> : <FileText size={13} />}
+                          <span>{res.label}</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {entry.archivedNote ? (
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        marginTop: '10px',
+                        padding: '4px 10px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #d1d5db',
+                        color: '#4d4e4f',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <BookMarked size={12} />
+                      <span>{entry.archivedNote}</span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             )
