@@ -176,6 +176,8 @@ function LiveAuditPanel({ collection }: LiveAuditBannerProps) {
         heading: readFieldValue(fields, `layout.${idx}.heading`),
         sectionTitle: readFieldValue(fields, `layout.${idx}.sectionTitle`),
         headline: readFieldValue(fields, `layout.${idx}.headline`),
+        subtitle: readFieldValue(fields, `layout.${idx}.subtitle`),
+        description: readFieldValue(fields, `layout.${idx}.description`),
         backgroundImage: readFieldValue(fields, `layout.${idx}.backgroundImage`),
         image: readFieldValue(fields, `layout.${idx}.image`),
       }))

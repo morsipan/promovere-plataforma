@@ -110,11 +110,13 @@ function inspectPageBlocks(layout: unknown): {
   hasStructuredContent: boolean
   hasFaqBlock: boolean
   hasVisualMedia: boolean
+  hasDescriptiveIntro: boolean
 } {
   const blocks = Array.isArray(layout) ? layout : []
   let hasStructuredContent = false
   let hasFaqBlock = false
   let hasVisualMedia = false
+  let hasDescriptiveIntro = false
 
   let blocksWithHeadings = 0
 
@@ -136,10 +138,20 @@ function inspectPageBlocks(layout: unknown): {
       blocksWithHeadings += 1
     }
 
+    const introCandidate =
+      cleanText(block.subtitle) ||
+      cleanText(block.description) ||
+      cleanText(block.lead) ||
+      cleanText(block.body)
+    if (introCandidate.length >= 50) {
+      hasDescriptiveIntro = true
+    }
+
     if (
       block.backgroundImage ||
       block.image ||
       block.heroImage ||
+      block.desktopImage ||
       (block.appearance &&
         typeof block.appearance === 'object' &&
         (block.appearance as Record<string, unknown>).backgroundImage)
@@ -150,7 +162,7 @@ function inspectPageBlocks(layout: unknown): {
 
   hasStructuredContent = blocks.length >= 2 || blocksWithHeadings >= 1
 
-  return { hasStructuredContent, hasFaqBlock, hasVisualMedia }
+  return { hasStructuredContent, hasFaqBlock, hasVisualMedia, hasDescriptiveIntro }
 }
 
 function countNonEmptyItems(arr: unknown, key: string): number {
@@ -202,23 +214,26 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
 
   const slug = cleanText(doc.slug)
   const metaTitle = cleanText(meta.title)
+  const pageTitle = cleanText(doc.title)
   const metaDescription = cleanText(meta.description)
   const layoutStats = inspectPageBlocks(doc.layout)
 
-  // --- SEO Checks (4) ---
+  // --- SEO Checks (4) — alineados con Blog y Prensa ---
   const seoPassed: string[] = []
   const seoMissing: string[] = []
 
-  // 1. Título SEO (meta.title)
+  // 1. Título SEO (meta.title o title de página descriptivo)
   if (metaTitle.length >= 12) {
     seoPassed.push('Título SEO')
-  } else if (metaTitle.length > 0) {
+  } else if (pageTitle.length >= 12) {
+    seoPassed.push('Título de página')
+  } else if (metaTitle.length > 0 || pageTitle.length > 0) {
     seoMissing.push('Título SEO muy breve')
   } else {
     seoMissing.push('Falta título SEO')
   }
 
-  // 2. Meta descripción (meta.description)
+  // 2. Meta descripción (meta.description — obligatoria para SEO Ready)
   if (!metaDescription) {
     seoMissing.push('Falta meta descripción')
   } else if (metaDescription.length < 50) {
@@ -236,7 +251,7 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
     seoMissing.push('Slug inválido o vacío')
   }
 
-  // 4. Imagen principal OG/Media (+ alt si está poblada)
+  // 4. Imagen principal (meta.image con alt, o imagen Media ya presente en bloques)
   const metaMedia = inspectMediaField(meta.image)
   if (metaMedia.hasImage) {
     if (metaMedia.missingAlt) {
@@ -245,7 +260,7 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
       seoPassed.push('Imagen OG / SEO')
     }
   } else if (layoutStats.hasVisualMedia) {
-    seoMissing.push('Falta imagen OG / SEO')
+    seoPassed.push('Imagen principal (bloques)')
   } else {
     seoMissing.push('Falta imagen principal / OG')
   }
@@ -254,10 +269,12 @@ function auditPageDocument(doc: Record<string, unknown>): DocumentSeoAeoAudit {
   const aeoPassed: string[] = []
   const aeoMissing: string[] = []
 
-  // 1. Resumen / respuesta directa AEO (aeo.summary)
+  // 1. Resumen / respuesta directa AEO (aeo.summary o bajada descriptiva en bloques)
   const aeoSummary = cleanText(aeo.summary)
   if (aeoSummary.length >= 40) {
     aeoPassed.push('Resumen AEO')
+  } else if (layoutStats.hasDescriptiveIntro) {
+    aeoPassed.push('Bajada descriptiva en bloque')
   } else if (aeoSummary.length > 0) {
     aeoMissing.push('Resumen AEO muy breve')
   } else {
