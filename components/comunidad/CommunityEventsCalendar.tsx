@@ -272,12 +272,8 @@ export default function CommunityEventsCalendar({
   const weekRangeLabel = useMemo(() => {
     const first = weekDays[0];
     const last = weekDays[6];
-    const fStr = first.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
-    const lStr = last.toLocaleDateString('es-AR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
+    const fStr = `${String(first.getDate()).padStart(2, '0')} ${MONTHS_ES_SHORT[first.getMonth()] || ''}`;
+    const lStr = `${String(last.getDate()).padStart(2, '0')} ${MONTHS_ES_SHORT[last.getMonth()] || ''} ${last.getFullYear()}`;
     return `${fStr} – ${lStr}`;
   }, [weekDays]);
 

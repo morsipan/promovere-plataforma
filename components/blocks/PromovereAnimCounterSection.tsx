@@ -150,9 +150,10 @@ function SingleCounterItem({ item, index }: { item: AnimCounterItem; index: numb
     ? animationClassMap[animType]
     : animationInitialClassMap[animType];
 
+  // Formateo determinista con separador de miles '.' (evita diferencias ICU SSR vs cliente #418)
   const formattedValue = hasDecimals
     ? displayedValue.toFixed(1)
-    : Math.floor(displayedValue).toLocaleString('es-AR');
+    : String(Math.floor(displayedValue)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
   return (
     <div

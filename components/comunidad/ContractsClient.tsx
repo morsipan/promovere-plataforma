@@ -60,12 +60,16 @@ const STATUS_META: Record<string, { label: string; badgeClass: string }> = {
 function formatDate(iso?: string | null): string {
   if (!iso) return 'A confirmar';
   try {
-    return new Intl.DateTimeFormat('es-AR', {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'A confirmar';
+    const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Argentina/Buenos_Aires',
-      day: '2-digit',
-      month: '2-digit',
       year: 'numeric',
-    }).format(new Date(iso));
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(d);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+    return `${get('day')}/${get('month')}/${get('year')}`;
   } catch {
     return 'A confirmar';
   }

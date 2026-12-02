@@ -43,17 +43,38 @@ function getVideoEmbedUrl(rawUrl?: string | null): string | null {
   return null;
 }
 
+const MONTHS_LONG_ES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
 function formatDateAR(dateIso?: string | null): string {
   if (!dateIso) return '';
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('es-AR', {
-    day: '2-digit',
-    month: 'long',
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Argentina/Buenos_Aires',
     year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-  });
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+  const monthIdx = Math.max(0, Math.min(11, Number(get('month')) - 1));
+  const hh = get('hour') === '24' ? '00' : get('hour');
+  return `${get('day')} de ${MONTHS_LONG_ES[monthIdx]} de ${get('year')}, ${hh}:${get('minute')}`;
 }
 
 const MODALITY_LABELS: Record<string, string> = {

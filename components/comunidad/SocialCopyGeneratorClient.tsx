@@ -246,16 +246,38 @@ export default function SocialCopyGeneratorClient({
     }
   };
 
+  const MONTHS_SHORT_ES = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
+
   const formatDate = (iso?: string) => {
     if (!iso) return '';
     try {
-      return new Intl.DateTimeFormat('es-AR', {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'America/Argentina/Buenos_Aires',
+        month: '2-digit',
         day: '2-digit',
-        month: 'short',
         hour: '2-digit',
         minute: '2-digit',
-      }).format(new Date(iso));
+        hour12: false,
+      }).formatToParts(d);
+      const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+      const monthIdx = Math.max(0, Math.min(11, Number(get('month')) - 1));
+      const hh = get('hour') === '24' ? '00' : get('hour');
+      return `${get('day')} ${MONTHS_SHORT_ES[monthIdx]}, ${hh}:${get('minute')}`;
     } catch {
       return '';
     }
