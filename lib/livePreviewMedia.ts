@@ -26,6 +26,7 @@ const MEDIA_FIELD_KEYS = new Set([
   'brandLogo',
   'heroImage',
   'thumbnail',
+  'brochureOrKit',
 ]);
 
 export interface PopulatedMediaLike {

@@ -3,16 +3,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import {
+  Award,
   Building2,
   Calendar,
+  CheckCircle2,
   ExternalLink,
+  FileDown,
   Globe,
+  Images,
+  Mail,
   MapPin,
+  MessageCircle,
   Newspaper,
   Play,
   Shield,
   Sparkles,
   Tag,
+  Users,
   Video,
 } from 'lucide-react'
 import BlogRichText from '@/components/blocks/BlogRichText'
@@ -411,80 +418,323 @@ export default function CollectionLivePreviewClient({
         </div>
       ) : null}
 
-      {/* 4. REPRESENTATIONS / MARCAS PREVIEW */}
+      {/* 4. REPRESENTATIONS / MARCAS PREVIEW — Landing Completa de Marca (/reps/[slug]) */}
       {collection === 'representations' ? (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
           {(() => {
-            const coverUrl = getMediaUrl(doc.coverImage || doc.heroImage, '')
+            const coverUrl = getMediaUrl(doc.coverImage, doc.coverImageUrl || '')
             const logoUrl = getMediaUrl(doc.logo, '')
+            const brochureUrl = getMediaUrl(doc.brochureOrKit, '')
+            const primaryWebsite = doc.officialWebsiteUrl || doc.websiteUrl || ''
+            const keyStats: Array<{ value?: string; label?: string }> = Array.isArray(doc.keyStats)
+              ? doc.keyStats
+              : []
+            const highlights: Array<{ title?: string; description?: string }> = Array.isArray(
+              doc.highlights,
+            )
+              ? doc.highlights
+              : []
+            const targetSegments: Array<{ segment?: string }> = Array.isArray(doc.targetSegments)
+              ? doc.targetSegments
+              : []
+            const gallery: Array<{ image?: any; caption?: string }> = Array.isArray(doc.gallery)
+              ? doc.gallery
+              : []
+            const popupHighlightsList =
+              typeof doc.popupHighlights === 'string'
+                ? doc.popupHighlights
+                    .split('·')
+                    .map((s: string) => s.trim())
+                    .filter(Boolean)
+                : []
 
             return (
-              <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-sm">
-                <div className="relative h-64 sm:h-80 bg-[#4d4e4f] flex items-end p-6 sm:p-10 overflow-hidden">
-                  {coverUrl ? (
-                    <img
-                      src={coverUrl}
-                      alt={doc.brand || doc.title || 'Marca representada'}
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  ) : null}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#4d4e4f]/90 via-[#4d4e4f]/40 to-transparent" />
-
-                  <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 w-full">
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#4d4e4f] text-xs font-bold mb-3">
-                        <MapPin className="w-3.5 h-3.5 text-[#1b87c7]" />
-                        <span>{doc.country || 'Destino / Región'}</span>
-                      </div>
-                      <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-                        {doc.brand || 'Nombre de la Marca'}
-                      </h1>
-                      <p className="text-sm sm:text-base text-white/90 mt-1">
-                        {doc.title || 'Título / Destino principal'}
-                      </p>
-                    </div>
-
-                    {logoUrl ? (
-                      <div className="bg-white rounded-2xl p-3 shadow-md max-w-[160px]">
-                        <img
-                          src={logoUrl}
-                          alt={`Logo ${doc.brand || ''}`}
-                          className="h-12 w-auto object-contain"
-                        />
-                      </div>
+              <>
+                {/* Hero completo de la Marca */}
+                <section className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-sm">
+                  <div className="relative min-h-[300px] sm:min-h-[360px] bg-[#4d4e4f] flex items-end p-6 sm:p-10 overflow-hidden">
+                    {coverUrl ? (
+                      <img
+                        src={coverUrl}
+                        alt={doc.brand || doc.title || 'Marca representada'}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
                     ) : null}
-                  </div>
-                </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#4d4e4f]/95 via-[#4d4e4f]/55 to-[#4d4e4f]/20" />
 
-                <div className="p-6 sm:p-10 space-y-6">
-                  {doc.shortDescription || doc.description ? (
-                    <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed">
-                      {doc.shortDescription || doc.description}
+                    <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 w-full">
+                      <div className="max-w-2xl">
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                          {doc.country ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-xs font-bold">
+                              <MapPin className="w-3.5 h-3.5 text-[#1b87c7]" />
+                              <span>{doc.country}</span>
+                            </span>
+                          ) : null}
+                          {doc.category ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-semibold">
+                              <span>{doc.category}</span>
+                            </span>
+                          ) : null}
+                          {doc.serviceBadge ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b87c7] text-white text-xs font-bold">
+                              <span>{doc.serviceBadge}</span>
+                            </span>
+                          ) : null}
+                          {doc.tag ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
+                              <span>{doc.tag}</span>
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-white leading-tight">
+                          {doc.brand || 'Nombre de la Marca'}
+                        </h1>
+                        <p className="text-base sm:text-lg text-white/90 font-semibold mt-1">
+                          {doc.title || 'Destino o Título Principal'}
+                          {doc.locationSubtitle ? ` · ${doc.locationSubtitle}` : ''}
+                        </p>
+                        {doc.tagline ? (
+                          <p className="text-sm sm:text-base text-white/85 mt-3 leading-relaxed">
+                            {doc.tagline}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {logoUrl ? (
+                        <div className="bg-white rounded-2xl p-3.5 shadow-lg max-w-[190px]">
+                          <img
+                            src={logoUrl}
+                            alt={`Logo ${doc.brand || ''}`}
+                            className="h-14 w-auto object-contain"
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* Franja de Hitos y Cifras Clave */}
+                  {keyStats.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 bg-[#f9f9f9] border-t border-gray-200">
+                      {keyStats.map((stat, idx) => (
+                        <div key={`stat-${idx}`} className="p-5 text-center">
+                          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1b87c7]">
+                            {stat.value || '—'}
+                          </div>
+                          <div className="text-xs sm:text-sm text-[#4d4e4f]/80 font-medium mt-1">
+                            {stat.label || ''}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </section>
+
+                {/* Descripción Comercial + Descripción Completa + Contenido Editorial */}
+                <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-xs space-y-5">
+                  <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#4d4e4f]">
+                    Propuesta de Valor y Descripción de la Marca
+                  </h2>
+                  {doc.description ? (
+                    <p className="text-sm sm:text-base text-[#4d4e4f]/90 leading-relaxed font-medium">
+                      {doc.description}
                     </p>
                   ) : null}
-
-                  {doc.fullContent ? (
+                  {doc.fullDescription ? (
+                    <p className="text-sm sm:text-base text-[#4d4e4f]/80 leading-relaxed whitespace-pre-line">
+                      {doc.fullDescription}
+                    </p>
+                  ) : null}
+                  {doc.content ? (
                     <div className="pt-4 border-t border-gray-100">
-                      <BlogRichText content={doc.fullContent} />
+                      <BlogRichText content={doc.content} />
                     </div>
                   ) : null}
+                </section>
 
-                  {doc.website ? (
-                    <div className="pt-2">
+                {/* Pilares y Diferenciales de Venta */}
+                {highlights.length > 0 ? (
+                  <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-xs">
+                    <div className="flex items-center gap-2 mb-5">
+                      <Award className="w-5 h-5 text-[#1b87c7]" />
+                      <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#4d4e4f]">
+                        Pilares y Diferenciales de Venta
+                      </h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {highlights.map((h, idx) => (
+                        <div
+                          key={`hl-${idx}`}
+                          className="rounded-2xl bg-[#f9f9f9] border border-gray-200 p-5"
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <CheckCircle2 className="w-4 h-4 text-[#1b87c7] shrink-0 mt-1" />
+                            <div>
+                              <h3 className="font-heading text-base font-bold text-[#4d4e4f]">
+                                {h.title || 'Diferencial'}
+                              </h3>
+                              {h.description ? (
+                                <p className="text-sm text-[#4d4e4f]/80 mt-1 leading-relaxed">
+                                  {h.description}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Perfiles de Pasajero Ideales */}
+                {targetSegments.length > 0 ? (
+                  <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Users className="w-5 h-5 text-[#1b87c7]" />
+                      <h2 className="font-heading text-lg sm:text-xl font-extrabold text-[#4d4e4f]">
+                        Perfiles de Pasajero Ideales
+                      </h2>
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                      {targetSegments.map((item, idx) =>
+                        item.segment ? (
+                          <span
+                            key={`seg-${idx}`}
+                            className="px-3.5 py-1.5 rounded-full bg-[#f9f9f9] border border-gray-200 text-xs sm:text-sm font-semibold text-[#4d4e4f]"
+                          >
+                            {item.segment}
+                          </span>
+                        ) : null,
+                      )}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Galería Complementaria */}
+                {gallery.length > 0 ? (
+                  <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Images className="w-5 h-5 text-[#1b87c7]" />
+                      <h2 className="font-heading text-lg sm:text-xl font-extrabold text-[#4d4e4f]">
+                        Galería de la Marca
+                      </h2>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {gallery.map((g, idx) => {
+                        const imgUrl = getMediaUrl(g.image, '')
+                        return imgUrl ? (
+                          <figure
+                            key={`gal-${idx}`}
+                            className="rounded-2xl overflow-hidden border border-gray-200 bg-[#f9f9f9]"
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={g.caption || doc.brand || 'Galería'}
+                              className="w-full h-44 object-cover"
+                            />
+                            {g.caption ? (
+                              <figcaption className="p-3 text-xs text-[#4d4e4f]/80">
+                                {g.caption}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        ) : null
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Vista del Pop-up de la Home (si tiene contenido) */}
+                {doc.popupSummary || popupHighlightsList.length > 0 ? (
+                  <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#1b87c7] mb-2">
+                      Vista Previa · Pop-up en la Home
+                    </div>
+                    {doc.popupSummary ? (
+                      <p className="text-sm text-[#4d4e4f]/85 leading-relaxed mb-3">
+                        {doc.popupSummary}
+                      </p>
+                    ) : null}
+                    {popupHighlightsList.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {popupHighlightsList.map((hl: string, idx: number) => (
+                          <span
+                            key={`phl-${idx}`}
+                            className="px-3 py-1 rounded-full bg-[#f9f9f9] border border-gray-200 text-xs font-bold text-[#4d4e4f]"
+                          >
+                            {hl}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </section>
+                ) : null}
+
+                {/* Recursos Oficiales y Contacto Comercial */}
+                <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-xs">
+                  <h2 className="font-heading text-lg sm:text-xl font-extrabold text-[#4d4e4f] mb-4">
+                    Recursos Oficiales y Contacto Comercial
+                  </h2>
+                  <div className="flex flex-wrap gap-3">
+                    {primaryWebsite ? (
                       <a
-                        href={doc.website}
+                        href={primaryWebsite}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b87c7] text-white text-xs font-bold"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1b87c7] text-white text-xs sm:text-sm font-bold"
                       >
-                        <Globe className="w-3.5 h-3.5" />
-                        <span>Sitio oficial de la marca</span>
+                        <Globe className="w-4 h-4" />
+                        <span>Sitio oficial / Portal B2B</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
+                    ) : null}
+                    {doc.mediaKitUrl ? (
+                      <a
+                        href={doc.mediaKitUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f9f9f9] border border-gray-300 text-[#4d4e4f] text-xs sm:text-sm font-bold"
+                      >
+                        <Images className="w-4 h-4" />
+                        <span>Banco de Fotos / Media Kit</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    ) : null}
+                    {brochureUrl ? (
+                      <a
+                        href={brochureUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f9f9f9] border border-gray-300 text-[#4d4e4f] text-xs sm:text-sm font-bold"
+                      >
+                        <FileDown className="w-4 h-4" />
+                        <span>Ficha Técnica / Brochure</span>
+                      </a>
+                    ) : null}
+                    {doc.contactEmail ? (
+                      <a
+                        href={`mailto:${doc.contactEmail}`}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f9f9f9] border border-gray-300 text-[#4d4e4f] text-xs sm:text-sm font-semibold"
+                      >
+                        <Mail className="w-4 h-4" />
+                        <span>{doc.contactEmail}</span>
+                      </a>
+                    ) : null}
+                    {doc.contactWhatsapp ? (
+                      <a
+                        href={doc.contactWhatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3cac59] text-white text-xs sm:text-sm font-bold"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>WhatsApp Comercial</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </section>
+              </>
             )
           })()}
         </div>
