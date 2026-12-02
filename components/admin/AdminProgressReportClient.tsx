@@ -2,9 +2,12 @@
 
 import React from 'react'
 import {
+  AlertCircle,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
+  FileWarning,
   Lock,
   Rocket,
   ShieldCheck,
@@ -57,6 +60,110 @@ const MILESTONES = [
     accent: '#3cac59',
     bg: '#ecfdf5',
     icon: CheckCircle2,
+  },
+]
+
+const TIMELINE_ENTRIES = [
+  {
+    date: '13/11/2026',
+    phase: 'Inicio · Identidad y Arquitectura Base',
+    status: 'done' as const,
+    summary:
+      'Definición del sistema visual Promovêre (#4d4e4f, #3cac59, #1b87c7, #f9f9f9; Baloo Da 2 y Roboto), estructura Next.js App Router y maquetación base del sitio institucional.',
+  },
+  {
+    date: '15–16/11/2026',
+    phase: 'Setup CMS, Base de Datos y Roadmap',
+    status: 'done' as const,
+    summary:
+      'Instalación y configuración de Payload CMS 3.0, conexión a PostgreSQL (Supabase), almacenamiento de medios en Vercel Blob, colecciones núcleo y hoja de ruta por etapas.',
+  },
+  {
+    date: '18/11/2026',
+    phase: 'Cierre de Semana 1',
+    status: 'done' as const,
+    summary:
+      'Páginas modulares administrables con Live Preview, bloques base de Home, Servicios y Representaciones (REPs), Header/Footer globales y primeros flujos de carga editorial.',
+  },
+  {
+    date: '20/11/2026',
+    phase: 'Reunión de Alineación y Acuerdos',
+    status: 'done' as const,
+    summary:
+      'Revisión conjunta de avances y prioridades: validación de estructura comercial/editorial, definición del portal Comunidad B2B por roles (admin, editor, mayorista, minorista) y criterios de UX.',
+  },
+  {
+    date: '24–27/11/2026',
+    phase: 'Prensa, Videos, Banners, Sidebar y Analíticas',
+    status: 'done' as const,
+    summary:
+      'Reorganización del sidebar en Sitios y News (colapsados por defecto), BlogSettings con vistas previas en vivo y banners desktop/mobile, apertura externa target="_blank" en Prensa, modal único de video, Knowledge Base y Dashboard de Analíticas 360°.',
+  },
+  {
+    date: '30/11/2026',
+    phase: 'Ajustes de Sitio y Ecosistema Comunidad',
+    status: 'done' as const,
+    summary:
+      'Consolidación de Comunidad: 3 herramientas IA (itinerarios, redes, piezas), Branding de Agencia, Mis Contratos (solo mayorista), 10 encuestas encadenadas + insignia, PromoSelectLinks, landings enriquecidas de las 8 REPs, grilla balanceada de Webinars, notionSync y gmailMailer.',
+  },
+  {
+    date: '01/12/2026',
+    phase: 'Recta Final · FAQs, SEO/AEO y Reporte Ejecutivo',
+    status: 'current' as const,
+    summary:
+      'Restricción de FAQs exclusivamente a Home, Nosotros y Comunidad pública; columnas de diagnóstico SEO Ready y AEO Ready en Páginas, Blog y Prensa; script idempotente de base SEO/AEO y Reporte de Progreso exclusivo para dirección.',
+  },
+  {
+    date: '07–15/12/2026',
+    phase: 'Migración, Ciberseguridad y Cierre Tentativo',
+    status: 'upcoming' as const,
+    summary:
+      'Traspaso y migración llave en mano (7/12 tentativo), auditoría y refuerzo de ciberseguridad (8/12), carga de materiales finales y cierre tentativo de etapa el 15/12.',
+  },
+]
+
+const PENDING_MATERIALS = [
+  {
+    title: 'Números y datos oficiales de Facts / Métricas',
+    status: 'Pendiente de entrega',
+    detail:
+      'Cifras definitivas y verificadas para los contadores de impacto, alcance regional y trayectoria institucional.',
+  },
+  {
+    title: 'Textos definitivos por sección',
+    status: 'En revisión',
+    detail:
+      'Validación y cierre de redacción final en páginas institucionales, servicios y revisión de meta descripciones / resúmenes AEO en /admin.',
+  },
+  {
+    title: '4 FAQs definitivas y Términos y Condiciones',
+    status: 'Validación final',
+    detail:
+      'Aprobación del contenido final de las 4 preguntas frecuentes (Home, Nosotros y Comunidad pública) y revisión legal de Términos y Condiciones.',
+  },
+  {
+    title: 'Testimonios recortados y autorizados',
+    status: 'Pendiente de entrega',
+    detail:
+      'Citas breves editadas para tarjetas limpias, con nombre completo, cargo y marca/empresa confirmada.',
+  },
+  {
+    title: 'Banners adaptados a versión Mobile',
+    status: 'Pendiente de entrega',
+    detail:
+      'Piezas gráficas en formato mobile para los espacios de Promo News y Prensa (el soporte responsive en BlogSettings ya está operativo).',
+  },
+  {
+    title: 'Logos y assets faltantes',
+    status: 'Pendiente parcial',
+    detail:
+      'Miniaturas faltantes en artículos puntuales de Blog (7) y Prensa (11), más eventuales logos en alta calidad/SVG de marcas o partners.',
+  },
+  {
+    title: 'Definiciones de integraciones y migración (7/12)',
+    status: 'A coordinar',
+    detail:
+      'Accesos DNS/dominio definitivo, validación de cuota/escritura en Supabase, credenciales productivas y alcance posterior de agenda compartida (Lucas, Cata y Carla).',
   },
 ]
 
@@ -147,7 +254,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
         color: '#4d4e4f',
       }}
     >
-      {/* Cabecera Ejecutiva */}
+      {/* 1. Informe General y Cercanía al Cierre (15 de diciembre) */}
       <div
         style={{
           backgroundColor: '#ffffff',
@@ -227,17 +334,18 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
             color: '#4d4e4f',
             opacity: 0.85,
             margin: '0 0 22px 0',
-            maxWidth: '860px',
+            maxWidth: '900px',
           }}
         >
-          Hola {adminName}: este tablero resume el estado real de la plataforma y la recta final
-          hacia el cierre tentativo del <strong>15 de diciembre</strong>. La base tecnológica,
-          editorial y de Comunidad ya está consolidada; nos encontramos afinando validaciones
-          SEO/AEO, detalles finales de interfaz y preparando los hitos clave de migración (7 de
-          diciembre, tentativo) y ciberseguridad (8 de diciembre).
+          Hola {adminName}: este informe ejecutivo consolida el avance acumulado desde el inicio del
+          proyecto (13/11/2026) y la cercanía al cierre tentativo del{' '}
+          <strong>15 de diciembre</strong>. La base arquitectónica, editorial, de marcas REPs y de
+          Comunidad B2B ya está construida; en la recta final restan completar insumos editoriales
+          pendientes, ejecutar la migración llave en mano (<strong>7/12 tentativo</strong>) y
+          realizar la auditoría/refuerzo de ciberseguridad (<strong>8/12</strong>).
         </p>
 
-        {/* Barra de Avance Estimado de la Etapa */}
+        {/* Barra de Avance Estimado */}
         <div
           style={{
             backgroundColor: '#f9f9f9',
@@ -264,7 +372,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 color: '#4d4e4f',
               }}
             >
-              Avance estimado de la etapa hacia el 15 de diciembre
+              Nivel de avance general de la etapa hacia el 15 de diciembre
             </span>
             <span
               style={{
@@ -283,7 +391,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
             aria-valuenow={STAGE_PROGRESS_PERCENT}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Avance estimado de la etapa"
+            aria-label="Nivel de avance general de la etapa"
             style={{
               width: '100%',
               height: '12px',
@@ -314,13 +422,13 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
               opacity: 0.8,
             }}
           >
-            <span>Base arquitectónica, CMS, Comunidad y REPs listos</span>
-            <span>Resta: afinado final + migración (7 dic) + ciberseguridad (8 dic)</span>
+            <span>Base cloud, CMS, Sitios, News, REPs, Comunidad y SEO/AEO operativos</span>
+            <span>Resta: cierre de insumos + migración (7/12) + ciberseguridad (8/12)</span>
           </div>
         </div>
       </div>
 
-      {/* Hitos de la Recta Final */}
+      {/* Hitos Clave de la Recta Final */}
       <div
         style={{
           display: 'grid',
@@ -410,7 +518,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
         })}
       </div>
 
-      {/* Activos Reales en Base de Datos */}
+      {/* Pulso Real de Contenidos en Plataforma */}
       <div
         style={{
           backgroundColor: '#f9f9f9',
@@ -476,7 +584,288 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
         </div>
       </div>
 
-      {/* 3 Bloques de Estado */}
+      {/* 2. Progreso Detallado por Fecha (Cronología desde el 13/11/2026) */}
+      <section
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '18px',
+          border: '1px solid #e5e7eb',
+          padding: '24px 26px',
+          marginBottom: '22px',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            marginBottom: '18px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Clock size={20} color="#1b87c7" />
+            <h2
+              style={{
+                fontFamily: '"Baloo Da 2", sans-serif',
+                fontSize: '22px',
+                fontWeight: 800,
+                color: '#4d4e4f',
+                margin: 0,
+              }}
+            >
+              Cronología de Trabajo y Entregables por Fecha
+            </h2>
+          </div>
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: 600,
+              color: '#4d4e4f',
+              opacity: 0.72,
+            }}
+          >
+            Historial continuo desde el 13/11/2026 hasta el cierre tentativo
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}
+        >
+          {TIMELINE_ENTRIES.map((entry) => {
+            const dotColor =
+              entry.status === 'done'
+                ? '#3cac59'
+                : entry.status === 'current'
+                  ? '#1b87c7'
+                  : '#4d4e4f'
+            const statusText =
+              entry.status === 'done'
+                ? 'Completado'
+                : entry.status === 'current'
+                  ? 'En curso'
+                  : 'Agendado'
+            const badgeBg =
+              entry.status === 'done'
+                ? '#ecfdf5'
+                : entry.status === 'current'
+                  ? '#eff6ff'
+                  : '#f3f4f6'
+
+            return (
+              <div
+                key={entry.date}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'minmax(115px, 130px) 1fr',
+                  gap: '14px',
+                  alignItems: 'start',
+                  backgroundColor: '#f9f9f9',
+                  borderRadius: '12px',
+                  padding: '14px 16px',
+                  borderLeft: `4px solid ${dotColor}`,
+                }}
+              >
+                <div>
+                  <div
+                    style={{
+                      fontFamily: '"Baloo Da 2", sans-serif',
+                      fontSize: '14px',
+                      fontWeight: 800,
+                      color: dotColor,
+                    }}
+                  >
+                    {entry.date}
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      marginTop: '4px',
+                      padding: '2px 8px',
+                      borderRadius: '9999px',
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      backgroundColor: badgeBg,
+                      color: dotColor,
+                    }}
+                  >
+                    {statusText}
+                  </span>
+                </div>
+
+                <div>
+                  <h3
+                    style={{
+                      fontFamily: '"Baloo Da 2", sans-serif',
+                      fontSize: '16px',
+                      fontWeight: 800,
+                      color: '#4d4e4f',
+                      margin: '0 0 4px 0',
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    {entry.phase}
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '13px',
+                      lineHeight: 1.55,
+                      color: '#4d4e4f',
+                      opacity: 0.84,
+                      margin: 0,
+                    }}
+                  >
+                    {entry.summary}
+                  </p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 3. Apartado Explícito de Materiales e Insumos Adeudados / Pendientes */}
+      <section
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '18px',
+          border: '1px solid #e5e7eb',
+          borderTop: '4px solid #1b87c7',
+          padding: '24px 26px',
+          marginBottom: '22px',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            marginBottom: '16px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FileWarning size={20} color="#1b87c7" />
+            <h2
+              style={{
+                fontFamily: '"Baloo Da 2", sans-serif',
+                fontSize: '22px',
+                fontWeight: 800,
+                color: '#4d4e4f',
+                margin: 0,
+              }}
+            >
+              Materiales e Insumos Pendientes / Adeudados
+            </h2>
+          </div>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '3px 10px',
+              borderRadius: '9999px',
+              backgroundColor: '#eff6ff',
+              border: '1px solid #1b87c7',
+              color: '#146293',
+              fontSize: '11.5px',
+              fontWeight: 700,
+            }}
+          >
+            <AlertCircle size={13} />
+            {PENDING_MATERIALS.length} ítems a cerrar para el lanzamiento
+          </span>
+        </div>
+
+        <p
+          style={{
+            fontSize: '13.5px',
+            lineHeight: 1.55,
+            color: '#4d4e4f',
+            opacity: 0.82,
+            margin: '0 0 16px 0',
+          }}
+        >
+          Detalle de definiciones, contenidos y piezas gráficas necesarias por parte del equipo para
+          cerrar la etapa sin bloqueos antes del 15 de diciembre:
+        </p>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+            gap: '12px',
+          }}
+        >
+          {PENDING_MATERIALS.map((item) => (
+            <div
+              key={item.title}
+              style={{
+                backgroundColor: '#f9f9f9',
+                borderRadius: '12px',
+                border: '1px solid #e5e7eb',
+                padding: '14px 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                }}
+              >
+                <span
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '13.5px',
+                    color: '#4d4e4f',
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {item.title}
+                </span>
+                <span
+                  style={{
+                    padding: '2px 8px',
+                    borderRadius: '9999px',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    backgroundColor: '#ffffff',
+                    color: '#1b87c7',
+                    border: '1px solid #1b87c744',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {item.status}
+                </span>
+              </div>
+              <p
+                style={{
+                  fontSize: '12.5px',
+                  lineHeight: 1.5,
+                  color: '#4d4e4f',
+                  opacity: 0.82,
+                  margin: 0,
+                }}
+              >
+                {item.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Bloques de Estado General */}
       <div
         style={{
           display: 'grid',
@@ -523,10 +912,24 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                   borderLeft: '3px solid #3cac59',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: '13px', color: '#4d4e4f', marginBottom: '4px' }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    color: '#4d4e4f',
+                    marginBottom: '4px',
+                  }}
+                >
                   {item.title}
                 </div>
-                <div style={{ fontSize: '12.5px', lineHeight: 1.5, color: '#4d4e4f', opacity: 0.82 }}>
+                <div
+                  style={{
+                    fontSize: '12.5px',
+                    lineHeight: 1.5,
+                    color: '#4d4e4f',
+                    opacity: 0.82,
+                  }}
+                >
                   {item.detail}
                 </div>
               </div>
@@ -572,10 +975,24 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                   borderLeft: '3px solid #1b87c7',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: '13px', color: '#4d4e4f', marginBottom: '4px' }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    color: '#4d4e4f',
+                    marginBottom: '4px',
+                  }}
+                >
                   {item.title}
                 </div>
-                <div style={{ fontSize: '12.5px', lineHeight: 1.5, color: '#4d4e4f', opacity: 0.82 }}>
+                <div
+                  style={{
+                    fontSize: '12.5px',
+                    lineHeight: 1.5,
+                    color: '#4d4e4f',
+                    opacity: 0.82,
+                  }}
+                >
                   {item.detail}
                 </div>
               </div>
@@ -621,10 +1038,24 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                   borderLeft: '3px solid #4d4e4f',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: '13px', color: '#4d4e4f', marginBottom: '4px' }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    color: '#4d4e4f',
+                    marginBottom: '4px',
+                  }}
+                >
                   {item.title}
                 </div>
-                <div style={{ fontSize: '12.5px', lineHeight: 1.5, color: '#4d4e4f', opacity: 0.82 }}>
+                <div
+                  style={{
+                    fontSize: '12.5px',
+                    lineHeight: 1.5,
+                    color: '#4d4e4f',
+                    opacity: 0.82,
+                  }}
+                >
                   {item.detail}
                 </div>
               </div>
