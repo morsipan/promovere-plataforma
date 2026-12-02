@@ -22,6 +22,10 @@ const MEDIA_FIELD_KEYS = new Set([
   'logoTypeImageTransparent',
   'avatar',
   'photo',
+  'ogImage',
+  'brandLogo',
+  'heroImage',
+  'thumbnail',
 ]);
 
 export interface PopulatedMediaLike {

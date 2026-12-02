@@ -1,6 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 import {
+  LIVE_PREVIEW_BREAKPOINTS,
+  buildCollectionLivePreviewUrl,
+} from '../../lib/livePreviewUrl'
+import {
   lexicalEditor,
   BoldFeature,
   ItalicFeature,
@@ -28,6 +32,10 @@ export const BlogPosts: CollectionConfig = {
     group: 'News',
     description:
       'Blog propio de Promovêre: novedades institucionales, lanzamientos y actualizaciones de las marcas representadas.',
+    livePreview: {
+      url: ({ data, req }) => buildCollectionLivePreviewUrl('blog-posts', data, req),
+      breakpoints: LIVE_PREVIEW_BREAKPOINTS,
+    },
   },
   access: {
     read: () => true,

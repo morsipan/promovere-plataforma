@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
+import {
+  LIVE_PREVIEW_BREAKPOINTS,
+  buildCollectionLivePreviewUrl,
+} from '../../lib/livePreviewUrl'
 
 const isInternalTeam = ({ req: { user } }: { req: { user?: any } }) =>
   Boolean(user?.role && ['admin', 'editor'].includes(user.role))
@@ -17,6 +21,10 @@ export const PressItems: CollectionConfig = {
     group: 'News',
     description:
       'Sección unificada de Prensa: gestioná notas en medios externos, entrevistas y coberturas en video.',
+    livePreview: {
+      url: ({ data, req }) => buildCollectionLivePreviewUrl('press-items', data, req),
+      breakpoints: LIVE_PREVIEW_BREAKPOINTS,
+    },
   },
   access: {
     read: () => true,

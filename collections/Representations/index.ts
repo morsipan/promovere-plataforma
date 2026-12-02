@@ -1,6 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 import {
+  LIVE_PREVIEW_BREAKPOINTS,
+  buildCollectionLivePreviewUrl,
+} from '../../lib/livePreviewUrl'
+import {
   lexicalEditor,
   BoldFeature,
   ItalicFeature,
@@ -25,6 +29,10 @@ export const Representations: CollectionConfig = {
     group: 'Comunidad',
     description:
       'Catálogo oficial de Reps y marcas representadas por Promovêre. Controla su publicación en la Home (/reps/[slug]) y en Comunidad.',
+    livePreview: {
+      url: ({ data, req }) => buildCollectionLivePreviewUrl('representations', data, req),
+      breakpoints: LIVE_PREVIEW_BREAKPOINTS,
+    },
   },
   hooks: {
     afterChange: [

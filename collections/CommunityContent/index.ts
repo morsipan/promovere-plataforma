@@ -1,5 +1,9 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 import {
+  LIVE_PREVIEW_BREAKPOINTS,
+  buildCollectionLivePreviewUrl,
+} from '../../lib/livePreviewUrl'
+import {
   lexicalEditor,
   BoldFeature,
   ItalicFeature,
@@ -86,6 +90,10 @@ export const CommunityContent: CollectionConfig = {
     group: 'Comunidad',
     description:
       'Recursos privados, herramientas comerciales y documentación para la Comunidad Promovêre (Operadores Mayoristas y Agencias Minoristas).',
+    livePreview: {
+      url: ({ data, req }) => buildCollectionLivePreviewUrl('community-content', data, req),
+      breakpoints: LIVE_PREVIEW_BREAKPOINTS,
+    },
   },
   access: {
     read: canReadCommunityContent,
