@@ -416,11 +416,18 @@ export default async function ComunidadDashboardPage() {
   }
 
   const firstName =
-    (typeof user.name === 'string' && user.name.trim().split(' ')[0]) || 'Colega';
+    (typeof (user as any).firstName === 'string' && (user as any).firstName.trim()) ||
+    (typeof user.name === 'string' && user.name.trim().split(' ')[0]) ||
+    'Colega';
+  const agencyName =
+    (typeof (user as any).agencyName === 'string' && (user as any).agencyName.trim()) ||
+    (typeof (user as any).company === 'string' && (user as any).company.trim()) ||
+    '';
 
   return (
     <CommunityDashboardClient
       userName={firstName}
+      userAgencyName={agencyName}
       userRole={String(user.role || 'minorista')}
       dashboardOrder={
         Array.isArray((user as any).dashboardOrder) ? (user as any).dashboardOrder : null
