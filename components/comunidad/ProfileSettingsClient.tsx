@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -22,9 +22,15 @@ import {
   Plus,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
-import { COMMUNITY_BADGE_CATALOG, getBadgeSvgPath } from '@/lib/communityBadges';
+import {
+  COMMUNITY_BADGE_CATALOG,
+  getBadgeDetails,
+  getBadgeSvgPath,
+  type BadgeScoringContext,
+} from '@/lib/communityBadges';
 import type { ResolvedCommunityBadge } from '@/lib/scoring';
 
 export const DEFAULT_DASHBOARD_ORDER = [
@@ -87,6 +93,7 @@ export interface ProfileSettingsClientProps {
     earnedCertifications?: Array<{ key: string; label: string; brand?: string; earnedAt: string }>;
   };
   badgesCatalog?: ResolvedCommunityBadge[];
+  scoringContext?: BadgeScoringContext;
 }
 
 function normalizeOrder(order?: string[] | null): string[] {
@@ -99,6 +106,7 @@ function normalizeOrder(order?: string[] | null): string[] {
 export default function ProfileSettingsClient({
   initialUser,
   badgesCatalog,
+  scoringContext,
 }: ProfileSettingsClientProps) {
   const effectiveBadgesCatalog: ResolvedCommunityBadge[] =
     Array.isArray(badgesCatalog) && badgesCatalog.length > 0
@@ -110,6 +118,27 @@ export default function ProfileSettingsClient({
           imageUrl: b.svgPath,
           isActive: true,
         }));
+
+  const [selectedBadgeModal, setSelectedBadgeModal] = useState<{
+    key: string;
+    label: string;
+    imageUrl: string;
+    unlocked: boolean;
+    description?: string;
+    threshold?: number;
+    bonusPoints?: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!selectedBadgeModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedBadgeModal(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedBadgeModal]);
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -508,7 +537,127 @@ export default function ProfileSettingsClient({
           </div>
         </div>
 
-        {/* 1B. Branding de Mi Agencia (Logo + hasta 3 colores opcionales) */}
+        {/* 2. Mis Logros e Insignias de Comunidad (ubicado inmediatamente después de los datos personales) */}
+        <section
+          id="logros-e-insignias"
+          className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-5 scroll-mt-24"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f]">
+                Mis Logros e Insignias de Comunidad
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4d4e4f]/70 mt-0.5">
+                Hacé clic en cualquier insignia para ver cuántos puntos otorga, cómo lograrla y qué ventajas incluye.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f]">
+              <span className="font-baloo text-lg font-extrabold text-[#1b87c7]">
+                {initialUser.scoringPoints ?? 0}
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70">
+                puntos acumulados
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {effectiveBadgesCatalog.map((badge) => {
+              const hasCertification = (initialUser.earnedCertifications || []).some(
+                (c) => c.key === badge.key,
+              );
+              const unlocked =
+                (initialUser.badges || []).includes(badge.key) ||
+                hasCertification ||
+                (badge.key === 'top_learner' && (initialUser.earnedCertifications || []).length > 0);
+              return (
+                <button
+                  key={badge.key}
+                  type="button"
+                  onClick={() =>
+                    setSelectedBadgeModal({
+                      key: badge.key,
+                      label: badge.label,
+                      imageUrl: badge.imageUrl,
+                      unlocked,
+                      description: badge.description,
+                      threshold: badge.threshold,
+                      bonusPoints: badge.bonusPoints,
+                    })
+                  }
+                  title={`${badge.label} — Clic para ver detalles`}
+                  className={`rounded-2xl border p-4 flex flex-col items-center text-center gap-2 transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1b87c7] ${
+                    unlocked
+                      ? 'bg-[#f9f9f9] border-[#3cac59]/50 hover:border-[#3cac59] hover:shadow-sm'
+                      : 'bg-[#f9f9f9]/70 border-slate-200 hover:border-[#1b87c7]/50 hover:bg-white'
+                  }`}
+                >
+                  <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center p-2 shadow-2xs">
+                    <img
+                      src={badge.imageUrl}
+                      alt={badge.label}
+                      className={`w-8 h-8 object-contain ${unlocked ? '' : 'grayscale opacity-65'}`}
+                    />
+                  </div>
+                  <div className="font-baloo text-xs font-extrabold text-[#4d4e4f] leading-tight">
+                    {badge.label}
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                      unlocked
+                        ? 'bg-[#ecfdf5] text-[#1f7a38] border border-[#3cac59]/40'
+                        : 'bg-white text-[#4d4e4f]/70 border border-slate-200'
+                    }`}
+                  >
+                    {unlocked ? 'Desbloqueada' : 'Bloqueada'}
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#1b87c7]">Ver detalles</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {(initialUser.earnedCertifications || []).some(
+            (c) => !effectiveBadgesCatalog.some((b) => b.key === c.key),
+          ) && (
+            <div className="pt-3 border-t border-slate-100">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70 mb-2.5">
+                Otras Certificaciones de Experto Obtenidas
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(initialUser.earnedCertifications || [])
+                  .filter((c) => !effectiveBadgesCatalog.some((b) => b.key === c.key))
+                  .map((cert) => {
+                    const imgSrc = getBadgeSvgPath(cert.key);
+                    return (
+                      <button
+                        key={cert.key}
+                        type="button"
+                        onClick={() =>
+                          setSelectedBadgeModal({
+                            key: cert.key,
+                            label: cert.label,
+                            imageUrl: imgSrc,
+                            unlocked: true,
+                          })
+                        }
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f9f9f9] border border-[#1b87c7]/35 hover:border-[#1b87c7] text-xs font-bold text-[#4d4e4f] cursor-pointer transition-colors"
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={cert.label}
+                          className="w-5 h-5 object-contain"
+                        />
+                        <span>{cert.label}</span>
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 3. Branding de Mi Agencia (Logo + hasta 3 colores opcionales) */}
         <div
           id="branding"
           className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6 scroll-mt-24"
@@ -778,100 +927,111 @@ export default function ProfileSettingsClient({
         </div>
       </form>
 
-      {/* 2. Mis Logros e Insignias de Comunidad (ubicado en segundo lugar, debajo de la configuración del usuario) */}
-      <section
-        id="logros-e-insignias"
-        className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f]">
-              Mis Logros e Insignias de Comunidad
-            </h2>
-            <p className="text-xs sm:text-sm text-[#4d4e4f]/70 mt-0.5">
-              Sumá puntos participando en encuestas, capacitaciones en cápsulas, eventos y herramientas.
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f]">
-            <span className="font-baloo text-lg font-extrabold text-[#1b87c7]">
-              {initialUser.scoringPoints ?? 0}
-            </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70">
-              puntos acumulados
-            </span>
-          </div>
-        </div>
+      {/* Modal informativo de Insignia (desbloqueada o bloqueada) */}
+      {selectedBadgeModal && (() => {
+        const details = getBadgeDetails(selectedBadgeModal.key, {
+          bonusPoints: selectedBadgeModal.bonusPoints,
+          threshold: selectedBadgeModal.threshold,
+          description: selectedBadgeModal.description,
+          scoring: scoringContext,
+        });
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {effectiveBadgesCatalog.map((badge) => {
-            const hasCertification = (initialUser.earnedCertifications || []).some(
-              (c) => c.key === badge.key,
-            );
-            const unlocked =
-              (initialUser.badges || []).includes(badge.key) ||
-              hasCertification ||
-              (badge.key === 'top_learner' && (initialUser.earnedCertifications || []).length > 0);
-            return (
-              <div
-                key={badge.key}
-                title={badge.description}
-                className={`rounded-2xl border p-4 flex flex-col items-center text-center gap-2 transition-all ${
-                  unlocked
-                    ? 'bg-[#f9f9f9] border-[#3cac59]/50 shadow-2xs'
-                    : 'bg-[#f9f9f9]/60 border-slate-200 opacity-65'
-                }`}
-              >
-                <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center p-2">
-                  <img
-                    src={badge.imageUrl}
-                    alt={badge.label}
-                    className={`w-8 h-8 object-contain ${unlocked ? '' : 'grayscale opacity-70'}`}
-                  />
-                </div>
-                <div className="font-baloo text-xs font-extrabold text-[#4d4e4f] leading-tight">
-                  {badge.label}
-                </div>
-                <span
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                    unlocked
-                      ? 'bg-[#ecfdf5] text-[#1f7a38] border border-[#3cac59]/40'
-                      : 'bg-white text-[#4d4e4f]/60 border border-slate-200'
-                  }`}
-                >
-                  {unlocked ? 'Desbloqueada' : 'Por desbloquear'}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {(initialUser.earnedCertifications || []).some(
-          (c) => !effectiveBadgesCatalog.some((b) => b.key === c.key),
-        ) && (
-          <div className="pt-3 border-t border-slate-100">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70 mb-2.5">
-              Otras Certificaciones de Experto Obtenidas
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(initialUser.earnedCertifications || [])
-                .filter((c) => !effectiveBadgesCatalog.some((b) => b.key === c.key))
-                .map((cert) => (
-                  <span
-                    key={cert.key}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f9f9f9] border border-[#1b87c7]/35 text-xs font-bold text-[#4d4e4f]"
-                  >
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedBadgeModal.label}
+            onClick={() => setSelectedBadgeModal(null)}
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden font-sans"
+            >
+              {/* Cabecera del Modal */}
+              <div className="p-6 bg-[#f9f9f9] border-b border-slate-200 flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center p-2.5 shrink-0 shadow-xs">
                     <img
-                      src={getBadgeSvgPath(cert.key)}
-                      alt={cert.label}
-                      className="w-5 h-5 object-contain"
+                      src={selectedBadgeModal.imageUrl}
+                      alt={selectedBadgeModal.label}
+                      className={`w-16 h-16 object-contain ${
+                        selectedBadgeModal.unlocked ? '' : 'grayscale opacity-75'
+                      }`}
                     />
-                    <span>{cert.label}</span>
-                  </span>
-                ))}
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          selectedBadgeModal.unlocked
+                            ? 'bg-[#3cac59] text-white'
+                            : 'bg-[#4d4e4f] text-white'
+                        }`}
+                      >
+                        {selectedBadgeModal.unlocked ? 'Desbloqueada' : 'Bloqueada'}
+                      </span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#1b87c7]/15 text-[#1b87c7] border border-[#1b87c7]/30">
+                        {details.pointsLabel}
+                      </span>
+                    </div>
+                    <h3 className="font-baloo text-xl font-extrabold text-[#4d4e4f] leading-tight">
+                      {selectedBadgeModal.label}
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedBadgeModal(null)}
+                  aria-label="Cerrar detalle de insignia"
+                  className="p-2 rounded-xl hover:bg-slate-200/70 text-[#4d4e4f] cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Cuerpo: Cómo lograrlo + Qué ventajas otorga */}
+              <div className="p-6 space-y-5">
+                <div className="rounded-2xl bg-[#f9f9f9] border border-slate-200 p-4">
+                  <h4 className="font-baloo text-sm font-extrabold uppercase tracking-wider text-[#1b87c7] mb-1.5">
+                    Cómo lograrla
+                  </h4>
+                  <p className="text-xs sm:text-sm text-[#4d4e4f]/85 leading-relaxed">
+                    {details.howToEarn}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-slate-200 p-4">
+                  <h4 className="font-baloo text-sm font-extrabold uppercase tracking-wider text-[#4d4e4f] mb-2.5">
+                    Qué ventajas otorga en Comunidad Trade
+                  </h4>
+                  <ul className="space-y-2">
+                    {details.advantages.map((adv) => (
+                      <li
+                        key={adv}
+                        className="flex items-start gap-2 text-xs sm:text-sm text-[#4d4e4f]/85 leading-relaxed"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#3cac59] shrink-0 mt-0.5" />
+                        <span>{adv}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBadgeModal(null)}
+                    className="px-5 py-2.5 rounded-xl bg-[#4d4e4f] hover:bg-[#3a3b3c] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                  >
+                    Entendido
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        )}
-      </section>
+        );
+      })()}
     </div>
   );
 }

@@ -16,9 +16,10 @@ export default async function ComunidadPerfilPage() {
     redirect('/comunidad/login');
   }
 
-  // Obtener perfil completo con avatar poblado + catálogo editable de insignias
+  // Obtener perfil completo con avatar poblado + catálogo editable de insignias y reglas de scoring
   let fullUser: any = user;
   let badgesCatalog: any[] = [];
+  let scoringContext: any = undefined;
   try {
     const [userRes, rulesRes] = await Promise.all([
       payload.findByID({
@@ -30,7 +31,16 @@ export default async function ComunidadPerfilPage() {
       getScoringRules(payload).catch(() => null),
     ]);
     if (userRes) fullUser = userRes;
-    if (rulesRes?.badgesCatalog) badgesCatalog = rulesRes.badgesCatalog;
+    if (rulesRes) {
+      badgesCatalog = rulesRes.badgesCatalog || [];
+      scoringContext = {
+        pollPoints: rulesRes.pollPoints,
+        trainingCompletionPoints: rulesRes.trainingCompletionPoints,
+        frequencyVisitPoints: rulesRes.frequencyVisitPoints,
+        pollBadgeThreshold: rulesRes.pollBadgeThreshold,
+        pollBadgeBonusPoints: rulesRes.pollBadgeBonusPoints,
+      };
+    }
   } catch {}
 
   return (
@@ -66,6 +76,7 @@ export default async function ComunidadPerfilPage() {
           : [],
       }}
       badgesCatalog={badgesCatalog}
+      scoringContext={scoringContext}
     />
   );
 }
