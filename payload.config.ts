@@ -96,6 +96,10 @@ export default buildConfig({
           Component: '/components/admin/AdminKnowledgeBaseView#AdminKnowledgeBaseView',
           path: '/knowledge-base',
         },
+        progressReport: {
+          Component: '/components/admin/AdminProgressReportView#AdminProgressReportView',
+          path: '/progress-report',
+        },
       },
       graphics: {
         Logo: '/components/admin/Logo#Logo',

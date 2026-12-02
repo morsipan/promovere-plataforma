@@ -59,6 +59,7 @@ import { AdminSidebarUser as AdminSidebarUser_063de36e47cb8208665cb492ec3cbda2 }
 import { AdminDailyDashboard as AdminDailyDashboard_bd614f9cde924d135aa29841da5d4cdf } from '../../../components/admin/AdminDailyDashboard'
 import { AdminAnalyticsView as AdminAnalyticsView_55d38702e4d86d52435b5ac4df3f55d0 } from '../../../components/admin/AdminAnalyticsView'
 import { AdminKnowledgeBaseView as AdminKnowledgeBaseView_aef908c9f54246a0b3de05da7d9a6f0e } from '../../../components/admin/AdminKnowledgeBaseView'
+import { AdminProgressReportView as AdminProgressReportView_f0efd542b457dd83dce9f2c1ea174021 } from '../../../components/admin/AdminProgressReportView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -126,6 +127,7 @@ export const importMap = {
   "/components/admin/AdminDailyDashboard#AdminDailyDashboard": AdminDailyDashboard_bd614f9cde924d135aa29841da5d4cdf,
   "/components/admin/AdminAnalyticsView#AdminAnalyticsView": AdminAnalyticsView_55d38702e4d86d52435b5ac4df3f55d0,
   "/components/admin/AdminKnowledgeBaseView#AdminKnowledgeBaseView": AdminKnowledgeBaseView_aef908c9f54246a0b3de05da7d9a6f0e,
+  "/components/admin/AdminProgressReportView#AdminProgressReportView": AdminProgressReportView_f0efd542b457dd83dce9f2c1ea174021,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

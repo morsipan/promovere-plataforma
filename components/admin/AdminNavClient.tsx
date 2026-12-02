@@ -188,6 +188,33 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
             </>
           ) : null}
 
+          {/* Reporte de Progreso del Proyecto — Exclusivo rol admin (Lucas), colapsado por defecto */}
+          {user?.role === 'admin' ? (
+            <div data-nav-domain="cms" className="promovere-nav-domain--cms">
+              <NavGroup key="nav-group-progress-report" isOpen={false} label="Reporte de Progreso">
+                {(() => {
+                  const progressHref = formatAdminURL({
+                    adminRoute,
+                    path: '/progress-report',
+                  });
+                  const isProgressActive =
+                    pathname === progressHref || pathname.startsWith(`${progressHref}/`);
+                  return (
+                    <Link
+                      className={`${baseClass}__link`}
+                      href={progressHref}
+                      id="nav-progress-report"
+                      prefetch={false}
+                    >
+                      {isProgressActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                      <span className={`${baseClass}__link-label`}>Estado y hoja de ruta</span>
+                    </Link>
+                  );
+                })()}
+              </NavGroup>
+            </div>
+          ) : null}
+
           {/* Tarjeta minimalista de usuario en la parte inferior del sidebar */}
           <AdminSidebarUser user={user} />
         </nav>
