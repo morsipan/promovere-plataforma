@@ -7,6 +7,7 @@ import {
   recordAnalyticsEventServer,
 } from '@/lib/analyticsServer'
 import { awardUserPoints } from '@/lib/scoring'
+import { generateGeminiJson, GeminiServiceError } from '@/lib/gemini'
 
 export interface StructuredItinerary {
   introduccion: string
@@ -157,18 +158,6 @@ export async function POST(request: Request) {
       )
     }
 
-    const apiKey = process.env.GEMINI_API_KEY?.trim()
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          error:
-            'El motor de IA (GEMINI_API_KEY) aún no está configurado en el servidor. Solicitá al equipo técnico cargar la clave en las variables de entorno.',
-        },
-        { status: 503 }
-      )
-    }
-
-    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash'
     const prompt = `Actuás como un consultor experto en turismo internacional de Promovêre que redacta propuestas comerciales de alto nivel para que un agente de viajes de América Latina se la envíe directamente a su pasajero.
 
 DATOS DEL VIAJE SOLICITADO:
@@ -201,52 +190,12 @@ REGLAS ESTRICTAS:
   ]
 }`
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 1400,
-            responseMimeType: 'application/json',
-            thinkingConfig: {
-              thinkingBudget: 0,
-            },
-          },
-        }),
-      }
-    )
-
-    const geminiData = await geminiRes.json().catch(() => ({}))
-    if (!geminiRes.ok) {
-      const msg = (geminiData as any)?.error?.message || `Gemini HTTP ${geminiRes.status}`
-      console.error('[API /api/ai/itinerary] Error Gemini:', msg)
-      return NextResponse.json(
-        { error: 'No pudimos generar el itinerario en este momento. Intentá nuevamente en unos segundos.' },
-        { status: 502 }
-      )
-    }
-
-    const rawText =
-      (geminiData as any)?.candidates?.[0]?.content?.parts?.[0]?.text || ''
-
-    let itinerary: StructuredItinerary
-    try {
-      const cleanedJson = rawText
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```$/i, '')
-        .trim()
-      itinerary = JSON.parse(cleanedJson) as StructuredItinerary
-    } catch {
-      return NextResponse.json(
-        { error: 'La respuesta de IA no tuvo el formato esperado. Intentá nuevamente.' },
-        { status: 502 }
-      )
-    }
+    const { data: itinerary } = await generateGeminiJson<StructuredItinerary>({
+      prompt,
+      userId: user.id,
+      temperature: 0.7,
+      maxOutputTokens: 1400,
+    })
 
     const plainText = formatPlainTextItinerary(
       destination,
@@ -323,6 +272,9 @@ REGLAS ESTRICTAS:
       },
     })
   } catch (err: any) {
+    if (err instanceof GeminiServiceError) {
+      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status })
+    }
     console.error('[API /api/ai/itinerary] Error:', err)
     return NextResponse.json(
       { error: 'Ocurrió un error al generar el itinerario.' },

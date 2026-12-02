@@ -7,6 +7,7 @@ import {
   recordAnalyticsEventServer,
 } from '@/lib/analyticsServer'
 import { awardUserPoints } from '@/lib/scoring'
+import { generateGeminiJson, GeminiServiceError } from '@/lib/gemini'
 
 export type SocialPlatform = 'instagram' | 'whatsapp' | 'linkedin' | 'facebook'
 
@@ -224,17 +225,6 @@ export async function POST(request: Request) {
       )
     }
 
-    const apiKey = process.env.GEMINI_API_KEY?.trim()
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          error:
-            'El motor de IA (GEMINI_API_KEY) aún no está configurado en el servidor.',
-        },
-        { status: 503 }
-      )
-    }
-
     // Motor Anti-Repetición: consultar últimos 5 copies del usuario
     const prevRes = await payload
       .find({
@@ -290,62 +280,19 @@ ${platformInstructions}
 
 REGLAS ANTI-REPETICIÓN Y CUMPLIMIENTO (ESTRICTAS):
 1. PROHIBIDO empezar con clichés repetitivos como "¿Cuándo fue la última vez que...", "¿Soñás con...", "¿Te imaginás...", "Escapate a..." o "Descubrí la magia de...".
-2. PROHIBIDO inventar precios, tarifas, cuotas o valores monetarios. Solo mencioná precios o condiciones si el propio agente los escribió expresamente en "Información clave".
+2. PROHIBIDO incluir precios, tarifas públicas, cuotas o valores monetarios bajo ninguna circunstancia.
 3. Generá ÚNICAMENTE las claves de plataformas listadas abajo (${platforms.join(', ')}). NO incluyas ninguna otra red social.${avoidHooksText}
 4. Devolvé ÚNICAMENTE un JSON válido con exactamente estas claves:
 {
 ${jsonSchemaExample}
 }`
 
-    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash'
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 800,
-            responseMimeType: 'application/json',
-            thinkingConfig: {
-              thinkingBudget: 0,
-            },
-          },
-        }),
-      }
-    )
-
-    const geminiData = await geminiRes.json().catch(() => ({}))
-    if (!geminiRes.ok) {
-      const msg = (geminiData as any)?.error?.message || `Gemini HTTP ${geminiRes.status}`
-      console.error('[API /api/ai/social-copy] Error Gemini:', msg)
-      return NextResponse.json(
-        { error: 'No pudimos generar los copies en este momento. Intentá nuevamente.' },
-        { status: 502 }
-      )
-    }
-
-    const rawText =
-      (geminiData as any)?.candidates?.[0]?.content?.parts?.[0]?.text || ''
-
-    let parsedObj: Record<string, any>
-    try {
-      const cleaned = rawText
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```$/i, '')
-        .trim()
-      parsedObj = JSON.parse(cleaned)
-    } catch {
-      return NextResponse.json(
-        { error: 'La respuesta de IA no tuvo el formato esperado. Intentá nuevamente.' },
-        { status: 502 }
-      )
-    }
+    const { data: parsedObj } = await generateGeminiJson<Record<string, any>>({
+      prompt,
+      userId: user.id,
+      temperature: 0.7,
+      maxOutputTokens: 850,
+    })
 
     // Filtrado estricto: conservar ÚNICAMENTE las plataformas solicitadas en `platforms[]`
     const strictCopies: Partial<Record<SocialPlatform, SocialCopyCard>> = {}
@@ -451,6 +398,9 @@ ${jsonSchemaExample}
       },
     })
   } catch (err: any) {
+    if (err instanceof GeminiServiceError) {
+      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status })
+    }
     console.error('[API /api/ai/social-copy] Error:', err)
     return NextResponse.json(
       { error: 'Ocurrió un error al generar los copies para redes sociales.' },
