@@ -297,7 +297,7 @@ export const Pages: CollectionConfig = {
       label: 'SEO Ready',
       admin: {
         components: {
-          Cell: '/components/admin/SeoAeoAuditCells#SeoReadyCell',
+          Cell: '/components/admin/SeoAeoServerCells#SeoReadyServerCell',
           Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
         },
       },
@@ -308,7 +308,7 @@ export const Pages: CollectionConfig = {
       label: 'AEO Ready',
       admin: {
         components: {
-          Cell: '/components/admin/SeoAeoAuditCells#AeoReadyCell',
+          Cell: '/components/admin/SeoAeoServerCells#AeoReadyServerCell',
           Field: '/components/admin/SeoAeoAuditCells#SeoAeoHiddenField',
         },
       },

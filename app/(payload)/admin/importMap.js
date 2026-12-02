@@ -26,9 +26,9 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { SeoReadyCell as SeoReadyCell_4c061c3babfb8709bb3747c29e58d2d1 } from '../../../components/admin/SeoAeoAuditCells'
+import { SeoReadyServerCell as SeoReadyServerCell_9ea4ce741a12e503deb19c133054942e } from '../../../components/admin/SeoAeoServerCells'
 import { SeoAeoHiddenField as SeoAeoHiddenField_4c061c3babfb8709bb3747c29e58d2d1 } from '../../../components/admin/SeoAeoAuditCells'
-import { AeoReadyCell as AeoReadyCell_4c061c3babfb8709bb3747c29e58d2d1 } from '../../../components/admin/SeoAeoAuditCells'
+import { AeoReadyServerCell as AeoReadyServerCell_9ea4ce741a12e503deb19c133054942e } from '../../../components/admin/SeoAeoServerCells'
 import { PagesSeoAeoBanner as PagesSeoAeoBanner_4c061c3babfb8709bb3747c29e58d2d1 } from '../../../components/admin/SeoAeoAuditCells'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -93,9 +93,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/components/admin/SeoAeoAuditCells#SeoReadyCell": SeoReadyCell_4c061c3babfb8709bb3747c29e58d2d1,
+  "/components/admin/SeoAeoServerCells#SeoReadyServerCell": SeoReadyServerCell_9ea4ce741a12e503deb19c133054942e,
   "/components/admin/SeoAeoAuditCells#SeoAeoHiddenField": SeoAeoHiddenField_4c061c3babfb8709bb3747c29e58d2d1,
-  "/components/admin/SeoAeoAuditCells#AeoReadyCell": AeoReadyCell_4c061c3babfb8709bb3747c29e58d2d1,
+  "/components/admin/SeoAeoServerCells#AeoReadyServerCell": AeoReadyServerCell_9ea4ce741a12e503deb19c133054942e,
   "/components/admin/SeoAeoAuditCells#PagesSeoAeoBanner": PagesSeoAeoBanner_4c061c3babfb8709bb3747c29e58d2d1,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
