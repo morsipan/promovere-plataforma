@@ -25,6 +25,15 @@ export const Header: GlobalConfig = {
   },
   fields: [
     {
+      name: 'headerLivePreview',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/HeaderFooterLivePreview#HeaderLivePreview',
+        },
+      },
+    },
+    {
       type: 'row',
       fields: [
         {

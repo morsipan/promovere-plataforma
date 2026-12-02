@@ -27,6 +27,15 @@ export const FaqSettings: GlobalConfig = {
   },
   fields: [
     {
+      name: 'faqLivePreview',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/FaqLivePreview#FaqLivePreview',
+        },
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         {

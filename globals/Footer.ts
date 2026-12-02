@@ -48,6 +48,15 @@ export const Footer: GlobalConfig = {
   },
   fields: [
     {
+      name: 'footerLivePreview',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/HeaderFooterLivePreview#FooterLivePreview',
+        },
+      },
+    },
+    {
       type: 'row',
       fields: [
         {

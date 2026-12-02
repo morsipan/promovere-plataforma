@@ -24,7 +24,7 @@ export const BlogPosts: CollectionConfig = {
   defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'brand', 'category', 'publishedDate', 'status'],
+    defaultColumns: ['coverImage', 'title', 'brand', 'category', 'publishedDate', 'status'],
     group: 'News',
     description:
       'Blog propio de Promovêre: novedades institucionales, lanzamientos y actualizaciones de las marcas representadas.',

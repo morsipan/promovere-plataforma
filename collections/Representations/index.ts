@@ -21,7 +21,7 @@ export const Representations: CollectionConfig = {
   defaultSort: 'order',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['brand', 'slug', 'country', 'isPublished', 'status', 'order'],
+    defaultColumns: ['coverImage', 'brand', 'slug', 'country', 'isPublished', 'status', 'order'],
     group: 'Comunidad',
     description:
       'Catálogo oficial de Reps y marcas representadas por Promovêre. Controla su publicación en la Home (/reps/[slug]) y en Comunidad.',

@@ -58,6 +58,15 @@ export const CommunitySettings: GlobalConfig = {
   },
   fields: [
     {
+      name: 'communitySettingsLivePreview',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/CommunitySettingsLivePreview#CommunitySettingsLivePreview',
+        },
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         // =====================================================================

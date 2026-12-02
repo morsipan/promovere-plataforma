@@ -65,6 +65,15 @@ export const BlogSettings: GlobalConfig = {
           label: 'Encabezado y Estilos de Blog (Promo News)',
           fields: [
             {
+              name: 'blogHeaderLivePreview',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '/components/admin/BlogSettingsLivePreview#BlogHeaderPreview',
+                },
+              },
+            },
+            {
               type: 'row',
               fields: [
                 {
@@ -349,6 +358,15 @@ export const BlogSettings: GlobalConfig = {
           label: 'Configuración y Encabezado de Prensa',
           fields: [
             {
+              name: 'pressHeaderLivePreview',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '/components/admin/BlogSettingsLivePreview#PressHeaderPreview',
+                },
+              },
+            },
+            {
               type: 'row',
               fields: [
                 {
@@ -517,6 +535,15 @@ export const BlogSettings: GlobalConfig = {
           label: 'Configuración y Encabezado de Contenidos',
           fields: [
             {
+              name: 'contentsHeaderLivePreview',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '/components/admin/BlogSettingsLivePreview#ContentsHeaderPreview',
+                },
+              },
+            },
+            {
               type: 'row',
               fields: [
                 {
@@ -632,6 +659,15 @@ export const BlogSettings: GlobalConfig = {
         {
           label: 'Banners Publicitarios (Promo News y News)',
           fields: [
+            {
+              name: 'bannersLivePreview',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '/components/admin/BlogSettingsLivePreview#BannersLivePreview',
+                },
+              },
+            },
             {
               name: 'promoNewsBanner1',
               type: 'group',
