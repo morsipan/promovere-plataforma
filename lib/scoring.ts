@@ -1,4 +1,17 @@
 import type { Payload } from 'payload'
+import { getMediaUrl } from './media'
+import { COMMUNITY_BADGE_CATALOG, getBadgeSvgPath } from './communityBadges'
+
+export interface ResolvedCommunityBadge {
+  key: string
+  label: string
+  description: string
+  imageUrl: string
+  ruleType?: string
+  threshold?: number
+  bonusPoints?: number
+  isActive: boolean
+}
 
 export const VALID_USER_INTERESTS = new Set([
   'caribe',
@@ -25,7 +38,16 @@ export interface ScoringRulesConfig {
   pollBadgeThreshold: number
   pollBadgeName: string
   pollBadgeBonusPoints: number
+  badgesCatalog: ResolvedCommunityBadge[]
 }
+
+const DEFAULT_RESOLVED_BADGES: ResolvedCommunityBadge[] = COMMUNITY_BADGE_CATALOG.map((b) => ({
+  key: b.key,
+  label: b.label,
+  description: b.description,
+  imageUrl: b.svgPath,
+  isActive: true,
+}))
 
 export const DEFAULT_SCORING_RULES: ScoringRulesConfig = {
   pollPoints: 25,
@@ -39,6 +61,7 @@ export const DEFAULT_SCORING_RULES: ScoringRulesConfig = {
   pollBadgeThreshold: 5,
   pollBadgeName: 'Amante de las Encuestas',
   pollBadgeBonusPoints: 50,
+  badgesCatalog: DEFAULT_RESOLVED_BADGES,
 }
 
 function numOrDefault(val: unknown, fallback: number, min = 0): number {
@@ -55,11 +78,34 @@ export async function getScoringRules(payload: Payload): Promise<ScoringRulesCon
   try {
     const doc = (await payload.findGlobal({
       slug: 'scoring-settings' as any,
-      depth: 0,
+      depth: 1,
       overrideAccess: true,
     })) as any
 
     if (!doc) return { ...DEFAULT_SCORING_RULES }
+
+    const rawCatalog: any[] = Array.isArray(doc.badgesCatalog) ? doc.badgesCatalog : []
+    const resolvedCatalog: ResolvedCommunityBadge[] =
+      rawCatalog.length > 0
+        ? rawCatalog
+            .filter((b) => b && b.isActive !== false && typeof b.key === 'string' && b.key.trim())
+            .map((b) => {
+              const key = b.key.trim()
+              const fallback =
+                (typeof b.fallbackSvgPath === 'string' && b.fallbackSvgPath.trim()) ||
+                getBadgeSvgPath(key)
+              return {
+                key,
+                label: (typeof b.label === 'string' && b.label.trim()) || key,
+                description: typeof b.description === 'string' ? b.description.trim() : '',
+                imageUrl: getMediaUrl(b.badgeImage, fallback) || fallback,
+                ruleType: typeof b.ruleType === 'string' ? b.ruleType : 'manual',
+                threshold: typeof b.threshold === 'number' ? b.threshold : undefined,
+                bonusPoints: typeof b.bonusPoints === 'number' ? b.bonusPoints : 0,
+                isActive: b.isActive !== false,
+              }
+            })
+        : DEFAULT_RESOLVED_BADGES
 
     return {
       pollPoints: numOrDefault(doc.pollPoints, DEFAULT_SCORING_RULES.pollPoints),
@@ -104,6 +150,7 @@ export async function getScoringRules(payload: Payload): Promise<ScoringRulesCon
         doc.pollBadgeBonusPoints,
         DEFAULT_SCORING_RULES.pollBadgeBonusPoints,
       ),
+      badgesCatalog: resolvedCatalog,
     }
   } catch {
     return { ...DEFAULT_SCORING_RULES }

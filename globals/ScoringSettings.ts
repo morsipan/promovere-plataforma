@@ -173,5 +173,124 @@ export const ScoringSettings: GlobalConfig = {
         },
       ],
     },
+    {
+      type: 'collapsible',
+      label: 'Catálogo Editable de Insignias (Existentes y Nuevas)',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Editá las 7 insignias oficiales o agregá nuevas insignias con su propia imagen (Media), criterio y estado activo.',
+      },
+      fields: [
+        {
+          name: 'badgesCatalog',
+          type: 'array',
+          label: 'Insignias de la Comunidad',
+          labels: {
+            singular: 'Insignia',
+            plural: 'Insignias',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  label: 'Nombre / Título de la Insignia',
+                  required: true,
+                  admin: { width: '45%' },
+                },
+                {
+                  name: 'key',
+                  type: 'text',
+                  label: 'Clave Única (slug interno)',
+                  required: true,
+                  admin: {
+                    width: '35%',
+                    description: 'Ej: amante_encuestas, experto_caribe_mexicano.',
+                  },
+                },
+                {
+                  name: 'isActive',
+                  type: 'checkbox',
+                  label: 'Activa',
+                  defaultValue: true,
+                  admin: { width: '20%' },
+                },
+              ],
+            },
+            {
+              name: 'description',
+              type: 'textarea',
+              label: 'Descripción / Criterio de Desbloqueo',
+              admin: { rows: 2 },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'ruleType',
+                  type: 'select',
+                  enumName: 'enum_ss_badge_rule',
+                  label: 'Tipo de Regla / Asignación',
+                  defaultValue: 'manual',
+                  options: [
+                    { label: 'Cantidad de Encuestas', value: 'polls_count' },
+                    { label: 'Capacitación / Mini-Test Aprobado', value: 'training_pass' },
+                    { label: 'Frecuencia / Participación Activa', value: 'frequency' },
+                    { label: 'Campañas / Promo Select', value: 'campaigns' },
+                    { label: 'Asignación Manual / Destacado', value: 'manual' },
+                  ],
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'threshold',
+                  type: 'number',
+                  label: 'Umbral (opcional)',
+                  min: 0,
+                  admin: {
+                    width: '30%',
+                    description: 'Ej: 5 encuestas.',
+                  },
+                },
+                {
+                  name: 'bonusPoints',
+                  type: 'number',
+                  label: 'Bono de Puntos (opcional)',
+                  defaultValue: 0,
+                  min: 0,
+                  admin: { width: '30%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'badgeImage',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Imagen de la Insignia (Media — SVG / PNG)',
+                  admin: {
+                    width: '60%',
+                    description: 'Se muestra con object-contain en el encabezado y medallero de Comunidad.',
+                  },
+                },
+                {
+                  name: 'fallbackSvgPath',
+                  type: 'text',
+                  label: 'Ruta SVG de Respaldo Local (opcional)',
+                  admin: {
+                    width: '40%',
+                    placeholder: '/assets/badges/estrella.svg',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 }

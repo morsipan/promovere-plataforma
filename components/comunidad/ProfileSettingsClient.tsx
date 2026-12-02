@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import { COMMUNITY_BADGE_CATALOG, getBadgeSvgPath } from '@/lib/communityBadges';
+import type { ResolvedCommunityBadge } from '@/lib/scoring';
 
 export const DEFAULT_DASHBOARD_ORDER = [
   'representaciones',
@@ -85,6 +86,7 @@ export interface ProfileSettingsClientProps {
     badges?: string[];
     earnedCertifications?: Array<{ key: string; label: string; brand?: string; earnedAt: string }>;
   };
+  badgesCatalog?: ResolvedCommunityBadge[];
 }
 
 function normalizeOrder(order?: string[] | null): string[] {
@@ -94,7 +96,20 @@ function normalizeOrder(order?: string[] | null): string[] {
   return [...cleaned, ...missing];
 }
 
-export default function ProfileSettingsClient({ initialUser }: ProfileSettingsClientProps) {
+export default function ProfileSettingsClient({
+  initialUser,
+  badgesCatalog,
+}: ProfileSettingsClientProps) {
+  const effectiveBadgesCatalog: ResolvedCommunityBadge[] =
+    Array.isArray(badgesCatalog) && badgesCatalog.length > 0
+      ? badgesCatalog
+      : COMMUNITY_BADGE_CATALOG.map((b) => ({
+          key: b.key,
+          label: b.label,
+          description: b.description,
+          imageUrl: b.svgPath,
+          isActive: true,
+        }));
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -788,7 +803,7 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {COMMUNITY_BADGE_CATALOG.map((badge) => {
+          {effectiveBadgesCatalog.map((badge) => {
             const hasCertification = (initialUser.earnedCertifications || []).some(
               (c) => c.key === badge.key,
             );
@@ -808,7 +823,7 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
               >
                 <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center p-2">
                   <img
-                    src={badge.svgPath}
+                    src={badge.imageUrl}
                     alt={badge.label}
                     className={`w-8 h-8 object-contain ${unlocked ? '' : 'grayscale opacity-70'}`}
                   />
@@ -831,7 +846,7 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
         </div>
 
         {(initialUser.earnedCertifications || []).some(
-          (c) => !COMMUNITY_BADGE_CATALOG.some((b) => b.key === c.key),
+          (c) => !effectiveBadgesCatalog.some((b) => b.key === c.key),
         ) && (
           <div className="pt-3 border-t border-slate-100">
             <div className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70 mb-2.5">
@@ -839,7 +854,7 @@ export default function ProfileSettingsClient({ initialUser }: ProfileSettingsCl
             </div>
             <div className="flex flex-wrap gap-2">
               {(initialUser.earnedCertifications || [])
-                .filter((c) => !COMMUNITY_BADGE_CATALOG.some((b) => b.key === c.key))
+                .filter((c) => !effectiveBadgesCatalog.some((b) => b.key === c.key))
                 .map((cert) => (
                   <span
                     key={cert.key}

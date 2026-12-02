@@ -3,6 +3,7 @@ import config from '@payload-config';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import ProfileSettingsClient from '@/components/comunidad/ProfileSettingsClient';
+import { getScoringRules } from '@/lib/scoring';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,15 +16,21 @@ export default async function ComunidadPerfilPage() {
     redirect('/comunidad/login');
   }
 
-  // Obtener perfil completo con avatar poblado
+  // Obtener perfil completo con avatar poblado + catálogo editable de insignias
   let fullUser: any = user;
+  let badgesCatalog: any[] = [];
   try {
-    fullUser = await payload.findByID({
-      collection: 'users',
-      id: user.id,
-      depth: 1,
-      overrideAccess: true,
-    });
+    const [userRes, rulesRes] = await Promise.all([
+      payload.findByID({
+        collection: 'users',
+        id: user.id,
+        depth: 1,
+        overrideAccess: true,
+      }),
+      getScoringRules(payload).catch(() => null),
+    ]);
+    if (userRes) fullUser = userRes;
+    if (rulesRes?.badgesCatalog) badgesCatalog = rulesRes.badgesCatalog;
   } catch {}
 
   return (
@@ -58,6 +65,7 @@ export default async function ComunidadPerfilPage() {
           ? fullUser.earnedCertifications
           : [],
       }}
+      badgesCatalog={badgesCatalog}
     />
   );
 }

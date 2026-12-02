@@ -5147,6 +5147,29 @@ export interface ScoringSetting {
   pollBadgeThreshold?: number | null;
   pollBadgeName?: string | null;
   pollBadgeBonusPoints?: number | null;
+  badgesCatalog?:
+    | {
+        label: string;
+        /**
+         * Ej: amante_encuestas, experto_caribe_mexicano.
+         */
+        key: string;
+        isActive?: boolean | null;
+        description?: string | null;
+        ruleType?: ('polls_count' | 'training_pass' | 'frequency' | 'campaigns' | 'manual') | null;
+        /**
+         * Ej: 5 encuestas.
+         */
+        threshold?: number | null;
+        bonusPoints?: number | null;
+        /**
+         * Se muestra con object-contain en el encabezado y medallero de Comunidad.
+         */
+        badgeImage?: (number | null) | Media;
+        fallbackSvgPath?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5642,6 +5665,20 @@ export interface ScoringSettingsSelect<T extends boolean = true> {
   pollBadgeThreshold?: T;
   pollBadgeName?: T;
   pollBadgeBonusPoints?: T;
+  badgesCatalog?:
+    | T
+    | {
+        label?: T;
+        key?: T;
+        isActive?: T;
+        description?: T;
+        ruleType?: T;
+        threshold?: T;
+        bonusPoints?: T;
+        badgeImage?: T;
+        fallbackSvgPath?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

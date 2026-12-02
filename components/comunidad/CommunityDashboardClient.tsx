@@ -1652,10 +1652,13 @@ export default function CommunityDashboardClient({
                   aria-label="Insignias obtenidas"
                 >
                   {userBadges.map((b) => {
+                    const catalogItem = scoringRules?.badgesCatalog?.find((c) => c.key === b);
                     const label =
-                      b === 'amante_encuestas' && scoringRules?.pollBadgeName
-                        ? scoringRules.pollBadgeName
-                        : BADGE_LABELS[b] || b;
+                      (b === 'amante_encuestas' && scoringRules?.pollBadgeName) ||
+                      catalogItem?.label ||
+                      BADGE_LABELS[b] ||
+                      b;
+                    const imgSrc = catalogItem?.imageUrl || getBadgeSvgPath(b);
                     return (
                       <span
                         key={`hdr-badge-${b}`}
@@ -1664,27 +1667,31 @@ export default function CommunityDashboardClient({
                         className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-white border border-white/40 p-1 shadow-xs shrink-0"
                       >
                         <img
-                          src={getBadgeSvgPath(b)}
+                          src={imgSrc}
                           alt={label}
                           className="w-7 h-7 md:w-8 md:h-8 object-contain"
                         />
                       </span>
                     );
                   })}
-                  {earnedCertifications.map((cert) => (
-                    <span
-                      key={`hdr-cert-${cert.key}`}
-                      title={cert.label}
-                      aria-label={cert.label}
-                      className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-white border border-white/40 p-1 shadow-xs shrink-0"
-                    >
-                      <img
-                        src={getBadgeSvgPath(cert.key)}
-                        alt={cert.label}
-                        className="w-7 h-7 md:w-8 md:h-8 object-contain"
-                      />
-                    </span>
-                  ))}
+                  {earnedCertifications.map((cert) => {
+                    const catalogItem = scoringRules?.badgesCatalog?.find((c) => c.key === cert.key);
+                    const imgSrc = catalogItem?.imageUrl || getBadgeSvgPath(cert.key);
+                    return (
+                      <span
+                        key={`hdr-cert-${cert.key}`}
+                        title={cert.label}
+                        aria-label={cert.label}
+                        className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-white border border-white/40 p-1 shadow-xs shrink-0"
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={cert.label}
+                          className="w-7 h-7 md:w-8 md:h-8 object-contain"
+                        />
+                      </span>
+                    );
+                  })}
                 </div>
               )}
             </div>
