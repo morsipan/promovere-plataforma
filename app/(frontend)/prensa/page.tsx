@@ -11,14 +11,44 @@ import { pressContent } from '@/data/content';
 import { sortPressItemsNewestFirst } from '@/lib/press';
 import { resolveBlogSettings } from '@/lib/blogSettings';
 import { renderSafeBrandTitle } from '@/lib/safeTitleSpan';
+import { getMediaUrl } from '@/lib/media';
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: 'Prensa, Entrevistas y Videos — Promovêre',
-  description:
-    'Sección unificada de prensa de Promovêre: notas en medios especializados del trade turístico, entrevistas y coberturas en video.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const defaultTitle = 'Prensa, Entrevistas y Coberturas en Medios — Promovêre';
+  const defaultDescription =
+    'Sección unificada de prensa de Promovêre: notas en medios especializados del trade turístico, entrevistas y coberturas en video.';
+
+  try {
+    const payload = await getPayload({ config });
+    const { docs } = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'prensa' } },
+      depth: 1,
+      limit: 1,
+    });
+    const page = docs?.[0] as any;
+    const metaTitle = page?.meta?.title?.trim() || defaultTitle;
+    const metaDescription = page?.meta?.description?.trim() || defaultDescription;
+    const imageUrl = page?.meta?.image ? getMediaUrl(page.meta.image, '') : '';
+
+    return {
+      title: metaTitle,
+      description: metaDescription,
+      openGraph: {
+        title: metaTitle,
+        description: metaDescription,
+        images: imageUrl ? [{ url: imageUrl }] : undefined,
+      },
+    };
+  } catch {
+    return {
+      title: defaultTitle,
+      description: defaultDescription,
+    };
+  }
+}
 
 export default async function PrensaPage() {
   let pageDoc: any = null;
@@ -66,7 +96,13 @@ export default async function PrensaPage() {
     // Fallback a contenido estático centralizado si aún no existe documento en CMS
   }
 
-  if (pageDoc && Array.isArray(pageDoc.layout) && pageDoc.layout.length > 0) {
+  // Preservar siempre los encabezados y banners de BlogSettings salvo bloques custom adicionales
+  const hasCustomLayoutBlocks =
+    pageDoc &&
+    Array.isArray(pageDoc.layout) &&
+    pageDoc.layout.some((b: any) => b?.blockType && b.blockType !== 'press');
+
+  if (hasCustomLayoutBlocks) {
     return (
       <PageLivePreview
         initialData={pageDoc}
@@ -76,6 +112,7 @@ export default async function PrensaPage() {
         blogSettings={blogSettings}
         pressItems={pressItems}
         slug="prensa"
+        showFaqs={false}
       />
     );
   }

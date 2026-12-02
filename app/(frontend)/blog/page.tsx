@@ -10,14 +10,44 @@ import BlogSection from '@/components/blocks/BlogSection';
 import { blogContent } from '@/data/content';
 import { resolveBlogSettings } from '@/lib/blogSettings';
 import { renderSafeBrandTitle } from '@/lib/safeTitleSpan';
+import { getMediaUrl } from '@/lib/media';
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: 'Blog Propio — Novedades de Promovêre y Nuestras Marcas',
-  description:
-    'Novedades oficiales de Promovêre, lanzamientos, destinos y cadenas hoteleras representadas en América Latina.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const defaultTitle = 'Promo News — Blog de Novedades Turísticas | Promovêre';
+  const defaultDescription =
+    'Novedades oficiales de Promovêre, lanzamientos, destinos y cadenas hoteleras representadas en América Latina.';
+
+  try {
+    const payload = await getPayload({ config });
+    const { docs } = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'blog' } },
+      depth: 1,
+      limit: 1,
+    });
+    const page = docs?.[0] as any;
+    const metaTitle = page?.meta?.title?.trim() || defaultTitle;
+    const metaDescription = page?.meta?.description?.trim() || defaultDescription;
+    const imageUrl = page?.meta?.image ? getMediaUrl(page.meta.image, '') : '';
+
+    return {
+      title: metaTitle,
+      description: metaDescription,
+      openGraph: {
+        title: metaTitle,
+        description: metaDescription,
+        images: imageUrl ? [{ url: imageUrl }] : undefined,
+      },
+    };
+  } catch {
+    return {
+      title: defaultTitle,
+      description: defaultDescription,
+    };
+  }
+}
 
 export default async function BlogPage() {
   let pageDoc: any = null;
@@ -65,7 +95,14 @@ export default async function BlogPage() {
     // Fallback a contenido estático centralizado si aún no existe documento en CMS
   }
 
-  if (pageDoc && Array.isArray(pageDoc.layout) && pageDoc.layout.length > 0) {
+  // Solo usar PageLivePreview si la página `blog` tiene bloques personalizados distintos
+  // del bloque base de metadatos, preservando siempre los encabezados y banners de BlogSettings.
+  const hasCustomLayoutBlocks =
+    pageDoc &&
+    Array.isArray(pageDoc.layout) &&
+    pageDoc.layout.some((b: any) => b?.blockType && b.blockType !== 'blog');
+
+  if (hasCustomLayoutBlocks) {
     return (
       <PageLivePreview
         initialData={pageDoc}
@@ -75,6 +112,7 @@ export default async function BlogPage() {
         blogSettings={blogSettings}
         blogPosts={blogPosts}
         slug="blog"
+        showFaqs={false}
       />
     );
   }
