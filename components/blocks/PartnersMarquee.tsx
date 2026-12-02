@@ -60,7 +60,7 @@ export default function PartnersMarquee({ data, className = '' }: PartnersMarque
     data?.animationBehavior?.animationType || data?.animationType || 'infinite-scroll';
   const animationSpeed =
     data?.animationBehavior?.animationSpeed || data?.animationSpeed || 'normal';
-  const colorMode = data?.imageStyles?.colorMode || data?.colorMode || 'grayscale-hover';
+  const colorMode = data?.imageStyles?.colorMode || data?.colorMode || 'always-color';
 
   const rawLogos = Array.isArray(data?.logos) ? data.logos : [];
 
@@ -131,10 +131,10 @@ export default function PartnersMarquee({ data, className = '' }: PartnersMarque
     const logoAlt = getMediaAlt(item.logo, 'Logo de Partner Promovêre');
     if (!logoUrl) return null;
 
-    const imageClasses = `h-9 sm:h-11 md:h-12 w-auto max-w-[130px] sm:max-w-[160px] object-contain select-none pointer-events-auto ${
+    const imageClasses = `h-10 sm:h-12 md:h-14 w-auto max-w-[145px] sm:max-w-[180px] object-contain select-none pointer-events-auto ${
       colorMode === 'grayscale-hover'
         ? 'grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300'
-        : 'opacity-90 hover:opacity-100 transition-opacity duration-300'
+        : 'opacity-95 hover:opacity-100 transition-opacity duration-300'
     }`;
 
     const img = (

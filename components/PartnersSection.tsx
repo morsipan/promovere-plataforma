@@ -114,14 +114,14 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
                 key={partner.name || `partner-${index}`}
                 className={`rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group ${sectionAppearance.cardClass}`}
               >
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  {/* Logo o Avatar con Iniciales */}
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  {/* Logo siempre a color y con mayor presencia visual, o Avatar con Iniciales */}
                   {logoSrc ? (
-                    <div className="relative w-20 h-12 flex items-center justify-center p-1 rounded-lg bg-white/90 border border-gray-100 overflow-hidden shadow-xs shrink-0">
+                    <div className="relative w-28 sm:w-32 h-16 flex items-center justify-center p-1.5 rounded-xl bg-white/95 border border-gray-100 overflow-hidden shadow-xs shrink-0">
                       <img
                         src={logoSrc}
                         alt={partner.name}
-                        className="max-h-full max-w-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
+                        className="max-h-full max-w-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
                   ) : (
