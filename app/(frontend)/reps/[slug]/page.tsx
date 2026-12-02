@@ -128,12 +128,14 @@ export default async function RepDetailPage({ params }: RepPageProps) {
   let relatedBlogs: any[] = [];
   let relatedPromoLinks: any[] = [];
   let hasMayoristaContract = false;
+  let isAuthenticated = false;
 
   try {
     const payload = await getPayload({ config });
     const headersList = await headers();
     const authRes = await payload.auth({ headers: headersList }).catch(() => ({ user: null }));
     const user = authRes?.user as any;
+    isAuthenticated = Boolean(user?.id);
     const isMayoristaOrAdmin = user?.role === 'mayorista' || user?.role === 'admin';
 
     const [
@@ -249,6 +251,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
     : [];
 
   const encodedBrand = encodeURIComponent(brandTitle);
+  const backToRepsHref = isAuthenticated ? '/comunidad/dashboard#marcas' : '/comunidad/marcas';
   const contactHref =
     rep.contactWhatsapp?.trim() ||
     `mailto:${rep.contactEmail || 'marketing@promovere.com.ar'}?subject=${encodeURIComponent(
@@ -272,7 +275,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
-              href="/#representaciones"
+              href={backToRepsHref}
               className="inline-flex items-center gap-2 text-xs font-bold text-white/85 hover:text-white transition-colors no-underline"
             >
               <ArrowLeft className="w-4 h-4 text-white" />
