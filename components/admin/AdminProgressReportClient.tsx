@@ -32,7 +32,7 @@ interface AdminProgressReportClientProps {
   liveCounts: ProgressLiveCounts
 }
 
-const STAGE_PROGRESS_PERCENT = 88
+const STAGE_PROGRESS_PERCENT = 91
 
 const MILESTONES = [
   {
@@ -155,10 +155,10 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
   },
   {
     date: '01/12/2026',
-    phase: 'Recta Final · FAQs, SEO/AEO y Reporte Ejecutivo',
-    status: 'current',
+    phase: 'Recta Final · FAQs, SEO/AEO Completado, Live Preview Total y Reporte',
+    status: 'done',
     summary:
-      'Restricción de FAQs exclusivamente a Home, Nosotros y Comunidad pública; columnas de diagnóstico SEO Ready y AEO Ready en Páginas, Blog y Prensa; script idempotente de base SEO/AEO y Reporte de Progreso exclusivo para dirección.',
+      'Restricción de FAQs exclusivamente a Home, Nosotros y Comunidad pública; columnas SEO Ready y AEO Ready con carga base completada en Páginas (13/13), Blog (55/55) y Prensa (94/94); Live Preview completo para Blog, Prensa, Contenidos y Marcas/REPs; y Reporte de Progreso exclusivo para dirección.',
   },
   {
     date: '07–15/12/2026',
@@ -221,14 +221,14 @@ const COMPLETED_ITEMS = [
       'Next.js (App Router), Payload CMS 3.0, PostgreSQL en Supabase y almacenamiento de medios optimizado en Vercel Blob.',
   },
   {
-    title: 'Estructura editorial en Sitios y News',
+    title: 'Estructura editorial en Sitios y News + Live Preview completo',
     detail:
-      'Páginas modulares con Live Preview, Header/Footer/FAQs (restringidas a Home, Nosotros y Comunidad pública), Blog, Prensa (apertura externa target="_blank"), Contenidos y Ajustes de blog.',
+      'Páginas modulares, Blog, Prensa (apertura target="_blank"), Contenidos, BlogSettings y las 8 Marcas/REPs con vista previa en vivo completa en /admin, FAQs restringidas a Home, Nosotros y Comunidad pública.',
   },
   {
-    title: 'Web pública y 8 REPs con ecosistemas conectados',
+    title: 'SEO Ready / AEO Ready auditado y completado en base de datos',
     detail:
-      'Home, Servicios, landings dedicadas de las 8 marcas representadas, Términos y Condiciones y analíticas editoriales 360°.',
+      'Columnas de diagnóstico en tiempo real y carga base idempotente completada en 13/13 Páginas (100 % SEO y AEO), 55/55 BlogPosts y 94/94 PressItems (100 % AEO), 100 % editables desde /admin.',
   },
   {
     title: 'Portal privado de Comunidad y roles',
@@ -255,14 +255,9 @@ const IN_PROGRESS_ITEMS: ProgressStateItem[] = [
     ],
   },
   {
-    title: 'Correspondencia y carga SEO Ready / AEO Ready',
-    detail:
-      'Columnas de diagnóstico en tiempo real activas en Páginas, Blog y Prensa para que el equipo complete meta descripciones y resúmenes AEO faltantes.',
-  },
-  {
     title: 'Revisiones finales de experiencia e interfaz',
     detail:
-      'Pulido de grillas balanceadas, consistencia visual desktop/mobile y validación de flujos críticos sin regresiones.',
+      'Pulido de grillas balanceadas, consistencia visual desktop/mobile y carga de imágenes/miniaturas faltantes en notas puntuales de Blog (7) y Prensa (11).',
   },
   {
     title: 'Checklist técnico de pre-lanzamiento',
