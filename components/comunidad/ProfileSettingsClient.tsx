@@ -596,6 +596,13 @@ export default function ProfileSettingsClient({
                     <img
                       src={badge.imageUrl}
                       alt={badge.label}
+                      onError={(e) => {
+                        const fallback = getBadgeSvgPath(badge.key);
+                        if (!e.currentTarget.dataset.fbApplied) {
+                          e.currentTarget.dataset.fbApplied = '1';
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
                       className={`w-8 h-8 object-contain ${unlocked ? '' : 'grayscale opacity-65'}`}
                     />
                   </div>
@@ -955,6 +962,13 @@ export default function ProfileSettingsClient({
                     <img
                       src={selectedBadgeModal.imageUrl}
                       alt={selectedBadgeModal.label}
+                      onError={(e) => {
+                        const fallback = getBadgeSvgPath(selectedBadgeModal.key);
+                        if (!e.currentTarget.dataset.fbApplied) {
+                          e.currentTarget.dataset.fbApplied = '1';
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
                       className={`w-16 h-16 object-contain ${
                         selectedBadgeModal.unlocked ? '' : 'grayscale opacity-75'
                       }`}

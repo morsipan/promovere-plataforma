@@ -22,19 +22,28 @@ export async function GET(
 ) {
   const { filename } = await params;
 
-  if (!filename || filename.includes('..')) {
+  const safeName = (() => {
+    try {
+      return decodeURIComponent(filename);
+    } catch {
+      return filename;
+    }
+  })();
+
+  if (!safeName || safeName.includes('..') || safeName.includes('/') || safeName.includes('\\')) {
     return new NextResponse('Invalid filename', { status: 400 });
   }
 
-  // 1. Rutas locales donde buscar el archivo estático
+  // 1. Rutas locales donde buscar el archivo estático (incluyendo public/assets/badges)
   const possiblePaths = [
-    path.join(process.cwd(), 'public', 'media', filename),
-    path.join(process.cwd(), 'public', 'assets', 'PNG', filename),
-    path.join(process.cwd(), 'public', 'assets', 'SVG', filename),
-    path.join(process.cwd(), 'public', 'assets', 'WebP', filename),
-    path.join(process.cwd(), 'public', 'assets', filename),
-    path.join('/tmp', 'media', filename),
-    path.join('/tmp', filename),
+    path.join(process.cwd(), 'public', 'media', safeName),
+    path.join(process.cwd(), 'public', 'assets', 'badges', safeName),
+    path.join(process.cwd(), 'public', 'assets', 'PNG', safeName),
+    path.join(process.cwd(), 'public', 'assets', 'SVG', safeName),
+    path.join(process.cwd(), 'public', 'assets', 'WebP', safeName),
+    path.join(process.cwd(), 'public', 'assets', safeName),
+    path.join('/tmp', 'media', safeName),
+    path.join('/tmp', safeName),
   ];
 
   for (const filePath of possiblePaths) {

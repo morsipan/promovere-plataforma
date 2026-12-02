@@ -1669,6 +1669,13 @@ export default function CommunityDashboardClient({
                         <img
                           src={imgSrc}
                           alt={label}
+                          onError={(e) => {
+                            const fallback = getBadgeSvgPath(b);
+                            if (e.currentTarget.src !== fallback && !e.currentTarget.dataset.fbApplied) {
+                              e.currentTarget.dataset.fbApplied = '1';
+                              e.currentTarget.src = fallback;
+                            }
+                          }}
                           className="w-7 h-7 md:w-8 md:h-8 object-contain"
                         />
                       </span>
@@ -1687,6 +1694,13 @@ export default function CommunityDashboardClient({
                         <img
                           src={imgSrc}
                           alt={cert.label}
+                          onError={(e) => {
+                            const fallback = getBadgeSvgPath(cert.key);
+                            if (e.currentTarget.src !== fallback && !e.currentTarget.dataset.fbApplied) {
+                              e.currentTarget.dataset.fbApplied = '1';
+                              e.currentTarget.src = fallback;
+                            }
+                          }}
                           className="w-7 h-7 md:w-8 md:h-8 object-contain"
                         />
                       </span>
