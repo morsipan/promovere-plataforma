@@ -1291,71 +1291,90 @@ export default function CommunityDashboardClient({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {webinarItems.map((w) => {
-                  const coverSrc = getMediaUrl(w.coverImage);
-                  const repLabel =
-                    typeof w.representation === 'object' && w.representation !== null
-                      ? `${w.representation.title} (${w.representation.brand})`
-                      : null;
+              (() => {
+                const count = webinarItems.length;
+                const displayedWebinars =
+                  count >= 6
+                    ? webinarItems.slice(0, 6)
+                    : count >= 4
+                      ? webinarItems.slice(0, 4)
+                      : webinarItems;
 
-                  return (
-                    <Link
-                      key={`webinar-card-${w.id}`}
-                      href={`/comunidad/dashboard/webinars/${w.id}`}
-                      className={`group rounded-3xl overflow-hidden flex flex-col justify-between transition-all ${cardSurfaceClass}`}
-                    >
-                      <div>
-                        <div className="relative h-44 bg-gradient-to-br from-[#113d5b] via-[#1b87c7] to-[#3cac59] overflow-hidden flex items-center justify-center">
-                          {coverSrc ? (
-                            <img
-                              src={coverSrc}
-                              alt={w.title}
-                              loading="lazy"
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <Video className="w-12 h-12 text-white/35" />
-                          )}
-                          <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                            <div className="w-12 h-12 rounded-full bg-white/95 text-[#1b87c7] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                              <PlayCircle className="w-7 h-7" />
+                const gridClass =
+                  displayedWebinars.length >= 6 || displayedWebinars.length === 3
+                    ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+                    : displayedWebinars.length === 4 || displayedWebinars.length === 2
+                      ? 'grid-cols-1 md:grid-cols-2'
+                      : 'grid-cols-1';
+
+                return (
+                  <div className={`grid ${gridClass} gap-6`}>
+                    {displayedWebinars.map((w) => {
+                      const coverSrc = getMediaUrl(w.coverImage);
+                      const repLabel =
+                        typeof w.representation === 'object' && w.representation !== null
+                          ? `${w.representation.title} (${w.representation.brand})`
+                          : null;
+
+                      return (
+                        <Link
+                          key={`webinar-card-${w.id}`}
+                          href={`/comunidad/dashboard/webinars/${w.id}`}
+                          className={`group h-full rounded-3xl overflow-hidden flex flex-col justify-between transition-all ${cardSurfaceClass}`}
+                        >
+                          <div>
+                            <div className="relative h-44 bg-gradient-to-br from-[#113d5b] via-[#1b87c7] to-[#4d4e4f] overflow-hidden flex items-center justify-center">
+                              {coverSrc ? (
+                                <img
+                                  src={coverSrc}
+                                  alt={w.title}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                              ) : (
+                                <Video className="w-12 h-12 text-white/35" />
+                              )}
+                              <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                                <div className="w-12 h-12 rounded-full bg-white/95 text-[#1b87c7] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                  <PlayCircle className="w-7 h-7" />
+                                </div>
+                              </div>
+                              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white text-[#4d4e4f] text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                                {w.modality === 'on_demand' ? 'On-Demand' : 'Webinar en Vivo'}
+                              </span>
+                            </div>
+
+                            <div className="p-5">
+                              {repLabel && (
+                                <span className="text-[11px] font-semibold text-[#1b87c7] flex items-center gap-1 mb-1">
+                                  <Building2 className="w-3 h-3" />
+                                  {repLabel}
+                                </span>
+                              )}
+                              <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] group-hover:text-[#1b87c7] transition-colors leading-snug mb-2 line-clamp-2">
+                                {w.title}
+                              </h3>
+                              <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                                {w.description}
+                              </p>
                             </div>
                           </div>
-                          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider">
-                            {w.modality === 'on_demand' ? 'On-Demand' : 'Webinar en Vivo'}
-                          </span>
-                        </div>
 
-                        <div className="p-5">
-                          {repLabel && (
-                            <span className="text-[11px] font-semibold text-[#1b87c7] flex items-center gap-1 mb-1">
-                              <Building2 className="w-3 h-3" />
-                              {repLabel}
+                          <div className="px-5 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#1b87c7]">
+                            <span className="text-slate-400 font-medium truncate">
+                              {w.speaker || w.locationOrPlatform || 'Promovêre Trade'}
                             </span>
-                          )}
-                          <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] group-hover:text-[#1b87c7] transition-colors leading-snug mb-2 line-clamp-2">
-                            {w.title}
-                          </h3>
-                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                            {w.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="px-5 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#1b87c7]">
-                        <span className="text-slate-400 font-medium truncate">
-                          {w.speaker || w.locationOrPlatform || 'Promovêre Trade'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 shrink-0">
-                          <span>Ver Webinar</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
+                            <span className="inline-flex items-center gap-1 shrink-0">
+                              <span>Ver Webinar</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                );
+              })()
             )}
           </section>
         );
