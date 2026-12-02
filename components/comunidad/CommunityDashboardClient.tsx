@@ -299,16 +299,33 @@ function getDaysRemaining(dateIso?: string | null): number | null {
   return toArgDayNumber(target) - toArgDayNumber(new Date());
 }
 
+const MONTHS_ES_SHORT_AR = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
 function formatDateAR(dateIso?: string | null): string {
   if (!dateIso) return '';
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('es-AR', {
+  const iso = new Intl.DateTimeFormat('en-CA', {
     timeZone: ARG_TZ,
-    day: '2-digit',
-    month: 'short',
     year: 'numeric',
-  });
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+  const [y, m, day] = iso.split('-').map(Number);
+  return `${String(day || 1).padStart(2, '0')} ${MONTHS_ES_SHORT_AR[(m || 1) - 1] || ''} ${y}`;
 }
 
 function normalizeSectionOrder(customOrder?: string[] | null): string[] {

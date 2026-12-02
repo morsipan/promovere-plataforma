@@ -78,6 +78,65 @@ const MODALITY_META: Record<
   },
 };
 
+const ARG_TZ = 'America/Argentina/Buenos_Aires';
+
+const MONTHS_ES_LONG = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+];
+
+const MONTHS_ES_SHORT = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+const WEEKDAYS_ES_SHORT = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+function extractArgParts(d: Date): { y: number; m: number; day: number; hh: string; mm: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: ARG_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+  return {
+    y: Number(get('year')),
+    m: Number(get('month')),
+    day: Number(get('day')),
+    hh: get('hour') === '24' ? '00' : get('hour'),
+    mm: get('minute'),
+  };
+}
+
+function toArgDateKey(d: Date): string {
+  const { y, m, day } = extractArgParts(d);
+  return `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 function toDateKey(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -94,34 +153,24 @@ function getMonday(date: Date): Date {
 }
 
 function formatMonthTitle(d: Date): string {
-  const raw = d.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-  return raw.charAt(0).toUpperCase() + raw.slice(1);
+  return `${MONTHS_ES_LONG[d.getMonth()] || ''} de ${d.getFullYear()}`;
 }
-
-const ARG_TZ = 'America/Argentina/Buenos_Aires';
 
 function formatShortDate(dateIso?: string | null, includeTime = false): string {
   if (!dateIso) return '';
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('es-AR', {
-    timeZone: ARG_TZ,
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    ...(includeTime ? { hour: '2-digit', minute: '2-digit' } : {}),
-  });
+  const { y, m, day, hh, mm } = extractArgParts(d);
+  const base = `${String(day).padStart(2, '0')} ${MONTHS_ES_SHORT[m - 1] || ''} ${y}`;
+  return includeTime ? `${base}, ${hh}:${mm}` : base;
 }
 
 function formatTimeOnly(dateIso?: string | null): string {
   if (!dateIso) return '';
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('es-AR', {
-    timeZone: ARG_TZ,
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const { hh, mm } = extractArgParts(d);
+  return `${hh}:${mm}`;
 }
 
 export default function CommunityEventsCalendar({
@@ -141,7 +190,8 @@ export default function CommunityEventsCalendar({
       .filter((d): d is Date => Boolean(d && !Number.isNaN(d.getTime())))
       .sort((a, b) => a.getTime() - b.getTime());
     if (dated.length > 0) {
-      return new Date(dated[0].getFullYear(), dated[0].getMonth(), dated[0].getDate());
+      const { y, m, day } = extractArgParts(dated[0]);
+      return new Date(y, m - 1, day);
     }
     return new Date(2026, 10, 1);
   });
@@ -150,18 +200,19 @@ export default function CommunityEventsCalendar({
   // Al montar en cliente, sincronizamos el "hoy" real y pre-seleccionamos el próximo día con evento si existe
   useEffect(() => {
     const now = new Date();
-    setTodayKey(toDateKey(now));
-    setAnchorDate(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+    const { y, m, day } = extractArgParts(now);
+    setTodayKey(toArgDateKey(now));
+    setAnchorDate(new Date(y, m - 1, day));
   }, []);
 
-  // Agrupar eventos por YYYY-MM-DD
+  // Agrupar eventos por YYYY-MM-DD (siempre en zona horaria Argentina)
   const eventsByDate = useMemo(() => {
     const map: Record<string, CalendarEventItem[]> = {};
     for (const ev of events) {
       if (!ev.eventDate) continue;
       const d = new Date(ev.eventDate);
       if (Number.isNaN(d.getTime())) continue;
-      const key = toDateKey(d);
+      const key = toArgDateKey(d);
       if (!map[key]) map[key] = [];
       map[key].push(ev);
     }
@@ -608,8 +659,8 @@ export default function CommunityEventsCalendar({
                 const key = toDateKey(dayDate);
                 const isToday = key === todayKey;
                 const dayEvents = eventsByDate[key] || [];
-                const dayName = dayDate.toLocaleDateString('es-AR', { weekday: 'short' });
-                const monthShort = dayDate.toLocaleDateString('es-AR', { month: 'short' });
+                const dayName = WEEKDAYS_ES_SHORT[dayDate.getDay()] || '';
+                const monthShort = MONTHS_ES_SHORT[dayDate.getMonth()] || '';
 
                 return (
                   <div
@@ -703,10 +754,10 @@ export default function CommunityEventsCalendar({
                         {validDate ? (
                           <>
                             <span className="text-[10px] font-extrabold uppercase text-[#1b87c7]">
-                              {d.toLocaleDateString('es-AR', { timeZone: ARG_TZ, month: 'short' })}
+                              {MONTHS_ES_SHORT[extractArgParts(d).m - 1] || ''}
                             </span>
                             <span className="font-baloo text-xl font-black text-[#4d4e4f] leading-none">
-                              {d.toLocaleDateString('es-AR', { timeZone: ARG_TZ, day: 'numeric' })}
+                              {extractArgParts(d).day}
                             </span>
                           </>
                         ) : (
