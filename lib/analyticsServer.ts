@@ -2,7 +2,7 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 
 export interface ServerAnalyticsEvent {
-  eventType: 'page_view' | 'click' | 'conversion';
+  eventType: 'page_view' | 'click' | 'conversion' | 'blog_view' | 'press_click' | 'content_open';
   path: string;
   label: string;
   bannerId?: string;

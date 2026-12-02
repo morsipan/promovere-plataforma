@@ -40,12 +40,19 @@ export async function GET(request: Request) {
     });
 
     const docs = (res.docs || []) as Array<{
-      eventType: 'page_view' | 'click' | 'conversion';
+      eventType:
+        | 'page_view'
+        | 'click'
+        | 'conversion'
+        | 'blog_view'
+        | 'press_click'
+        | 'content_open';
       path: string;
       label: string;
       bannerId?: string | null;
       section?: string | null;
       device?: 'desktop' | 'mobile' | null;
+      metadata?: Record<string, unknown> | null;
       createdAt: string;
     }>;
 
@@ -54,6 +61,9 @@ export async function GET(request: Request) {
       clicks: 0,
       bannerClicks: 0,
       conversions: 0,
+      blogViews: 0,
+      pressClicks: 0,
+      contentOpens: 0,
     };
 
     const pageMap = new Map<string, { path: string; count: number; mobile: number; desktop: number }>();
@@ -63,9 +73,22 @@ export async function GET(request: Request) {
       { bannerId: string; label: string; section: string; count: number; mobile: number; desktop: number }
     >();
     const conversionMap = new Map<string, { label: string; section: string; count: number }>();
+    const blogMap = new Map<
+      string,
+      { itemId: string; title: string; brand: string; path: string; count: number }
+    >();
+    const pressMap = new Map<
+      string,
+      { itemId: string; title: string; sourceMedia: string; count: number }
+    >();
+    const contentMap = new Map<
+      string,
+      { itemId: string; title: string; sourceMedia: string; count: number }
+    >();
 
     for (const ev of docs) {
       const isMobile = ev.device === 'mobile';
+      const meta = ev.metadata && typeof ev.metadata === 'object' ? ev.metadata : {};
 
       if (ev.eventType === 'page_view') {
         totals.pageViews++;
@@ -75,6 +98,46 @@ export async function GET(request: Request) {
         if (isMobile) cur.mobile++;
         else cur.desktop++;
         pageMap.set(key, cur);
+      } else if (ev.eventType === 'blog_view') {
+        totals.blogViews++;
+        const itemId = String((meta as any).itemId || ev.path || ev.label);
+        const title = String((meta as any).itemTitle || ev.label || ev.path);
+        const brand = String((meta as any).brand || 'Promo News');
+        const cur = blogMap.get(itemId) || {
+          itemId,
+          title,
+          brand,
+          path: ev.path || '/blog',
+          count: 0,
+        };
+        cur.count++;
+        blogMap.set(itemId, cur);
+      } else if (ev.eventType === 'press_click') {
+        totals.pressClicks++;
+        const itemId = String((meta as any).itemId || ev.label);
+        const title = String((meta as any).itemTitle || ev.label);
+        const sourceMedia = String((meta as any).sourceMedia || 'Prensa');
+        const cur = pressMap.get(itemId) || {
+          itemId,
+          title,
+          sourceMedia,
+          count: 0,
+        };
+        cur.count++;
+        pressMap.set(itemId, cur);
+      } else if (ev.eventType === 'content_open') {
+        totals.contentOpens++;
+        const itemId = String((meta as any).itemId || ev.label);
+        const title = String((meta as any).itemTitle || ev.label);
+        const sourceMedia = String((meta as any).sourceMedia || 'Contenidos');
+        const cur = contentMap.get(itemId) || {
+          itemId,
+          title,
+          sourceMedia,
+          count: 0,
+        };
+        cur.count++;
+        contentMap.set(itemId, cur);
       } else if (ev.eventType === 'click') {
         totals.clicks++;
         const sec = ev.section || 'general';
@@ -122,6 +185,15 @@ export async function GET(request: Request) {
     const conversions = Array.from(conversionMap.values())
       .sort((a, b) => b.count - a.count)
       .slice(0, 15);
+    const topBlogs = Array.from(blogMap.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+    const topPress = Array.from(pressMap.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+    const topContents = Array.from(contentMap.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
 
     return NextResponse.json({
       range: rangeKey,
@@ -131,6 +203,9 @@ export async function GET(request: Request) {
       topClicks,
       topBanners,
       conversions,
+      topBlogs,
+      topPress,
+      topContents,
     });
   } catch (err: any) {
     console.error('Error consultando analíticas:', err);

@@ -8,7 +8,14 @@ import {
 } from '@/lib/analyticsServer';
 import { awardUserPoints } from '@/lib/scoring';
 
-const ALLOWED_TYPES = new Set(['page_view', 'click', 'conversion']);
+const ALLOWED_TYPES = new Set([
+  'page_view',
+  'click',
+  'conversion',
+  'blog_view',
+  'press_click',
+  'content_open',
+]);
 
 function cleanStr(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
@@ -51,7 +58,22 @@ export async function POST(request: Request) {
     const label = cleanStr(body.label, 180) || path;
     const bannerId = cleanStr(body.bannerId, 120) || undefined;
     const section = cleanStr(body.section, 80) || undefined;
-    const metadata = sanitizeMetadata(body.metadata);
+    const rawMetadata: Record<string, unknown> = {
+      ...(body.metadata && typeof body.metadata === 'object' && !Array.isArray(body.metadata)
+        ? body.metadata
+        : {}),
+      ...(body.itemId !== undefined && body.itemId !== null ? { itemId: String(body.itemId) } : {}),
+      ...(typeof body.itemTitle === 'string' && body.itemTitle.trim()
+        ? { itemTitle: body.itemTitle.trim().slice(0, 200) }
+        : {}),
+      ...(typeof body.sourceMedia === 'string' && body.sourceMedia.trim()
+        ? { sourceMedia: body.sourceMedia.trim().slice(0, 120) }
+        : {}),
+      ...(typeof body.brand === 'string' && body.brand.trim()
+        ? { brand: body.brand.trim().slice(0, 120) }
+        : {}),
+    };
+    const metadata = sanitizeMetadata(rawMetadata);
 
     const device =
       body.device === 'mobile' || body.device === 'desktop'
@@ -73,7 +95,13 @@ export async function POST(request: Request) {
     }
 
     await recordAnalyticsEventServer({
-      eventType: eventType as 'page_view' | 'click' | 'conversion',
+      eventType: eventType as
+        | 'page_view'
+        | 'click'
+        | 'conversion'
+        | 'blog_view'
+        | 'press_click'
+        | 'content_open',
       path,
       label,
       bannerId,

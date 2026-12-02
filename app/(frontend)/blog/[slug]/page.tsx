@@ -15,6 +15,7 @@ import {
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BlogRichText from '@/components/blocks/BlogRichText';
+import BlogViewTracker from '@/components/blocks/BlogViewTracker';
 import { getMediaUrl } from '@/lib/media';
 import { normalizeBlogSlug, getBlogPostSlug, formatBlogDateUtc } from '@/lib/blog';
 import { resolveBlogSettings } from '@/lib/blogSettings';
@@ -171,6 +172,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-sans">
+      <BlogViewTracker
+        itemId={post.id ?? slug}
+        itemTitle={post.title || slug}
+        brand={post.brand || post.category || undefined}
+        path={`/blog/${getBlogPostSlug(post)}`}
+      />
       <Navbar data={headerData} />
 
       {/* Encabezado del Artículo */}

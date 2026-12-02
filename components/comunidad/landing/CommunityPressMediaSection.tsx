@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import { resolveAppearance, type AppearanceData } from '@/lib/appearance';
+import { trackEvent } from '@/lib/analytics';
 import type { PressItemCMS } from '@/components/blocks/PressSection';
 
 export interface CommunityPressMediaSectionProps {
@@ -291,6 +292,16 @@ export default function CommunityPressMediaSection({
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() =>
+                            trackEvent({
+                              eventType: 'press_click',
+                              label: item.title,
+                              section: 'prensa_comunidad',
+                              itemId: item.id ?? item.title,
+                              itemTitle: item.title,
+                              sourceMedia: item.mediaOutlet,
+                            })
+                          }
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7] hover:text-[#156ea3] no-underline"
                         >
                           <span>Ver nota en medio</span>
@@ -334,7 +345,17 @@ export default function CommunityPressMediaSection({
                   >
                     <button
                       type="button"
-                      onClick={() => setActiveVideo(video)}
+                      onClick={() => {
+                        trackEvent({
+                          eventType: 'content_open',
+                          label: video.title,
+                          section: 'contenidos_comunidad',
+                          itemId: video.id ?? video.title,
+                          itemTitle: video.title,
+                          sourceMedia: video.mediaOutlet,
+                        });
+                        setActiveVideo(video);
+                      }}
                       className="relative block h-48 w-full overflow-hidden bg-[#4d4e4f] text-left cursor-pointer"
                     >
                       <img

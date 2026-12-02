@@ -687,9 +687,12 @@ export default function PressSection({
                         type="button"
                         onClick={() => {
                           trackEvent({
-                            eventType: 'click',
-                            label: `video:${item.mediaOutlet}`,
+                            eventType: 'content_open',
+                            label: item.title,
                             section: 'contenidos',
+                            itemId: item.id ?? item.title,
+                            itemTitle: item.title,
+                            sourceMedia: item.mediaOutlet,
                           });
                           setActiveVideo(item);
                         }}
@@ -706,9 +709,12 @@ export default function PressSection({
                           rel="noopener noreferrer"
                           onClick={() =>
                             trackEvent({
-                              eventType: 'click',
-                              label: `press:${item.mediaOutlet}`,
+                              eventType: 'press_click',
+                              label: item.title,
                               section: 'prensa',
+                              itemId: item.id ?? item.title,
+                              itemTitle: item.title,
+                              sourceMedia: item.mediaOutlet,
                             })
                           }
                           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1b87c7] hover:text-[#3cac59] transition-colors"

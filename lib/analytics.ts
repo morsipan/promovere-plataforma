@@ -1,4 +1,10 @@
-export type AnalyticsEventType = 'page_view' | 'click' | 'conversion';
+export type AnalyticsEventType =
+  | 'page_view'
+  | 'click'
+  | 'conversion'
+  | 'blog_view'
+  | 'press_click'
+  | 'content_open';
 
 export interface TrackEventInput {
   eventType: AnalyticsEventType;
@@ -6,6 +12,11 @@ export interface TrackEventInput {
   label: string;
   bannerId?: string;
   section?: string;
+  itemId?: string | number;
+  itemTitle?: string;
+  sourceMedia?: string;
+  brand?: string;
+  metadata?: Record<string, unknown>;
 }
 
 function detectClientDevice(): 'mobile' | 'desktop' {
@@ -29,6 +40,14 @@ export function trackEvent(input: TrackEventInput): void {
     return;
   }
 
+  const mergedMetadata: Record<string, unknown> = {
+    ...(input.metadata || {}),
+    ...(input.itemId !== undefined ? { itemId: String(input.itemId) } : {}),
+    ...(input.itemTitle ? { itemTitle: input.itemTitle.trim().slice(0, 200) } : {}),
+    ...(input.sourceMedia ? { sourceMedia: input.sourceMedia.trim().slice(0, 120) } : {}),
+    ...(input.brand ? { brand: input.brand.trim().slice(0, 120) } : {}),
+  };
+
   const payload = JSON.stringify({
     eventType: input.eventType,
     path: currentPath.slice(0, 240),
@@ -36,6 +55,7 @@ export function trackEvent(input: TrackEventInput): void {
     bannerId: input.bannerId ? input.bannerId.trim().slice(0, 120) : undefined,
     section: input.section ? input.section.trim().slice(0, 80) : undefined,
     device: detectClientDevice(),
+    metadata: Object.keys(mergedMetadata).length > 0 ? mergedMetadata : undefined,
   });
 
   try {

@@ -36,6 +36,9 @@ export const AnalyticsEvents: CollectionConfig = {
         { label: 'Visita de Página', value: 'page_view' },
         { label: 'Clic', value: 'click' },
         { label: 'Conversión', value: 'conversion' },
+        { label: 'Lectura de Blog (Promo News)', value: 'blog_view' },
+        { label: 'Clic en Nota de Prensa', value: 'press_click' },
+        { label: 'Apertura de Entrevista / Contenido', value: 'content_open' },
       ],
     },
     {
