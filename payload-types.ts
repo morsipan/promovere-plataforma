@@ -4234,29 +4234,55 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Configuración visual y editorial general para Promo News (listado y todos los posteos individuales del Blog).
+ * Configuración visual y editorial completa para Blog (Promo News), Prensa, Contenidos y Banners Publicitarios.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-settings".
  */
 export interface BlogSetting {
   id: number;
+  blogEyebrow?: string | null;
   /**
-   * Título principal mostrado en la cabecera del listado de Promo News (/blog).
+   * Podés resaltar palabras con <span style="color:#1b87c7">texto</span> o <span style="color:#3cac59">texto</span>.
    */
-  blogTitle?: string | null;
-  /**
-   * Descripción breve mostrada debajo del título principal en /blog.
-   */
+  blogTitle: string;
   blogSubtitle?: string | null;
+  blogHeaderAlign?: ('left' | 'center') | null;
+  blogHeaderTheme?: ('light' | 'dark') | null;
+  blogHeaderBgColor?: ('#f9f9f9' | '#ffffff' | '#4d4e4f' | '#1b87c7' | '#3cac59') | null;
+  /**
+   * Si cargás una fotografía desde Media, se aplica como fondo panorámico con el overlay configurado abajo.
+   */
+  blogHeaderBgImage?: (number | null) | Media;
+  blogHeaderOverlayOpacity?: number | null;
+  blogHeaderOverlayColor?: ('#4d4e4f' | '#1b87c7' | '#000000') | null;
   headerBackground?: ('grisOscuro' | 'azul' | 'verde' | 'blancoHumo') | null;
   headerTitleColor?: ('blanco' | 'blancoHumo' | 'grisOscuro' | 'azul' | 'verde') | null;
+  categoryColor?: ('azul' | 'verde' | 'grisOscuro') | null;
+  tagColor?: ('verde' | 'azul' | 'grisOscuro') | null;
+  accentColor?: ('azul' | 'verde' | 'grisOscuro') | null;
+  badgeStyle?: ('soft' | 'solid' | 'outline') | null;
+  cardBorderStyle?: ('subtle' | 'accent' | 'elevated') | null;
   showDate?: boolean | null;
+  showReadingTime?: boolean | null;
+  showBrandFilter?: boolean | null;
+  showSearch?: boolean | null;
   showCategory?: boolean | null;
   showBrand?: boolean | null;
-  /**
-   * Configurá el título general, etiqueta superior, bajada introductoria y opciones de visualización para la vista pública de Prensa (/prensa y Notas en Medios).
-   */
+  pressEyebrow?: string | null;
+  pressTitle: string;
+  pressSubtitle?: string | null;
+  pressHeaderAlign?: ('left' | 'center') | null;
+  pressHeaderTheme?: ('light' | 'dark') | null;
+  pressHeaderBgColor?: ('#f9f9f9' | '#ffffff' | '#4d4e4f' | '#1b87c7' | '#3cac59') | null;
+  pressHeaderBgImage?: (number | null) | Media;
+  pressHeaderOverlayOpacity?: number | null;
+  pressHeaderOverlayColor?: ('#4d4e4f' | '#1b87c7' | '#000000') | null;
+  pressShowSearch?: boolean | null;
+  pressShowMediaFilter?: boolean | null;
+  pressShowDates?: boolean | null;
+  pressBadgeColor?: ('#1b87c7' | '#3cac59' | '#4d4e4f') | null;
+  pressExternalCtaLabel?: string | null;
   pressConfig?: {
     badge?: string | null;
     title?: string | null;
@@ -4264,9 +4290,15 @@ export interface BlogSetting {
     showDate?: boolean | null;
     showOutletBadge?: boolean | null;
   };
-  /**
-   * Configurá el título general, etiqueta superior, bajada introductoria y opciones de visualización para la vista de Contenidos (Entrevistas y Videos).
-   */
+  contentsEyebrow?: string | null;
+  contentsTitle?: string | null;
+  contentsSubtitle?: string | null;
+  contentsHeaderAlign?: ('left' | 'center') | null;
+  contentsHeaderTheme?: ('light' | 'dark') | null;
+  contentsHeaderBgColor?: ('#f9f9f9' | '#ffffff' | '#4d4e4f' | '#1b87c7' | '#3cac59') | null;
+  contentsHeaderBgImage?: (number | null) | Media;
+  contentsHeaderOverlayOpacity?: number | null;
+  contentsHeaderOverlayColor?: ('#4d4e4f' | '#1b87c7' | '#000000') | null;
   contentsConfig?: {
     badge?: string | null;
     title?: string | null;
@@ -4275,38 +4307,15 @@ export interface BlogSetting {
     showOutletBadge?: boolean | null;
   };
   /**
-   * Aplica a los badges de categoría en todos los artículos y en el listado.
-   */
-  categoryColor?: ('azul' | 'verde' | 'grisOscuro') | null;
-  /**
-   * Aplica a los tags de marca/destino en todos los posteos y tarjetas.
-   */
-  tagColor?: ('verde' | 'azul' | 'grisOscuro') | null;
-  badgeStyle?: ('soft' | 'solid' | 'outline') | null;
-  /**
-   * Enlaces, paginación activa y realces de lectura.
-   */
-  accentColor?: ('azul' | 'verde' | 'grisOscuro') | null;
-  cardBorderStyle?: ('subtle' | 'accent' | 'elevated') | null;
-  /**
    * Se muestra en Promo News (/blog) inmediatamente después del primer posteo destacado.
    */
   promoNewsBanner1?: {
     enabled?: boolean | null;
     title?: string | null;
-    /**
-     * Banner horizontal para pantallas de escritorio.
-     */
     image?: (number | null) | Media;
-    /**
-     * Se muestra en pantallas móviles (< 768px). Si no se carga, usa la imagen principal.
-     */
     mobileImage?: (number | null) | Media;
     imageUrl?: string | null;
     mobileImageUrl?: string | null;
-    /**
-     * Si se completa, abre en pestaña nueva (target="_blank"). Si queda vacío, se muestra solo como pieza visual.
-     */
     href?: string | null;
   };
   /**
@@ -4315,50 +4324,23 @@ export interface BlogSetting {
   promoNewsBanner2?: {
     enabled?: boolean | null;
     title?: string | null;
-    /**
-     * Banner horizontal para pantallas de escritorio.
-     */
     image?: (number | null) | Media;
-    /**
-     * Se muestra en pantallas móviles (< 768px). Si no se carga, usa la imagen principal.
-     */
     mobileImage?: (number | null) | Media;
     imageUrl?: string | null;
     mobileImageUrl?: string | null;
-    /**
-     * Si se completa, abre en pestaña nueva (target="_blank"). Si queda vacío, se muestra solo como pieza visual.
-     */
     href?: string | null;
   };
-  /**
-   * En Prensa y Contenidos, además de intercalar un banner cada 4 elementos, muestra un banner limpio antes de los controles de paginación cuando corresponda.
-   */
   showBannerBeforePagination?: boolean | null;
-  /**
-   * Cargá uno o más banners desde Media. Se muestran en Prensa y/o Contenidos (no en Blog propio) y rotan automáticamente cada 4 elementos según el orden configurado.
-   */
   banners?:
     | {
         enabled?: boolean | null;
         placement?: ('ambos' | 'prensa' | 'contenidos') | null;
-        /**
-         * Menor primero.
-         */
         order?: number | null;
         title?: string | null;
-        /**
-         * Banner horizontal principal para pantallas de escritorio.
-         */
         image?: (number | null) | Media;
-        /**
-         * Se usa en pantallas móviles (< 768px) para evitar recortes o mala lectura. Si no se carga, se utiliza automáticamente la imagen principal.
-         */
         mobileImage?: (number | null) | Media;
         imageUrl?: string | null;
         mobileImageUrl?: string | null;
-        /**
-         * Si se completa, abre en pestaña nueva (target="_blank"). Si queda vacío, se muestra solo como pieza visual.
-         */
         href?: string | null;
         id?: string | null;
       }[]
@@ -5003,13 +4985,42 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "blog-settings_select".
  */
 export interface BlogSettingsSelect<T extends boolean = true> {
+  blogEyebrow?: T;
   blogTitle?: T;
   blogSubtitle?: T;
+  blogHeaderAlign?: T;
+  blogHeaderTheme?: T;
+  blogHeaderBgColor?: T;
+  blogHeaderBgImage?: T;
+  blogHeaderOverlayOpacity?: T;
+  blogHeaderOverlayColor?: T;
   headerBackground?: T;
   headerTitleColor?: T;
+  categoryColor?: T;
+  tagColor?: T;
+  accentColor?: T;
+  badgeStyle?: T;
+  cardBorderStyle?: T;
   showDate?: T;
+  showReadingTime?: T;
+  showBrandFilter?: T;
+  showSearch?: T;
   showCategory?: T;
   showBrand?: T;
+  pressEyebrow?: T;
+  pressTitle?: T;
+  pressSubtitle?: T;
+  pressHeaderAlign?: T;
+  pressHeaderTheme?: T;
+  pressHeaderBgColor?: T;
+  pressHeaderBgImage?: T;
+  pressHeaderOverlayOpacity?: T;
+  pressHeaderOverlayColor?: T;
+  pressShowSearch?: T;
+  pressShowMediaFilter?: T;
+  pressShowDates?: T;
+  pressBadgeColor?: T;
+  pressExternalCtaLabel?: T;
   pressConfig?:
     | T
     | {
@@ -5019,6 +5030,15 @@ export interface BlogSettingsSelect<T extends boolean = true> {
         showDate?: T;
         showOutletBadge?: T;
       };
+  contentsEyebrow?: T;
+  contentsTitle?: T;
+  contentsSubtitle?: T;
+  contentsHeaderAlign?: T;
+  contentsHeaderTheme?: T;
+  contentsHeaderBgColor?: T;
+  contentsHeaderBgImage?: T;
+  contentsHeaderOverlayOpacity?: T;
+  contentsHeaderOverlayColor?: T;
   contentsConfig?:
     | T
     | {
@@ -5028,11 +5048,6 @@ export interface BlogSettingsSelect<T extends boolean = true> {
         showDate?: T;
         showOutletBadge?: T;
       };
-  categoryColor?: T;
-  tagColor?: T;
-  badgeStyle?: T;
-  accentColor?: T;
-  cardBorderStyle?: T;
   promoNewsBanner1?:
     | T
     | {

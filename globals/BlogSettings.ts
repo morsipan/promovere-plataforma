@@ -4,6 +4,30 @@ import { revalidatePath } from 'next/cache'
 const isInternalTeam = ({ req: { user } }: { req: { user?: any } }) =>
   Boolean(user?.role && ['admin', 'editor'].includes(user.role))
 
+const HEADER_BG_HEX_OPTIONS = [
+  { label: 'Blanco Humo (#f9f9f9)', value: '#f9f9f9' },
+  { label: 'Blanco Puro (#ffffff)', value: '#ffffff' },
+  { label: 'Gris Antracita (#4d4e4f)', value: '#4d4e4f' },
+  { label: 'Azul Brillante (#1b87c7)', value: '#1b87c7' },
+  { label: 'Verde Corporativo (#3cac59)', value: '#3cac59' },
+]
+
+const OVERLAY_COLOR_HEX_OPTIONS = [
+  { label: 'Gris Antracita (#4d4e4f)', value: '#4d4e4f' },
+  { label: 'Azul Brillante (#1b87c7)', value: '#1b87c7' },
+  { label: 'Negro (#000000)', value: '#000000' },
+]
+
+const ALIGN_OPTIONS = [
+  { label: 'Alineado a la izquierda', value: 'left' },
+  { label: 'Centrado', value: 'center' },
+]
+
+const THEME_OPTIONS = [
+  { label: 'Claro (Fondo claro / textos oscuros)', value: 'light' },
+  { label: 'Oscuro (Fondo oscuro o imagen / textos blancos)', value: 'dark' },
+]
+
 export const BlogSettings: GlobalConfig = {
   slug: 'blog-settings',
   dbName: 'blog_settings',
@@ -19,6 +43,7 @@ export const BlogSettings: GlobalConfig = {
           revalidatePath('/')
           revalidatePath('/blog', 'layout')
           revalidatePath('/prensa', 'layout')
+          revalidatePath('/comunidad', 'layout')
         } catch {}
         return doc
       },
@@ -27,233 +52,151 @@ export const BlogSettings: GlobalConfig = {
   admin: {
     group: 'News',
     description:
-      'Configuración visual y editorial general para Promo News (listado y todos los posteos individuales del Blog).',
+      'Configuración visual y editorial completa para Blog (Promo News), Prensa, Contenidos y Banners Publicitarios.',
   },
   fields: [
     {
       type: 'tabs',
       tabs: [
+        // =====================================================================
+        // PESTAÑA 1: Encabezado y Estilos de Blog (Promo News)
+        // =====================================================================
         {
-          label: 'Encabezado y Visibilidad',
+          label: 'Encabezado y Estilos de Blog (Promo News)',
           fields: [
             {
-              name: 'blogTitle',
-              type: 'text',
-              label: 'Título General del Blog',
-              defaultValue: 'Promo News',
-              admin: {
-                description:
-                  'Título principal mostrado en la cabecera del listado de Promo News (/blog).',
-              },
+              type: 'row',
+              fields: [
+                {
+                  name: 'blogEyebrow',
+                  type: 'text',
+                  label: 'Volanta Superior (Eyebrow)',
+                  defaultValue: 'PROMO NEWS • ACTUALIDAD DEL TRADE',
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'blogTitle',
+                  type: 'text',
+                  label: 'Título Principal del Blog (acepta <span> con colores de marca)',
+                  required: true,
+                  defaultValue: 'Novedades y Guías del Sector Turístico',
+                  admin: {
+                    width: '60%',
+                    description:
+                      'Podés resaltar palabras con <span style="color:#1b87c7">texto</span> o <span style="color:#3cac59">texto</span>.',
+                  },
+                },
+              ],
             },
             {
               name: 'blogSubtitle',
               type: 'textarea',
-              label: 'Bajada General del Blog',
+              label: 'Bajada / Texto Introductorio',
               defaultValue:
                 'Novedades oficiales de Promovêre, lanzamientos, destinos y cadenas hoteleras representadas en América Latina.',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'blogHeaderAlign',
+                  type: 'select',
+                  enumName: 'enum_bs_blog_align',
+                  label: 'Alineación del Encabezado',
+                  defaultValue: 'left',
+                  options: ALIGN_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'blogHeaderTheme',
+                  type: 'select',
+                  enumName: 'enum_bs_blog_theme',
+                  label: 'Tema / Contraste',
+                  defaultValue: 'light',
+                  options: THEME_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'blogHeaderBgColor',
+                  type: 'select',
+                  enumName: 'enum_bs_blog_bg',
+                  label: 'Color de Fondo del Encabezado',
+                  defaultValue: '#f9f9f9',
+                  options: HEADER_BG_HEX_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+              ],
+            },
+            {
+              name: 'blogHeaderBgImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen Panorámica de Fondo del Encabezado (Opcional)',
               admin: {
                 description:
-                  'Descripción breve mostrada debajo del título principal en /blog.',
+                  'Si cargás una fotografía desde Media, se aplica como fondo panorámico con el overlay configurado abajo.',
               },
             },
             {
               type: 'row',
               fields: [
                 {
-                  name: 'headerBackground',
-                  type: 'select',
-                  enumName: 'enum_bs_hdr_bg',
-                  label: 'Fondo del Encabezado (Listado y Posteos)',
-                  defaultValue: 'grisOscuro',
-                  options: [
-                    { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
-                    { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
-                    { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
-                    { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
-                  ],
+                  name: 'blogHeaderOverlayOpacity',
+                  type: 'number',
+                  label: 'Opacidad del Overlay (0 a 95%)',
+                  defaultValue: 50,
+                  min: 0,
+                  max: 95,
                   admin: {
                     width: '50%',
+                    step: 5,
                     components: {
-                      Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                      Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
                     },
                   },
                 },
                 {
-                  name: 'headerTitleColor',
+                  name: 'blogHeaderOverlayColor',
                   type: 'select',
-                  enumName: 'enum_bs_hdr_ttl',
-                  label: 'Color del Título en Encabezado',
-                  defaultValue: 'blanco',
-                  options: [
-                    { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
-                    { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
-                    { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
-                    { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
-                    { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
-                  ],
-                  admin: {
-                    width: '50%',
-                    components: {
-                      Field: '/components/admin/BrandColorPicker#BrandColorPicker',
-                    },
-                  },
+                  enumName: 'enum_bs_blog_ovl_clr',
+                  label: 'Color del Overlay',
+                  defaultValue: '#4d4e4f',
+                  options: OVERLAY_COLOR_HEX_OPTIONS,
+                  admin: { width: '50%' },
                 },
               ],
+            },
+            // Campos legacy conservados para compatibilidad
+            {
+              name: 'headerBackground',
+              type: 'select',
+              enumName: 'enum_bs_hdr_bg',
+              label: 'Fondo del Encabezado (Legacy)',
+              defaultValue: 'grisOscuro',
+              options: [
+                { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
+                { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
+                { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
+                { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
+              ],
+              admin: { hidden: true },
             },
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'showDate',
-                  type: 'checkbox',
-                  label: 'Mostrar fecha de publicación en los posteos',
-                  defaultValue: true,
-                  admin: { width: '33.3%' },
-                },
-                {
-                  name: 'showCategory',
-                  type: 'checkbox',
-                  label: 'Mostrar categoría en los posteos',
-                  defaultValue: true,
-                  admin: { width: '33.3%' },
-                },
-                {
-                  name: 'showBrand',
-                  type: 'checkbox',
-                  label: 'Mostrar marca / tag asociado en los posteos',
-                  defaultValue: true,
-                  admin: { width: '33.3%' },
-                },
+              name: 'headerTitleColor',
+              type: 'select',
+              enumName: 'enum_bs_hdr_ttl',
+              label: 'Color del Título (Legacy)',
+              defaultValue: 'blanco',
+              options: [
+                { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
+                { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
+                { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
+                { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
+                { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
               ],
+              admin: { hidden: true },
             },
-          ],
-        },
-        {
-          label: 'Configuración de Prensa',
-          fields: [
-            {
-              name: 'pressConfig',
-              type: 'group',
-              label: 'Encabezado y Opciones de Prensa (Notas en Medios)',
-              admin: {
-                description:
-                  'Configurá el título general, etiqueta superior, bajada introductoria y opciones de visualización para la vista pública de Prensa (/prensa y Notas en Medios).',
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'badge',
-                      type: 'text',
-                      label: 'Etiqueta Superior (Badge)',
-                      defaultValue: 'Prensa & Medios',
-                      admin: { width: '40%' },
-                    },
-                    {
-                      name: 'title',
-                      type: 'text',
-                      label: 'Título General de Prensa',
-                      defaultValue: 'Promovêre en Prensa, Entrevistas y Videos',
-                      admin: { width: '60%' },
-                    },
-                  ],
-                },
-                {
-                  name: 'subtitle',
-                  type: 'textarea',
-                  label: 'Bajada / Descripción Introductoria',
-                  defaultValue:
-                    'Un único espacio que reúne nuestras apariciones en medios especializados del trade turístico junto con entrevistas, participaciones en ferias y coberturas audiovisuales.',
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'showDate',
-                      type: 'checkbox',
-                      label: 'Mostrar fecha en las notas de Prensa',
-                      defaultValue: true,
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'showOutletBadge',
-                      type: 'checkbox',
-                      label: 'Mostrar nombre del medio / fuente',
-                      defaultValue: true,
-                      admin: { width: '50%' },
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: 'Configuración de Contenidos',
-          fields: [
-            {
-              name: 'contentsConfig',
-              type: 'group',
-              label: 'Encabezado y Opciones de Contenidos (Entrevistas y Coberturas)',
-              admin: {
-                description:
-                  'Configurá el título general, etiqueta superior, bajada introductoria y opciones de visualización para la vista de Contenidos (Entrevistas y Videos).',
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'badge',
-                      type: 'text',
-                      label: 'Etiqueta Superior (Badge)',
-                      defaultValue: 'Entrevistas y Coberturas',
-                      admin: { width: '40%' },
-                    },
-                    {
-                      name: 'title',
-                      type: 'text',
-                      label: 'Título General de Contenidos',
-                      defaultValue: 'Entrevistas, Ferias y Coberturas Audiovisuales',
-                      admin: { width: '60%' },
-                    },
-                  ],
-                },
-                {
-                  name: 'subtitle',
-                  type: 'textarea',
-                  label: 'Bajada / Descripción Introductoria',
-                  defaultValue:
-                    'Reviví nuestras entrevistas en medios, programas especiales de destinos y coberturas audiovisuales de la industria turística.',
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'showDate',
-                      type: 'checkbox',
-                      label: 'Mostrar fecha en videos y coberturas',
-                      defaultValue: true,
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'showOutletBadge',
-                      type: 'checkbox',
-                      label: 'Mostrar programa / canal de emisión',
-                      defaultValue: true,
-                      admin: { width: '50%' },
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: 'Etiquetas, Categorías y Tags',
-          fields: [
+            // Estilos globales de tarjetas y posteos
             {
               type: 'row',
               fields: [
@@ -269,9 +212,7 @@ export const BlogSettings: GlobalConfig = {
                     { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
                   ],
                   admin: {
-                    width: '50%',
-                    description:
-                      'Aplica a los badges de categoría en todos los artículos y en el listado.',
+                    width: '33.3%',
                     components: {
                       Field: '/components/admin/BrandColorPicker#BrandColorPicker',
                     },
@@ -289,31 +230,11 @@ export const BlogSettings: GlobalConfig = {
                     { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
                   ],
                   admin: {
-                    width: '50%',
-                    description:
-                      'Aplica a los tags de marca/destino en todos los posteos y tarjetas.',
+                    width: '33.3%',
                     components: {
                       Field: '/components/admin/BrandColorPicker#BrandColorPicker',
                     },
                   },
-                },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'badgeStyle',
-                  type: 'select',
-                  enumName: 'enum_bs_bdg_sty',
-                  label: 'Estilo de Badges (Categorías y Tags)',
-                  defaultValue: 'soft',
-                  options: [
-                    { label: 'Suave con borde (Default)', value: 'soft' },
-                    { label: 'Sólido de marca', value: 'solid' },
-                    { label: 'Contorno minimalista (Outline)', value: 'outline' },
-                  ],
-                  admin: { width: '33.3%' },
                 },
                 {
                   name: 'accentColor',
@@ -328,36 +249,393 @@ export const BlogSettings: GlobalConfig = {
                   ],
                   admin: {
                     width: '33.3%',
-                    description: 'Enlaces, paginación activa y realces de lectura.',
                     components: {
                       Field: '/components/admin/BrandColorPicker#BrandColorPicker',
                     },
                   },
                 },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'badgeStyle',
+                  type: 'select',
+                  enumName: 'enum_bs_bdg_sty',
+                  label: 'Estilo de Badges',
+                  defaultValue: 'soft',
+                  options: [
+                    { label: 'Suave con borde (Default)', value: 'soft' },
+                    { label: 'Sólido de marca', value: 'solid' },
+                    { label: 'Contorno minimalista (Outline)', value: 'outline' },
+                  ],
+                  admin: { width: '50%' },
+                },
                 {
                   name: 'cardBorderStyle',
                   type: 'select',
                   enumName: 'enum_bs_crd_brd',
-                  label: 'Estilo de Borde y Contenedor de Artículos',
+                  label: 'Estilo de Borde de Tarjetas',
                   defaultValue: 'subtle',
                   options: [
                     { label: 'Borde sutil (Default)', value: 'subtle' },
                     { label: 'Borde con acento de marca', value: 'accent' },
                     { label: 'Elevado con sombra', value: 'elevated' },
                   ],
-                  admin: { width: '33.3%' },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'showDate',
+                  type: 'checkbox',
+                  label: 'Mostrar fecha de publicación',
+                  defaultValue: true,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'showReadingTime',
+                  type: 'checkbox',
+                  label: 'Mostrar tiempo estimado de lectura',
+                  defaultValue: true,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'showBrandFilter',
+                  type: 'checkbox',
+                  label: 'Mostrar filtro por marcas',
+                  defaultValue: true,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'showSearch',
+                  type: 'checkbox',
+                  label: 'Mostrar buscador en listado',
+                  defaultValue: true,
+                  admin: { width: '25%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'showCategory',
+                  type: 'checkbox',
+                  label: 'Mostrar categoría en las tarjetas',
+                  defaultValue: true,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'showBrand',
+                  type: 'checkbox',
+                  label: 'Mostrar etiqueta de marca en las tarjetas',
+                  defaultValue: true,
+                  admin: { width: '50%' },
                 },
               ],
             },
           ],
         },
+
+        // =====================================================================
+        // PESTAÑA 2: Configuración y Encabezado de Prensa
+        // =====================================================================
         {
-          label: 'Banners Promo News (Destacados)',
+          label: 'Configuración y Encabezado de Prensa',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'pressEyebrow',
+                  type: 'text',
+                  label: 'Volanta Superior de Prensa (Eyebrow)',
+                  defaultValue: 'PRENSA Y APARICIONES EN MEDIOS',
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'pressTitle',
+                  type: 'text',
+                  label: 'Título Principal de Prensa (acepta <span> con colores de marca)',
+                  required: true,
+                  defaultValue: 'Promovêre en los Medios Especializados',
+                  admin: { width: '60%' },
+                },
+              ],
+            },
+            {
+              name: 'pressSubtitle',
+              type: 'textarea',
+              label: 'Bajada Introductoria de Prensa',
+              defaultValue:
+                'Coberturas, lanzamientos y presencia de nuestras marcas representadas en los principales medios de turismo de Latinoamérica.',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'pressHeaderAlign',
+                  type: 'select',
+                  enumName: 'enum_bs_press_align',
+                  label: 'Alineación del Encabezado',
+                  defaultValue: 'left',
+                  options: ALIGN_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'pressHeaderTheme',
+                  type: 'select',
+                  enumName: 'enum_bs_press_theme',
+                  label: 'Tema / Contraste',
+                  defaultValue: 'dark',
+                  options: THEME_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'pressHeaderBgColor',
+                  type: 'select',
+                  enumName: 'enum_bs_press_bg',
+                  label: 'Color de Fondo del Encabezado',
+                  defaultValue: '#4d4e4f',
+                  options: HEADER_BG_HEX_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+              ],
+            },
+            {
+              name: 'pressHeaderBgImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen de Fondo del Encabezado de Prensa (Opcional)',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'pressHeaderOverlayOpacity',
+                  type: 'number',
+                  label: 'Opacidad del Overlay (0 a 95%)',
+                  defaultValue: 50,
+                  min: 0,
+                  max: 95,
+                  admin: {
+                    width: '50%',
+                    step: 5,
+                    components: {
+                      Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+                    },
+                  },
+                },
+                {
+                  name: 'pressHeaderOverlayColor',
+                  type: 'select',
+                  enumName: 'enum_bs_press_ovl_clr',
+                  label: 'Color del Overlay',
+                  defaultValue: '#4d4e4f',
+                  options: OVERLAY_COLOR_HEX_OPTIONS,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'pressShowSearch',
+                  type: 'checkbox',
+                  label: 'Activar buscador por título/medio',
+                  defaultValue: true,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'pressShowMediaFilter',
+                  type: 'checkbox',
+                  label: 'Activar filtro por medio de prensa',
+                  defaultValue: true,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'pressShowDates',
+                  type: 'checkbox',
+                  label: 'Mostrar fecha en las tarjetas',
+                  defaultValue: true,
+                  admin: { width: '33.3%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'pressBadgeColor',
+                  type: 'select',
+                  enumName: 'enum_bs_press_bdg_clr',
+                  label: 'Color de la etiqueta del medio en cada card',
+                  defaultValue: '#1b87c7',
+                  options: [
+                    { label: 'Azul Brillante (#1b87c7)', value: '#1b87c7' },
+                    { label: 'Verde Corporativo (#3cac59)', value: '#3cac59' },
+                    { label: 'Gris Antracita (#4d4e4f)', value: '#4d4e4f' },
+                  ],
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'pressExternalCtaLabel',
+                  type: 'text',
+                  label: 'Texto del enlace externo (abre en pestaña nueva)',
+                  defaultValue: 'Leer nota en el medio',
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            // Grupo legacy oculto para preservar datos anteriores sin pérdida
+            {
+              name: 'pressConfig',
+              type: 'group',
+              label: 'Configuración Legacy de Prensa',
+              admin: { hidden: true },
+              fields: [
+                { name: 'badge', type: 'text' },
+                { name: 'title', type: 'text' },
+                { name: 'subtitle', type: 'textarea' },
+                { name: 'showDate', type: 'checkbox', defaultValue: true },
+                { name: 'showOutletBadge', type: 'checkbox', defaultValue: true },
+              ],
+            },
+          ],
+        },
+
+        // =====================================================================
+        // PESTAÑA 3: Configuración y Encabezado de Contenidos (Entrevistas)
+        // =====================================================================
+        {
+          label: 'Configuración y Encabezado de Contenidos',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'contentsEyebrow',
+                  type: 'text',
+                  label: 'Volanta Superior de Contenidos (Eyebrow)',
+                  defaultValue: 'ENTREVISTAS Y COBERTURAS',
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'contentsTitle',
+                  type: 'text',
+                  label: 'Título de Contenidos (acepta <span> con colores de marca)',
+                  defaultValue: 'Entrevistas, Ferias y Coberturas Audiovisuales',
+                  admin: { width: '60%' },
+                },
+              ],
+            },
+            {
+              name: 'contentsSubtitle',
+              type: 'textarea',
+              label: 'Bajada Introductoria de Contenidos',
+              defaultValue:
+                'Reviví nuestras entrevistas en medios, programas especiales de destinos y coberturas audiovisuales de la industria turística.',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'contentsHeaderAlign',
+                  type: 'select',
+                  enumName: 'enum_bs_cnt_align',
+                  label: 'Alineación del Encabezado',
+                  defaultValue: 'left',
+                  options: ALIGN_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'contentsHeaderTheme',
+                  type: 'select',
+                  enumName: 'enum_bs_cnt_theme',
+                  label: 'Tema / Contraste',
+                  defaultValue: 'light',
+                  options: THEME_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+                {
+                  name: 'contentsHeaderBgColor',
+                  type: 'select',
+                  enumName: 'enum_bs_cnt_bg',
+                  label: 'Color de Fondo del Encabezado',
+                  defaultValue: '#f9f9f9',
+                  options: HEADER_BG_HEX_OPTIONS,
+                  admin: { width: '33.3%' },
+                },
+              ],
+            },
+            {
+              name: 'contentsHeaderBgImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen de Fondo del Encabezado de Contenidos (Opcional)',
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'contentsHeaderOverlayOpacity',
+                  type: 'number',
+                  label: 'Opacidad del Overlay (0 a 95%)',
+                  defaultValue: 50,
+                  min: 0,
+                  max: 95,
+                  admin: {
+                    width: '50%',
+                    step: 5,
+                    components: {
+                      Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+                    },
+                  },
+                },
+                {
+                  name: 'contentsHeaderOverlayColor',
+                  type: 'select',
+                  enumName: 'enum_bs_cnt_ovl_clr',
+                  label: 'Color del Overlay',
+                  defaultValue: '#4d4e4f',
+                  options: OVERLAY_COLOR_HEX_OPTIONS,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            // Grupo legacy oculto para preservar datos anteriores sin pérdida
+            {
+              name: 'contentsConfig',
+              type: 'group',
+              label: 'Configuración Legacy de Contenidos',
+              admin: { hidden: true },
+              fields: [
+                { name: 'badge', type: 'text' },
+                { name: 'title', type: 'text' },
+                { name: 'subtitle', type: 'textarea' },
+                { name: 'showDate', type: 'checkbox', defaultValue: true },
+                { name: 'showOutletBadge', type: 'checkbox', defaultValue: true },
+              ],
+            },
+          ],
+        },
+
+        // =====================================================================
+        // PESTAÑA 4: Banners Publicitarios (Promo News y News)
+        // =====================================================================
+        {
+          label: 'Banners Publicitarios (Promo News y News)',
           fields: [
             {
               name: 'promoNewsBanner1',
               type: 'group',
-              label: 'Banner 1 — Después del 1.er Posteo Destacado',
+              label: 'Promo News — Banner 1 (Después del 1.er Posteo Destacado)',
               admin: {
                 description:
                   'Se muestra en Promo News (/blog) inmediatamente después del primer posteo destacado.',
@@ -389,21 +667,14 @@ export const BlogSettings: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Imagen Principal — Escritorio (Media)',
-                      admin: {
-                        width: '50%',
-                        description: 'Banner horizontal para pantallas de escritorio.',
-                      },
+                      admin: { width: '50%' },
                     },
                     {
                       name: 'mobileImage',
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Banner Responsive / Mobile (opcional)',
-                      admin: {
-                        width: '50%',
-                        description:
-                          'Se muestra en pantallas móviles (< 768px). Si no se carga, usa la imagen principal.',
-                      },
+                      admin: { width: '50%' },
                     },
                   ],
                 },
@@ -428,17 +699,13 @@ export const BlogSettings: GlobalConfig = {
                   name: 'href',
                   type: 'text',
                   label: 'Enlace externo (Opcional)',
-                  admin: {
-                    description:
-                      'Si se completa, abre en pestaña nueva (target="_blank"). Si queda vacío, se muestra solo como pieza visual.',
-                  },
                 },
               ],
             },
             {
               name: 'promoNewsBanner2',
               type: 'group',
-              label: 'Banner 2 — Después del 2.do Posteo Destacado',
+              label: 'Promo News — Banner 2 (Después del 2.do Posteo Destacado)',
               admin: {
                 description:
                   'Se muestra en Promo News (/blog) después del segundo posteo destacado y antes del resto del listado.',
@@ -470,21 +737,14 @@ export const BlogSettings: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Imagen Principal — Escritorio (Media)',
-                      admin: {
-                        width: '50%',
-                        description: 'Banner horizontal para pantallas de escritorio.',
-                      },
+                      admin: { width: '50%' },
                     },
                     {
                       name: 'mobileImage',
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Banner Responsive / Mobile (opcional)',
-                      admin: {
-                        width: '50%',
-                        description:
-                          'Se muestra en pantallas móviles (< 768px). Si no se carga, usa la imagen principal.',
-                      },
+                      admin: { width: '50%' },
                     },
                   ],
                 },
@@ -509,27 +769,14 @@ export const BlogSettings: GlobalConfig = {
                   name: 'href',
                   type: 'text',
                   label: 'Enlace externo (Opcional)',
-                  admin: {
-                    description:
-                      'Si se completa, abre en pestaña nueva (target="_blank"). Si queda vacío, se muestra solo como pieza visual.',
-                  },
                 },
               ],
             },
-          ],
-        },
-        {
-          label: 'Banners News (Prensa y Contenidos)',
-          fields: [
             {
               name: 'showBannerBeforePagination',
               type: 'checkbox',
-              label: 'Mostrar banner antes de la paginación',
+              label: 'News (Prensa y Contenidos) — Mostrar banner antes de la paginación',
               defaultValue: true,
-              admin: {
-                description:
-                  'En Prensa y Contenidos, además de intercalar un banner cada 4 elementos, muestra un banner limpio antes de los controles de paginación cuando corresponda.',
-              },
             },
             {
               name: 'banners',
@@ -538,10 +785,6 @@ export const BlogSettings: GlobalConfig = {
               labels: {
                 singular: 'Banner Publicitario',
                 plural: 'Banners Publicitarios',
-              },
-              admin: {
-                description:
-                  'Cargá uno o más banners desde Media. Se muestran en Prensa y/o Contenidos (no en Blog propio) y rotan automáticamente cada 4 elementos según el orden configurado.',
               },
               fields: [
                 {
@@ -572,10 +815,7 @@ export const BlogSettings: GlobalConfig = {
                       type: 'number',
                       label: 'Orden',
                       defaultValue: 0,
-                      admin: {
-                        width: '15%',
-                        description: 'Menor primero.',
-                      },
+                      admin: { width: '15%' },
                     },
                     {
                       name: 'title',
@@ -593,21 +833,14 @@ export const BlogSettings: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Imagen del Banner — Escritorio (Media)',
-                      admin: {
-                        width: '50%',
-                        description: 'Banner horizontal principal para pantallas de escritorio.',
-                      },
+                      admin: { width: '50%' },
                     },
                     {
                       name: 'mobileImage',
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Banner Responsive / Mobile (opcional)',
-                      admin: {
-                        width: '50%',
-                        description:
-                          'Se usa en pantallas móviles (< 768px) para evitar recortes o mala lectura. Si no se carga, se utiliza automáticamente la imagen principal.',
-                      },
+                      admin: { width: '50%' },
                     },
                   ],
                 },
@@ -631,11 +864,7 @@ export const BlogSettings: GlobalConfig = {
                 {
                   name: 'href',
                   type: 'text',
-                  label: 'Enlace externo (Opcional)',
-                  admin: {
-                    description:
-                      'Si se completa, abre en pestaña nueva (target="_blank"). Si queda vacío, se muestra solo como pieza visual.',
-                  },
+                  label: 'Enlace de destino (Opcional)',
                 },
               ],
             },

@@ -57,14 +57,59 @@ export interface ResolvedEditorialSectionConfig {
   showOutletBadge: boolean;
 }
 
+export interface ResolvedSectionHeaderConfig {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  align: 'left' | 'center';
+  theme: 'light' | 'dark';
+  bgColor: string;
+  bgImageUrl: string;
+  overlayOpacity: number;
+  overlayColor: string;
+}
+
 export interface BlogSettingsData {
+  blogEyebrow?: string | null;
   blogTitle?: string | null;
   blogSubtitle?: string | null;
+  blogHeaderAlign?: 'left' | 'center' | string | null;
+  blogHeaderTheme?: 'light' | 'dark' | string | null;
+  blogHeaderBgColor?: string | null;
+  blogHeaderBgImage?: unknown;
+  blogHeaderOverlayOpacity?: number | null;
+  blogHeaderOverlayColor?: string | null;
   headerBackground?: BlogHeaderBackground | string | null;
   headerTitleColor?: BlogHeaderTitleColor | string | null;
   showDate?: boolean | null;
+  showReadingTime?: boolean | null;
+  showBrandFilter?: boolean | null;
+  showSearch?: boolean | null;
   showCategory?: boolean | null;
   showBrand?: boolean | null;
+  pressEyebrow?: string | null;
+  pressTitle?: string | null;
+  pressSubtitle?: string | null;
+  pressHeaderAlign?: 'left' | 'center' | string | null;
+  pressHeaderTheme?: 'light' | 'dark' | string | null;
+  pressHeaderBgColor?: string | null;
+  pressHeaderBgImage?: unknown;
+  pressHeaderOverlayOpacity?: number | null;
+  pressHeaderOverlayColor?: string | null;
+  pressShowSearch?: boolean | null;
+  pressShowMediaFilter?: boolean | null;
+  pressShowDates?: boolean | null;
+  pressBadgeColor?: string | null;
+  pressExternalCtaLabel?: string | null;
+  contentsEyebrow?: string | null;
+  contentsTitle?: string | null;
+  contentsSubtitle?: string | null;
+  contentsHeaderAlign?: 'left' | 'center' | string | null;
+  contentsHeaderTheme?: 'light' | 'dark' | string | null;
+  contentsHeaderBgColor?: string | null;
+  contentsHeaderBgImage?: unknown;
+  contentsHeaderOverlayOpacity?: number | null;
+  contentsHeaderOverlayColor?: string | null;
   pressConfig?: EditorialSectionConfigInput | null;
   contentsConfig?: EditorialSectionConfigInput | null;
   categoryColor?: BlogBrandColor | string | null;
@@ -81,14 +126,25 @@ export interface BlogSettingsData {
 export interface ResolvedBlogSettings {
   blogTitle: string;
   blogSubtitle: string;
+  blogHeader: ResolvedSectionHeaderConfig;
+  pressHeader: ResolvedSectionHeaderConfig;
+  contentsHeader: ResolvedSectionHeaderConfig;
   isLightHeader: boolean;
   headerBgClass: string;
   headerTitleClass: string;
   headerSubtitleClass: string;
   headerMetaTextClass: string;
   showDate: boolean;
+  showReadingTime: boolean;
+  showBrandFilter: boolean;
+  showSearch: boolean;
   showCategory: boolean;
   showBrand: boolean;
+  pressShowSearch: boolean;
+  pressShowMediaFilter: boolean;
+  pressShowDates: boolean;
+  pressBadgeColor: string;
+  pressExternalCtaLabel: string;
   pressConfig: ResolvedEditorialSectionConfig;
   contentsConfig: ResolvedEditorialSectionConfig;
   categoryHeaderBadgeClass: string;
@@ -360,39 +416,115 @@ export function resolveBlogSettings(raw?: BlogSettingsData | null): ResolvedBlog
   const promoNewsBanner1 = resolveSingleFeaturedBanner(raw?.promoNewsBanner1, 'promo-news-banner-1');
   const promoNewsBanner2 = resolveSingleFeaturedBanner(raw?.promoNewsBanner2, 'promo-news-banner-2');
 
-  const pressConfig: ResolvedEditorialSectionConfig = {
-    badge: (raw?.pressConfig?.badge || '').trim() || 'Prensa & Medios',
-    title: (raw?.pressConfig?.title || '').trim() || 'Promovêre en Prensa, Entrevistas y Videos',
+  const clampOverlay = (v: unknown, def = 50): number => {
+    const n = typeof v === 'number' && Number.isFinite(v) ? v : def;
+    return Math.max(0, Math.min(95, Math.round(n)));
+  };
+
+  const legacyBgToHex: Record<BlogHeaderBackground, string> = {
+    grisOscuro: '#4d4e4f',
+    azul: '#1b87c7',
+    verde: '#3cac59',
+    blancoHumo: '#f9f9f9',
+  };
+
+  const blogHeader: ResolvedSectionHeaderConfig = {
+    eyebrow: (raw?.blogEyebrow || '').trim() || 'PROMO NEWS • ACTUALIDAD DEL TRADE',
+    title: (raw?.blogTitle || '').trim() || 'Novedades y Guías del Sector Turístico',
+    subtitle: (raw?.blogSubtitle || '').trim() || DEFAULT_SUBTITLE,
+    align: raw?.blogHeaderAlign === 'center' ? 'center' : 'left',
+    theme: raw?.blogHeaderTheme === 'dark' ? 'dark' : 'light',
+    bgColor: (raw?.blogHeaderBgColor || '').trim() || legacyBgToHex[headerBg] || '#f9f9f9',
+    bgImageUrl: getMediaUrl(raw?.blogHeaderBgImage, ''),
+    overlayOpacity: clampOverlay(raw?.blogHeaderOverlayOpacity, 50),
+    overlayColor: (raw?.blogHeaderOverlayColor || '').trim() || '#4d4e4f',
+  };
+
+  const pressHeader: ResolvedSectionHeaderConfig = {
+    eyebrow:
+      (raw?.pressEyebrow || '').trim() ||
+      (raw?.pressConfig?.badge || '').trim() ||
+      'PRENSA Y APARICIONES EN MEDIOS',
+    title:
+      (raw?.pressTitle || '').trim() ||
+      (raw?.pressConfig?.title || '').trim() ||
+      'Promovêre en los Medios Especializados',
     subtitle:
+      (raw?.pressSubtitle || '').trim() ||
       (raw?.pressConfig?.subtitle || '').trim() ||
-      'Un único espacio que reúne nuestras apariciones en medios especializados del trade turístico junto con entrevistas, participaciones en ferias y coberturas audiovisuales.',
-    showDate: raw?.pressConfig?.showDate !== false,
+      'Coberturas, lanzamientos y presencia de nuestras marcas representadas en los principales medios de turismo de Latinoamérica.',
+    align: raw?.pressHeaderAlign === 'center' ? 'center' : 'left',
+    theme: raw?.pressHeaderTheme === 'light' ? 'light' : 'dark',
+    bgColor: (raw?.pressHeaderBgColor || '').trim() || '#4d4e4f',
+    bgImageUrl: getMediaUrl(raw?.pressHeaderBgImage, ''),
+    overlayOpacity: clampOverlay(raw?.pressHeaderOverlayOpacity, 50),
+    overlayColor: (raw?.pressHeaderOverlayColor || '').trim() || '#4d4e4f',
+  };
+
+  const contentsHeader: ResolvedSectionHeaderConfig = {
+    eyebrow:
+      (raw?.contentsEyebrow || '').trim() ||
+      (raw?.contentsConfig?.badge || '').trim() ||
+      'ENTREVISTAS Y COBERTURAS',
+    title:
+      (raw?.contentsTitle || '').trim() ||
+      (raw?.contentsConfig?.title || '').trim() ||
+      'Entrevistas, Ferias y Coberturas Audiovisuales',
+    subtitle:
+      (raw?.contentsSubtitle || '').trim() ||
+      (raw?.contentsConfig?.subtitle || '').trim() ||
+      'Reviví nuestras entrevistas en medios, programas especiales de destinos y coberturas audiovisuales de la industria turística.',
+    align: raw?.contentsHeaderAlign === 'center' ? 'center' : 'left',
+    theme: raw?.contentsHeaderTheme === 'dark' ? 'dark' : 'light',
+    bgColor: (raw?.contentsHeaderBgColor || '').trim() || '#f9f9f9',
+    bgImageUrl: getMediaUrl(raw?.contentsHeaderBgImage, ''),
+    overlayOpacity: clampOverlay(raw?.contentsHeaderOverlayOpacity, 50),
+    overlayColor: (raw?.contentsHeaderOverlayColor || '').trim() || '#4d4e4f',
+  };
+
+  const pressShowDates =
+    raw?.pressShowDates !== undefined
+      ? raw.pressShowDates !== false
+      : raw?.pressConfig?.showDate !== false;
+
+  const pressConfig: ResolvedEditorialSectionConfig = {
+    badge: pressHeader.eyebrow,
+    title: pressHeader.title,
+    subtitle: pressHeader.subtitle,
+    showDate: pressShowDates,
     showOutletBadge: raw?.pressConfig?.showOutletBadge !== false,
   };
 
   const contentsConfig: ResolvedEditorialSectionConfig = {
-    badge: (raw?.contentsConfig?.badge || '').trim() || 'Entrevistas y Coberturas',
-    title:
-      (raw?.contentsConfig?.title || '').trim() ||
-      'Entrevistas, Ferias y Coberturas Audiovisuales',
-    subtitle:
-      (raw?.contentsConfig?.subtitle || '').trim() ||
-      'Reviví nuestras entrevistas en medios, programas especiales de destinos y coberturas audiovisuales de la industria turística.',
+    badge: contentsHeader.eyebrow,
+    title: contentsHeader.title,
+    subtitle: contentsHeader.subtitle,
     showDate: raw?.contentsConfig?.showDate !== false,
     showOutletBadge: raw?.contentsConfig?.showOutletBadge !== false,
   };
 
   return {
-    blogTitle: (raw?.blogTitle || '').trim() || DEFAULT_TITLE,
-    blogSubtitle: (raw?.blogSubtitle || '').trim() || DEFAULT_SUBTITLE,
+    blogTitle: blogHeader.title,
+    blogSubtitle: blogHeader.subtitle,
+    blogHeader,
+    pressHeader,
+    contentsHeader,
     isLightHeader,
     headerBgClass: headerBgMap[headerBg],
     headerTitleClass: headerTitleMap[headerTitleColor],
     headerSubtitleClass: isLightHeader ? 'text-[#4d4e4f]/80' : 'text-[#f9f9f9]/85',
     headerMetaTextClass: isLightHeader ? 'text-[#4d4e4f]/75' : 'text-[#f9f9f9]/80',
     showDate: raw?.showDate !== false,
+    showReadingTime: raw?.showReadingTime !== false,
+    showBrandFilter: raw?.showBrandFilter !== false,
+    showSearch: raw?.showSearch !== false,
     showCategory: raw?.showCategory !== false,
     showBrand: raw?.showBrand !== false,
+    pressShowSearch: raw?.pressShowSearch !== false,
+    pressShowMediaFilter: raw?.pressShowMediaFilter !== false,
+    pressShowDates,
+    pressBadgeColor: (raw?.pressBadgeColor || '').trim() || '#1b87c7',
+    pressExternalCtaLabel: (raw?.pressExternalCtaLabel || '').trim() || 'Leer nota en el medio',
     pressConfig,
     contentsConfig,
     categoryHeaderBadgeClass: buildBadgeClasses(categoryColor, badgeStyle, !isLightHeader),

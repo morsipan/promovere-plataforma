@@ -9,6 +9,7 @@ import PageLivePreview from '@/components/PageLivePreview';
 import BlogSection from '@/components/blocks/BlogSection';
 import { blogContent } from '@/data/content';
 import { resolveBlogSettings } from '@/lib/blogSettings';
+import { renderSafeBrandTitle } from '@/lib/safeTitleSpan';
 
 export const revalidate = 3600;
 
@@ -79,27 +80,53 @@ export default async function BlogPage() {
   }
 
   const blogStyle = resolveBlogSettings(blogSettings);
+  const hdr = blogStyle.blogHeader;
+  const isDarkHdr = hdr.theme === 'dark' || Boolean(hdr.bgImageUrl);
+  const isCentered = hdr.align === 'center';
 
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-sans">
       <Navbar data={headerData} />
 
-      {/* Encabezado de página dedicada de Blog */}
-      <section className={`pt-28 pb-14 relative overflow-hidden ${blogStyle.headerBgClass}`}>
-        {!blogStyle.isLightHeader ? (
+      {/* Encabezado dinámico de página dedicada de Blog (Promo News) */}
+      <section
+        className="pt-28 pb-14 relative overflow-hidden"
+        style={{ backgroundColor: hdr.bgColor }}
+      >
+        {hdr.bgImageUrl ? (
+          <>
+            <div
+              className="absolute inset-0 bg-cover bg-center pointer-events-none"
+              style={{ backgroundImage: `url("${hdr.bgImageUrl}")` }}
+            />
+            {hdr.overlayOpacity > 0 ? (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundColor: hdr.overlayColor,
+                  opacity: hdr.overlayOpacity / 100,
+                }}
+              />
+            ) : null}
+          </>
+        ) : isDarkHdr ? (
           <>
             <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#1b87c7]/25 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#3cac59]/20 blur-3xl pointer-events-none" />
           </>
         ) : null}
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
+            isCentered ? 'text-center flex flex-col items-center' : ''
+          }`}
+        >
           <Link
             href="/"
             className={`inline-flex items-center gap-2 text-xs font-bold mb-6 transition-colors ${
-              blogStyle.isLightHeader
-                ? 'text-[#4d4e4f]/75 hover:text-[#4d4e4f]'
-                : 'text-[#f9f9f9]/80 hover:text-white'
+              isDarkHdr
+                ? 'text-[#f9f9f9]/85 hover:text-white'
+                : 'text-[#4d4e4f]/75 hover:text-[#4d4e4f]'
             }`}
           >
             <ArrowLeft className="w-4 h-4" />
@@ -107,16 +134,22 @@ export default async function BlogPage() {
           </Link>
 
           <div
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 block w-fit ${blogStyle.tagHeaderBadgeClass}`}
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 w-fit ${
+              isDarkHdr
+                ? 'bg-white/15 border-white/25 text-white'
+                : 'bg-white border-slate-200 text-[#4d4e4f]'
+            }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{blogContent.badge}</span>
+            <span>{hdr.eyebrow || blogContent.badge}</span>
           </div>
 
           <h1
-            className={`font-heading text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 max-w-3xl ${blogStyle.headerTitleClass}`}
+            className={`font-heading text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 max-w-3xl ${
+              isDarkHdr ? 'text-white' : 'text-[#4d4e4f]'
+            }`}
           >
-            {blogStyle.blogTitle || blogContent.title}
+            {renderSafeBrandTitle(hdr.title || blogContent.title)}
           </h1>
           <p
             className={`text-base sm:text-lg max-w-2xl leading-relaxed mb-8 ${blogStyle.headerSubtitleClass}`}

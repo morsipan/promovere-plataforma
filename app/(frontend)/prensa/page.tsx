@@ -10,6 +10,7 @@ import PressSection from '@/components/blocks/PressSection';
 import { pressContent } from '@/data/content';
 import { sortPressItemsNewestFirst } from '@/lib/press';
 import { resolveBlogSettings } from '@/lib/blogSettings';
+import { renderSafeBrandTitle } from '@/lib/safeTitleSpan';
 
 export const revalidate = 3600;
 
@@ -80,43 +81,95 @@ export default async function PrensaPage() {
   }
 
   const resolvedEditorial = resolveBlogSettings(blogSettings);
+  const hdr = resolvedEditorial.pressHeader;
+  const isDarkHdr = hdr.theme === 'dark' || Boolean(hdr.bgImageUrl);
+  const isCentered = hdr.align === 'center';
 
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-sans">
       <Navbar data={headerData} />
 
-      {/* Encabezado de página dedicada de Prensa Unificada */}
-      <section className="pt-28 pb-14 bg-[#4d4e4f] text-white relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#3cac59]/25 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#1b87c7]/25 blur-3xl pointer-events-none" />
+      {/* Encabezado dinámico de página dedicada de Prensa Unificada */}
+      <section
+        className="pt-28 pb-14 relative overflow-hidden"
+        style={{ backgroundColor: hdr.bgColor }}
+      >
+        {hdr.bgImageUrl ? (
+          <>
+            <div
+              className="absolute inset-0 bg-cover bg-center pointer-events-none"
+              style={{ backgroundImage: `url("${hdr.bgImageUrl}")` }}
+            />
+            {hdr.overlayOpacity > 0 ? (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundColor: hdr.overlayColor,
+                  opacity: hdr.overlayOpacity / 100,
+                }}
+              />
+            ) : null}
+          </>
+        ) : isDarkHdr ? (
+          <>
+            <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#3cac59]/25 blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#1b87c7]/25 blur-3xl pointer-events-none" />
+          </>
+        ) : null}
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
+            isCentered ? 'text-center flex flex-col items-center' : ''
+          }`}
+        >
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#f9f9f9]/80 hover:text-white mb-6 transition-colors"
+            className={`inline-flex items-center gap-2 text-xs font-bold mb-6 transition-colors ${
+              isDarkHdr
+                ? 'text-[#f9f9f9]/85 hover:text-white'
+                : 'text-[#4d4e4f]/75 hover:text-[#4d4e4f]'
+            }`}
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al Inicio</span>
           </Link>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1b87c7]/25 border border-[#1b87c7]/40 text-[#f9f9f9] text-xs font-bold uppercase tracking-wider mb-4 block w-fit">
-            <Newspaper className="w-3.5 h-3.5 text-[#3cac59]" />
-            <span>{resolvedEditorial.pressConfig.badge || pressContent.badge}</span>
+          <div
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 w-fit ${
+              isDarkHdr
+                ? 'bg-white/15 border-white/25 text-white'
+                : 'bg-white border-slate-200 text-[#4d4e4f]'
+            }`}
+          >
+            <Newspaper className="w-3.5 h-3.5" />
+            <span>{hdr.eyebrow || pressContent.badge}</span>
           </div>
 
-          <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight mb-4 max-w-3xl">
-            {resolvedEditorial.pressConfig.title || pressContent.title}
+          <h1
+            className={`font-heading text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 max-w-3xl ${
+              isDarkHdr ? 'text-white' : 'text-[#4d4e4f]'
+            }`}
+          >
+            {renderSafeBrandTitle(hdr.title || pressContent.title)}
           </h1>
-          <p className="text-base sm:text-lg text-[#f9f9f9]/80 max-w-2xl leading-relaxed mb-8">
-            {resolvedEditorial.pressConfig.subtitle || pressContent.subtitle}
+          <p
+            className={`text-base sm:text-lg max-w-2xl leading-relaxed mb-8 ${
+              isDarkHdr ? 'text-[#f9f9f9]/85' : 'text-[#4d4e4f]/80'
+            }`}
+          >
+            {hdr.subtitle || pressContent.subtitle}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
+                isDarkHdr
+                  ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+                  : 'bg-white hover:bg-slate-50 border-slate-200 text-[#4d4e4f]'
+              }`}
             >
-              <BookOpen className="w-4 h-4 text-[#3cac59]" />
+              <BookOpen className="w-4 h-4 text-[#1b87c7]" />
               <span>Ir al Blog Propio</span>
             </Link>
             <Link
