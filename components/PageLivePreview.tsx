@@ -68,6 +68,12 @@ const PAGE_ACCENT_HEX_MAP: Record<string, string> = {
   verde: '#3cac59',
 };
 
+/**
+ * Páginas habilitadas para renderizar la sección de Preguntas Frecuentes (FAQs).
+ * Alcance estricto: Home (/), Nosotros (/nosotros) y Comunidad pública (/comunidad).
+ */
+const FAQ_ALLOWED_SLUGS = new Set(['home', 'nosotros', 'comunidad']);
+
 export interface PageLivePreviewProps {
   initialData: any;
   headerData?: any;
@@ -79,6 +85,7 @@ export interface PageLivePreviewProps {
   pressItems?: any[];
   representations?: any[];
   slug?: string;
+  showFaqs?: boolean;
 }
 
 /**
@@ -123,6 +130,7 @@ export default function PageLivePreview({
   pressItems,
   representations,
   slug = 'home',
+  showFaqs,
 }: PageLivePreviewProps) {
   const [liveData, setLiveData] = useState<any>(null);
   const [inIframe, setInIframe] = useState(false);
@@ -158,6 +166,10 @@ export default function PageLivePreview({
     const result = rehydrateLivePreviewDoc(liveData, initialData, mediaMap);
     return { page: result.doc, missingMediaIds: result.missingMediaIds };
   }, [inIframe, liveData, initialData, mediaMap]);
+
+  const normalizedSlug = String(slug || page?.slug || '').trim().toLowerCase();
+  const canShowFaqs =
+    typeof showFaqs === 'boolean' ? showFaqs : FAQ_ALLOWED_SLUGS.has(normalizedSlug);
 
   // Si en Live Preview se selecciona un archivo Media nuevo cuyo ID aún no estaba
   // en initialData, resolverlo automáticamente desde /api/media/:id para que no desaparezca.
@@ -228,7 +240,7 @@ export default function PageLivePreview({
       case 'contact':
         return <ContactSection key={`block-${index}`} data={block} />;
       case 'faq':
-        return <FAQSection key={`block-${index}`} data={block} />;
+        return canShowFaqs ? <FAQSection key={`block-${index}`} data={block} /> : null;
       case 'testimonials':
         return <TestimonialsSection key={`block-${index}`} data={block} />;
       case 'ctaBanner':
@@ -441,7 +453,12 @@ export default function PageLivePreview({
         </div>
       )}
 
-      <Footer data={footerData} faqData={faqSettings} settings={siteSettings} />
+      <Footer
+        data={footerData}
+        faqData={canShowFaqs ? faqSettings : null}
+        settings={siteSettings}
+        showFaqSection={canShowFaqs}
+      />
     </main>
   );
 }

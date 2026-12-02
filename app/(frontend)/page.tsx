@@ -138,6 +138,7 @@ export default async function Home() {
       pressItems={pressItems}
       representations={publishedReps}
       slug="home"
+      showFaqs={true}
     />
   );
 }

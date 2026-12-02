@@ -113,6 +113,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       footerData={footerData}
       siteSettings={siteSettings}
       slug={pageDoc.slug || slug}
+      showFaqs={false}
     />
   );
 }

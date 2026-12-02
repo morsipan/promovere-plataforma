@@ -94,6 +94,11 @@ export interface FooterProps {
     faqAppearance?: FaqAppearanceData | null;
   } | null;
   faqData?: FaqSettingsData | null;
+  /**
+   * Las Preguntas Frecuentes (FAQs) solo se renderizan en Home (/), Nosotros (/nosotros)
+   * y Comunidad pública (/comunidad). Por defecto es `false` en todas las páginas secundarias.
+   */
+  showFaqSection?: boolean;
   settings?: {
     companyName?: string;
     legalName?: string;
@@ -109,7 +114,12 @@ export interface FooterProps {
   } | null;
 }
 
-export default function Footer({ data, faqData, settings }: FooterProps) {
+export default function Footer({
+  data,
+  faqData,
+  showFaqSection = false,
+  settings,
+}: FooterProps) {
   const companyName = settings?.companyName || siteConfig.name;
   const brandDescription = data?.brandDescription || footerContent.description;
   const phone = settings?.phone || siteConfig.phone;
@@ -125,23 +135,32 @@ export default function Footer({ data, faqData, settings }: FooterProps) {
   const rawColumns =
     data?.columns && data.columns.length > 0 ? data.columns : footerContent.columns;
 
-  // Garantizar que ningún enlace de FAQ apunte a rutas inexistentes (/faq -> #faq)
-  const columns = rawColumns.map((col) => ({
-    ...col,
-    links: (col.links || []).map((link) => ({
-      ...link,
-      href: link.href === '/faq' ? '#faq' : link.href,
-    })),
-  }));
-
   // Fuente principal: Global `faq-settings` (explícito vía faqData o adjunto desde Payload),
   // con respaldo seguro a `footer.faqSection` y al contenido estático `faqContent`.
   const resolvedFaqSettings = faqData || data?.faqSettings;
 
-  const showFaqs =
+  const isFaqEnabledInCms =
     resolvedFaqSettings !== undefined && resolvedFaqSettings !== null
       ? resolvedFaqSettings.enabled !== false
       : data?.faqSection?.enabled !== false;
+
+  // Restricción de alcance: las FAQs se muestran únicamente en las páginas habilitadas
+  // explícitamente (Home, Nosotros y Comunidad pública).
+  const showFaqs = Boolean(showFaqSection) && isFaqEnabledInCms;
+
+  // Garantizar que ningún enlace de FAQ apunte a rutas inexistentes (/faq -> #faq o /#faq)
+  const columns = rawColumns.map((col) => ({
+    ...col,
+    links: (col.links || []).map((link) => {
+      if (link.href === '/faq' || link.href === '#faq') {
+        return {
+          ...link,
+          href: showFaqs ? '#faq' : '/#faq',
+        };
+      }
+      return link;
+    }),
+  }));
 
   const faqTitle =
     resolvedFaqSettings?.title || data?.faqSection?.title || faqContent.title;

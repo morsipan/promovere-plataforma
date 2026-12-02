@@ -19,12 +19,11 @@ export default async function TerminosYCondicionesPage() {
   let pageDoc: any = null;
   let headerData: any = null;
   let footerData: any = null;
-  let faqSettings: any = null;
   let siteSettings: any = null;
 
   try {
     const payload = await getPayload({ config });
-    const [pageRes, headerRes, footerRes, faqRes, settingsRes] = await Promise.all([
+    const [pageRes, headerRes, footerRes, settingsRes] = await Promise.all([
       payload
         .find({
           collection: 'pages',
@@ -35,14 +34,12 @@ export default async function TerminosYCondicionesPage() {
         .catch(() => ({ docs: [] })),
       payload.findGlobal({ slug: 'header', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 1 }).catch(() => null),
-      payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'site-settings', depth: 1 }).catch(() => null),
     ]);
 
     pageDoc = pageRes?.docs?.[0] || null;
     headerData = headerRes;
     footerData = footerRes;
-    faqSettings = faqRes;
     siteSettings = settingsRes;
   } catch (error) {
     console.warn('Cargando respaldo editorial de Términos y Condiciones:', error);
@@ -62,9 +59,9 @@ export default async function TerminosYCondicionesPage() {
         initialData={pageDoc}
         headerData={headerData}
         footerData={footerData}
-        faqSettings={faqSettings}
         siteSettings={siteSettings}
         slug="terminos-y-condiciones"
+        showFaqs={false}
       />
     );
   }
@@ -300,7 +297,7 @@ export default async function TerminosYCondicionesPage() {
         </div>
       </div>
 
-      <Footer data={footerData} faqData={faqSettings} settings={siteSettings} />
+      <Footer data={footerData} settings={siteSettings} showFaqSection={false} />
     </main>
   );
 }

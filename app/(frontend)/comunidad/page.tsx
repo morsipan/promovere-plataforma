@@ -15,6 +15,7 @@ export default async function ComunidadLandingPage() {
   let comunidadPage: any = null;
   let headerData: any = null;
   let footerData: any = null;
+  let faqSettings: any = null;
   let siteSettings: any = null;
   let blogSettings: any = null;
   let blogPosts: any[] = [];
@@ -23,8 +24,16 @@ export default async function ComunidadLandingPage() {
   try {
     const payload = await getPayload({ config });
 
-    const [pageRes, headerRes, footerRes, settingsRes, blogSettingsRes, blogPostsRes, pressRes] =
-      await Promise.all([
+    const [
+      pageRes,
+      headerRes,
+      footerRes,
+      faqSettingsRes,
+      settingsRes,
+      blogSettingsRes,
+      blogPostsRes,
+      pressRes,
+    ] = await Promise.all([
         payload.find({
           collection: 'pages',
           where: {
@@ -35,6 +44,7 @@ export default async function ComunidadLandingPage() {
         }),
         payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
         payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
+        payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
         payload.findGlobal({ slug: 'site-settings', depth: 2 }).catch(() => null),
         payload.findGlobal({ slug: 'blog-settings', depth: 2 }).catch(() => null),
         payload
@@ -62,6 +72,7 @@ export default async function ComunidadLandingPage() {
     }
     headerData = headerRes;
     footerData = footerRes;
+    faqSettings = faqSettingsRes;
     siteSettings = settingsRes;
     blogSettings = blogSettingsRes;
     blogPosts = blogPostsRes?.docs || [];
@@ -75,11 +86,13 @@ export default async function ComunidadLandingPage() {
       initialData={comunidadPage}
       headerData={headerData}
       footerData={footerData}
+      faqSettings={faqSettings}
       siteSettings={siteSettings}
       blogSettings={blogSettings}
       blogPosts={blogPosts}
       pressItems={pressItems}
       slug="comunidad"
+      showFaqs={true}
     />
   );
 }

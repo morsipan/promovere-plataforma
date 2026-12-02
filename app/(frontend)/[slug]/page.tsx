@@ -58,6 +58,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DynamicInternalPage({ params }: PageProps) {
   const { slug } = await params;
+  const normalizedSlug = String(slug || '').trim().toLowerCase();
+  const isFaqAllowedSlug =
+    normalizedSlug === 'home' ||
+    normalizedSlug === 'nosotros' ||
+    normalizedSlug === 'comunidad';
 
   let pageDoc = null;
   let headerData: any = null;
@@ -78,7 +83,9 @@ export default async function DynamicInternalPage({ params }: PageProps) {
       }),
       payload.findGlobal({ slug: 'header', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 1 }).catch(() => null),
-      payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
+      isFaqAllowedSlug
+        ? payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null)
+        : Promise.resolve(null),
       payload.findGlobal({ slug: 'site-settings', depth: 1 }).catch(() => null),
     ]);
 
@@ -105,6 +112,7 @@ export default async function DynamicInternalPage({ params }: PageProps) {
       faqSettings={faqSettings}
       siteSettings={siteSettings}
       slug={slug}
+      showFaqs={isFaqAllowedSlug}
     />
   );
 }
