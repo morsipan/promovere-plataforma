@@ -1,6 +1,12 @@
 import type { GlobalConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 
+const MOBILE_BANNER_UPLOAD_SPEC =
+  'Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas pensadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, el sistema usa la imagen principal como respaldo automático.'
+
+const MOBILE_BANNER_URL_SPEC =
+  'Respaldo opcional por URL (WebP/JPG liviano, evitar GIFs). Si se omite, se utiliza la imagen principal de escritorio.'
+
 const isInternalTeam = ({ req: { user } }: { req: { user?: any } }) =>
   Boolean(user?.role && ['admin', 'editor'].includes(user.role))
 
@@ -710,7 +716,10 @@ export const BlogSettings: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Banner Responsive / Mobile (opcional)',
-                      admin: { width: '50%' },
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_UPLOAD_SPEC,
+                      },
                     },
                   ],
                 },
@@ -727,7 +736,10 @@ export const BlogSettings: GlobalConfig = {
                       name: 'mobileImageUrl',
                       type: 'text',
                       label: 'URL de Imagen Mobile (Respaldo opcional)',
-                      admin: { width: '50%' },
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_URL_SPEC,
+                      },
                     },
                   ],
                 },
@@ -780,7 +792,10 @@ export const BlogSettings: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Banner Responsive / Mobile (opcional)',
-                      admin: { width: '50%' },
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_UPLOAD_SPEC,
+                      },
                     },
                   ],
                 },
@@ -797,7 +812,10 @@ export const BlogSettings: GlobalConfig = {
                       name: 'mobileImageUrl',
                       type: 'text',
                       label: 'URL de Imagen Mobile (Respaldo opcional)',
-                      admin: { width: '50%' },
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_URL_SPEC,
+                      },
                     },
                   ],
                 },
@@ -876,7 +894,10 @@ export const BlogSettings: GlobalConfig = {
                       type: 'upload',
                       relationTo: 'media',
                       label: 'Banner Responsive / Mobile (opcional)',
-                      admin: { width: '50%' },
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_UPLOAD_SPEC,
+                      },
                     },
                   ],
                 },
@@ -893,7 +914,10 @@ export const BlogSettings: GlobalConfig = {
                       name: 'mobileImageUrl',
                       type: 'text',
                       label: 'URL de Imagen Mobile (Respaldo opcional)',
-                      admin: { width: '50%' },
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_URL_SPEC,
+                      },
                     },
                   ],
                 },

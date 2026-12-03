@@ -246,6 +246,7 @@ export const MODULES_KNOWLEDGE_BASE: ModuleDocItem[] = [
     avoid: [
       'No uses más de 2 botones CTA ni títulos de más de 2 líneas.',
       'Evita activar overlay en 0% si el texto blanco queda sobre una fotografía clara.',
+      'Evita subir GIFs o piezas diseñadas exclusivamente para escritorio sin adaptar: pierden legibilidad o se recortan en celular.',
     ],
     mediaSpecs: [
       {
@@ -280,28 +281,31 @@ export const MODULES_KNOWLEDGE_BASE: ModuleDocItem[] = [
     whyToUse:
       'Perfecto para campañas visuales, banners promocionales de marcas representadas o divisores fotográficos con o sin texto superpuesto.',
     howToUse: [
-      'Sube la Imagen Principal (Desktop) y opcionalmente una Imagen Adaptativa para Móvil vertical/cuadrada.',
-      'También puedes elegir un Fondo Gráfico SVG o un Video de Fondo (MP4/WebM) manteniendo la imagen como respaldo en celular.',
+      'Sube la Imagen Principal (Desktop) y, para una experiencia óptima en celular, carga también la Imagen Adaptativa para Móvil (768 × 320 px a 1080 × 450 px, peso ≤ 200 KB).',
+      'Si no se carga versión mobile, el sistema utiliza automáticamente la imagen principal de escritorio como respaldo.',
+      'También puedes elegir un Fondo Gráfico SVG o un Video de Fondo (MP4/WebM) manteniendo la imagen estática como respaldo en celular.',
       'Usa "100% Altura Real de la Imagen" para banners con medidas exactas (ej. 1200 × 150 px) o alturas fijas para héroes visuales.',
       'Regula Color del Overlay e Intensidad (0% a 95%); en 0% la imagen se muestra completamente limpia.',
     ],
     avoid: [
+      'Evita subir GIFs o piezas horizontales pensadas exclusivamente para escritorio sin adaptar: pierden legibilidad, pesan demasiado o se recortan en celular.',
       'Si tu banner ya trae texto incrustado en la imagen, deja Intensidad del Overlay en 0% y no agregues título superpuesto.',
     ],
     mediaSpecs: [
       {
         slot: 'Banner Desktop',
         desktop: '1920 × 500 px (fijo) o 1200 × 150–280 px (altura natural)',
-        mobile: 'Se reemplaza por Imagen Móvil si se carga',
-        formats: 'WebP, JPG, PNG',
+        mobile: 'Respaldo automático si no se carga Imagen Móvil',
+        formats: 'WebP (preferido), JPG, PNG',
         maxWeight: '≤ 300 KB',
       },
       {
-        slot: 'Banner Mobile (Opcional)',
+        slot: 'Banner Mobile (Recomendado)',
         desktop: 'No se muestra en desktop',
-        mobile: '768 × 320 px a 1080 × 600 px',
-        formats: 'WebP, JPG',
-        maxWeight: '≤ 180 KB',
+        mobile: '768 × 320 px a 1080 × 450 px',
+        formats: 'WebP, JPG (sin GIFs)',
+        maxWeight: '≤ 200 KB',
+        notes: 'Priorizar encuadre limpio y texto legible en pantalla chica (375–390 px).',
       },
     ],
   },
@@ -838,18 +842,26 @@ export const CMS_GENERAL_BEST_PRACTICES = [
     ],
   },
   {
-    title: 'Videos de Fondo con Prioridad Mobile',
+    title: 'Banners Mobile / Responsive (Promo News, Prensa, Contenidos y Comunidad)',
     points: [
-      'Sube videos ligeros en MP4 (H.264) o WebM (≤ 6 MB) desde Biblioteca Multimedia.',
-      'Carga siempre una fotografía de respaldo y mantén activo "Usar imagen estática en Mobile" para no consumir datos ni ralentizar celulares.',
+      'Evita subir GIFs o piezas diseñadas exclusivamente para escritorio sin adaptar: pierden legibilidad, aumentan el peso de descarga o se recortan en pantallas de 375–390 px.',
+      'Prioriza encuadre limpio, tipografía legible en pantalla chica y peso liviano (≤ 200 KB en WebP o JPG, proporción recomendada 768 × 320 px a 1080 × 450 px).',
+      'Respaldo automático: si no se carga la versión mobile, el sistema muestra la imagen principal de escritorio, pero se recomienda subir siempre la pieza adaptada en Ajustes de blog y Full-Width.',
     ],
   },
   {
-    title: 'Reglas Comerciales B2B y Roles',
+    title: 'Videos de Fondo con Prioridad Mobile',
+    points: [
+      'Sube videos ligeros en MP4 (H.264) o WebM (≤ 6 MB, loop de 8–15 s sin audio) desde Biblioteca Multimedia.',
+      'Carga siempre una fotografía de respaldo y mantén activo "Usar imagen estática en Mobile" para priorizar imagen estática en celulares cuando exista video de fondo o piezas pensadas solo para escritorio.',
+    ],
+  },
+  {
+    title: 'Reglas Comerciales B2B, Revisión UX y Roles',
     points: [
       'Nunca publiques tarifas, precios ni promociones al consumidor final: Promovêre opera 100% B2B con el trade turístico.',
-      'Roles del sistema: admin (control total), editor (gestión de contenidos y analíticas), mayorista y minorista (acceso exclusivo al portal Comunidad, sin acceso a /admin).',
-      'Las notas de Blog y Prensa siempre abren en pestaña nueva (target="_blank") y los videos de Entrevistas/Coberturas se reproducen en el modal único.',
+      'Roles del sistema: admin (control total + reportes ejecutivos y Project Manager), editor (gestión de contenidos según capacidades), mayorista (Portal Trade + Mis Contratos) y minorista (Portal Trade sin acceso a contratos ni /admin).',
+      'Revisión previa a publicar: verifica en Live Preview tanto Desktop (1440 px) como Mobile (375 px) que no haya recortes de texto, desbordes ni imágenes rotas. Las notas externas y del Blog abren en pestaña nueva (target="_blank") y los videos de Entrevistas/Coberturas se reproducen en el modal único.',
     ],
   },
 ];
@@ -859,25 +871,33 @@ export const MASTER_MEDIA_SPECS: MediaSpecRow[] = [
     slot: 'Hero Banner — Fotografía / Poster',
     desktop: '1920 × 1080 px (16:9)',
     mobile: '1080 × 1350 px o foco centrado',
-    formats: 'WebP, JPG',
+    formats: 'WebP (preferido), JPG',
     maxWeight: '≤ 350 KB',
-    notes: 'Respaldo principal en celulares si hay video.',
+    notes: 'Respaldo principal en celulares si hay video de fondo.',
   },
   {
     slot: 'Hero / ImpactBanner / Full-Width — Video',
     desktop: '1920 × 1080 px · 24/30 fps · mudo',
-    mobile: 'Imagen estática (no reproduce video)',
+    mobile: 'Imagen estática obligatoria (no reproduce video)',
     formats: 'MP4 (H.264), WebM',
     maxWeight: '≤ 6 MB',
-    notes: 'Loop de 8–15 segundos.',
+    notes: 'Loop de 8–15 s; priorizar siempre imagen estática en mobile.',
   },
   {
-    slot: 'Banner Horizontal (Promo News / Prensa / Full-Width)',
-    desktop: '1200 × 150 a 280 px (o 1920 × 500 px)',
-    mobile: '768 × 320 px (imagen mobile dedicada)',
+    slot: 'Banners de Promo News, Prensa y Contenidos',
+    desktop: '1200 × 150 a 280 px',
+    mobile: '768 × 320 px a 1080 × 450 px (versión mobile dedicada)',
+    formats: 'WebP, JPG, PNG (evitar GIFs)',
+    maxWeight: '≤ 200 KB (mobile) / ≤ 250 KB (desktop)',
+    notes: 'Si se omite mobile, usa la imagen principal como respaldo automático.',
+  },
+  {
+    slot: 'ImpactBanner / Full-Width Banner',
+    desktop: '1920 × 500–620 px (fijo) o 1200 × 150–280 px (natural)',
+    mobile: '768 × 320 px a 1080 × 450 px (sin GIFs ni piezas solo desktop)',
     formats: 'WebP, JPG, PNG',
-    maxWeight: '≤ 250 KB',
-    notes: 'Cargar versión mobile en Ajustes de blog o Full-Width.',
+    maxWeight: '≤ 200 KB (mobile) / ≤ 300 KB (desktop)',
+    notes: 'Encuadre limpio y texto legible en 375–390 px.',
   },
   {
     slot: 'Portadas de Blog, Prensa y Reps',

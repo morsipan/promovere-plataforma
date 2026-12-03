@@ -61,10 +61,11 @@ export const FullWidthImageBlock: Block = {
           name: 'mobileImage',
           type: 'upload',
           relationTo: 'media',
-          label: 'Imagen Adaptativa para Móvil (Opcional / Vertical)',
+          label: 'Imagen Adaptativa para Móvil (Opcional)',
           admin: {
             width: '50%',
-            description: 'Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.',
+            description:
+              'Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas diseñadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, se usa la imagen principal como respaldo automático.',
           },
         },
       ],
