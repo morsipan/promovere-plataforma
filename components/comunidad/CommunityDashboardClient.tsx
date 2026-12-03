@@ -1649,7 +1649,7 @@ export default function CommunityDashboardClient({
         className={`rounded-3xl ${welcomeBgClass} px-5 py-5 sm:px-7 sm:py-6 shadow-sm border border-white/15`}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="min-w-0">
+          <div className="min-w-0 text-left">
             {welcome?.badge ? (
               <span
                 className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 mb-2 ${welcomeTextClass}`}
@@ -1657,10 +1657,10 @@ export default function CommunityDashboardClient({
                 {welcome.badge}
               </span>
             ) : null}
-            <div className="flex flex-wrap items-center justify-between sm:justify-start lg:justify-end gap-2.5 sm:gap-3 w-full lg:w-auto">
+            <div className="flex flex-wrap items-center justify-start gap-2.5 sm:gap-3 w-full text-left">
               <h1
                 suppressHydrationWarning
-                className={`font-baloo text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight ${welcomeTitleClass}`}
+                className={`font-baloo text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-left ${welcomeTitleClass}`}
               >
                 {`Hola, ${userName}`}
               </h1>
