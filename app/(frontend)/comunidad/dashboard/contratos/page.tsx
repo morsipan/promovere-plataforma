@@ -5,7 +5,7 @@ import config from '@payload-config';
 import ContractsClient, {
   type MayoristaContractItem,
 } from '@/components/comunidad/ContractsClient';
-import { hasRoleCapability } from '@/lib/roleCapabilities';
+import { hasRoleCapability } from '@/lib/roleCapabilitiesServer';
 
 export const dynamic = 'force-dynamic';
 

@@ -2,7 +2,7 @@ import React from 'react';
 import type { AdminViewServerProps } from 'payload';
 import { DefaultTemplate } from '@payloadcms/next/templates';
 import { AdminAnalyticsDashboard } from './AdminAnalyticsDashboard';
-import { hasRoleCapability } from '@/lib/roleCapabilities';
+import { hasRoleCapability } from '@/lib/roleCapabilitiesServer';
 
 export const AdminAnalyticsView: React.FC<AdminViewServerProps> = async ({
   initPageResult,

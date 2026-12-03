@@ -8,7 +8,7 @@ import {
 } from '@/lib/analyticsServer'
 import { awardUserPoints } from '@/lib/scoring'
 import { generateGeminiJson, GeminiServiceError } from '@/lib/gemini'
-import { hasRoleCapability } from '@/lib/roleCapabilities'
+import { hasRoleCapability } from '@/lib/roleCapabilitiesServer'
 
 export interface StructuredItinerary {
   introduccion: string

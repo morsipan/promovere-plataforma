@@ -5,7 +5,7 @@ import config from '@payload-config';
 import SocialCopyGeneratorClient, {
   type SavedSocialCopyItem,
 } from '@/components/comunidad/SocialCopyGeneratorClient';
-import { hasRoleCapability } from '@/lib/roleCapabilities';
+import { hasRoleCapability } from '@/lib/roleCapabilitiesServer';
 
 export const dynamic = 'force-dynamic';
 

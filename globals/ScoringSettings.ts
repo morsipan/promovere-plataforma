@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
-import { hasRoleCapability } from '../lib/roleCapabilities'
+import { hasRoleCapability } from '../lib/roleCapabilitiesServer'
 
 const canManageScoring = ({ req: { user } }: { req: { user?: any } }) =>
   hasRoleCapability(user?.role, 'manageScoringAndTrainings')

@@ -4,7 +4,7 @@ import {
   LIVE_PREVIEW_BREAKPOINTS,
   buildCollectionLivePreviewUrl,
 } from '../../lib/livePreviewUrl'
-import { hasRoleCapability } from '../../lib/roleCapabilities'
+import { hasRoleCapability } from '../../lib/roleCapabilitiesServer'
 import {
   lexicalEditor,
   BoldFeature,

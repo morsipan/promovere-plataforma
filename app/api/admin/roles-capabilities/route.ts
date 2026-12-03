@@ -5,7 +5,7 @@ import {
   getRoleCapabilitiesState,
   saveRoleCapabilitiesState,
   type RoleKey,
-} from '@/lib/roleCapabilities'
+} from '@/lib/roleCapabilitiesServer'
 
 const VALID_ROLES = new Set<RoleKey>(['admin', 'editor', 'mayorista', 'minorista'])
 const PROTECTED_PM_EMAIL = 'projectmanager@promovere.com.ar'

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { getMediaUrl } from '@/lib/media';
-import { hasRoleCapability } from '@/lib/roleCapabilities';
+import { hasRoleCapability } from '@/lib/roleCapabilitiesServer';
 import MarketingAssetsStudioClient, {
   type StudioFlyerTemplate,
   type StudioMarketingAsset,

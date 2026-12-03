@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
-import { hasRoleCapability } from '../../lib/roleCapabilities'
+import { hasRoleCapability } from '../../lib/roleCapabilitiesServer'
 import { HeroBlock } from './blocks/Hero'
 import { ServicesBlock } from './blocks/Services'
 import { RepresentationsBlock } from './blocks/Representations'

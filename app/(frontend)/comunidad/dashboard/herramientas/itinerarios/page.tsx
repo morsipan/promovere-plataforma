@@ -5,7 +5,7 @@ import config from '@payload-config';
 import ItineraryGeneratorClient, {
   type SavedItineraryItem,
 } from '@/components/comunidad/ItineraryGeneratorClient';
-import { hasRoleCapability } from '@/lib/roleCapabilities';
+import { hasRoleCapability } from '@/lib/roleCapabilitiesServer';
 
 export const dynamic = 'force-dynamic';
 
