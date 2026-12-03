@@ -4,6 +4,8 @@ import config from '@payload-config'
 import { GEMINI_MODEL_OPTIONS, type PresetGeminiModel } from '@/globals/AiSettings'
 import {
   DEFAULT_GEMINI_MODEL,
+  GeminiServiceError,
+  generateGeminiJson,
   getGeminiKeyStatus,
   invalidateGeminiModelCache,
   resolveEffectiveGeminiModel,
@@ -114,6 +116,52 @@ export async function PATCH(request: Request) {
     console.error('[PATCH /api/admin/ai-status] Error:', err)
     return NextResponse.json(
       { error: 'No se pudo guardar el modelo de Gemini IA.' },
+      { status: 500 },
+    )
+  }
+}
+
+/**
+ * POST /api/admin/ai-status
+ * Ejecuta una prueba real y liviana de conexión contra la API de Gemini (solo admin),
+ * devolviendo el modelo que respondió, si aplicó fallback automático y la latencia.
+ * Jamás expone GEMINI_API_KEY.
+ */
+export async function POST(request: Request) {
+  try {
+    const { user } = await requireAdmin(request)
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Acceso restringido únicamente a administradores.' },
+        { status: 403 },
+      )
+    }
+
+    const startedAt = Date.now()
+    const result = await generateGeminiJson<{ ok: boolean }>({
+      prompt: 'Respondé únicamente con este JSON válido: {"ok": true}',
+      temperature: 0.1,
+      maxOutputTokens: 128,
+    })
+    const latencyMs = Date.now() - startedAt
+
+    return NextResponse.json({
+      ok: true,
+      testedModel: result.model,
+      requestedModel: result.requestedModel,
+      usedFallback: result.usedFallback,
+      latencyMs,
+    })
+  } catch (err: any) {
+    if (err instanceof GeminiServiceError) {
+      return NextResponse.json(
+        { ok: false, error: err.message, code: err.code },
+        { status: err.status },
+      )
+    }
+    console.error('[POST /api/admin/ai-status] Error en prueba de conexión:', err)
+    return NextResponse.json(
+      { ok: false, error: 'No se pudo completar la prueba de conexión con Gemini IA.' },
       { status: 500 },
     )
   }

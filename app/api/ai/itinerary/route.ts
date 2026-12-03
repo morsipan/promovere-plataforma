@@ -194,7 +194,7 @@ REGLAS ESTRICTAS:
       prompt,
       userId: user.id,
       temperature: 0.7,
-      maxOutputTokens: 1400,
+      maxOutputTokens: 2048,
     })
 
     const plainText = formatPlainTextItinerary(

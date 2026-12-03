@@ -24,29 +24,52 @@ async function run() {
       BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'enum_ai_settings_active_gemini_model') THEN
           CREATE TYPE enum_ai_settings_active_gemini_model AS ENUM (
-            'gemini-2.5-flash',
-            'gemini-2.5-flash-lite',
-            'gemini-2.5-pro'
+            'gemini-3.5-flash-lite',
+            'gemini-3.5-flash',
+            'gemini-3.8-flash',
+            'gemini-flash-lite-latest'
           );
         END IF;
       END$$;
     `)
 
+    for (const val of [
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3.8-flash',
+      'gemini-flash-lite-latest',
+    ]) {
+      await client.query(`
+        ALTER TYPE enum_ai_settings_active_gemini_model ADD VALUE IF NOT EXISTS '${val}';
+      `)
+    }
+
     console.log('[migrate-ai-settings] Verificando tabla ai_settings...')
     await client.query(`
       CREATE TABLE IF NOT EXISTS ai_settings (
         id SERIAL PRIMARY KEY,
-        active_gemini_model enum_ai_settings_active_gemini_model NOT NULL DEFAULT 'gemini-2.5-flash',
+        active_gemini_model enum_ai_settings_active_gemini_model NOT NULL DEFAULT 'gemini-3.5-flash-lite',
         custom_gemini_model VARCHAR,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `)
 
-    console.log('[migrate-ai-settings] Asegurando fila inicial en ai_settings...')
+    await client.query(`
+      ALTER TABLE ai_settings
+      ALTER COLUMN active_gemini_model SET DEFAULT 'gemini-3.5-flash-lite'::enum_ai_settings_active_gemini_model;
+    `)
+
+    await client.query(`
+      UPDATE ai_settings
+      SET active_gemini_model = 'gemini-3.5-flash-lite'::enum_ai_settings_active_gemini_model,
+          updated_at = NOW()
+      WHERE active_gemini_model::text IN ('gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro');
+    `)
+
     await client.query(`
       INSERT INTO ai_settings (active_gemini_model, custom_gemini_model)
-      SELECT 'gemini-2.5-flash'::enum_ai_settings_active_gemini_model, NULL
+      SELECT 'gemini-3.5-flash-lite'::enum_ai_settings_active_gemini_model, NULL
       WHERE NOT EXISTS (SELECT 1 FROM ai_settings LIMIT 1);
     `)
 

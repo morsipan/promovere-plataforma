@@ -5191,7 +5191,7 @@ export interface AiSetting {
   /**
    * Modelo principal seleccionado por el Project Manager para las herramientas de Itinerarios y Copies IA.
    */
-  activeGeminiModel: 'gemini-2.5-flash' | 'gemini-2.5-flash-lite' | 'gemini-2.5-pro';
+  activeGeminiModel: 'gemini-3.5-flash-lite' | 'gemini-3.5-flash' | 'gemini-3.8-flash' | 'gemini-flash-lite-latest';
   /**
    * Si se completa, tiene prioridad sobre el desplegable para probar un identificador de modelo futuro sin tocar el código.
    */

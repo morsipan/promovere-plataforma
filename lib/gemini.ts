@@ -5,20 +5,27 @@
  * 1. Modelo seleccionado en el panel por el Project Manager (Global `ai-settings`:
  *    `customGeminiModel` si se definió override manual, o `activeGeminiModel`).
  * 2. Variable de entorno `process.env.GEMINI_MODEL`.
- * 3. Fallback seguro `'gemini-2.5-flash'`.
+ * 3. Fallback seguro `'gemini-3.5-flash-lite'`.
  *
- * Variables de entorno:
- * - GEMINI_API_KEY (obligatoria): clave privada de Google AI Studio / Gemini API.
- *   Al migrar a las credenciales de Promovêre solo se reemplaza esta variable en Vercel
- *   sin tocar el código fuente.
- * - GEMINI_MODEL (opcional): respaldo por entorno si no hay modelo definido en el panel.
- * - GEMINI_RATE_LIMIT_PER_MIN (opcional): máximo de solicitudes por minuto por usuario (default: 4).
+ * Fallback automático:
+ * Si el modelo primario devuelve 404/400 (retirado o no disponible para la clave) o 503
+ * (alta demanda temporal), el servicio intenta automáticamente con modelos vigentes
+ * (`gemini-3.5-flash-lite`, `gemini-flash-lite-latest`, `gemini-3.5-flash`, `gemini-flash-latest`)
+ * antes de devolver un error controlado.
  */
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
+
+const FALLBACK_MODEL_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3.5-flash',
+  'gemini-3.8-flash',
+  'gemini-flash-latest',
+] as const
 
 const MIN_OUTPUT_TOKENS = 128
 const MAX_OUTPUT_TOKENS_CEILING = 2048
@@ -29,7 +36,10 @@ const SETTINGS_CACHE_TTL_MS = 15_000
 
 export type GeminiErrorCode =
   | 'MISSING_API_KEY'
+  | 'INVALID_API_KEY'
+  | 'MODEL_UNAVAILABLE'
   | 'RATE_LIMITED'
+  | 'UPSTREAM_OVERLOADED'
   | 'UPSTREAM_ERROR'
   | 'TIMEOUT'
   | 'INVALID_JSON'
@@ -103,10 +113,6 @@ function getMaxRequestsPerMinute(): number {
   return 4
 }
 
-/**
- * Control de frecuencia por usuario (ventana móvil de 60 segundos) para evitar
- * ráfagas accidentales o consumo excesivo de tokens.
- */
 export function enforceUserAiRateLimit(userId: string | number): void {
   const key = String(userId)
   const store = getRateLimitStore()
@@ -116,7 +122,10 @@ export function enforceUserAiRateLimit(userId: string | number): void {
   const timestamps = (store.get(key) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS)
   if (timestamps.length >= limit) {
     const oldest = timestamps[0]
-    const retryAfterSeconds = Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000))
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000),
+    )
     store.set(key, timestamps)
     throw new GeminiServiceError(
       `Estás realizando demasiadas consultas seguidas. Esperá ${retryAfterSeconds} segundos e intentá nuevamente.`,
@@ -176,12 +185,6 @@ async function loadPanelAiSettings(bypassCache = false): Promise<{
   }
 }
 
-/**
- * Resuelve el modelo efectivo siguiendo la prioridad oficial:
- * 1. Panel del Project Manager (`customGeminiModel` > `activeGeminiModel`)
- * 2. Variable de entorno `process.env.GEMINI_MODEL`
- * 3. Fallback seguro `'gemini-2.5-flash'`
- */
 export async function resolveEffectiveGeminiModel(options?: {
   bypassCache?: boolean
 }): Promise<{
@@ -250,6 +253,70 @@ export interface GeminiGenerateOptions {
 export interface GeminiGenerateTextResult {
   text: string
   model: string
+  requestedModel: string
+  usedFallback: boolean
+}
+
+async function invokeSingleGeminiModel(
+  model: string,
+  apiKey: string,
+  body: Record<string, unknown>,
+): Promise<{
+  ok: boolean
+  status: number
+  text: string
+  upstreamMessage: string
+  isTimeout?: boolean
+}> {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    })
+
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      const upstreamMessage = (data as any)?.error?.message || `Gemini HTTP ${res.status}`
+      return { ok: false, status: res.status, text: '', upstreamMessage }
+    }
+
+    const parts = (data as any)?.candidates?.[0]?.content?.parts
+    const text = Array.isArray(parts)
+      ? parts
+          .map((p: any) => (typeof p?.text === 'string' ? p.text : ''))
+          .join('')
+          .trim()
+      : ''
+
+    return { ok: true, status: res.status, text, upstreamMessage: '' }
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      return {
+        ok: false,
+        status: 504,
+        text: '',
+        upstreamMessage: 'Request timeout',
+        isTimeout: true,
+      }
+    }
+    return {
+      ok: false,
+      status: 502,
+      text: '',
+      upstreamMessage: err?.message || 'Network error',
+    }
+  } finally {
+    clearTimeout(timeoutId)
+  }
 }
 
 export async function generateGeminiText(
@@ -272,7 +339,7 @@ export async function generateGeminiText(
     enforceUserAiRateLimit(options.userId)
   }
 
-  const { model } = await resolveEffectiveGeminiModel()
+  const { model: requestedModel } = await resolveEffectiveGeminiModel()
   const temperature =
     typeof options.temperature === 'number' && Number.isFinite(options.temperature)
       ? Math.max(0, Math.min(1, options.temperature))
@@ -300,83 +367,106 @@ export async function generateGeminiText(
     }
   }
 
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  const candidateModels = Array.from(new Set([requestedModel, ...FALLBACK_MODEL_CHAIN]))
 
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    })
+  let lastStatus = 502
+  let lastIsTimeout = false
 
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      const upstreamMsg = (data as any)?.error?.message || `Gemini HTTP ${res.status}`
-      console.error(`[lib/gemini] Error (${model}):`, upstreamMsg)
-      if (res.status === 429) {
+  for (let i = 0; i < candidateModels.length; i++) {
+    const candidate = candidateModels[i]
+    const result = await invokeSingleGeminiModel(candidate, apiKey, body)
+
+    if (result.ok) {
+      if (!result.text) {
+        console.error(`[lib/gemini] Respuesta vacía del modelo "${candidate}".`)
         throw new GeminiServiceError(
-          'El servicio de IA está recibiendo alta demanda. Intentá nuevamente en unos segundos.',
-          429,
-          'RATE_LIMITED',
-          15,
+          'La respuesta de IA llegó vacía. Intentá nuevamente agregando un poco más de detalle.',
+          502,
+          'EMPTY_RESPONSE',
         )
       }
-      throw new GeminiServiceError(
-        'No pudimos generar el contenido en este momento. Intentá nuevamente en unos segundos.',
-        502,
-        'UPSTREAM_ERROR',
-      )
+      if (i > 0) {
+        console.warn(
+          `[lib/gemini] Fallback automático exitoso: "${requestedModel}" -> "${candidate}".`,
+        )
+      }
+      return {
+        text: result.text,
+        model: candidate,
+        requestedModel,
+        usedFallback: i > 0,
+      }
     }
 
-    const parts = (data as any)?.candidates?.[0]?.content?.parts
-    const text = Array.isArray(parts)
-      ? parts
-          .map((p: any) => (typeof p?.text === 'string' ? p.text : ''))
-          .join('')
-          .trim()
-      : ''
+    lastStatus = result.status
+    lastIsTimeout = Boolean(result.isTimeout)
 
-    if (!text) {
-      throw new GeminiServiceError(
-        'La respuesta de IA llegó vacía. Intentá nuevamente con más detalle.',
-        502,
-        'EMPTY_RESPONSE',
-      )
-    }
-
-    return { text, model }
-  } catch (err: any) {
-    if (err instanceof GeminiServiceError) {
-      throw err
-    }
-    if (err?.name === 'AbortError') {
-      throw new GeminiServiceError(
-        'La generación demoró demasiado en responder. Intentá nuevamente en unos segundos.',
-        504,
-        'TIMEOUT',
-      )
-    }
-    console.error('[lib/gemini] Error inesperado:', err)
-    throw new GeminiServiceError(
-      'No pudimos conectar con el servicio de IA en este momento.',
-      502,
-      'UPSTREAM_ERROR',
+    // Loguear detalle técnico SOLO en servidor (sin exponer GEMINI_API_KEY)
+    console.error(
+      `[lib/gemini] Fallo en modelo "${candidate}" (HTTP ${result.status}): ${result.upstreamMessage}`,
     )
-  } finally {
-    clearTimeout(timeoutId)
+
+    // Errores de autenticación/permisos o cuota: no tiene sentido reintentar otros modelos
+    if (result.status === 401 || result.status === 403) {
+      throw new GeminiServiceError(
+        'La clave GEMINI_API_KEY configurada fue rechazada o no tiene permisos activos en Google AI Studio.',
+        503,
+        'INVALID_API_KEY',
+      )
+    }
+
+    if (result.status === 429) {
+      throw new GeminiServiceError(
+        'Se alcanzó el límite de cuota o frecuencia de Gemini IA. Intentá nuevamente en unos segundos.',
+        429,
+        'RATE_LIMITED',
+        15,
+      )
+    }
+
+    // Si es 404, 400 (modelo no soportado/retirado) o 503 (alta demanda temporal), probar siguiente fallback
+    const isRetryableModelError =
+      result.status === 404 || result.status === 400 || result.status === 503
+    if (!isRetryableModelError) {
+      break
+    }
   }
+
+  if (lastIsTimeout || lastStatus === 504) {
+    throw new GeminiServiceError(
+      'La generación demoró demasiado en responder. Intentá nuevamente en unos segundos.',
+      504,
+      'TIMEOUT',
+    )
+  }
+
+  if (lastStatus === 404 || lastStatus === 400) {
+    throw new GeminiServiceError(
+      'El modelo de IA seleccionado no está disponible actualmente para esta cuenta. Cambiá el modelo en Integración Gemini IA dentro de /admin.',
+      502,
+      'MODEL_UNAVAILABLE',
+    )
+  }
+
+  if (lastStatus === 503) {
+    throw new GeminiServiceError(
+      'Los servidores de Gemini están con alta demanda temporal. Intentá nuevamente en unos segundos.',
+      503,
+      'UPSTREAM_OVERLOADED',
+    )
+  }
+
+  throw new GeminiServiceError(
+    'No pudimos generar el contenido en este momento. Intentá nuevamente en unos segundos.',
+    502,
+    'UPSTREAM_ERROR',
+  )
 }
 
 export async function generateGeminiJson<T>(
   options: Omit<GeminiGenerateOptions, 'responseMimeType'>,
-): Promise<{ data: T; model: string }> {
-  const { text, model } = await generateGeminiText({
+): Promise<{ data: T; model: string; requestedModel: string; usedFallback: boolean }> {
+  const { text, model, requestedModel, usedFallback } = await generateGeminiText({
     ...options,
     responseMimeType: 'application/json',
   })
@@ -388,10 +478,11 @@ export async function generateGeminiJson<T>(
       .replace(/```$/i, '')
       .trim()
     const parsed = JSON.parse(cleaned) as T
-    return { data: parsed, model }
+    return { data: parsed, model, requestedModel, usedFallback }
   } catch {
+    console.error(`[lib/gemini] JSON inválido devuelto por "${model}".`)
     throw new GeminiServiceError(
-      'La respuesta de IA no tuvo el formato esperado. Intentá nuevamente.',
+      'La respuesta de IA no tuvo el formato estructurado esperado. Intentá nuevamente.',
       502,
       'INVALID_JSON',
     )

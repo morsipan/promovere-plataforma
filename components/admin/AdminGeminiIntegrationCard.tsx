@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Save,
   Sparkles,
+  Zap,
 } from 'lucide-react'
 
 interface AiStatusPayload {
@@ -26,25 +27,32 @@ interface AiStatusPayload {
 
 const MODEL_OPTIONS = [
   {
-    value: 'gemini-2.5-flash',
-    label: 'Gemini 2.5 Flash — Resolutivo y económico (Recomendado)',
-    speed: 'Alta velocidad · Bajo consumo',
-    description:
-      'Equilibrio óptimo entre calidad comercial, velocidad de respuesta y bajo consumo de tokens. Recomendado por defecto para Itinerarios y Copies IA.',
-  },
-  {
-    value: 'gemini-2.5-flash-lite',
-    label: 'Gemini 2.5 Flash-Lite — Ultra liviano',
+    value: 'gemini-3.5-flash-lite',
+    label: 'Gemini 3.5 Flash-Lite — Rápido y económico (Recomendado)',
     speed: 'Máxima velocidad · Consumo mínimo',
     description:
-      'Ideal para alto volumen de copies breves o pruebas intensivas con el menor costo operativo por consulta.',
+      'Modelo vigente recomendado por Google AI Studio: alta estabilidad, respuestas rápidas y mínimo consumo de tokens para Itinerarios y Copies IA.',
   },
   {
-    value: 'gemini-2.5-pro',
-    label: 'Gemini 2.5 Pro — Uso puntual avanzado',
-    speed: 'Velocidad moderada · Mayor consumo',
+    value: 'gemini-3.5-flash',
+    label: 'Gemini 3.5 Flash — Balanceado (Alta calidad)',
+    speed: 'Alta velocidad · Bajo consumo',
     description:
-      'Mayor profundidad de redacción y razonamiento para casos puntuales complejos. Usar solo cuando se requiera máxima elaboración.',
+      'Excelente calidad comercial. Si experimenta alta demanda temporal, el servidor hace fallback automático a Flash-Lite.',
+  },
+  {
+    value: 'gemini-3.8-flash',
+    label: 'Gemini 3.8 Flash — Avanzado',
+    speed: 'Velocidad moderada · Mayor elaboración',
+    description:
+      'Mayor profundidad de redacción para propuestas complejas. Incluye fallback automático ante picos de demanda.',
+  },
+  {
+    value: 'gemini-flash-lite-latest',
+    label: 'Gemini Flash-Lite Latest — Alias siempre vigente',
+    speed: 'Máxima velocidad · Actualización automática',
+    description:
+      'Apunta automáticamente a la última versión estable ligera publicada por Google AI.',
   },
 ] as const
 
@@ -57,10 +65,11 @@ const SOURCE_LABELS: Record<AiStatusPayload['effectiveSource'], string> = {
 
 export const AdminGeminiIntegrationCard: React.FC = () => {
   const [status, setStatus] = useState<AiStatusPayload | null>(null)
-  const [selectedModel, setSelectedModel] = useState<string>('gemini-2.5-flash')
+  const [selectedModel, setSelectedModel] = useState<string>('gemini-3.5-flash-lite')
   const [customModel, setCustomModel] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(true)
   const [saving, setSaving] = useState<boolean>(false)
+  const [testing, setTesting] = useState<boolean>(false)
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
   const fetchStatus = useCallback(async () => {
@@ -77,7 +86,7 @@ export const AdminGeminiIntegrationCard: React.FC = () => {
         throw new Error(json?.error || 'No se pudo consultar el estado de Gemini IA.')
       }
       setStatus(json as AiStatusPayload)
-      setSelectedModel(json.activeGeminiModel || 'gemini-2.5-flash')
+      setSelectedModel(json.activeGeminiModel || 'gemini-3.5-flash-lite')
       setCustomModel(json.customGeminiModel || '')
     } catch (err: any) {
       setFeedback({
@@ -92,6 +101,35 @@ export const AdminGeminiIntegrationCard: React.FC = () => {
   useEffect(() => {
     void fetchStatus()
   }, [fetchStatus])
+
+  const handleTestConnection = async () => {
+    setTesting(true)
+    setFeedback(null)
+    try {
+      const res = await fetch('/api/admin/ai-status', {
+        method: 'POST',
+        credentials: 'include',
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error || 'La prueba de conexión con Gemini falló.')
+      }
+      const fallbackNote = json.usedFallback
+        ? ` (con fallback automático desde ${json.requestedModel})`
+        : ''
+      setFeedback({
+        type: 'ok',
+        text: `Conexión exitosa con ${json.testedModel}${fallbackNote} en ${json.latencyMs} ms.`,
+      })
+    } catch (err: any) {
+      setFeedback({
+        type: 'err',
+        text: err?.message || 'No se pudo verificar la respuesta de Gemini IA.',
+      })
+    } finally {
+      setTesting(false)
+    }
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -198,27 +236,52 @@ export const AdminGeminiIntegrationCard: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void fetchStatus()}
-          disabled={loading || saving}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px 12px',
-            borderRadius: '9999px',
-            backgroundColor: '#f9f9f9',
-            border: '1px solid #d1d5db',
-            color: '#4d4e4f',
-            fontSize: '12px',
-            fontWeight: 600,
-            cursor: loading ? 'wait' : 'pointer',
-          }}
-        >
-          <RefreshCw size={13} />
-          <span>{loading ? 'Verificando...' : 'Verificar estado'}</span>
-        </button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={() => void handleTestConnection()}
+            disabled={loading || saving || testing}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 13px',
+              borderRadius: '9999px',
+              backgroundColor: '#3cac59',
+              border: '1px solid #3cac59',
+              color: '#ffffff',
+              fontSize: '12px',
+              fontWeight: 700,
+              cursor: testing ? 'wait' : 'pointer',
+              opacity: testing ? 0.75 : 1,
+            }}
+          >
+            <Zap size={13} />
+            <span>{testing ? 'Probando...' : 'Probar conexión'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void fetchStatus()}
+            disabled={loading || saving || testing}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: '9999px',
+              backgroundColor: '#f9f9f9',
+              border: '1px solid #d1d5db',
+              color: '#4d4e4f',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: loading ? 'wait' : 'pointer',
+            }}
+          >
+            <RefreshCw size={13} />
+            <span>{loading ? 'Verificando...' : 'Verificar estado'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Estado de GEMINI_API_KEY + Modelo efectivo */}
@@ -500,7 +563,7 @@ export const AdminGeminiIntegrationCard: React.FC = () => {
               }}
             >
               Permite probar un modelo nuevo a futuro sin editar código. Prioridad: Override manual →
-              Selector PM → Variable <code>GEMINI_MODEL</code> → <code>gemini-2.5-flash</code>.
+              Selector PM → Variable <code>GEMINI_MODEL</code> → <code>gemini-3.5-flash-lite</code>.
             </p>
           </div>
         </div>
