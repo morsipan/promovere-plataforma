@@ -47,11 +47,11 @@ export default function FrontendLayout({
     <html
       lang="es"
       translate="no"
-      className={`${balooDa2.variable} ${roboto.variable} scroll-smooth notranslate`}
+      className={`${balooDa2.variable} ${roboto.variable} scroll-smooth notranslate overflow-x-clip`}
       suppressHydrationWarning
     >
       <body
-        className="font-sans bg-[#f9f9f9] text-[#4d4e4f] antialiased"
+        className="font-sans bg-[#f9f9f9] text-[#4d4e4f] antialiased overflow-x-clip"
         suppressHydrationWarning
       >
         <Suspense fallback={null}>

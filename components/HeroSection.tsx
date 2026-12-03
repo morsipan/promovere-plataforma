@@ -106,7 +106,7 @@ export default function HeroSection({ data }: HeroSectionProps = {}) {
   };
 
   return (
-    <section className={`relative min-h-[92vh] lg:min-h-screen flex items-center justify-center overflow-hidden ${sectionAppearance.bgClass}`}>
+    <section className={`relative min-h-[82vh] sm:min-h-[92vh] lg:min-h-screen flex items-center justify-center overflow-hidden ${sectionAppearance.bgClass}`}>
       {/* Video o Imagen de Fondo Gestionada por CMS con Capa de Superposición */}
       {backgroundVideoUrl || backgroundImageUrl ? (
         <div className="absolute inset-0 z-0">
@@ -150,7 +150,7 @@ export default function HeroSection({ data }: HeroSectionProps = {}) {
       />
 
       {/* Contenedor de Contenido Principal */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-32 text-center">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 text-center">
         {/* Badge Institucional */}
         {badge ? (
           <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border mb-8 shadow-sm ${sectionAppearance.badgeClass}`}>

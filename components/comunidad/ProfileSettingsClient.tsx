@@ -953,10 +953,10 @@ export default function ProfileSettingsClient({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden font-sans"
+              className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl font-sans"
             >
               {/* Cabecera del Modal */}
-              <div className="p-6 bg-[#f9f9f9] border-b border-slate-200 flex items-start justify-between gap-4">
+              <div className="p-4 sm:p-6 bg-[#f9f9f9] border-b border-slate-200 flex items-start justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-4">
                   <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center p-2.5 shrink-0 shadow-xs">
                     <img

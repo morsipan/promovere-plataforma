@@ -41,11 +41,11 @@ export default function DashboardLayout({
       />
 
       {/* Área de contenido principal */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
         {/* Barra superior de navegación / Header */}
         <header
           suppressHydrationWarning
-          className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+          className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-3">
             {/* Botón menú móvil (< 768px) */}
@@ -125,7 +125,7 @@ export default function DashboardLayout({
         </header>
 
         {/* Contenido inyectado */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

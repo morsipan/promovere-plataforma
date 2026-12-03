@@ -43,7 +43,7 @@ export default function CommunityTradeBannerSection({ data }: CommunityTradeBann
       className={`py-8 md:py-12 relative overflow-hidden font-sans ${sectionAppearance.bgClass}`}
     >
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-7 sm:p-10 text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-5 sm:p-8 lg:p-10 text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
           {/* Fondo opcional (foto o SVG del repositorio) + overlay del bloque */}
           {sectionAppearance.backgroundImageUrl ? (
             <div className="absolute inset-0 z-0">
@@ -110,7 +110,17 @@ export default function CommunityTradeBannerSection({ data }: CommunityTradeBann
             {secondaryCtaLabel && secondaryCtaHref ? (
               <Link
                 href={secondaryCtaHref}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-sm transition-all"
+                target={
+                  secondaryCtaHref.startsWith('http') || secondaryCtaHref.includes('/login')
+                    ? '_blank'
+                    : undefined
+                }
+                rel={
+                  secondaryCtaHref.startsWith('http') || secondaryCtaHref.includes('/login')
+                    ? 'noopener noreferrer'
+                    : undefined
+                }
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-sm transition-all"
               >
                 <span>{secondaryCtaLabel}</span>
               </Link>

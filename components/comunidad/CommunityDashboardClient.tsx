@@ -1665,7 +1665,7 @@ export default function CommunityDashboardClient({
                 {welcome.badge}
               </span>
             ) : null}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center justify-between sm:justify-start lg:justify-end gap-2.5 sm:gap-3 w-full lg:w-auto">
               <h1
                 suppressHydrationWarning
                 className={`font-baloo text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight ${welcomeTitleClass}`}
@@ -1676,7 +1676,7 @@ export default function CommunityDashboardClient({
               {/* SVGs oficiales de insignias desbloqueadas junto al saludo */}
               {(userBadges.length > 0 || earnedCertifications.length > 0) && (
                 <div
-                  className="inline-flex items-center gap-1.5"
+                  className="inline-flex flex-wrap items-center gap-1.5"
                   aria-label="Insignias obtenidas"
                 >
                   {userBadges.map((b) => {
@@ -1749,7 +1749,7 @@ export default function CommunityDashboardClient({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start lg:justify-end gap-2.5 sm:gap-3 w-full lg:w-auto">
             {/* Puntos acumulados */}
             <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 border border-white/40 text-[#4d4e4f] shadow-2xs">
               <Award className="w-4 h-4 text-[#1b87c7] shrink-0" />
