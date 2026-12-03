@@ -240,6 +240,8 @@ export const BlogHeaderPreview: React.FC = () => {
     showReadingTime: fields.showReadingTime?.value !== false,
     showBrandFilter: fields.showBrandFilter?.value !== false,
     showSearch: fields.showSearch?.value !== false,
+    banner1Active: fields['promoNewsBanner1.enabled']?.value === true,
+    banner2Active: fields['promoNewsBanner2.enabled']?.value === true,
   }));
 
   const bgImageUrl = useResolvedMediaUrl(values.bgImage);
@@ -248,7 +250,7 @@ export const BlogHeaderPreview: React.FC = () => {
 
   return (
     <PreviewHeaderFrame
-      label="Encabezado y Tarjeta de Blog (Promo News)"
+      label="Configuración Blog List (Promo News + Banners)"
       eyebrow={values.eyebrow}
       title={values.title}
       subtitle={values.subtitle}
@@ -360,13 +362,14 @@ export const PressHeaderPreview: React.FC = () => {
     showDates: fields.pressShowDates?.value !== false,
     badgeColor: String(fields.pressBadgeColor?.value ?? '#1b87c7'),
     ctaLabel: String(fields.pressExternalCtaLabel?.value ?? 'Leer nota en el medio'),
+    prensaBannersCount: Number(fields.prensaBanners?.value ?? 0) || 0,
   }));
 
   const bgImageUrl = useResolvedMediaUrl(values.bgImage);
 
   return (
     <PreviewHeaderFrame
-      label="Encabezado y Tarjeta de Prensa"
+      label={`Configuración Prensa List (${values.prensaBannersCount} banners)`}
       eyebrow={values.eyebrow}
       title={values.title}
       subtitle={values.subtitle}
@@ -458,13 +461,14 @@ export const ContentsHeaderPreview: React.FC = () => {
     bgImage: fields.contentsHeaderBgImage?.value,
     overlayOpacity: Number(fields.contentsHeaderOverlayOpacity?.value ?? 50),
     overlayColor: String(fields.contentsHeaderOverlayColor?.value ?? '#4d4e4f'),
+    contenidosBannersCount: Number(fields.contenidosBanners?.value ?? 0) || 0,
   }));
 
   const bgImageUrl = useResolvedMediaUrl(values.bgImage);
 
   return (
     <PreviewHeaderFrame
-      label="Encabezado de Contenidos (Entrevistas y Coberturas)"
+      label={`Configuración Contenidos List (${values.contenidosBannersCount} banners)`}
       eyebrow={values.eyebrow}
       title={values.title}
       subtitle={values.subtitle}

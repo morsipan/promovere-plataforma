@@ -1298,7 +1298,7 @@ export interface Page {
          */
         image?: (number | null) | Media;
         /**
-         * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
+         * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas diseñadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, se usa la imagen principal como respaldo automático.
          */
         mobileImage?: (number | null) | Media;
         height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
@@ -4612,6 +4612,42 @@ export interface BlogSetting {
   showSearch?: boolean | null;
   showCategory?: boolean | null;
   showBrand?: boolean | null;
+  /**
+   * Se muestra en Blog List / Promo News (/blog) inmediatamente después del primer posteo destacado.
+   */
+  promoNewsBanner1?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    image?: (number | null) | Media;
+    /**
+     * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas pensadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, el sistema usa la imagen principal como respaldo automático.
+     */
+    mobileImage?: (number | null) | Media;
+    imageUrl?: string | null;
+    /**
+     * Respaldo opcional por URL (WebP/JPG liviano, evitar GIFs). Si se omite, se utiliza la imagen principal de escritorio.
+     */
+    mobileImageUrl?: string | null;
+    href?: string | null;
+  };
+  /**
+   * Se muestra en Blog List / Promo News (/blog) después del segundo posteo destacado y antes del resto del listado.
+   */
+  promoNewsBanner2?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    image?: (number | null) | Media;
+    /**
+     * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas pensadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, el sistema usa la imagen principal como respaldo automático.
+     */
+    mobileImage?: (number | null) | Media;
+    imageUrl?: string | null;
+    /**
+     * Respaldo opcional por URL (WebP/JPG liviano, evitar GIFs). Si se omite, se utiliza la imagen principal de escritorio.
+     */
+    mobileImageUrl?: string | null;
+    href?: string | null;
+  };
   pressEyebrow?: string | null;
   pressTitle: string;
   pressSubtitle?: string | null;
@@ -4626,6 +4662,29 @@ export interface BlogSetting {
   pressShowDates?: boolean | null;
   pressBadgeColor?: ('#1b87c7' | '#3cac59' | '#4d4e4f') | null;
   pressExternalCtaLabel?: string | null;
+  showBannerBeforePagination?: boolean | null;
+  /**
+   * Banners exclusivos del listado de Prensa (/prensa). Abren enlaces externos en nueva pestaña y admiten imagen mobile adaptada.
+   */
+  prensaBanners?:
+    | {
+        enabled?: boolean | null;
+        order?: number | null;
+        title?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas pensadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, el sistema usa la imagen principal como respaldo automático.
+         */
+        mobileImage?: (number | null) | Media;
+        imageUrl?: string | null;
+        /**
+         * Respaldo opcional por URL (WebP/JPG liviano, evitar GIFs). Si se omite, se utiliza la imagen principal de escritorio.
+         */
+        mobileImageUrl?: string | null;
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   pressConfig?: {
     badge?: string | null;
     title?: string | null;
@@ -4642,6 +4701,30 @@ export interface BlogSetting {
   contentsHeaderBgImage?: (number | null) | Media;
   contentsHeaderOverlayOpacity?: number | null;
   contentsHeaderOverlayColor?: ('#4d4e4f' | '#1b87c7' | '#000000') | null;
+  contentsShowDates?: boolean | null;
+  contentsShowOutletBadge?: boolean | null;
+  /**
+   * Banners exclusivos del listado de Contenidos / Entrevistas y Coberturas. Abren enlaces externos en nueva pestaña y admiten imagen mobile adaptada.
+   */
+  contenidosBanners?:
+    | {
+        enabled?: boolean | null;
+        order?: number | null;
+        title?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas pensadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, el sistema usa la imagen principal como respaldo automático.
+         */
+        mobileImage?: (number | null) | Media;
+        imageUrl?: string | null;
+        /**
+         * Respaldo opcional por URL (WebP/JPG liviano, evitar GIFs). Si se omite, se utiliza la imagen principal de escritorio.
+         */
+        mobileImageUrl?: string | null;
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   contentsConfig?: {
     badge?: string | null;
     title?: string | null;
@@ -4649,31 +4732,6 @@ export interface BlogSetting {
     showDate?: boolean | null;
     showOutletBadge?: boolean | null;
   };
-  /**
-   * Se muestra en Promo News (/blog) inmediatamente después del primer posteo destacado.
-   */
-  promoNewsBanner1?: {
-    enabled?: boolean | null;
-    title?: string | null;
-    image?: (number | null) | Media;
-    mobileImage?: (number | null) | Media;
-    imageUrl?: string | null;
-    mobileImageUrl?: string | null;
-    href?: string | null;
-  };
-  /**
-   * Se muestra en Promo News (/blog) después del segundo posteo destacado y antes del resto del listado.
-   */
-  promoNewsBanner2?: {
-    enabled?: boolean | null;
-    title?: string | null;
-    image?: (number | null) | Media;
-    mobileImage?: (number | null) | Media;
-    imageUrl?: string | null;
-    mobileImageUrl?: string | null;
-    href?: string | null;
-  };
-  showBannerBeforePagination?: boolean | null;
   banners?:
     | {
         enabled?: boolean | null;
@@ -4845,7 +4903,7 @@ export interface CommunitySetting {
              */
             image?: (number | null) | Media;
             /**
-             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
+             * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas diseñadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, se usa la imagen principal como respaldo automático.
              */
             mobileImage?: (number | null) | Media;
             height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
@@ -4985,7 +5043,7 @@ export interface CommunitySetting {
              */
             image?: (number | null) | Media;
             /**
-             * Si se adjunta, se mostrará en pantallas móviles en lugar de la imagen de escritorio.
+             * Recomendado: 768 × 320 px a 1080 × 450 px en WebP o JPG (≤ 200 KB). Evitá subir GIFs o piezas diseñadas solo para escritorio sin adaptar (pierden legibilidad o se recortan en celular). Priorizá encuadre limpio y texto legible en pantalla chica. Si se deja vacío, se usa la imagen principal como respaldo automático.
              */
             mobileImage?: (number | null) | Media;
             height?: ('natural' | 'auto' | 'small' | 'medium' | 'large' | 'screen') | null;
@@ -5419,47 +5477,6 @@ export interface BlogSettingsSelect<T extends boolean = true> {
   showSearch?: T;
   showCategory?: T;
   showBrand?: T;
-  pressEyebrow?: T;
-  pressTitle?: T;
-  pressSubtitle?: T;
-  pressHeaderAlign?: T;
-  pressHeaderTheme?: T;
-  pressHeaderBgColor?: T;
-  pressHeaderBgImage?: T;
-  pressHeaderOverlayOpacity?: T;
-  pressHeaderOverlayColor?: T;
-  pressShowSearch?: T;
-  pressShowMediaFilter?: T;
-  pressShowDates?: T;
-  pressBadgeColor?: T;
-  pressExternalCtaLabel?: T;
-  pressConfig?:
-    | T
-    | {
-        badge?: T;
-        title?: T;
-        subtitle?: T;
-        showDate?: T;
-        showOutletBadge?: T;
-      };
-  contentsEyebrow?: T;
-  contentsTitle?: T;
-  contentsSubtitle?: T;
-  contentsHeaderAlign?: T;
-  contentsHeaderTheme?: T;
-  contentsHeaderBgColor?: T;
-  contentsHeaderBgImage?: T;
-  contentsHeaderOverlayOpacity?: T;
-  contentsHeaderOverlayColor?: T;
-  contentsConfig?:
-    | T
-    | {
-        badge?: T;
-        title?: T;
-        subtitle?: T;
-        showDate?: T;
-        showOutletBadge?: T;
-      };
   promoNewsBanner1?:
     | T
     | {
@@ -5482,7 +5499,76 @@ export interface BlogSettingsSelect<T extends boolean = true> {
         mobileImageUrl?: T;
         href?: T;
       };
+  pressEyebrow?: T;
+  pressTitle?: T;
+  pressSubtitle?: T;
+  pressHeaderAlign?: T;
+  pressHeaderTheme?: T;
+  pressHeaderBgColor?: T;
+  pressHeaderBgImage?: T;
+  pressHeaderOverlayOpacity?: T;
+  pressHeaderOverlayColor?: T;
+  pressShowSearch?: T;
+  pressShowMediaFilter?: T;
+  pressShowDates?: T;
+  pressBadgeColor?: T;
+  pressExternalCtaLabel?: T;
   showBannerBeforePagination?: T;
+  prensaBanners?:
+    | T
+    | {
+        enabled?: T;
+        order?: T;
+        title?: T;
+        image?: T;
+        mobileImage?: T;
+        imageUrl?: T;
+        mobileImageUrl?: T;
+        href?: T;
+        id?: T;
+      };
+  pressConfig?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        subtitle?: T;
+        showDate?: T;
+        showOutletBadge?: T;
+      };
+  contentsEyebrow?: T;
+  contentsTitle?: T;
+  contentsSubtitle?: T;
+  contentsHeaderAlign?: T;
+  contentsHeaderTheme?: T;
+  contentsHeaderBgColor?: T;
+  contentsHeaderBgImage?: T;
+  contentsHeaderOverlayOpacity?: T;
+  contentsHeaderOverlayColor?: T;
+  contentsShowDates?: T;
+  contentsShowOutletBadge?: T;
+  contenidosBanners?:
+    | T
+    | {
+        enabled?: T;
+        order?: T;
+        title?: T;
+        image?: T;
+        mobileImage?: T;
+        imageUrl?: T;
+        mobileImageUrl?: T;
+        href?: T;
+        id?: T;
+      };
+  contentsConfig?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        subtitle?: T;
+        showDate?: T;
+        showOutletBadge?: T;
+      };
   banners?:
     | T
     | {

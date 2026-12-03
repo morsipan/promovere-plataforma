@@ -110,6 +110,8 @@ export interface BlogSettingsData {
   contentsHeaderBgImage?: unknown;
   contentsHeaderOverlayOpacity?: number | null;
   contentsHeaderOverlayColor?: string | null;
+  contentsShowDates?: boolean | null;
+  contentsShowOutletBadge?: boolean | null;
   pressConfig?: EditorialSectionConfigInput | null;
   contentsConfig?: EditorialSectionConfigInput | null;
   categoryColor?: BlogBrandColor | string | null;
@@ -120,6 +122,8 @@ export interface BlogSettingsData {
   promoNewsBanner1?: PromoNewsFeaturedBannerInput | null;
   promoNewsBanner2?: PromoNewsFeaturedBannerInput | null;
   showBannerBeforePagination?: boolean | null;
+  prensaBanners?: BlogBannerItem[] | null;
+  contenidosBanners?: BlogBannerItem[] | null;
   banners?: BlogBannerItem[] | null;
 }
 
@@ -162,6 +166,8 @@ export interface ResolvedBlogSettings {
   promoNewsBanner1: ResolvedBlogBanner | null;
   promoNewsBanner2: ResolvedBlogBanner | null;
   showBannerBeforePagination: boolean;
+  prensaBanners: ResolvedBlogBanner[];
+  contenidosBanners: ResolvedBlogBanner[];
   banners: ResolvedBlogBanner[];
 }
 
@@ -343,45 +349,80 @@ export function resolveBlogSettings(raw?: BlogSettingsData | null): ResolvedBlog
       ? 'shadow-lg shadow-[#4d4e4f]/10'
       : '';
 
-  const resolvedBanners: ResolvedBlogBanner[] = (Array.isArray(raw?.banners) ? raw.banners : [])
-    .map((b, idx) => {
-      const imgUrl = getMediaUrl(b?.image, (b?.imageUrl || '').trim());
-      const dedicatedMobileUrl = getMediaUrl(b?.mobileImage, (b?.mobileImageUrl || '').trim());
-      const effectiveDesktopUrl = imgUrl || dedicatedMobileUrl;
-      const effectiveMobileUrl = dedicatedMobileUrl || imgUrl;
-      const rawHref = (b?.href || '').trim();
-      const href =
-        rawHref.length > 0
-          ? /^https?:\/\//i.test(rawHref) || rawHref.startsWith('/')
-            ? rawHref
-            : `https://${rawHref}`
-          : null;
-      const placement: BlogBannerPlacement =
-        b?.placement === 'prensa' || b?.placement === 'contenidos' ? b.placement : 'ambos';
-      return {
-        id: b?.id || `blog-banner-${idx}`,
-        enabled: b?.enabled !== false,
-        placement,
-        order: typeof b?.order === 'number' && !Number.isNaN(b.order) ? b.order : idx,
-        origIndex: idx,
-        title: (b?.title || '').trim() || 'Banner Promovêre',
-        imageUrl: effectiveDesktopUrl,
-        mobileImageUrl: effectiveMobileUrl,
-        hasDedicatedMobileImage: Boolean(dedicatedMobileUrl),
+  const mapBannerList = (
+    list: BlogBannerItem[] | null | undefined,
+    forcedPlacement?: BlogBannerPlacement,
+    prefix = 'blog-banner',
+  ): ResolvedBlogBanner[] => {
+    const arr = Array.isArray(list) ? list : [];
+    return arr
+      .map((b, idx) => {
+        const imgUrl = getMediaUrl(b?.image, (b?.imageUrl || '').trim());
+        const dedicatedMobileUrl = getMediaUrl(b?.mobileImage, (b?.mobileImageUrl || '').trim());
+        const effectiveDesktopUrl = imgUrl || dedicatedMobileUrl;
+        const effectiveMobileUrl = dedicatedMobileUrl || imgUrl;
+        const rawHref = (b?.href || '').trim();
+        const href =
+          rawHref.length > 0
+            ? /^https?:\/\//i.test(rawHref) || rawHref.startsWith('/')
+              ? rawHref
+              : `https://${rawHref}`
+            : null;
+        const placement: BlogBannerPlacement =
+          forcedPlacement ||
+          (b?.placement === 'prensa' || b?.placement === 'contenidos' ? b.placement : 'ambos');
+        return {
+          id: b?.id || `${prefix}-${idx}`,
+          enabled: b?.enabled !== false,
+          placement,
+          order: typeof b?.order === 'number' && !Number.isNaN(b.order) ? b.order : idx,
+          origIndex: idx,
+          title: (b?.title || '').trim() || 'Banner Promovêre',
+          imageUrl: effectiveDesktopUrl,
+          mobileImageUrl: effectiveMobileUrl,
+          hasDedicatedMobileImage: Boolean(dedicatedMobileUrl),
+          href,
+        };
+      })
+      .filter((b) => b.enabled && b.imageUrl.length > 0)
+      .sort((a, b) => (a.order !== b.order ? a.order - b.order : a.origIndex - b.origIndex))
+      .map(({ id, title, imageUrl, mobileImageUrl, hasDedicatedMobileImage, href, placement }) => ({
+        id,
+        title,
+        imageUrl,
+        mobileImageUrl,
+        hasDedicatedMobileImage,
         href,
-      };
-    })
-    .filter((b) => b.enabled && b.imageUrl.length > 0)
-    .sort((a, b) => (a.order !== b.order ? a.order - b.order : a.origIndex - b.origIndex))
-    .map(({ id, title, imageUrl, mobileImageUrl, hasDedicatedMobileImage, href, placement }) => ({
-      id,
-      title,
-      imageUrl,
-      mobileImageUrl,
-      hasDedicatedMobileImage,
-      href,
-      placement,
-    }));
+        placement,
+      }));
+  };
+
+  const legacyBanners = mapBannerList(raw?.banners, undefined, 'legacy-banner');
+  const dedicatedPrensaBanners = mapBannerList(raw?.prensaBanners, 'prensa', 'prensa-banner');
+  const dedicatedContenidosBanners = mapBannerList(
+    raw?.contenidosBanners,
+    'contenidos',
+    'contenidos-banner',
+  );
+
+  const resolvedPrensaBanners =
+    dedicatedPrensaBanners.length > 0
+      ? dedicatedPrensaBanners
+      : legacyBanners
+          .filter((b) => b.placement === 'prensa' || b.placement === 'ambos')
+          .map((b) => ({ ...b, placement: 'prensa' as BlogBannerPlacement }));
+
+  const resolvedContenidosBanners =
+    dedicatedContenidosBanners.length > 0
+      ? dedicatedContenidosBanners
+      : legacyBanners
+          .filter((b) => b.placement === 'contenidos' || b.placement === 'ambos')
+          .map((b) => ({ ...b, placement: 'contenidos' as BlogBannerPlacement }));
+
+  const resolvedBanners: ResolvedBlogBanner[] = [
+    ...resolvedPrensaBanners,
+    ...resolvedContenidosBanners,
+  ];
 
   const resolveSingleFeaturedBanner = (
     input: PromoNewsFeaturedBannerInput | null | undefined,
@@ -495,12 +536,22 @@ export function resolveBlogSettings(raw?: BlogSettingsData | null): ResolvedBlog
     showOutletBadge: raw?.pressConfig?.showOutletBadge !== false,
   };
 
+  const contentsShowDates =
+    raw?.contentsShowDates !== undefined
+      ? raw.contentsShowDates !== false
+      : raw?.contentsConfig?.showDate !== false;
+
+  const contentsShowOutletBadge =
+    raw?.contentsShowOutletBadge !== undefined
+      ? raw.contentsShowOutletBadge !== false
+      : raw?.contentsConfig?.showOutletBadge !== false;
+
   const contentsConfig: ResolvedEditorialSectionConfig = {
     badge: contentsHeader.eyebrow,
     title: contentsHeader.title,
     subtitle: contentsHeader.subtitle,
-    showDate: raw?.contentsConfig?.showDate !== false,
-    showOutletBadge: raw?.contentsConfig?.showOutletBadge !== false,
+    showDate: contentsShowDates,
+    showOutletBadge: contentsShowOutletBadge,
   };
 
   return {
@@ -542,6 +593,8 @@ export function resolveBlogSettings(raw?: BlogSettingsData | null): ResolvedBlog
     promoNewsBanner1,
     promoNewsBanner2,
     showBannerBeforePagination: raw?.showBannerBeforePagination !== false,
+    prensaBanners: resolvedPrensaBanners,
+    contenidosBanners: resolvedContenidosBanners,
     banners: resolvedBanners,
   };
 }

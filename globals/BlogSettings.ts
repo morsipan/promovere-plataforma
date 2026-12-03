@@ -65,10 +65,10 @@ export const BlogSettings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         // =====================================================================
-        // PESTAÑA 1: Encabezado y Estilos de Blog (Promo News)
+        // PESTAÑA 1: Configuración Blog List (Encabezado, Estilos y Banners)
         // =====================================================================
         {
-          label: 'Encabezado y Estilos de Blog (Promo News)',
+          label: 'Configuración Blog List',
           fields: [
             {
               name: 'blogHeaderLivePreview',
@@ -354,14 +354,166 @@ export const BlogSettings: GlobalConfig = {
                 },
               ],
             },
+            {
+              name: 'promoNewsBanner1',
+              type: 'group',
+              label: 'Banners de Blog List — Banner 1 (Después del 1.er Posteo Destacado)',
+              admin: {
+                description:
+                  'Se muestra en Blog List / Promo News (/blog) inmediatamente después del primer posteo destacado.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'enabled',
+                      type: 'checkbox',
+                      label: 'Banner 1 activo',
+                      defaultValue: false,
+                      admin: { width: '35%' },
+                    },
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Título / Alt (Opcional)',
+                      admin: { width: '65%' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'image',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Imagen Principal — Escritorio (Media)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileImage',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Banner Responsive / Mobile (opcional)',
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_UPLOAD_SPEC,
+                      },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'imageUrl',
+                      type: 'text',
+                      label: 'URL de Imagen Escritorio (Respaldo opcional)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileImageUrl',
+                      type: 'text',
+                      label: 'URL de Imagen Mobile (Respaldo opcional)',
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_URL_SPEC,
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'href',
+                  type: 'text',
+                  label: 'Enlace externo (Opcional — abre en pestaña nueva)',
+                },
+              ],
+            },
+            {
+              name: 'promoNewsBanner2',
+              type: 'group',
+              label: 'Banners de Blog List — Banner 2 (Después del 2.do Posteo Destacado)',
+              admin: {
+                description:
+                  'Se muestra en Blog List / Promo News (/blog) después del segundo posteo destacado y antes del resto del listado.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'enabled',
+                      type: 'checkbox',
+                      label: 'Banner 2 activo',
+                      defaultValue: false,
+                      admin: { width: '35%' },
+                    },
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Título / Alt (Opcional)',
+                      admin: { width: '65%' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'image',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Imagen Principal — Escritorio (Media)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileImage',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Banner Responsive / Mobile (opcional)',
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_UPLOAD_SPEC,
+                      },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'imageUrl',
+                      type: 'text',
+                      label: 'URL de Imagen Escritorio (Respaldo opcional)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileImageUrl',
+                      type: 'text',
+                      label: 'URL de Imagen Mobile (Respaldo opcional)',
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_URL_SPEC,
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'href',
+                  type: 'text',
+                  label: 'Enlace externo (Opcional — abre en pestaña nueva)',
+                },
+              ],
+            },
           ],
         },
 
         // =====================================================================
-        // PESTAÑA 2: Configuración y Encabezado de Prensa
+        // PESTAÑA 2: Configuración Prensa List (Encabezado, Opciones y Banners)
         // =====================================================================
         {
-          label: 'Configuración y Encabezado de Prensa',
+          label: 'Configuración Prensa List',
           fields: [
             {
               name: 'pressHeaderLivePreview',
@@ -517,6 +669,100 @@ export const BlogSettings: GlobalConfig = {
                 },
               ],
             },
+            {
+              name: 'showBannerBeforePagination',
+              type: 'checkbox',
+              label: 'Mostrar banner antes de la paginación (Prensa y Contenidos)',
+              defaultValue: true,
+            },
+            {
+              name: 'prensaBanners',
+              dbName: 'bs_prensa_banners',
+              type: 'array',
+              label: 'Banners de Prensa List (cada 4 notas en Prensa)',
+              labels: {
+                singular: 'Banner de Prensa',
+                plural: 'Banners de Prensa',
+              },
+              admin: {
+                description:
+                  'Banners exclusivos del listado de Prensa (/prensa). Abren enlaces externos en nueva pestaña y admiten imagen mobile adaptada.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'enabled',
+                      type: 'checkbox',
+                      label: 'Banner activo',
+                      defaultValue: true,
+                      admin: { width: '30%' },
+                    },
+                    {
+                      name: 'order',
+                      type: 'number',
+                      label: 'Orden',
+                      defaultValue: 0,
+                      admin: { width: '20%' },
+                    },
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Título / Alt (Opcional)',
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'image',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Imagen del Banner — Escritorio (Media)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileImage',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Banner Responsive / Mobile (opcional)',
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_UPLOAD_SPEC,
+                      },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'imageUrl',
+                      type: 'text',
+                      label: 'URL de Imagen Escritorio (Respaldo opcional)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileImageUrl',
+                      type: 'text',
+                      label: 'URL de Imagen Mobile (Respaldo opcional)',
+                      admin: {
+                        width: '50%',
+                        description: MOBILE_BANNER_URL_SPEC,
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'href',
+                  type: 'text',
+                  label: 'Enlace de destino (Opcional — abre en pestaña nueva)',
+                },
+              ],
+            },
             // Grupo legacy oculto para preservar datos anteriores sin pérdida
             {
               name: 'pressConfig',
@@ -535,10 +781,10 @@ export const BlogSettings: GlobalConfig = {
         },
 
         // =====================================================================
-        // PESTAÑA 3: Configuración y Encabezado de Contenidos (Entrevistas)
+        // PESTAÑA 3: Configuración Contenidos List (Encabezado, Opciones y Banners)
         // =====================================================================
         {
-          label: 'Configuración y Encabezado de Contenidos',
+          label: 'Configuración Contenidos List',
           fields: [
             {
               name: 'contentsHeaderLivePreview',
@@ -642,203 +888,37 @@ export const BlogSettings: GlobalConfig = {
                 },
               ],
             },
-            // Grupo legacy oculto para preservar datos anteriores sin pérdida
             {
-              name: 'contentsConfig',
-              type: 'group',
-              label: 'Configuración Legacy de Contenidos',
-              admin: { hidden: true },
-              fields: [
-                { name: 'badge', type: 'text' },
-                { name: 'title', type: 'text' },
-                { name: 'subtitle', type: 'textarea' },
-                { name: 'showDate', type: 'checkbox', defaultValue: true },
-                { name: 'showOutletBadge', type: 'checkbox', defaultValue: true },
-              ],
-            },
-          ],
-        },
-
-        // =====================================================================
-        // PESTAÑA 4: Banners Publicitarios (Promo News y News)
-        // =====================================================================
-        {
-          label: 'Banners Publicitarios (Promo News y News)',
-          fields: [
-            {
-              name: 'bannersLivePreview',
-              type: 'ui',
-              admin: {
-                components: {
-                  Field: '/components/admin/BlogSettingsLivePreview#BannersLivePreview',
-                },
-              },
-            },
-            {
-              name: 'promoNewsBanner1',
-              type: 'group',
-              label: 'Promo News — Banner 1 (Después del 1.er Posteo Destacado)',
-              admin: {
-                description:
-                  'Se muestra en Promo News (/blog) inmediatamente después del primer posteo destacado.',
-              },
+              type: 'row',
               fields: [
                 {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'enabled',
-                      type: 'checkbox',
-                      label: 'Banner 1 activo',
-                      defaultValue: false,
-                      admin: { width: '35%' },
-                    },
-                    {
-                      name: 'title',
-                      type: 'text',
-                      label: 'Título / Alt (Opcional)',
-                      admin: { width: '65%' },
-                    },
-                  ],
+                  name: 'contentsShowDates',
+                  type: 'checkbox',
+                  label: 'Mostrar fecha en las tarjetas de Contenidos',
+                  defaultValue: true,
+                  admin: { width: '50%' },
                 },
                 {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'image',
-                      type: 'upload',
-                      relationTo: 'media',
-                      label: 'Imagen Principal — Escritorio (Media)',
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'mobileImage',
-                      type: 'upload',
-                      relationTo: 'media',
-                      label: 'Banner Responsive / Mobile (opcional)',
-                      admin: {
-                        width: '50%',
-                        description: MOBILE_BANNER_UPLOAD_SPEC,
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'imageUrl',
-                      type: 'text',
-                      label: 'URL de Imagen Escritorio (Respaldo opcional)',
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'mobileImageUrl',
-                      type: 'text',
-                      label: 'URL de Imagen Mobile (Respaldo opcional)',
-                      admin: {
-                        width: '50%',
-                        description: MOBILE_BANNER_URL_SPEC,
-                      },
-                    },
-                  ],
-                },
-                {
-                  name: 'href',
-                  type: 'text',
-                  label: 'Enlace externo (Opcional)',
+                  name: 'contentsShowOutletBadge',
+                  type: 'checkbox',
+                  label: 'Mostrar etiqueta de medio / fuente en Contenidos',
+                  defaultValue: true,
+                  admin: { width: '50%' },
                 },
               ],
             },
             {
-              name: 'promoNewsBanner2',
-              type: 'group',
-              label: 'Promo News — Banner 2 (Después del 2.do Posteo Destacado)',
-              admin: {
-                description:
-                  'Se muestra en Promo News (/blog) después del segundo posteo destacado y antes del resto del listado.',
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'enabled',
-                      type: 'checkbox',
-                      label: 'Banner 2 activo',
-                      defaultValue: false,
-                      admin: { width: '35%' },
-                    },
-                    {
-                      name: 'title',
-                      type: 'text',
-                      label: 'Título / Alt (Opcional)',
-                      admin: { width: '65%' },
-                    },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'image',
-                      type: 'upload',
-                      relationTo: 'media',
-                      label: 'Imagen Principal — Escritorio (Media)',
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'mobileImage',
-                      type: 'upload',
-                      relationTo: 'media',
-                      label: 'Banner Responsive / Mobile (opcional)',
-                      admin: {
-                        width: '50%',
-                        description: MOBILE_BANNER_UPLOAD_SPEC,
-                      },
-                    },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'imageUrl',
-                      type: 'text',
-                      label: 'URL de Imagen Escritorio (Respaldo opcional)',
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'mobileImageUrl',
-                      type: 'text',
-                      label: 'URL de Imagen Mobile (Respaldo opcional)',
-                      admin: {
-                        width: '50%',
-                        description: MOBILE_BANNER_URL_SPEC,
-                      },
-                    },
-                  ],
-                },
-                {
-                  name: 'href',
-                  type: 'text',
-                  label: 'Enlace externo (Opcional)',
-                },
-              ],
-            },
-            {
-              name: 'showBannerBeforePagination',
-              type: 'checkbox',
-              label: 'News (Prensa y Contenidos) — Mostrar banner antes de la paginación',
-              defaultValue: true,
-            },
-            {
-              name: 'banners',
+              name: 'contenidosBanners',
+              dbName: 'bs_contenidos_banners',
               type: 'array',
-              label: 'Banners Publicitarios para Prensa y Contenidos (cada 4 elementos)',
+              label: 'Banners de Contenidos List (cada 4 entrevistas / coberturas)',
               labels: {
-                singular: 'Banner Publicitario',
-                plural: 'Banners Publicitarios',
+                singular: 'Banner de Contenidos',
+                plural: 'Banners de Contenidos',
+              },
+              admin: {
+                description:
+                  'Banners exclusivos del listado de Contenidos / Entrevistas y Coberturas. Abren enlaces externos en nueva pestaña y admiten imagen mobile adaptada.',
               },
               fields: [
                 {
@@ -849,33 +929,20 @@ export const BlogSettings: GlobalConfig = {
                       type: 'checkbox',
                       label: 'Banner activo',
                       defaultValue: true,
-                      admin: { width: '25%' },
-                    },
-                    {
-                      name: 'placement',
-                      type: 'select',
-                      enumName: 'enum_bs_bnr_plc',
-                      label: 'Ubicación',
-                      defaultValue: 'ambos',
-                      options: [
-                        { label: 'Prensa y Contenidos (Ambos)', value: 'ambos' },
-                        { label: 'Solo Prensa (Notas en Medios)', value: 'prensa' },
-                        { label: 'Solo Contenidos (Entrevistas y Coberturas)', value: 'contenidos' },
-                      ],
-                      admin: { width: '35%' },
+                      admin: { width: '30%' },
                     },
                     {
                       name: 'order',
                       type: 'number',
                       label: 'Orden',
                       defaultValue: 0,
-                      admin: { width: '15%' },
+                      admin: { width: '20%' },
                     },
                     {
                       name: 'title',
                       type: 'text',
                       label: 'Título / Alt (Opcional)',
-                      admin: { width: '25%' },
+                      admin: { width: '50%' },
                     },
                   ],
                 },
@@ -924,8 +991,50 @@ export const BlogSettings: GlobalConfig = {
                 {
                   name: 'href',
                   type: 'text',
-                  label: 'Enlace de destino (Opcional)',
+                  label: 'Enlace de destino (Opcional — abre en pestaña nueva)',
                 },
+              ],
+            },
+            // Grupo legacy oculto para preservar datos anteriores sin pérdida
+            {
+              name: 'contentsConfig',
+              type: 'group',
+              label: 'Configuración Legacy de Contenidos',
+              admin: { hidden: true },
+              fields: [
+                { name: 'badge', type: 'text' },
+                { name: 'title', type: 'text' },
+                { name: 'subtitle', type: 'textarea' },
+                { name: 'showDate', type: 'checkbox', defaultValue: true },
+                { name: 'showOutletBadge', type: 'checkbox', defaultValue: true },
+              ],
+            },
+            // Array legacy oculto para compatibilidad con datos históricos de banners
+            {
+              name: 'banners',
+              type: 'array',
+              label: 'Banners Legacy (Compatibilidad)',
+              admin: { hidden: true },
+              fields: [
+                { name: 'enabled', type: 'checkbox', defaultValue: true },
+                {
+                  name: 'placement',
+                  type: 'select',
+                  enumName: 'enum_bs_bnr_plc',
+                  defaultValue: 'ambos',
+                  options: [
+                    { label: 'Prensa y Contenidos (Ambos)', value: 'ambos' },
+                    { label: 'Solo Prensa', value: 'prensa' },
+                    { label: 'Solo Contenidos', value: 'contenidos' },
+                  ],
+                },
+                { name: 'order', type: 'number', defaultValue: 0 },
+                { name: 'title', type: 'text' },
+                { name: 'image', type: 'upload', relationTo: 'media' },
+                { name: 'mobileImage', type: 'upload', relationTo: 'media' },
+                { name: 'imageUrl', type: 'text' },
+                { name: 'mobileImageUrl', type: 'text' },
+                { name: 'href', type: 'text' },
               ],
             },
           ],
