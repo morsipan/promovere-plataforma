@@ -34,10 +34,10 @@ export default function DashboardLayout({
 
       {/* Área de contenido principal */}
       <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
-        {/* Barra superior minimalista: Menú + Promovêre Portal Trade (mobile y desktop) */}
+        {/* Barra superior minimalista solo en mobile (< 768px); en desktop vive en el encabezado del sidebar sin duplicación */}
         <header
           suppressHydrationWarning
-          className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3"
+          className="md:hidden sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs px-3 sm:px-6 h-16 flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Botón menú móvil (< 768px) */}

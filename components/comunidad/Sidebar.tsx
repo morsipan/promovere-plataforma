@@ -153,17 +153,25 @@ export default function Sidebar({
         <Link
           href="/comunidad/dashboard"
           onClick={onClose}
-          className="flex items-center gap-3 group transition-transform active:scale-95"
+          className="flex items-center gap-3 group transition-transform active:scale-95 no-underline"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1b87c7] to-[#3cac59] flex items-center justify-center text-white shadow-md shadow-[#1b87c7]/20 group-hover:scale-105 transition-transform">
-            <Building2 className="w-5 h-5" />
-          </div>
+          <img
+            src="/assets/PNG/apple-touch-icon.png"
+            alt="Logo Vê Promovêre"
+            onError={(e) => {
+              if (!e.currentTarget.dataset.fbApplied) {
+                e.currentTarget.dataset.fbApplied = '1';
+                e.currentTarget.src = '/assets/PNG/favicon.ico.png';
+              }
+            }}
+            className="w-10 h-10 rounded-full object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0"
+          />
           <div>
-            <span className="text-lg font-black text-[#4d4e4f] tracking-tight block leading-tight">
+            <span className="font-baloo text-lg font-black text-[#4d4e4f] tracking-tight block leading-tight">
               Promovêre
             </span>
             <span className="text-[10px] font-bold text-[#1b87c7] uppercase tracking-wider block">
-              Comunidad Trade
+              Portal Trade
             </span>
           </div>
         </Link>
