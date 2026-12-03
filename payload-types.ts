@@ -5106,7 +5106,7 @@ export interface CommunitySetting {
       }[]
     | null;
   /**
-   * Administrá las tarjetas destacadas de herramientas que ven los agentes en /comunidad/dashboard.
+   * Tarjetas principales que aparecen en primer lugar junto al buscador en /comunidad/dashboard (Itinerarios IA, Copies para Redes, Banco de Piezas y Placas).
    */
   dashboardToolsCards?:
     | {
@@ -5119,6 +5119,25 @@ export interface CommunitySetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Sección ubicada inmediatamente después de Herramientas Inteligentes con enlaces de consulta externa (abren en nueva pestaña).
+   */
+  essentialToolsSection?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    subtitle?: string | null;
+    items?:
+      | {
+          title: string;
+          badge?: string | null;
+          description?: string | null;
+          ctaLabel?: string | null;
+          url: string;
+          isActive?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5696,6 +5715,24 @@ export interface CommunitySettingsSelect<T extends boolean = true> {
         href?: T;
         isActive?: T;
         id?: T;
+      };
+  essentialToolsSection?:
+    | T
+    | {
+        enabled?: T;
+        title?: T;
+        subtitle?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              badge?: T;
+              description?: T;
+              ctaLabel?: T;
+              url?: T;
+              isActive?: T;
+              id?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;

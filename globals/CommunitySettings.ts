@@ -454,22 +454,22 @@ export const CommunitySettings: GlobalConfig = {
         },
 
         // =====================================================================
-        // TAB 4: Cajas de Herramientas del Panel Privado
+        // TAB 4: Herramientas Inteligentes y Herramientas Esenciales
         // =====================================================================
         {
-          label: 'Cajas de Herramientas',
+          label: 'Herramientas del Panel',
           fields: [
             {
               name: 'dashboardToolsCards',
               type: 'array',
-              label: 'Cajas de Herramientas del Panel Privado',
+              label: 'Herramientas Inteligentes (Primer bloque del Dashboard)',
               labels: {
-                singular: 'Caja de Herramienta',
-                plural: 'Cajas de Herramientas',
+                singular: 'Herramienta Inteligente',
+                plural: 'Herramientas Inteligentes',
               },
               admin: {
                 description:
-                  'Administrá las tarjetas destacadas de herramientas que ven los agentes en /comunidad/dashboard.',
+                  'Tarjetas principales que aparecen en primer lugar junto al buscador en /comunidad/dashboard (Itinerarios IA, Copies para Redes, Banco de Piezas y Placas).',
               },
               defaultValue: [
                 {
@@ -497,15 +497,6 @@ export const CommunitySettings: GlobalConfig = {
                     'Descargá reels y placas oficiales listas en 1 clic o personalizá flyers con tu logo y colores propios sin salir del portal.',
                   ctaLabel: 'Abrir Piezas y Placas',
                   href: '/comunidad/dashboard/herramientas/piezas',
-                  isActive: true,
-                },
-                {
-                  title: 'Buscador de Pasaportes y Requisitos',
-                  badge: 'Herramienta Operativa',
-                  description:
-                    'Consultá documentación migratoria, requisitos de ingreso y herramientas operativas para tus pasajeros.',
-                  ctaLabel: 'Ver Herramientas Operativas',
-                  href: '#herramientas',
                   isActive: true,
                 },
               ],
@@ -557,6 +548,126 @@ export const CommunitySettings: GlobalConfig = {
                       label: 'Activa / Visible',
                       defaultValue: true,
                       admin: { width: '20%' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'essentialToolsSection',
+              type: 'group',
+              label: 'Herramientas Esenciales (Accesos Externos — Segundo bloque)',
+              admin: {
+                description:
+                  'Sección ubicada inmediatamente después de Herramientas Inteligentes con enlaces de consulta externa (abren en nueva pestaña).',
+              },
+              fields: [
+                {
+                  name: 'enabled',
+                  type: 'checkbox',
+                  label: 'Mostrar sección "Herramientas Esenciales" en /comunidad/dashboard',
+                  defaultValue: true,
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Título de la Sección',
+                      defaultValue: 'Herramientas Esenciales',
+                      admin: { width: '45%' },
+                    },
+                    {
+                      name: 'subtitle',
+                      type: 'text',
+                      label: 'Subtítulo Breve',
+                      defaultValue:
+                        'Accesos directos a utilidades externas clave para tu operación diaria.',
+                      admin: { width: '55%' },
+                    },
+                  ],
+                },
+                {
+                  name: 'items',
+                  dbName: 'cs_essential_tools',
+                  type: 'array',
+                  label: 'Listado de Herramientas Esenciales',
+                  labels: {
+                    singular: 'Herramienta Esencial',
+                    plural: 'Herramientas Esenciales',
+                  },
+                  defaultValue: [
+                    {
+                      title: 'Información Migratoria y Pasaportes',
+                      badge: 'Consulta Externa',
+                      description:
+                        'Consultá requisitos de visa, vigencia de pasaportes y documentación migratoria actualizada por nacionalidad y destino.',
+                      ctaLabel: 'Abrir Passport Index',
+                      url: 'https://www.passportindex.org/',
+                      isActive: true,
+                    },
+                    {
+                      title: 'Buscador y Seguimiento de Vuelos',
+                      badge: 'Consulta Externa',
+                      description:
+                        'Verificá el estado de vuelos en tiempo real, horarios, demoras y rutas aéreas internacionales para asistir a tus pasajeros.',
+                      ctaLabel: 'Abrir FlightAware',
+                      url: 'https://es.flightaware.com/',
+                      isActive: true,
+                    },
+                  ],
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'title',
+                          type: 'text',
+                          label: 'Título',
+                          required: true,
+                          admin: { width: '55%' },
+                        },
+                        {
+                          name: 'badge',
+                          type: 'text',
+                          label: 'Etiqueta (Opcional)',
+                          defaultValue: 'Consulta Externa',
+                          admin: { width: '45%' },
+                        },
+                      ],
+                    },
+                    {
+                      name: 'description',
+                      type: 'textarea',
+                      label: 'Descripción Breve',
+                      admin: { rows: 2 },
+                    },
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'ctaLabel',
+                          type: 'text',
+                          label: 'Texto del Botón',
+                          defaultValue: 'Abrir enlace externo',
+                          admin: { width: '35%' },
+                        },
+                        {
+                          name: 'url',
+                          type: 'text',
+                          label: 'URL Externa (https://...)',
+                          required: true,
+                          admin: { width: '45%' },
+                        },
+                        {
+                          name: 'isActive',
+                          type: 'checkbox',
+                          label: 'Activa / Visible',
+                          defaultValue: true,
+                          admin: { width: '20%' },
+                        },
+                      ],
                     },
                   ],
                 },

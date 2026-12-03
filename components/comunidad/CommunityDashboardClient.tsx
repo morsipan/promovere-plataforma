@@ -171,6 +171,20 @@ export interface DashboardCommunitySettings {
     href: string;
     isActive?: boolean | null;
   }> | null;
+  essentialToolsSection?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    subtitle?: string | null;
+    items?: Array<{
+      id?: string | null;
+      title: string;
+      badge?: string | null;
+      description?: string | null;
+      ctaLabel?: string | null;
+      url: string;
+      isActive?: boolean | null;
+    }> | null;
+  } | null;
 }
 
 export interface CommunityDashboardClientProps {
@@ -233,13 +247,27 @@ const DEFAULT_DASHBOARD_TOOLS_CARDS = [
     href: '/comunidad/dashboard/herramientas/piezas',
     isActive: true,
   },
+];
+
+const DEFAULT_ESSENTIAL_TOOLS = [
   {
-    title: 'Buscador de Pasaportes y Requisitos',
-    badge: 'Herramienta Operativa',
+    id: 'ess-passports-default',
+    title: 'Información Migratoria y Pasaportes',
+    badge: 'Consulta Externa',
     description:
-      'Consultá documentación migratoria, requisitos de ingreso y herramientas operativas para tus pasajeros.',
-    ctaLabel: 'Ver Herramientas Operativas',
-    href: '#herramientas',
+      'Consultá requisitos de visa, vigencia de pasaportes y documentación migratoria actualizada por nacionalidad y destino.',
+    ctaLabel: 'Abrir Passport Index',
+    url: 'https://www.passportindex.org/',
+    isActive: true,
+  },
+  {
+    id: 'ess-flights-default',
+    title: 'Buscador y Seguimiento de Vuelos',
+    badge: 'Consulta Externa',
+    description:
+      'Verificá el estado de vuelos en tiempo real, horarios, demoras y rutas aéreas internacionales para asistir a tus pasajeros.',
+    ctaLabel: 'Abrir FlightAware',
+    url: 'https://es.flightaware.com/',
     isActive: true,
   },
 ];
@@ -1745,33 +1773,71 @@ export default function CommunityDashboardClient({
         </div>
       </header>
 
-      {/* 2. BUSCADOR ENFOCADO EN HERRAMIENTAS (Conectado en vivo a CommunitySettings.dashboardToolsCards) */}
+      {/* 2. BUSCADOR + HERRAMIENTAS INTELIGENTES (1° lugar) Y HERRAMIENTAS ESENCIALES (2° lugar) */}
       {(() => {
         const configuredTools = Array.isArray(activeSettings?.dashboardToolsCards)
-          ? activeSettings.dashboardToolsCards.filter((t) => t && t.isActive !== false && t.title)
+          ? activeSettings.dashboardToolsCards.filter(
+            (t) => t && t.isActive !== false && t.title && t.href !== '#herramientas'
+          )
           : [];
         const resolvedToolsSource =
           configuredTools.length > 0 ? configuredTools : DEFAULT_DASHBOARD_TOOLS_CARDS;
 
-        const aiTools = resolvedToolsSource.map((t, idx) => ({
+        const smartTools = resolvedToolsSource.map((t, idx) => ({
           id: ('id' in t && t.id) || `tool-card-${idx}`,
-          title: t.title || 'Herramienta',
-          badge: t.badge || 'Herramienta Comunidad',
+          title: t.title || 'Herramienta Inteligente',
+          badge: t.badge || 'Herramienta Inteligente',
           description: t.description || '',
           ctaLabel: t.ctaLabel || 'Abrir herramienta',
           href: t.href || '#herramientas',
           keywords: `${t.title || ''} ${t.badge || ''} ${t.description || ''}`.toLowerCase(),
         }));
 
+        const essentialSectionCfg = activeSettings?.essentialToolsSection;
+        const showEssentialSection = essentialSectionCfg?.enabled !== false;
+        const essentialSectionTitle =
+          (essentialSectionCfg?.title && essentialSectionCfg.title.trim()) ||
+          'Herramientas Esenciales';
+        const essentialSectionSubtitle =
+          (essentialSectionCfg?.subtitle && essentialSectionCfg.subtitle.trim()) ||
+          'Accesos directos a utilidades externas clave para tu operación diaria.';
+
+        const configuredEssentials = Array.isArray(essentialSectionCfg?.items)
+          ? essentialSectionCfg.items.filter(
+            (item) => item && item.isActive !== false && item.title && item.url
+          )
+          : [];
+        const resolvedEssentialsSource =
+          configuredEssentials.length > 0 ? configuredEssentials : DEFAULT_ESSENTIAL_TOOLS;
+
+        const essentialTools = resolvedEssentialsSource.map((item, idx) => ({
+          id: ('id' in item && item.id) || `essential-tool-${idx}`,
+          title: item.title,
+          badge: item.badge || 'Consulta Externa',
+          description: item.description || '',
+          ctaLabel: item.ctaLabel || 'Abrir enlace externo',
+          url: item.url,
+          keywords: `${item.title || ''} ${item.badge || ''} ${item.description || ''} ${item.url || ''}`.toLowerCase(),
+        }));
+
         const q = aiSearchQuery.trim().toLowerCase();
-        const filteredAiTools = q
-          ? aiTools.filter(
+        const filteredSmartTools = q
+          ? smartTools.filter(
             (t) =>
               t.title.toLowerCase().includes(q) ||
               t.description.toLowerCase().includes(q) ||
               t.keywords.includes(q)
           )
-          : aiTools;
+          : smartTools;
+
+        const filteredEssentialTools = q
+          ? essentialTools.filter(
+            (t) =>
+              t.title.toLowerCase().includes(q) ||
+              t.description.toLowerCase().includes(q) ||
+              t.keywords.includes(q)
+          )
+          : essentialTools;
 
         const matchingGuides = q
           ? blogNotes.filter(
@@ -1781,55 +1847,131 @@ export default function CommunityDashboardClient({
           )
           : [];
 
+        const trackEssentialClick = (toolTitle: string, toolUrl: string) => {
+          try {
+            void fetch('/api/analytics/event', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              keepalive: true,
+              body: JSON.stringify({
+                eventType: 'click',
+                path: '/comunidad/dashboard',
+                section: 'herramientas_esenciales',
+                label: `essential_tool:${toolTitle}`,
+                metadata: { url: toolUrl },
+              }),
+            });
+          } catch {
+            // No bloquear la apertura de la pestaña externa
+          }
+        };
+
         return (
-          <section id="herramientas" className="space-y-4 scroll-mt-24">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className={`font-baloo text-xl sm:text-2xl font-extrabold tracking-tight ${headingTextClass}`}>
-                  Herramientas con IA y Gestión
-                </h2>
-                <p className="text-xs text-[#4d4e4f]/70">
-                  Buscá y abrí en 1 clic tus herramientas inteligentes de venta y marketing.
-                </p>
+          <div className="space-y-8">
+            {/* BLOQUE 1: Herramientas Inteligentes + Buscador */}
+            <section id="herramientas" className="space-y-4 scroll-mt-24">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className={`font-baloo text-xl sm:text-2xl font-extrabold tracking-tight ${headingTextClass}`}>
+                    Herramientas Inteligentes
+                  </h2>
+                  <p className="text-xs text-[#4d4e4f]/70">
+                    Creá itinerarios, copies para redes y placas comerciales directo dentro de Promovêre.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-80">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={aiSearchQuery}
+                    onChange={(e) => setAiSearchQuery(e.target.value)}
+                    placeholder="Buscar herramienta inteligente, esencial o guía..."
+                    className="w-full pl-10 pr-8 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-[#1b87c7] outline-none text-[#4d4e4f]"
+                  />
+                  {aiSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setAiSearchQuery('')}
+                      aria-label="Limpiar búsqueda"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#4d4e4f] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={aiSearchQuery}
-                  onChange={(e) => setAiSearchQuery(e.target.value)}
-                  placeholder="Buscar herramienta IA o guía..."
-                  className="w-full pl-10 pr-8 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-[#1b87c7] outline-none text-[#4d4e4f]"
-                />
-                {aiSearchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setAiSearchQuery('')}
-                    aria-label="Limpiar búsqueda"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#4d4e4f] cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
+              {filteredSmartTools.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {filteredSmartTools.map((tool) => {
+                    const isExternal = tool.href.startsWith('http');
+                    return (
+                      <Link
+                        key={tool.id}
+                        href={tool.href}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        className={`group rounded-2xl p-5 transition-all flex flex-col justify-between gap-4 no-underline ${cardSurfaceClass}`}
+                      >
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold">
+                            <Sparkles className="w-3 h-3 text-[#4d4e4f]" />
+                            <span>{tool.badge}</span>
+                          </span>
+                          <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug">
+                            {tool.title}
+                          </h3>
+                          {tool.description ? (
+                            <p className="text-xs text-[#4d4e4f]/75 leading-relaxed">
+                              {tool.description}
+                            </p>
+                          ) : null}
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7]">
+                          <span>{tool.ctaLabel}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : !q || filteredEssentialTools.length === 0 ? (
+                <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-6 text-center text-xs text-[#4d4e4f]/70">
+                  No encontramos herramientas que coincidan con &ldquo;{aiSearchQuery}&rdquo;.
+                </div>
+              ) : null}
+            </section>
 
-            {filteredAiTools.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {filteredAiTools.map((tool) => {
-                  const isExternal = tool.href.startsWith('http');
-                  return (
-                    <Link
+            {/* BLOQUE 2: Herramientas Esenciales (inmediatamente después de Herramientas Inteligentes) */}
+            {showEssentialSection && filteredEssentialTools.length > 0 ? (
+              <section id="herramientas-esenciales" className="space-y-4 scroll-mt-24">
+                <div>
+                  <h2 className={`font-baloo text-xl sm:text-2xl font-extrabold tracking-tight ${headingTextClass}`}>
+                    {essentialSectionTitle}
+                  </h2>
+                  <p className="text-xs text-[#4d4e4f]/70">
+                    {essentialSectionSubtitle}
+                  </p>
+                </div>
+
+                <div
+                  className={`grid grid-cols-1 ${
+                    filteredEssentialTools.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'
+                  } gap-4`}
+                >
+                  {filteredEssentialTools.map((tool) => (
+                    <a
                       key={tool.id}
-                      href={tool.href}
-                      target={isExternal ? '_blank' : undefined}
-                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      href={tool.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEssentialClick(tool.title, tool.url)}
                       className={`group rounded-2xl p-5 transition-all flex flex-col justify-between gap-4 no-underline ${cardSurfaceClass}`}
                     >
                       <div className="space-y-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f] text-[11px] font-bold">
-                          <Sparkles className="w-3 h-3 text-[#4d4e4f]" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold">
+                          <Globe className="w-3 h-3 text-[#4d4e4f]" />
                           <span>{tool.badge}</span>
                         </span>
                         <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug">
@@ -1841,19 +1983,15 @@ export default function CommunityDashboardClient({
                           </p>
                         ) : null}
                       </div>
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${accentTextClass}`}>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7]">
                         <span>{tool.ctaLabel}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-6 text-center text-xs text-[#4d4e4f]/70">
-                No encontramos herramientas con IA que coincidan con &ldquo;{aiSearchQuery}&rdquo;.
-              </div>
-            )}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
             {matchingGuides.length > 0 && (
               <div className="pt-2 space-y-2">
@@ -1879,7 +2017,7 @@ export default function CommunityDashboardClient({
                 </div>
               </div>
             )}
-          </section>
+          </div>
         );
       })()}
 
