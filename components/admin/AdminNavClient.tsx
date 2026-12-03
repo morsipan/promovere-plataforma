@@ -60,12 +60,18 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
   const homeHref = adminRoute;
   const analyticsHref = formatAdminURL({ adminRoute, path: '/analytics' });
   const accountHref = formatAdminURL({ adminRoute, path: '/account' });
+  const kbHref = formatAdminURL({ adminRoute, path: '/knowledge-base' });
+  const progressHref = formatAdminURL({ adminRoute, path: '/progress-report' });
   const isHomeActive = pathname === homeHref || pathname === `${homeHref}/`;
   const isAnalyticsActive =
     pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
   const isAccountActive =
     pathname === accountHref || pathname.startsWith(`${accountHref}/`);
+  const isKbActive = pathname === kbHref || pathname.startsWith(`${kbHref}/`);
+  const isProgressActive =
+    pathname === progressHref || pathname.startsWith(`${progressHref}/`);
   const isStaff = Boolean(user?.role && ['admin', 'editor'].includes(user.role));
+  const isAdmin = user?.role === 'admin';
 
   const renderGroup = (group: NavGroupItem, domain: 'cms' | 'crm', idxKey: string) => {
     // En Comunidad: asegurar que "Configuración Comunidad" (community-settings) quede siempre en último lugar
@@ -220,62 +226,99 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
             </>
           ) : null}
 
-          {/* Acceso directo a Knowledge Base (solo admin y editor, colapsado por defecto) */}
-          {isStaff ? (
-            <div data-nav-domain="cms" className="promovere-nav-domain--cms">
-              <NavGroup key="nav-group-knowledge-base" isOpen={false} label="Knowledge Base">
-                {(() => {
-                  const kbHref = formatAdminURL({
-                    adminRoute,
-                    path: '/knowledge-base',
-                  });
-                  const isKbActive =
-                    pathname === kbHref || pathname.startsWith(`${kbHref}/`);
-                  return (
-                    <Link
-                      className={`${baseClass}__link`}
-                      href={kbHref}
-                      id="nav-knowledge-base"
-                      prefetch={false}
-                    >
-                      {isKbActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                      <span className={`${baseClass}__link-label`}>Guía de módulos y medidas</span>
-                    </Link>
-                  );
-                })()}
-              </NavGroup>
-            </div>
-          ) : null}
+          {/* Parte inferior fija: barra de accesos directos (solo íconos) + tarjeta de usuario */}
+          <div className="promovere-sidebar-bottom-stack">
+            {isStaff ? (
+              <div
+                className="promovere-sidebar-icon-bar"
+                role="toolbar"
+                aria-label="Accesos rápidos del panel"
+              >
+                {/* Knowledge Base (manual/guía con signo de pregunta) */}
+                <Link
+                  href={kbHref}
+                  id="nav-icon-knowledge-base"
+                  aria-label="Knowledge Base — Guía de módulos y medidas"
+                  title="Knowledge Base — Guía de módulos y medidas"
+                  prefetch={false}
+                  className={`promovere-sidebar-icon-btn${isKbActive ? ' is-active' : ''}`}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                    <path d="M9.6 8.5a2.4 2.4 0 0 1 4.65.8c0 1.6-2.25 2.1-2.25 3.2" />
+                    <circle cx="12" cy="15.2" r="0.6" fill="currentColor" stroke="none" />
+                  </svg>
+                </Link>
 
-          {/* Reporte de Progreso del Proyecto — Exclusivo rol admin (Lucas), colapsado por defecto */}
-          {user?.role === 'admin' ? (
-            <div data-nav-domain="cms" className="promovere-nav-domain--cms">
-              <NavGroup key="nav-group-progress-report" isOpen={false} label="Reporte de Progreso">
-                {(() => {
-                  const progressHref = formatAdminURL({
-                    adminRoute,
-                    path: '/progress-report',
-                  });
-                  const isProgressActive =
-                    pathname === progressHref || pathname.startsWith(`${progressHref}/`);
-                  return (
-                    <Link
-                      className={`${baseClass}__link`}
-                      href={progressHref}
-                      id="nav-progress-report"
-                      prefetch={false}
+                {/* Reporte de progreso (gráfico ascendente) — EXCLUSIVO rol admin */}
+                {isAdmin ? (
+                  <Link
+                    href={progressHref}
+                    id="nav-icon-progress-report"
+                    aria-label="Reporte de progreso"
+                    title="Reporte de progreso"
+                    prefetch={false}
+                    className={`promovere-sidebar-icon-btn${isProgressActive ? ' is-active' : ''}`}
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
                     >
-                      {isProgressActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                      <span className={`${baseClass}__link-label`}>Estado y hoja de ruta</span>
-                    </Link>
-                  );
-                })()}
-              </NavGroup>
-            </div>
-          ) : null}
+                      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                      <polyline points="16 7 22 7 22 13" />
+                    </svg>
+                  </Link>
+                ) : null}
 
-          {/* Tarjeta minimalista de usuario en la parte inferior del sidebar */}
-          <AdminSidebarUser user={user} />
+                {/* Visitar sitio web (nueva pestaña) */}
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="nav-icon-visit-site"
+                  aria-label="Visitar sitio web"
+                  title="Visitar sitio web"
+                  className="promovere-sidebar-icon-btn"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
+                </a>
+              </div>
+            ) : null}
+
+            {/* Tarjeta minimalista de usuario en la parte inferior del sidebar */}
+            <AdminSidebarUser user={user} />
+          </div>
         </nav>
 
         <div className={`${baseClass}__header`}>

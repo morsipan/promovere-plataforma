@@ -27,6 +27,67 @@
   padding-top: 16px;
 }
 
+.promovere-sidebar-bottom-stack {
+  margin-top: auto !important;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.promovere-sidebar-bottom-stack .promovere-sidebar-user-wrap {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.promovere-sidebar-bottom-stack .promovere-sidebar-user-wrap > div {
+  margin-top: 0 !important;
+}
+
+/* Barra minimalista de accesos rápidos (solo íconos) encima de la tarjeta de usuario */
+.promovere-sidebar-icon-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.promovere-sidebar-icon-btn {
+  flex: 1;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  color: #4d4e4f;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.promovere-sidebar-icon-btn:hover {
+  background-color: rgba(27, 135, 199, 0.1);
+  border-color: #1b87c7;
+  color: #1b87c7;
+}
+
+.promovere-sidebar-icon-btn.is-active {
+  background-color: rgba(27, 135, 199, 0.14);
+  border-color: #1b87c7;
+  color: #1b87c7;
+}
+
+[data-theme='dark'] .promovere-sidebar-icon-btn {
+  color: #f9f9f9;
+}
+
+[data-theme='dark'] .promovere-sidebar-icon-btn:hover,
+[data-theme='dark'] .promovere-sidebar-icon-btn.is-active {
+  color: #5cb8ef;
+  border-color: #1b87c7;
+}
+
 /* 4. Ocultar la tabla nativa de Media cuando el usuario activa la Vista Cuadrícula */
 body.promovere-media-grid-active .collection-list__tables,
 body.promovere-media-grid-active .table-wrap,
