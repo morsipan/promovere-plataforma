@@ -29,7 +29,16 @@ export const BlogPosts: CollectionConfig = {
   defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['coverImage', 'title', 'seoReady', 'aeoReady', 'category', 'publishedDate', 'status'],
+    defaultColumns: [
+      'coverImage',
+      'title',
+      'featuredInTradePortal',
+      'seoReady',
+      'aeoReady',
+      'category',
+      'publishedDate',
+      'status',
+    ],
     group: 'News',
     description:
       'Blog propio de Promovêre: novedades institucionales, lanzamientos y actualizaciones de las marcas representadas.',
@@ -50,6 +59,7 @@ export const BlogPosts: CollectionConfig = {
         try {
           revalidatePath('/')
           revalidatePath('/blog')
+          revalidatePath('/comunidad/dashboard')
         } catch {}
         return doc
       },
@@ -59,6 +69,7 @@ export const BlogPosts: CollectionConfig = {
         try {
           revalidatePath('/')
           revalidatePath('/blog')
+          revalidatePath('/comunidad/dashboard')
         } catch {}
         return doc
       },
@@ -236,6 +247,18 @@ export const BlogPosts: CollectionConfig = {
       ],
     },
     // Campos en Sidebar
+    {
+      name: 'featuredInTradePortal',
+      type: 'checkbox',
+      label: 'Destacado Portal Trade',
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Si está activado y el artículo está publicado, aparecerá en el bloque de notas destacadas del Portal Trade (/comunidad/dashboard).',
+      },
+    },
     {
       name: 'status',
       type: 'select',

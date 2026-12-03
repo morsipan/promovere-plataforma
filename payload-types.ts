@@ -1803,6 +1803,10 @@ export interface BlogPost {
         }[]
       | null;
   };
+  /**
+   * Si está activado y el artículo está publicado, aparecerá en el bloque de notas destacadas del Portal Trade (/comunidad/dashboard).
+   */
+  featuredInTradePortal?: boolean | null;
   status: 'published' | 'draft';
   publishedDate?: string | null;
   slug?: string | null;
@@ -3866,6 +3870,7 @@ export interface BlogPostsSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  featuredInTradePortal?: T;
   status?: T;
   publishedDate?: T;
   slug?: T;

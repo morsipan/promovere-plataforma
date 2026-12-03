@@ -187,6 +187,17 @@ export interface DashboardCommunitySettings {
   } | null;
 }
 
+export interface DashboardFeaturedBlogPost {
+  id: string | number;
+  title: string;
+  slug?: string | null;
+  excerpt: string;
+  coverImage?: any;
+  category?: string | null;
+  brand?: string | null;
+  publishedDate?: string | null;
+}
+
 export interface CommunityDashboardClientProps {
   userName: string;
   userAgencyName?: string;
@@ -209,6 +220,7 @@ export interface CommunityDashboardClientProps {
   trainingProgress?: Record<string, TrainingProgressEntry>;
   earnedCertifications?: EarnedCertification[];
   scoringRules?: ScoringRulesConfig;
+  featuredBlogPosts?: DashboardFeaturedBlogPost[];
 }
 
 const BADGE_LABELS: Record<string, string> = {
@@ -436,6 +448,7 @@ export default function CommunityDashboardClient({
   trainingProgress = {},
   earnedCertifications: initialEarnedCertifications = [],
   scoringRules,
+  featuredBlogPosts = [],
 }: CommunityDashboardClientProps) {
   const [scoringPoints, setScoringPoints] = useState<number>(initialScoringPoints);
   const [userBadges, setUserBadges] = useState<string[]>(initialUserBadges);
@@ -533,7 +546,6 @@ export default function CommunityDashboardClient({
   const [toolTab, setToolTab] = useState<'all' | 'comerciales' | 'inteligentes' | 'contratos'>('all');
   const [selectedRepId, setSelectedRepId] = useState<string>('all');
   const [showExpiredPromos, setShowExpiredPromos] = useState(false);
-  const [activeBlogNote, setActiveBlogNote] = useState<DashboardContentItem | null>(null);
 
   const canSeeContracts = userRole === 'mayorista' || userRole === 'admin';
   const orderedSections = useMemo(() => normalizeSectionOrder(dashboardOrder), [dashboardOrder]);
@@ -1498,6 +1510,9 @@ export default function CommunityDashboardClient({
         );
 
       case 'blog':
+        if (featuredBlogPosts.length === 0) {
+          return null;
+        }
         return (
           <section
             key="blog"
@@ -1507,109 +1522,86 @@ export default function CommunityDashboardClient({
             <div id="novedades" className="scroll-mt-24" />
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3cac59] mb-1">
-                  <BookOpen className="w-4 h-4" />
-                  <span>Notas de Blog & Información Clave</span>
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1b87c7] mb-1">
+                  <BookOpen className="w-4 h-4 text-[#4d4e4f]" />
+                  <span>Promo News · Notas Destacadas</span>
                 </div>
                 <h2 className={`font-baloo text-2xl sm:text-3xl font-extrabold ${headingTextClass} tracking-tight`}>
-                  Herramientas Importantes
+                  Novedades y Guías del Blog
                 </h2>
               </div>
               <span className="text-xs text-slate-500 font-medium">
-                {blogNotes.length} {blogNotes.length === 1 ? 'nota publicada' : 'notas publicadas'}
+                {featuredBlogPosts.length}{' '}
+                {featuredBlogPosts.length === 1 ? 'nota destacada' : 'notas destacadas'}
               </span>
             </div>
 
-            {blogNotes.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-                <p className="text-sm font-semibold text-[#4d4e4f]">
-                  Aún no hay notas de blog publicadas.
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Publicá notas con la categoría &ldquo;Notas de Blog (Herramientas Importantes)&rdquo;
-                  desde /admin.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {blogNotes.map((note) => {
-                  const coverSrc = getMediaUrl(note.coverImage);
-                  const repLabel =
-                    typeof note.representation === 'object' && note.representation !== null
-                      ? `${note.representation.title} (${note.representation.brand})`
-                      : note.brand || null;
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredBlogPosts.map((post) => {
+                const coverSrc = getMediaUrl(post.coverImage);
+                const articleHref = `/blog/${post.slug || post.id}`;
 
-                  return (
-                    <article
-                      key={`blog-${note.id}`}
-                      className={`rounded-3xl overflow-hidden flex flex-col justify-between transition-all ${cardSurfaceClass}`}
-                    >
-                      <div>
-                        {coverSrc && (
-                          <div className="relative h-40 w-full overflow-hidden bg-slate-100">
-                            <img
-                              src={coverSrc}
-                              alt={note.title}
-                              loading="lazy"
-                              className="w-full h-full object-cover object-center"
-                            />
-                          </div>
-                        )}
-                        <div className="p-6">
-                          <div className="flex items-center justify-between gap-2 mb-3">
-                            <span className="px-2.5 py-1 rounded-lg bg-[#3cac59]/10 text-[#266f39] text-[11px] font-bold uppercase tracking-wide">
-                              {note.highlight || 'Nota de Blog'}
-                            </span>
-                            {note.createdAt && (
-                              <span className="text-[11px] text-slate-400 font-medium">
-                                {formatDateAR(note.createdAt)}
-                              </span>
-                            )}
-                          </div>
-
-                          {repLabel && (
-                            <p className="text-[11px] font-semibold text-[#1b87c7] flex items-center gap-1 mb-1">
-                              <Building2 className="w-3 h-3" />
-                              <span>{repLabel}</span>
-                            </p>
-                          )}
-
-                          <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug mb-2">
-                            {note.title}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-4">
-                            {note.plainDescription}
-                          </p>
+                return (
+                  <article
+                    key={`blog-${post.id}`}
+                    className={`rounded-3xl overflow-hidden flex flex-col justify-between transition-all ${cardSurfaceClass}`}
+                  >
+                    <div>
+                      {coverSrc ? (
+                        <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                          <img
+                            src={coverSrc}
+                            alt={post.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-center"
+                          />
                         </div>
-                      </div>
+                      ) : null}
+                      <div className="p-6">
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wide">
+                            {post.category || 'Promo News'}
+                          </span>
+                          {post.publishedDate ? (
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              {formatDateAR(post.publishedDate)}
+                            </span>
+                          ) : null}
+                        </div>
 
-                      <div className="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setActiveBlogNote(note)}
-                          className={`inline-flex items-center gap-1.5 text-xs font-bold ${accentTextClass} hover:underline cursor-pointer`}
-                        >
-                          <span>Leer nota completa</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
+                        {post.brand ? (
+                          <p className="text-[11px] font-semibold text-[#1b87c7] flex items-center gap-1 mb-1">
+                            <Building2 className="w-3 h-3 text-[#4d4e4f]" />
+                            <span>{post.brand}</span>
+                          </p>
+                        ) : null}
 
-                        {note.externalUrl && (
-                          <a
-                            href={note.externalUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-[#1b87c7]"
-                          >
-                            <span>Enlace</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
+                        <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug mb-2">
+                          {post.title}
+                        </h3>
+                        {post.excerpt ? (
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                            {post.excerpt}
+                          </p>
+                        ) : null}
                       </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+                    </div>
+
+                    <div className="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <a
+                        href={articleHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b87c7] hover:underline no-underline"
+                      >
+                        <span>Leer nota completa</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </section>
         );
 
@@ -1840,10 +1832,12 @@ export default function CommunityDashboardClient({
           : essentialTools;
 
         const matchingGuides = q
-          ? blogNotes.filter(
+          ? featuredBlogPosts.filter(
             (g) =>
               g.title.toLowerCase().includes(q) ||
-              (g.plainDescription || '').toLowerCase().includes(q)
+              (g.excerpt || '').toLowerCase().includes(q) ||
+              (g.brand || '').toLowerCase().includes(q) ||
+              (g.category || '').toLowerCase().includes(q)
           )
           : [];
 
@@ -1996,23 +1990,27 @@ export default function CommunityDashboardClient({
             {matchingGuides.length > 0 && (
               <div className="pt-2 space-y-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/70">
-                  Guías prácticas relacionadas ({matchingGuides.length})
+                  Notas del Blog relacionadas ({matchingGuides.length})
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {matchingGuides.slice(0, 4).map((guide) => (
-                    <button
+                    <a
                       key={String(guide.id)}
-                      type="button"
-                      onClick={() => setActiveBlogNote(guide)}
-                      className="text-left rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-xs p-3.5 transition-all cursor-pointer"
+                      href={`/blog/${guide.slug || guide.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-left rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-xs p-3.5 transition-all no-underline flex items-start justify-between gap-2"
                     >
-                      <div className="text-sm font-bold text-[#4d4e4f]">{guide.title}</div>
-                      {guide.plainDescription && (
-                        <div className="text-xs text-[#4d4e4f]/70 line-clamp-1 mt-0.5">
-                          {guide.plainDescription}
-                        </div>
-                      )}
-                    </button>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-[#4d4e4f]">{guide.title}</div>
+                        {guide.excerpt && (
+                          <div className="text-xs text-[#4d4e4f]/70 line-clamp-1 mt-0.5">
+                            {guide.excerpt}
+                          </div>
+                        )}
+                      </div>
+                      <ExternalLink className="w-3.5 h-3.5 text-[#1b87c7] shrink-0 mt-0.5" />
+                    </a>
                   ))}
                 </div>
               </div>
@@ -2142,71 +2140,6 @@ export default function CommunityDashboardClient({
             </a>
           </div>
         </section>
-      )}
-
-      {/* MODAL DE LECTURA COMPLETA PARA NOTAS DE BLOG */}
-      {activeBlogNote && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setActiveBlogNote(null)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {getMediaUrl(activeBlogNote.coverImage) && (
-              <div className="h-52 w-full overflow-hidden bg-slate-100">
-                <img
-                  src={getMediaUrl(activeBlogNote.coverImage)}
-                  alt={activeBlogNote.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div className="p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="px-3 py-1 rounded-full bg-[#3cac59]/10 text-[#266f39] text-xs font-bold uppercase">
-                  {activeBlogNote.highlight || 'Herramienta Importante · Blog'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveBlogNote(null)}
-                  aria-label="Cerrar nota"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-[#4d4e4f] hover:bg-slate-100 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <h3 className="font-baloo text-2xl font-extrabold text-[#4d4e4f] mb-4 leading-tight">
-                {activeBlogNote.title}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line mb-6">
-                {activeBlogNote.plainDescription}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                {activeBlogNote.externalUrl && (
-                  <a
-                    href={activeBlogNote.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold ${accentBtnClass}`}
-                  >
-                    <span>{activeBlogNote.ctaLabel || 'Abrir enlace relacionado'}</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setActiveBlogNote(null)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#4d4e4f] text-xs font-bold cursor-pointer"
-                >
-                  Cerrar
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

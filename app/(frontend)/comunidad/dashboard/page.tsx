@@ -9,6 +9,7 @@ import CommunityDashboardClient, {
   type DashboardPromotion,
   type DashboardEvent,
   type DashboardCommunitySettings,
+  type DashboardFeaturedBlogPost,
 } from '@/components/comunidad/CommunityDashboardClient';
 import type {
   DashboardPoll,
@@ -134,6 +135,7 @@ export default async function ComunidadDashboardPage() {
   let trainingProgress: Record<string, TrainingProgressEntry> = {};
   let earnedCertifications: EarnedCertification[] = [];
   let scoringRules: ScoringRulesConfig = { ...DEFAULT_SCORING_RULES };
+  let featuredBlogPosts: DashboardFeaturedBlogPost[] = [];
 
   const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
 
@@ -151,6 +153,7 @@ export default async function ComunidadDashboardPage() {
       contractsRes,
       trainingsRes,
       scoringRulesRes,
+      featuredBlogRes,
     ] = await Promise.all([
       payload
         .find({
@@ -267,7 +270,34 @@ export default async function ComunidadDashboardPage() {
         })
         .catch(() => null),
       getScoringRules(payload).catch(() => ({ ...DEFAULT_SCORING_RULES })),
+      payload
+        .find({
+          collection: 'blog-posts',
+          where: {
+            and: [
+              { status: { equals: 'published' } },
+              { featuredInTradePortal: { equals: true } },
+            ],
+          },
+          sort: '-publishedDate',
+          limit: 12,
+          depth: 1,
+        })
+        .catch(() => null),
     ]);
+
+    if (featuredBlogRes?.docs && featuredBlogRes.docs.length > 0) {
+      featuredBlogPosts = (featuredBlogRes.docs as any[]).map((doc) => ({
+        id: doc.id,
+        title: doc.title || 'Nota de Blog',
+        slug: doc.slug || null,
+        excerpt: doc.excerpt || '',
+        coverImage: doc.coverImage ?? null,
+        category: doc.category || 'Promo News',
+        brand: doc.brand || null,
+        publishedDate: doc.publishedDate || doc.createdAt || null,
+      }));
+    }
 
     if (scoringRulesRes) {
       scoringRules = scoringRulesRes;
@@ -530,6 +560,7 @@ export default async function ComunidadDashboardPage() {
       trainingProgress={trainingProgress}
       earnedCertifications={earnedCertifications}
       scoringRules={scoringRules}
+      featuredBlogPosts={featuredBlogPosts}
     />
   );
 }
