@@ -214,52 +214,23 @@ export default function Sidebar({
           </nav>
         </div>
 
-        {/* Sección Sitios y Enlaces Externos */}
-        <div>
-          <span className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-            Ecosistema Promovêre
-          </span>
-          <div className="space-y-1">
+        {/* Acceso interno CMS únicamente para admin / editor */}
+        {isAdminOrEditor ? (
+          <div>
             <Link
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-[#1b87c7] hover:bg-slate-50 transition-colors"
+              href="/admin"
+              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#1b87c7] bg-[#1b87c7]/10 hover:bg-[#1b87c7]/15 border border-[#1b87c7]/25 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-slate-400" />
-                Sitio Institucional
+                <Shield className="w-4 h-4 text-[#1b87c7]" />
+                Panel Payload CMS
               </span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1b87c7] text-white font-bold uppercase">
+                Admin
+              </span>
             </Link>
-
-            {isAdminOrEditor ? (
-              <Link
-                href="/admin"
-                className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-purple-700 bg-purple-50/70 hover:bg-purple-100/70 border border-purple-100 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-purple-600" />
-                  Panel Payload CMS
-                </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-200 text-purple-800 font-bold uppercase">
-                  Admin
-                </span>
-              </Link>
-            ) : null}
           </div>
-        </div>
-
-        {/* Banner Trade Exclusivo */}
-        <div className="mx-1 p-3.5 rounded-2xl bg-gradient-to-br from-[#113d5b] to-[#1b87c7] text-white">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Soporte Comercial</span>
-          </div>
-          <p className="text-xs text-white/90 leading-relaxed font-light">
-            ¿Necesitas cotizaciones o material personalizado? Contacta a tu ejecutivo de cuentas.
-          </p>
-        </div>
+        ) : null}
       </div>
 
       {/* 3. Footer Absoluto: Perfil de Usuario (UserProfileItem) */}
