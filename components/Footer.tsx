@@ -84,6 +84,15 @@ export interface FooterProps {
     columns?: FooterColumn[];
     copyrightText?: string;
     disclaimerText?: string;
+    communityFooter?: {
+      enabled?: boolean | null;
+      logoImage?: any;
+      logoTypeImage?: any;
+      brandDescription?: string | null;
+      columns?: FooterColumn[] | null;
+      copyrightText?: string | null;
+      disclaimerText?: string | null;
+    } | null;
     faqSettings?: FaqSettingsData | null;
     faqSection?: {
       enabled?: boolean | null;
@@ -93,6 +102,7 @@ export interface FooterProps {
     } | null;
     faqAppearance?: FaqAppearanceData | null;
   } | null;
+  variant?: 'global' | 'comunidad';
   faqData?: FaqSettingsData | null;
   /**
    * Las Preguntas Frecuentes (FAQs) solo se renderizan en Home (/), Nosotros (/nosotros)
@@ -116,24 +126,41 @@ export interface FooterProps {
 
 export default function Footer({
   data,
+  variant = 'global',
   faqData,
   showFaqSection = false,
   settings,
 }: FooterProps) {
+  const cf =
+    variant === 'comunidad' && data?.communityFooter?.enabled !== false
+      ? data?.communityFooter
+      : null;
+
   const companyName = settings?.companyName || siteConfig.name;
-  const brandDescription = data?.brandDescription || footerContent.description;
+  const brandDescription =
+    (cf?.brandDescription && cf.brandDescription.trim()) ||
+    data?.brandDescription ||
+    footerContent.description;
   const phone = settings?.phone || siteConfig.phone;
   const email = settings?.email || siteConfig.email;
   const address = settings?.address || `${siteConfig.address} - ${siteConfig.addressDetail}`;
-  const copyrightText = data?.copyrightText || footerContent.legal;
-  const disclaimerText = data?.disclaimerText;
+  const copyrightText =
+    (cf?.copyrightText && cf.copyrightText.trim()) || data?.copyrightText || footerContent.legal;
+  const disclaimerText =
+    (cf?.disclaimerText && cf.disclaimerText.trim()) || data?.disclaimerText;
 
-  const footerIsotypeUrl = getMediaUrl(data?.logoImage, '');
+  const footerIsotypeUrl =
+    getMediaUrl(cf?.logoImage, '') || getMediaUrl(data?.logoImage, '');
   const footerLogoTypeUrl =
-    getMediaUrl(data?.logoTypeImage, '') || (!footerIsotypeUrl ? '/assets/SVG/logo-footer.svg' : '');
+    getMediaUrl(cf?.logoTypeImage, '') ||
+    getMediaUrl(data?.logoTypeImage, '') ||
+    (!footerIsotypeUrl ? '/assets/SVG/logo-footer.svg' : '');
+
+  const effectiveColumns =
+    Array.isArray(cf?.columns) && cf.columns.length > 0 ? cf.columns : data?.columns;
 
   const rawColumns =
-    data?.columns && data.columns.length > 0 ? data.columns : footerContent.columns;
+    effectiveColumns && effectiveColumns.length > 0 ? effectiveColumns : footerContent.columns;
 
   // Fuente principal: Global `faq-settings` (explícito vía faqData o adjunto desde Payload),
   // con respaldo seguro a `footer.faqSection` y al contenido estático `faqContent`.

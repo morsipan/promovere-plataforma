@@ -44,7 +44,8 @@ export const Footer: GlobalConfig = {
   },
   admin: {
     group: 'Sitios',
-    description: 'Gestión de columnas de enlaces, avisos legales y textos de pie de página.',
+    description:
+      'Gestión separada del Footer Global (sitio institucional) y Footer Comunidad (/comunidad). Las Preguntas Frecuentes se administran en Sitios → Preguntas Frecuentes.',
   },
   fields: [
     {
@@ -57,73 +58,217 @@ export const Footer: GlobalConfig = {
       },
     },
     {
-      type: 'row',
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'logoImage',
-          type: 'upload',
-          relationTo: 'media',
-          label: '1. Isotipo / Ícono del Footer',
-          admin: {
-            width: '50%',
-            description: 'Ícono gráfico para el pie de página. Si se omite, se muestra el isotipo estándar.',
-          },
-        },
-        {
-          name: 'logoTypeImage',
-          type: 'upload',
-          relationTo: 'media',
-          label: '2. Logotipo Completo del Footer',
-          admin: {
-            width: '50%',
-            description: 'Imagen del logo completo (ej: logo en blanco/color para fondo oscuro del footer).',
-          },
-        },
-      ],
-    },
-    {
-      name: 'brandDescription',
-      type: 'textarea',
-      label: 'Descripción Institucional',
-      defaultValue:
-        'Conectamos marcas, cadenas hoteleras y destinos de clase mundial con el trade turístico de América Latina. Enfoque 100% B2B comercial.',
-    },
-    {
-      name: 'columns',
-      type: 'array',
-      label: 'Columnas de Enlaces del Footer',
-      labels: {
-        singular: 'Columna',
-        plural: 'Columnas',
-      },
-      fields: [
-        {
-          name: 'title',
-          type: 'text',
-          label: 'Título de la Columna',
-          required: true,
-        },
-        {
-          name: 'links',
-          type: 'array',
-          label: 'Enlaces',
+          label: 'Footer Global',
+          description: 'Pie de página oficial del sitio institucional.',
           fields: [
             {
               type: 'row',
               fields: [
                 {
-                  name: 'label',
+                  name: 'logoImage',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: '1. Isotipo / Ícono del Footer',
+                  admin: {
+                    width: '50%',
+                    description: 'Ícono gráfico para el pie de página. Si se omite, se muestra el isotipo estándar.',
+                  },
+                },
+                {
+                  name: 'logoTypeImage',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: '2. Logotipo Completo del Footer',
+                  admin: {
+                    width: '50%',
+                    description: 'Imagen del logo completo (ej: logo en blanco/color para fondo oscuro del footer).',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'brandDescription',
+              type: 'textarea',
+              label: 'Descripción Institucional',
+              defaultValue:
+                'Conectamos marcas, cadenas hoteleras y destinos de clase mundial con el trade turístico de América Latina. Enfoque 100% B2B comercial.',
+            },
+            {
+              name: 'columns',
+              type: 'array',
+              label: 'Columnas de Enlaces del Footer',
+              labels: {
+                singular: 'Columna',
+                plural: 'Columnas',
+              },
+              fields: [
+                {
+                  name: 'title',
                   type: 'text',
-                  label: 'Texto del Enlace',
+                  label: 'Título de la Columna',
                   required: true,
+                },
+                {
+                  name: 'links',
+                  type: 'array',
+                  label: 'Enlaces',
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'label',
+                          type: 'text',
+                          label: 'Texto del Enlace',
+                          required: true,
+                          admin: { width: '50%' },
+                        },
+                        {
+                          name: 'href',
+                          type: 'text',
+                          label: 'Destino (URL)',
+                          required: true,
+                          admin: { width: '50%' },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'copyrightText',
+                  type: 'text',
+                  label: 'Texto de Copyright',
+                  defaultValue: '© 2026 Promovêre S.R.L. — Todos los derechos reservados.',
                   admin: { width: '50%' },
                 },
                 {
-                  name: 'href',
+                  name: 'disclaimerText',
                   type: 'text',
-                  label: 'Destino (URL)',
-                  required: true,
+                  label: 'Texto Legal / Disclaimer',
+                  defaultValue: 'Plataforma B2B para operadores mayoristas y agencias de viajes.',
                   admin: { width: '50%' },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Footer Comunidad',
+          description:
+            'Pie de página independiente para /comunidad y vistas de acceso. Si dejás algún campo vacío, se utiliza automáticamente el valor de Footer Global como respaldo.',
+          fields: [
+            {
+              name: 'communityFooter',
+              type: 'group',
+              label: 'Configuración de Footer Comunidad',
+              fields: [
+                {
+                  name: 'enabled',
+                  type: 'checkbox',
+                  label: 'Activar personalización independiente para Comunidad',
+                  defaultValue: true,
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'logoImage',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Isotipo Comunidad (Opcional — respaldo: Footer Global)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'logoTypeImage',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: 'Logotipo Comunidad (Opcional — respaldo: Footer Global)',
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+                {
+                  name: 'brandDescription',
+                  type: 'textarea',
+                  label: 'Descripción para Comunidad (Opcional)',
+                  admin: {
+                    placeholder:
+                      'Ej: Portal exclusivo B2B para operadores mayoristas y agencias de viajes de LATAM.',
+                  },
+                },
+                {
+                  name: 'columns',
+                  dbName: 'ft_com_cols',
+                  type: 'array',
+                  label: 'Columnas de Enlaces de Comunidad (Opcional)',
+                  labels: {
+                    singular: 'Columna Comunidad',
+                    plural: 'Columnas Comunidad',
+                  },
+                  admin: {
+                    description:
+                      'Si se cargan columnas aquí, reemplazan las del Footer Global solo en Comunidad.',
+                  },
+                  fields: [
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Título de la Columna',
+                      required: true,
+                    },
+                    {
+                      name: 'links',
+                      dbName: 'ft_com_links',
+                      type: 'array',
+                      label: 'Enlaces',
+                      fields: [
+                        {
+                          type: 'row',
+                          fields: [
+                            {
+                              name: 'label',
+                              type: 'text',
+                              label: 'Texto del Enlace',
+                              required: true,
+                              admin: { width: '50%' },
+                            },
+                            {
+                              name: 'href',
+                              type: 'text',
+                              label: 'Destino (URL)',
+                              required: true,
+                              admin: { width: '50%' },
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'copyrightText',
+                      type: 'text',
+                      label: 'Copyright Comunidad (Opcional)',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'disclaimerText',
+                      type: 'text',
+                      label: 'Texto Legal / Disclaimer Comunidad (Opcional)',
+                      admin: { width: '50%' },
+                    },
+                  ],
                 },
               ],
             },
@@ -131,81 +276,22 @@ export const Footer: GlobalConfig = {
         },
       ],
     },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'copyrightText',
-          type: 'text',
-          label: 'Texto de Copyright',
-          defaultValue: '© 2026 Promovêre S.R.L. — Todos los derechos reservados.',
-          admin: { width: '50%' },
-        },
-        {
-          name: 'disclaimerText',
-          type: 'text',
-          label: 'Texto Legal / Disclaimer',
-          defaultValue: 'Plataforma B2B para operadores mayoristas y agencias de viajes.',
-          admin: { width: '50%' },
-        },
-      ],
-    },
+    // Campos legacy ocultos de FAQs (gestionadas ahora en Sitios -> Preguntas Frecuentes)
     {
       name: 'faqSection',
       type: 'group',
-      label: 'Preguntas Frecuentes en Footer (AEO)',
-      admin: {
-        description:
-          'Bloque semántico de Preguntas Frecuentes optimizado para AEO (con JSON-LD FAQPage) ubicado exclusivamente en el Footer.',
-      },
+      label: 'Preguntas Frecuentes en Footer (Legacy)',
+      admin: { hidden: true },
       fields: [
-        {
-          name: 'enabled',
-          type: 'checkbox',
-          label: 'Mostrar Preguntas Frecuentes en el Footer',
-          defaultValue: true,
-        },
-        {
-          type: 'row',
-          fields: [
-            {
-              name: 'title',
-              type: 'text',
-              label: 'Título de FAQs',
-              defaultValue: 'Preguntas Frecuentes',
-              admin: { width: '40%' },
-            },
-            {
-              name: 'subtitle',
-              type: 'text',
-              label: 'Subtítulo breve',
-              defaultValue:
-                'Respuestas claras sobre nuestra representación comercial B2B, alcance en LATAM y acceso a Comunidad.',
-              admin: { width: '60%' },
-            },
-          ],
-        },
+        { name: 'enabled', type: 'checkbox', defaultValue: true },
+        { name: 'title', type: 'text' },
+        { name: 'subtitle', type: 'text' },
         {
           name: 'items',
           type: 'array',
-          label: 'Preguntas y Respuestas (AEO)',
-          labels: {
-            singular: 'Pregunta Frecuente',
-            plural: 'Preguntas Frecuentes',
-          },
           fields: [
-            {
-              name: 'question',
-              type: 'text',
-              label: 'Pregunta',
-              required: true,
-            },
-            {
-              name: 'answer',
-              type: 'textarea',
-              label: 'Respuesta clara y concisa (AEO)',
-              required: true,
-            },
+            { name: 'question', type: 'text', required: true },
+            { name: 'answer', type: 'textarea', required: true },
           ],
         },
       ],
@@ -213,17 +299,13 @@ export const Footer: GlobalConfig = {
     {
       name: 'faqAppearance',
       type: 'group',
-      label: 'Estilo / Fondo de Preguntas Frecuentes',
-      admin: {
-        description:
-          'Personalizá el fondo de la sección global de Preguntas Frecuentes (color sólido de marca, gradiente institucional o imagen desde Media con overlay).',
-      },
+      label: 'Estilo / Fondo de Preguntas Frecuentes (Legacy)',
+      admin: { hidden: true },
       fields: [
         {
           name: 'backgroundStyle',
           type: 'select',
           enumName: 'enum_footer_faq_bg_style',
-          label: 'Tipo de Fondo',
           defaultValue: 'solid',
           options: [
             { label: 'Color sólido de marca', value: 'solid' },
@@ -235,7 +317,6 @@ export const Footer: GlobalConfig = {
           name: 'backgroundColor',
           type: 'select',
           enumName: 'enum_footer_faq_bg_color',
-          label: 'Color de Fondo',
           defaultValue: 'blanco_humo',
           options: [
             { label: 'Blanco Humo (#f9f9f9)', value: 'blanco_humo' },
@@ -244,59 +325,10 @@ export const Footer: GlobalConfig = {
             { label: 'Azul Brillante (#1b87c7)', value: 'azul_brillante' },
             { label: 'Verde Corporativo (#3cac59)', value: 'verde_corporativo' },
           ],
-          admin: {
-            condition: (_, siblingData) =>
-              !siblingData?.backgroundStyle || siblingData.backgroundStyle === 'solid',
-          },
         },
-        {
-          name: 'backgroundImage',
-          type: 'upload',
-          relationTo: 'media',
-          label: 'Imagen de Fondo (Media)',
-          admin: {
-            condition: (_, siblingData) => siblingData?.backgroundStyle === 'image',
-            description:
-              'Imagen cargada en la biblioteca Media (/api/media/file/[filename]). Se recomienda formato horizontal.',
-          },
-        },
-        {
-          type: 'row',
-          admin: {
-            condition: (_, siblingData) => siblingData?.backgroundStyle === 'image',
-          },
-          fields: [
-            {
-              name: 'overlayColor',
-              type: 'text',
-              label: 'Color del Overlay',
-              defaultValue: 'antracita',
-              admin: {
-                width: '50%',
-                components: {
-                  Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
-                },
-                description: 'Color de la capa superpuesta sobre la imagen de fondo.',
-              },
-            },
-            {
-              name: 'overlayIntensity',
-              type: 'number',
-              label: 'Intensidad del Overlay (0% a 95%)',
-              min: 0,
-              max: 95,
-              defaultValue: 55,
-              admin: {
-                width: '50%',
-                components: {
-                  Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
-                },
-                description:
-                  '0% desactiva el overlay; máximo 95% para preservar visibilidad de la imagen.',
-              },
-            },
-          ],
-        },
+        { name: 'backgroundImage', type: 'upload', relationTo: 'media' },
+        { name: 'overlayColor', type: 'text', defaultValue: 'antracita' },
+        { name: 'overlayIntensity', type: 'number', defaultValue: 55 },
       ],
     },
   ],

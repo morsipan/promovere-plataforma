@@ -120,7 +120,7 @@ export default async function ComunidadMarcasCatalogPage() {
 
       <BrandCatalogClient brands={brands} />
 
-      <Footer data={footerData} settings={siteSettings} />
+      <Footer data={footerData} variant="comunidad" settings={siteSettings} />
     </main>
   );
 }

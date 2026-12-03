@@ -455,6 +455,7 @@ export default function PageLivePreview({
 
       <Footer
         data={footerData}
+        variant={slug === 'comunidad' ? 'comunidad' : 'global'}
         faqData={canShowFaqs ? faqSettings : null}
         settings={siteSettings}
         showFaqSection={canShowFaqs}

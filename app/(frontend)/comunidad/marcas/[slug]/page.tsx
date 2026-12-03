@@ -531,7 +531,7 @@ export default async function BrandLandingPage({ params }: BrandLandingPageProps
         </div>
       </section>
 
-      <Footer data={footerData} settings={siteSettings} />
+      <Footer data={footerData} variant="comunidad" settings={siteSettings} />
     </main>
   );
 }

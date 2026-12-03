@@ -4381,7 +4381,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Gestión centralizada del menú principal, isotipo y enlaces superiores del sitio. Nota: las Preguntas Frecuentes (FAQs) se administran y muestran exclusivamente en el Footer (AEO).
+ * Gestión separada del Encabezado Global (sitio institucional) y del Encabezado Comunidad (/comunidad, /login, /register).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
@@ -4420,9 +4420,6 @@ export interface Header {
   ctaLabel?: string | null;
   ctaHref?: string | null;
   ctaShowIcon?: boolean | null;
-  /**
-   * Variante contextual del menú superior cuando el usuario navega en la landing de Comunidad y sus pantallas de acceso.
-   */
   communityNav?: {
     backToSiteLabel?: string | null;
     backToSiteUrl?: string | null;
@@ -4442,7 +4439,7 @@ export interface Header {
   createdAt?: string | null;
 }
 /**
- * Gestión de columnas de enlaces, avisos legales y textos de pie de página.
+ * Gestión separada del Footer Global (sitio institucional) y Footer Comunidad (/comunidad). Las Preguntas Frecuentes se administran en Sitios → Preguntas Frecuentes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
@@ -4473,9 +4470,30 @@ export interface Footer {
     | null;
   copyrightText?: string | null;
   disclaimerText?: string | null;
-  /**
-   * Bloque semántico de Preguntas Frecuentes optimizado para AEO (con JSON-LD FAQPage) ubicado exclusivamente en el Footer.
-   */
+  communityFooter?: {
+    enabled?: boolean | null;
+    logoImage?: (number | null) | Media;
+    logoTypeImage?: (number | null) | Media;
+    brandDescription?: string | null;
+    /**
+     * Si se cargan columnas aquí, reemplazan las del Footer Global solo en Comunidad.
+     */
+    columns?:
+      | {
+          title: string;
+          links?:
+            | {
+                label: string;
+                href: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    copyrightText?: string | null;
+    disclaimerText?: string | null;
+  };
   faqSection?: {
     enabled?: boolean | null;
     title?: string | null;
@@ -4488,24 +4506,12 @@ export interface Footer {
         }[]
       | null;
   };
-  /**
-   * Personalizá el fondo de la sección global de Preguntas Frecuentes (color sólido de marca, gradiente institucional o imagen desde Media con overlay).
-   */
   faqAppearance?: {
     backgroundStyle?: ('solid' | 'gradient' | 'image') | null;
     backgroundColor?:
       ('blanco_humo' | 'blanco_puro' | 'gris_antracita' | 'azul_brillante' | 'verde_corporativo') | null;
-    /**
-     * Imagen cargada en la biblioteca Media (/api/media/file/[filename]). Se recomienda formato horizontal.
-     */
     backgroundImage?: (number | null) | Media;
-    /**
-     * Color de la capa superpuesta sobre la imagen de fondo.
-     */
     overlayColor?: string | null;
-    /**
-     * 0% desactiva el overlay; máximo 95% para preservar visibilidad de la imagen.
-     */
     overlayIntensity?: number | null;
   };
   updatedAt?: string | null;
@@ -4553,7 +4559,7 @@ export interface FaqSetting {
   createdAt?: string | null;
 }
 /**
- * Datos de contacto oficiales, enlaces a redes sociales y códigos de analítica.
+ * Identidad, branding, repositorio de fondos, datos de contacto, redes sociales, analítica y configuraciones avanzadas de integraciones.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -4567,12 +4573,63 @@ export interface SiteSetting {
   email?: string | null;
   commercialEmail?: string | null;
   address?: string | null;
+  /**
+   * SVG o PNG transparente de referencia institucional.
+   */
+  brandLogo?: (number | null) | Media;
+  /**
+   * Símbolo compacto para íconos, favicons y Portal Trade.
+   */
+  brandIsotype?: (number | null) | Media;
+  brandPrimaryColor?: string | null;
+  brandSecondaryColor?: string | null;
+  brandDarkColor?: string | null;
+  brandLightColor?: string | null;
+  /**
+   * Cargá y organizá fondos gráficos/fotográficos corporativos desde Media para reutilizar en bloques, banners y encabezados.
+   */
+  backgroundRepository?:
+    | {
+        name: string;
+        category?: ('general' | 'hero' | 'banner' | 'comunidad') | null;
+        notes?: string | null;
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
   instagram?: string | null;
   linkedin?: string | null;
   facebook?: string | null;
   youtube?: string | null;
   googleAnalyticsId?: string | null;
   metaPixelId?: string | null;
+  advancedConfig?: {
+    /**
+     * Credenciales en entorno: NOTION_API_KEY y NOTION_DATABASE_ID.
+     */
+    notionEnabled?: boolean | null;
+    /**
+     * Credenciales en entorno: GMAIL_CLIENT_ID / REFRESH_TOKEN.
+     */
+    gmailEnabled?: boolean | null;
+    /**
+     * Clave en entorno: GEMINI_API_KEY. Modelo configurable en Panel de Project Manager.
+     */
+    geminiEnabled?: boolean | null;
+    notionSyncMode?: ('auto' | 'manual') | null;
+    gmailFromName?: string | null;
+    integrationNotes?: string | null;
+    customIntegrations?:
+      | {
+          name: string;
+          provider?: string | null;
+          envVarReference?: string | null;
+          enabled?: boolean | null;
+          notes?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5373,6 +5430,29 @@ export interface FooterSelect<T extends boolean = true> {
       };
   copyrightText?: T;
   disclaimerText?: T;
+  communityFooter?:
+    | T
+    | {
+        enabled?: T;
+        logoImage?: T;
+        logoTypeImage?: T;
+        brandDescription?: T;
+        columns?:
+          | T
+          | {
+              title?: T;
+              links?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        copyrightText?: T;
+        disclaimerText?: T;
+      };
   faqSection?:
     | T
     | {
@@ -5440,12 +5520,47 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   email?: T;
   commercialEmail?: T;
   address?: T;
+  brandLogo?: T;
+  brandIsotype?: T;
+  brandPrimaryColor?: T;
+  brandSecondaryColor?: T;
+  brandDarkColor?: T;
+  brandLightColor?: T;
+  backgroundRepository?:
+    | T
+    | {
+        name?: T;
+        category?: T;
+        notes?: T;
+        image?: T;
+        id?: T;
+      };
   instagram?: T;
   linkedin?: T;
   facebook?: T;
   youtube?: T;
   googleAnalyticsId?: T;
   metaPixelId?: T;
+  advancedConfig?:
+    | T
+    | {
+        notionEnabled?: T;
+        gmailEnabled?: T;
+        geminiEnabled?: T;
+        notionSyncMode?: T;
+        gmailFromName?: T;
+        integrationNotes?: T;
+        customIntegrations?:
+          | T
+          | {
+              name?: T;
+              provider?: T;
+              envVarReference?: T;
+              enabled?: T;
+              notes?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
