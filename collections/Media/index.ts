@@ -20,11 +20,11 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: {
     singular: 'Archivo',
-    plural: 'Biblioteca multimedia',
+    plural: 'Biblioteca',
   },
   admin: {
-    group: 'Biblioteca multimedia',
-    description: 'Gestión centralizada de fotografías, logos e imágenes del sitio.',
+    group: 'Multimedia',
+    description: 'Biblioteca multimedia general: gestión centralizada de fotografías, logos e imágenes del sitio.',
     components: {
       beforeListTable: ['/components/admin/MediaViewToggle#MediaViewToggle'],
     },

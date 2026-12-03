@@ -50,7 +50,6 @@ import { FaqLivePreview as FaqLivePreview_f025ec668295972addb87d318da57cd8 } fro
 import { BlogHeaderPreview as BlogHeaderPreview_53b89402a5177ea6adfb15c9c8ce5f82 } from '../../../components/admin/BlogSettingsLivePreview'
 import { PressHeaderPreview as PressHeaderPreview_53b89402a5177ea6adfb15c9c8ce5f82 } from '../../../components/admin/BlogSettingsLivePreview'
 import { ContentsHeaderPreview as ContentsHeaderPreview_53b89402a5177ea6adfb15c9c8ce5f82 } from '../../../components/admin/BlogSettingsLivePreview'
-import { BannersLivePreview as BannersLivePreview_53b89402a5177ea6adfb15c9c8ce5f82 } from '../../../components/admin/BlogSettingsLivePreview'
 import { AdminNav as AdminNav_231477f0faa4368be46fd47ffb9da4d9 } from '../../../components/admin/AdminNav'
 import { Icon as Icon_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
@@ -60,6 +59,8 @@ import { AdminDailyDashboard as AdminDailyDashboard_bd614f9cde924d135aa29841da5d
 import { AdminAnalyticsView as AdminAnalyticsView_55d38702e4d86d52435b5ac4df3f55d0 } from '../../../components/admin/AdminAnalyticsView'
 import { AdminKnowledgeBaseView as AdminKnowledgeBaseView_aef908c9f54246a0b3de05da7d9a6f0e } from '../../../components/admin/AdminKnowledgeBaseView'
 import { AdminProgressReportView as AdminProgressReportView_f0efd542b457dd83dce9f2c1ea174021 } from '../../../components/admin/AdminProgressReportView'
+import { AdminBackgroundsRepositoryView as AdminBackgroundsRepositoryView_75341ef40c1a06be5cf018f794b3fe9a } from '../../../components/admin/AdminBackgroundsRepositoryView'
+import { AdminAiMediaView as AdminAiMediaView_b4a46aa15d7c7899218708c7b469a2e3 } from '../../../components/admin/AdminAiMediaView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -118,7 +119,6 @@ export const importMap = {
   "/components/admin/BlogSettingsLivePreview#BlogHeaderPreview": BlogHeaderPreview_53b89402a5177ea6adfb15c9c8ce5f82,
   "/components/admin/BlogSettingsLivePreview#PressHeaderPreview": PressHeaderPreview_53b89402a5177ea6adfb15c9c8ce5f82,
   "/components/admin/BlogSettingsLivePreview#ContentsHeaderPreview": ContentsHeaderPreview_53b89402a5177ea6adfb15c9c8ce5f82,
-  "/components/admin/BlogSettingsLivePreview#BannersLivePreview": BannersLivePreview_53b89402a5177ea6adfb15c9c8ce5f82,
   "/components/admin/AdminNav#AdminNav": AdminNav_231477f0faa4368be46fd47ffb9da4d9,
   "/components/admin/Icon#Icon": Icon_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,
@@ -128,6 +128,8 @@ export const importMap = {
   "/components/admin/AdminAnalyticsView#AdminAnalyticsView": AdminAnalyticsView_55d38702e4d86d52435b5ac4df3f55d0,
   "/components/admin/AdminKnowledgeBaseView#AdminKnowledgeBaseView": AdminKnowledgeBaseView_aef908c9f54246a0b3de05da7d9a6f0e,
   "/components/admin/AdminProgressReportView#AdminProgressReportView": AdminProgressReportView_f0efd542b457dd83dce9f2c1ea174021,
+  "/components/admin/AdminBackgroundsRepositoryView#AdminBackgroundsRepositoryView": AdminBackgroundsRepositoryView_75341ef40c1a06be5cf018f794b3fe9a,
+  "/components/admin/AdminAiMediaView#AdminAiMediaView": AdminAiMediaView_b4a46aa15d7c7899218708c7b469a2e3,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

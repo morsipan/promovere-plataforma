@@ -57,63 +57,103 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
   const crmGroups = groups.filter((g) => isCrmGroupLabel(g.label));
   const cmsGroups = groups.filter((g) => !isCrmGroupLabel(g.label));
 
-  const renderGroup = (group: NavGroupItem, domain: 'cms' | 'crm', idxKey: string) => (
-    <div key={idxKey} data-nav-domain={domain} className={`promovere-nav-domain--${domain}`}>
-      <NavGroup isOpen={false} label={group.label}>
-        {group.entities.map((entity, idx) => {
-          let href = adminRoute;
-          let id = `nav-${entity.slug}`;
+  const renderGroup = (group: NavGroupItem, domain: 'cms' | 'crm', idxKey: string) => {
+    // En Comunidad: asegurar que "Configuración Comunidad" (community-settings) quede siempre en último lugar
+    const orderedEntities =
+      group.label === 'Comunidad'
+        ? [
+            ...group.entities.filter((e) => e.slug !== 'community-settings'),
+            ...group.entities.filter((e) => e.slug === 'community-settings'),
+          ]
+        : group.entities;
 
-          if (entity.type === EntityType.collection) {
-            href = formatAdminURL({
-              adminRoute,
-              path: `/collections/${entity.slug}`,
-            });
-            id = `nav-${entity.slug}`;
-          } else if (entity.type === EntityType.global) {
-            href = formatAdminURL({
-              adminRoute,
-              path: `/globals/${entity.slug}`,
-            });
-            id = `nav-global-${entity.slug}`;
-          }
+    const isMultimediaGroup = group.label === 'Multimedia';
+    const bgRepoHref = formatAdminURL({ adminRoute, path: '/backgrounds-repository' });
+    const aiMediaHref = formatAdminURL({ adminRoute, path: '/ai-media' });
+    const isBgRepoActive = pathname === bgRepoHref || pathname.startsWith(`${bgRepoHref}/`);
+    const isAiMediaActive = pathname === aiMediaHref || pathname.startsWith(`${aiMediaHref}/`);
 
-          const isActive =
-            pathname.startsWith(href) &&
-            ['/', undefined].includes(pathname[href.length]);
+    return (
+      <div key={idxKey} data-nav-domain={domain} className={`promovere-nav-domain--${domain}`}>
+        <NavGroup isOpen={false} label={group.label}>
+          {orderedEntities.map((entity, idx) => {
+            let href = adminRoute;
+            let id = `nav-${entity.slug}`;
 
-          const labelText = getTranslation(entity.label, i18n);
+            if (entity.type === EntityType.collection) {
+              href = formatAdminURL({
+                adminRoute,
+                path: `/collections/${entity.slug}`,
+              });
+              id = `nav-${entity.slug}`;
+            } else if (entity.type === EntityType.global) {
+              href = formatAdminURL({
+                adminRoute,
+                path: `/globals/${entity.slug}`,
+              });
+              id = `nav-global-${entity.slug}`;
+            }
 
-          const content = (
-            <>
-              {isActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-              <span className={`${baseClass}__link-label`}>{labelText}</span>
-            </>
-          );
+            const isActive =
+              pathname.startsWith(href) &&
+              ['/', undefined].includes(pathname[href.length]);
 
-          if (pathname === href) {
-            return (
-              <div key={`${id}-${idx}`} className={`${baseClass}__link`} id={id}>
-                {content}
-              </div>
+            const labelText = getTranslation(entity.label, i18n);
+
+            const content = (
+              <>
+                {isActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                <span className={`${baseClass}__link-label`}>{labelText}</span>
+              </>
             );
-          }
 
-          return (
-            <Link
-              key={`${id}-${idx}`}
-              className={`${baseClass}__link`}
-              href={href}
-              id={id}
-              prefetch={false}
-            >
-              {content}
-            </Link>
-          );
-        })}
-      </NavGroup>
-    </div>
-  );
+            if (pathname === href) {
+              return (
+                <div key={`${id}-${idx}`} className={`${baseClass}__link`} id={id}>
+                  {content}
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={`${id}-${idx}`}
+                className={`${baseClass}__link`}
+                href={href}
+                id={id}
+                prefetch={false}
+              >
+                {content}
+              </Link>
+            );
+          })}
+
+          {isMultimediaGroup ? (
+            <>
+              <Link
+                className={`${baseClass}__link`}
+                href={bgRepoHref}
+                id="nav-backgrounds-repository"
+                prefetch={false}
+              >
+                {isBgRepoActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                <span className={`${baseClass}__link-label`}>Repositorio de fondos</span>
+              </Link>
+              <Link
+                className={`${baseClass}__link`}
+                href={aiMediaHref}
+                id="nav-ai-media"
+                prefetch={false}
+              >
+                {isAiMediaActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                <span className={`${baseClass}__link-label`}>Medios generados por IA</span>
+              </Link>
+            </>
+          ) : null}
+        </NavGroup>
+      </div>
+    );
+  };
 
   return (
     <aside className={wrapperClass}>

@@ -1722,7 +1722,7 @@ export interface Page {
   createdAt: string;
 }
 /**
- * Gestión centralizada de fotografías, logos e imágenes del sitio.
+ * Biblioteca multimedia general: gestión centralizada de fotografías, logos e imágenes del sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".

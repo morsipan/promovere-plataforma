@@ -104,6 +104,15 @@ export default buildConfig({
           Component: '/components/admin/AdminProgressReportView#AdminProgressReportView',
           path: '/progress-report',
         },
+        backgroundsRepository: {
+          Component:
+            '/components/admin/AdminBackgroundsRepositoryView#AdminBackgroundsRepositoryView',
+          path: '/backgrounds-repository',
+        },
+        aiMedia: {
+          Component: '/components/admin/AdminAiMediaView#AdminAiMediaView',
+          path: '/ai-media',
+        },
       },
       graphics: {
         Logo: '/components/admin/Logo#Logo',
