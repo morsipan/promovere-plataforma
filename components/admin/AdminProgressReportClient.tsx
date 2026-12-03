@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import type { ProgressReportOverrides } from '@/lib/progressReportStore'
+import { AdminGeminiIntegrationCard } from './AdminGeminiIntegrationCard'
 
 export interface ProgressLiveCounts {
   pages: number
@@ -910,6 +911,9 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
           )
         })}
       </div>
+
+      {/* Integración Gemini IA (Estado de GEMINI_API_KEY + Selector de GEMINI_MODEL) */}
+      <AdminGeminiIntegrationCard />
 
       {/* Pulso Real de Contenidos en Plataforma */}
       <div

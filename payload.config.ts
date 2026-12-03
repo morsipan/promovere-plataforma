@@ -42,6 +42,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { BlogSettings } from './globals/BlogSettings'
 import { CommunitySettings } from './globals/CommunitySettings'
 import { ScoringSettings } from './globals/ScoringSettings'
+import { AiSettings } from './globals/AiSettings'
 import { getVercelBlobToken, getBlobAccess, isVercelBlobEnabled } from './lib/blob'
 
 const filename = fileURLToPath(import.meta.url)
@@ -141,6 +142,7 @@ export default buildConfig({
     BlogSettings,
     CommunitySettings,
     ScoringSettings,
+    AiSettings,
   ],
   plugins: [
     // 1. Almacenamiento en Vercel Blob (se activa si existe token válido de Blob)

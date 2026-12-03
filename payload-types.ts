@@ -131,6 +131,7 @@ export interface Config {
     'blog-settings': BlogSetting;
     'community-settings': CommunitySetting;
     'scoring-settings': ScoringSetting;
+    'ai-settings': AiSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -140,6 +141,7 @@ export interface Config {
     'blog-settings': BlogSettingsSelect<false> | BlogSettingsSelect<true>;
     'community-settings': CommunitySettingsSelect<false> | CommunitySettingsSelect<true>;
     'scoring-settings': ScoringSettingsSelect<false> | ScoringSettingsSelect<true>;
+    'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -5179,6 +5181,25 @@ export interface ScoringSetting {
   createdAt?: string | null;
 }
 /**
+ * Configuración interna del modelo activo de Gemini IA para las herramientas inteligentes de Comunidad Promovêre.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings".
+ */
+export interface AiSetting {
+  id: number;
+  /**
+   * Modelo principal seleccionado por el Project Manager para las herramientas de Itinerarios y Copies IA.
+   */
+  activeGeminiModel: 'gemini-2.5-flash' | 'gemini-2.5-flash-lite' | 'gemini-2.5-pro';
+  /**
+   * Si se completa, tiene prioridad sobre el desplegable para probar un identificador de modelo futuro sin tocar el código.
+   */
+  customGeminiModel?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -5684,6 +5705,17 @@ export interface ScoringSettingsSelect<T extends boolean = true> {
         fallbackSvgPath?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings_select".
+ */
+export interface AiSettingsSelect<T extends boolean = true> {
+  activeGeminiModel?: T;
+  customGeminiModel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
