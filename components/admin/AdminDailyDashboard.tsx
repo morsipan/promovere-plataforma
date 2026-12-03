@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ServerProps } from 'payload'
 import { PendingApprovalsQueue, type PendingApprovalUser } from './PendingApprovalsQueue'
 import { AdminGeminiIntegrationCard } from './AdminGeminiIntegrationCard'
+import { AdminRolesCapabilitiesCard } from './AdminRolesCapabilitiesCard'
 
 function formatSpanishDate(date: Date): string {
   const formatted = new Intl.DateTimeFormat('es-AR', {
@@ -679,10 +680,11 @@ export const AdminDailyDashboard: React.FC<ServerProps> = async ({ payload, user
         </div>
       </div>
 
-      {/* Integración Gemini IA: visible únicamente para role === 'admin' (Lucas / Project Manager) */}
+      {/* Panel Técnico Project Manager / Admin: Integración Gemini IA + Roles y Capacidades */}
       {role === 'admin' ? (
         <div style={{ marginTop: '20px' }}>
           <AdminGeminiIntegrationCard />
+          <AdminRolesCapabilitiesCard />
         </div>
       ) : null}
     </section>

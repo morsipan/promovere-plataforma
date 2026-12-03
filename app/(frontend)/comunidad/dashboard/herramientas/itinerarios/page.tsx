@@ -5,6 +5,7 @@ import config from '@payload-config';
 import ItineraryGeneratorClient, {
   type SavedItineraryItem,
 } from '@/components/comunidad/ItineraryGeneratorClient';
+import { hasRoleCapability } from '@/lib/roleCapabilities';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,10 @@ export default async function ItinerariosIAPage() {
   const role = userDoc?.role;
   const isStaff = Boolean(role && ['admin', 'editor'].includes(role));
   if (!isStaff && userDoc?.approvalStatus && userDoc.approvalStatus !== 'approved') {
+    redirect('/comunidad/dashboard');
+  }
+  const canUseAiTools = await hasRoleCapability(role, 'accessAiTools');
+  if (!canUseAiTools) {
     redirect('/comunidad/dashboard');
   }
 

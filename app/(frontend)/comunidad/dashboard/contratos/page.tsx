@@ -5,6 +5,7 @@ import config from '@payload-config';
 import ContractsClient, {
   type MayoristaContractItem,
 } from '@/components/comunidad/ContractsClient';
+import { hasRoleCapability } from '@/lib/roleCapabilities';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,8 @@ export default async function ComunidadContratosPage() {
 
   const role = userDoc?.role;
   // Bloqueo estricto: un usuario minorista NUNCA puede acceder a /comunidad/dashboard/contratos
-  if (role !== 'mayorista' && role !== 'admin') {
+  const canViewContracts = await hasRoleCapability(role, 'viewMyContracts');
+  if ((role !== 'mayorista' && role !== 'admin') || !canViewContracts) {
     redirect('/comunidad/dashboard');
   }
 

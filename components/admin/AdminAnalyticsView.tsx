@@ -2,15 +2,16 @@ import React from 'react';
 import type { AdminViewServerProps } from 'payload';
 import { DefaultTemplate } from '@payloadcms/next/templates';
 import { AdminAnalyticsDashboard } from './AdminAnalyticsDashboard';
+import { hasRoleCapability } from '@/lib/roleCapabilities';
 
-export const AdminAnalyticsView: React.FC<AdminViewServerProps> = ({
+export const AdminAnalyticsView: React.FC<AdminViewServerProps> = async ({
   initPageResult,
   params,
   searchParams,
 }) => {
   const user = initPageResult?.req?.user as any;
   const role = user?.role;
-  const isAuthorized = Boolean(role && ['admin', 'editor'].includes(role));
+  const isAuthorized = await hasRoleCapability(role, 'viewAnalyticsAndReports');
 
   return (
     <DefaultTemplate

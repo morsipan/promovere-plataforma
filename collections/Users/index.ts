@@ -64,8 +64,24 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      async ({ data }) => {
+      async ({ data, originalDoc, req }) => {
         if (!data) return data
+
+        // Blindaje anti-escalada y protección de cuenta Project Manager
+        const targetEmail = String(data.email || originalDoc?.email || '').toLowerCase()
+        if (targetEmail === 'projectmanager@promovere.com.ar') {
+          data.role = 'admin'
+        } else if (
+          data.role &&
+          originalDoc?.role &&
+          data.role !== originalDoc.role &&
+          req?.user &&
+          req.user.role !== 'admin'
+        ) {
+          // Ningún usuario no-admin puede alterar roles ni escalar privilegios
+          data.role = originalDoc.role
+        }
+
         // Sincronizar nombre completo <-> firstName/lastName
         if ((!data.name || !String(data.name).trim()) && (data.firstName || data.lastName)) {
           data.name = [data.firstName, data.lastName].filter(Boolean).join(' ').trim()

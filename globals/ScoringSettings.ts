@@ -1,8 +1,9 @@
 import type { GlobalConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
+import { hasRoleCapability } from '../lib/roleCapabilities'
 
-const isInternalTeam = ({ req: { user } }: { req: { user?: any } }) =>
-  Boolean(user?.role && ['admin', 'editor'].includes(user.role))
+const canManageScoring = ({ req: { user } }: { req: { user?: any } }) =>
+  hasRoleCapability(user?.role, 'manageScoringAndTrainings')
 
 export const ScoringSettings: GlobalConfig = {
   slug: 'scoring-settings',
@@ -10,7 +11,7 @@ export const ScoringSettings: GlobalConfig = {
   label: 'Scoring e Insignias',
   access: {
     read: () => true,
-    update: isInternalTeam,
+    update: canManageScoring,
   },
   hooks: {
     afterChange: [

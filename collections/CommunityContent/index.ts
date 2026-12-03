@@ -3,6 +3,7 @@ import {
   LIVE_PREVIEW_BREAKPOINTS,
   buildCollectionLivePreviewUrl,
 } from '../../lib/livePreviewUrl'
+import { hasRoleCapability } from '../../lib/roleCapabilities'
 import {
   lexicalEditor,
   BoldFeature,
@@ -75,7 +76,7 @@ export const canReadCommunityContent: Access = ({ req: { user } }) => {
  * Restringido exclusivamente al equipo interno de Promovêre (admin y editor).
  */
 export const canManageCommunityContent: Access = ({ req: { user } }) => {
-  return Boolean(user?.role && ['admin', 'editor'].includes(user.role))
+  return hasRoleCapability(user?.role, 'manageNewsContent')
 }
 
 export const CommunityContent: CollectionConfig = {

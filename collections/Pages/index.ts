@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
+import { hasRoleCapability } from '../../lib/roleCapabilities'
 import { HeroBlock } from './blocks/Hero'
 import { ServicesBlock } from './blocks/Services'
 import { RepresentationsBlock } from './blocks/Representations'
@@ -100,8 +101,8 @@ export const Pages: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req: { user } }) => Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
-    update: ({ req: { user } }) => Boolean(user?.role && ['admin', 'editor'].includes(user.role)),
+    create: ({ req: { user } }) => hasRoleCapability(user?.role, 'managePagesBlocks'),
+    update: ({ req: { user } }) => hasRoleCapability(user?.role, 'managePagesBlocks'),
     delete: ({ req: { user } }) => Boolean(user?.role === 'admin'),
   },
   hooks: {

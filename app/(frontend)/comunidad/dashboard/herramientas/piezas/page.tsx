@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { getMediaUrl } from '@/lib/media';
+import { hasRoleCapability } from '@/lib/roleCapabilities';
 import MarketingAssetsStudioClient, {
   type StudioFlyerTemplate,
   type StudioMarketingAsset,
@@ -31,6 +32,10 @@ export default async function PiezasYPlacasPage() {
   const role = userDoc?.role;
   const isStaff = Boolean(role && ['admin', 'editor'].includes(role));
   if (!isStaff && userDoc?.approvalStatus && userDoc.approvalStatus !== 'approved') {
+    redirect('/comunidad/dashboard');
+  }
+  const canUseCommercialTools = await hasRoleCapability(role, 'accessCommercialTools');
+  if (!canUseCommercialTools) {
     redirect('/comunidad/dashboard');
   }
 

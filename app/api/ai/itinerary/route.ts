@@ -8,6 +8,7 @@ import {
 } from '@/lib/analyticsServer'
 import { awardUserPoints } from '@/lib/scoring'
 import { generateGeminiJson, GeminiServiceError } from '@/lib/gemini'
+import { hasRoleCapability } from '@/lib/roleCapabilities'
 
 export interface StructuredItinerary {
   introduccion: string
@@ -118,6 +119,14 @@ export async function POST(request: Request) {
     if (!isStaff && userDoc?.approvalStatus !== 'approved') {
       return NextResponse.json(
         { error: 'Tu solicitud está siendo validada por nuestro equipo comercial.' },
+        { status: 403 }
+      )
+    }
+
+    const canUseAi = await hasRoleCapability(role, 'accessAiTools')
+    if (!canUseAi) {
+      return NextResponse.json(
+        { error: 'Las herramientas inteligentes (IA) no están habilitadas actualmente para tu tipo de cuenta.' },
         { status: 403 }
       )
     }

@@ -4,6 +4,7 @@ import {
   LIVE_PREVIEW_BREAKPOINTS,
   buildCollectionLivePreviewUrl,
 } from '../../lib/livePreviewUrl'
+import { hasRoleCapability } from '../../lib/roleCapabilities'
 import {
   lexicalEditor,
   BoldFeature,
@@ -16,8 +17,8 @@ import {
   ParagraphFeature,
 } from '@payloadcms/richtext-lexical'
 
-const isInternalTeam = ({ req: { user } }: { req: { user?: any } }) =>
-  Boolean(user?.role && ['admin', 'editor'].includes(user.role))
+const canManageNews = ({ req: { user } }: { req: { user?: any } }) =>
+  hasRoleCapability(user?.role, 'manageNewsContent')
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
@@ -39,9 +40,9 @@ export const BlogPosts: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: isInternalTeam,
-    update: isInternalTeam,
-    delete: isInternalTeam,
+    create: canManageNews,
+    update: canManageNews,
+    delete: canManageNews,
   },
   hooks: {
     afterChange: [

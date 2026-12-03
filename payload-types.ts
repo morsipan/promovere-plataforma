@@ -132,6 +132,7 @@ export interface Config {
     'community-settings': CommunitySetting;
     'scoring-settings': ScoringSetting;
     'ai-settings': AiSetting;
+    'role-capabilities': RoleCapability;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -142,6 +143,7 @@ export interface Config {
     'community-settings': CommunitySettingsSelect<false> | CommunitySettingsSelect<true>;
     'scoring-settings': ScoringSettingsSelect<false> | ScoringSettingsSelect<true>;
     'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
+    'role-capabilities': RoleCapabilitiesSelect<false> | RoleCapabilitiesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -5200,6 +5202,30 @@ export interface AiSetting {
   createdAt?: string | null;
 }
 /**
+ * Matriz editable de capacidades por tipo de usuario (admin, editor, mayorista, minorista).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-capabilities".
+ */
+export interface RoleCapability {
+  id: number;
+  /**
+   * Configuración persistente de permisos granulares por rol gestionada desde el Panel de Project Manager.
+   */
+  capabilitiesMatrix?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedByEmail?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -5716,6 +5742,17 @@ export interface ScoringSettingsSelect<T extends boolean = true> {
 export interface AiSettingsSelect<T extends boolean = true> {
   activeGeminiModel?: T;
   customGeminiModel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-capabilities_select".
+ */
+export interface RoleCapabilitiesSelect<T extends boolean = true> {
+  capabilitiesMatrix?: T;
+  updatedByEmail?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
