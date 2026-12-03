@@ -57,6 +57,16 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
   const crmGroups = groups.filter((g) => isCrmGroupLabel(g.label));
   const cmsGroups = groups.filter((g) => !isCrmGroupLabel(g.label));
 
+  const homeHref = adminRoute;
+  const analyticsHref = formatAdminURL({ adminRoute, path: '/analytics' });
+  const accountHref = formatAdminURL({ adminRoute, path: '/account' });
+  const isHomeActive = pathname === homeHref || pathname === `${homeHref}/`;
+  const isAnalyticsActive =
+    pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
+  const isAccountActive =
+    pathname === accountHref || pathname.startsWith(`${accountHref}/`);
+  const isStaff = Boolean(user?.role && ['admin', 'editor'].includes(user.role));
+
   const renderGroup = (group: NavGroupItem, domain: 'cms' | 'crm', idxKey: string) => {
     // En Comunidad: asegurar que "Configuración Comunidad" (community-settings) quede siempre en último lugar
     const orderedEntities =
@@ -159,6 +169,41 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
     <aside className={wrapperClass}>
       <div className={`${baseClass}__scroll`} ref={navRef}>
         <nav className={`${baseClass}__wrap`}>
+          {/* Grupo superior: Panel (siempre primero arriba de todo, colapsado por defecto) */}
+          <div data-nav-domain="panel" className="promovere-nav-domain--panel">
+            <NavGroup key="nav-group-panel" isOpen={false} label="Panel">
+              <Link
+                className={`${baseClass}__link`}
+                href={homeHref}
+                id="nav-panel-home"
+                prefetch={false}
+              >
+                {isHomeActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                <span className={`${baseClass}__link-label`}>Panel de inicio</span>
+              </Link>
+              {isStaff ? (
+                <Link
+                  className={`${baseClass}__link`}
+                  href={analyticsHref}
+                  id="nav-analytics-dashboard"
+                  prefetch={false}
+                >
+                  {isAnalyticsActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                  <span className={`${baseClass}__link-label`}>Analíticas</span>
+                </Link>
+              ) : null}
+              <Link
+                className={`${baseClass}__link`}
+                href={accountHref}
+                id="nav-user-settings"
+                prefetch={false}
+              >
+                {isAccountActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                <span className={`${baseClass}__link-label`}>Ajustes de usuario</span>
+              </Link>
+            </NavGroup>
+          </div>
+
           {/* Sección CMS (#1b87c7) */}
           <div className="promovere-nav-section-header promovere-nav-section-header--cms">
             CMS · Contenidos
@@ -175,57 +220,31 @@ export const AdminNavClient: React.FC<AdminNavClientProps> = ({ groups, user }) 
             </>
           ) : null}
 
-          {/* Acceso directo a Analíticas y Knowledge Base (solo admin y editor, colapsados por defecto) */}
-          {user?.role && ['admin', 'editor'].includes(user.role) ? (
-            <>
-              <div data-nav-domain="cms" className="promovere-nav-domain--cms">
-                <NavGroup key="nav-group-analytics" isOpen={false} label="Analíticas">
-                  {(() => {
-                    const analyticsHref = formatAdminURL({
-                      adminRoute,
-                      path: '/analytics',
-                    });
-                    const isAnalyticsActive =
-                      pathname === analyticsHref || pathname.startsWith(`${analyticsHref}/`);
-                    return (
-                      <Link
-                        className={`${baseClass}__link`}
-                        href={analyticsHref}
-                        id="nav-analytics-dashboard"
-                        prefetch={false}
-                      >
-                        {isAnalyticsActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                        <span className={`${baseClass}__link-label`}>Dashboard de analíticas</span>
-                      </Link>
-                    );
-                  })()}
-                </NavGroup>
-              </div>
-
-              <div data-nav-domain="cms" className="promovere-nav-domain--cms">
-                <NavGroup key="nav-group-knowledge-base" isOpen={false} label="Knowledge Base">
-                  {(() => {
-                    const kbHref = formatAdminURL({
-                      adminRoute,
-                      path: '/knowledge-base',
-                    });
-                    const isKbActive =
-                      pathname === kbHref || pathname.startsWith(`${kbHref}/`);
-                    return (
-                      <Link
-                        className={`${baseClass}__link`}
-                        href={kbHref}
-                        id="nav-knowledge-base"
-                        prefetch={false}
-                      >
-                        {isKbActive ? <div className={`${baseClass}__link-indicator`} /> : null}
-                        <span className={`${baseClass}__link-label`}>Guía de módulos y medidas</span>
-                      </Link>
-                    );
-                  })()}
-                </NavGroup>
-              </div>
-            </>
+          {/* Acceso directo a Knowledge Base (solo admin y editor, colapsado por defecto) */}
+          {isStaff ? (
+            <div data-nav-domain="cms" className="promovere-nav-domain--cms">
+              <NavGroup key="nav-group-knowledge-base" isOpen={false} label="Knowledge Base">
+                {(() => {
+                  const kbHref = formatAdminURL({
+                    adminRoute,
+                    path: '/knowledge-base',
+                  });
+                  const isKbActive =
+                    pathname === kbHref || pathname.startsWith(`${kbHref}/`);
+                  return (
+                    <Link
+                      className={`${baseClass}__link`}
+                      href={kbHref}
+                      id="nav-knowledge-base"
+                      prefetch={false}
+                    >
+                      {isKbActive ? <div className={`${baseClass}__link-indicator`} /> : null}
+                      <span className={`${baseClass}__link-label`}>Guía de módulos y medidas</span>
+                    </Link>
+                  );
+                })()}
+              </NavGroup>
+            </div>
           ) : null}
 
           {/* Reporte de Progreso del Proyecto — Exclusivo rol admin (Lucas), colapsado por defecto */}

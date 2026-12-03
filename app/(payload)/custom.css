@@ -152,8 +152,23 @@ body.promovere-media-grid-active .table {
   color: #1b87c7 !important;
 }
 
-/* Acento neutro en Gris Antracita para Usuarios y Biblioteca multimedia */
+/* Acento corporativo para el grupo superior Panel (#4d4e4f + indicador #1b87c7) */
+.nav [data-nav-domain='panel'] .nav-group__toggle {
+  border-left-color: #4d4e4f !important;
+  background-color: rgba(77, 78, 79, 0.08) !important;
+}
+
+.nav [data-nav-domain='panel'] .nav-group__toggle:hover {
+  background-color: rgba(77, 78, 79, 0.14) !important;
+}
+
+.nav [data-nav-domain='panel'] .nav-group__indicator {
+  color: #4d4e4f !important;
+}
+
+/* Acento neutro en Gris Antracita para Usuarios y Multimedia */
 .nav #nav-group-Usuarios .nav-group__toggle,
+.nav #nav-group-Multimedia .nav-group__toggle,
 .nav [id='nav-group-Biblioteca multimedia'] .nav-group__toggle,
 .nav #nav-group-Configuración .nav-group__toggle {
   border-left-color: #4d4e4f !important;
@@ -161,12 +176,14 @@ body.promovere-media-grid-active .table {
 }
 
 .nav #nav-group-Usuarios .nav-group__toggle:hover,
+.nav #nav-group-Multimedia .nav-group__toggle:hover,
 .nav [id='nav-group-Biblioteca multimedia'] .nav-group__toggle:hover,
 .nav #nav-group-Configuración .nav-group__toggle:hover {
   background-color: rgba(77, 78, 79, 0.11) !important;
 }
 
 .nav #nav-group-Usuarios .nav-group__indicator,
+.nav #nav-group-Multimedia .nav-group__indicator,
 .nav [id='nav-group-Biblioteca multimedia'] .nav-group__indicator,
 .nav #nav-group-Configuración .nav-group__indicator {
   color: #4d4e4f !important;
@@ -235,7 +252,9 @@ body.promovere-media-grid-active .table {
   background-color: rgba(27, 135, 199, 0.16) !important;
 }
 
+[data-theme='dark'] .nav [data-nav-domain='panel'] .nav-group__toggle,
 [data-theme='dark'] .nav #nav-group-Usuarios .nav-group__toggle,
+[data-theme='dark'] .nav #nav-group-Multimedia .nav-group__toggle,
 [data-theme='dark'] .nav [id='nav-group-Biblioteca multimedia'] .nav-group__toggle,
 [data-theme='dark'] .nav #nav-group-Configuración .nav-group__toggle {
   background-color: rgba(255, 255, 255, 0.06) !important;
