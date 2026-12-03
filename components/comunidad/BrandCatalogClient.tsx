@@ -250,6 +250,8 @@ export default function BrandCatalogClient({ brands }: BrandCatalogClientProps) 
           </div>
           <Link
             href="/comunidad/login"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#3cac59] hover:bg-[#2d8d45] text-white font-bold text-sm shadow-lg transition-all shrink-0"
           >
             <Lock className="w-4 h-4" />

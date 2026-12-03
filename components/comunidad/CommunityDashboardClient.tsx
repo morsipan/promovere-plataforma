@@ -535,7 +535,7 @@ export default function CommunityDashboardClient({
   const [showExpiredPromos, setShowExpiredPromos] = useState(false);
   const [activeBlogNote, setActiveBlogNote] = useState<DashboardContentItem | null>(null);
 
-  const canSeeContracts = userRole !== 'minorista';
+  const canSeeContracts = userRole === 'mayorista' || userRole === 'admin';
   const orderedSections = useMemo(() => normalizeSectionOrder(dashboardOrder), [dashboardOrder]);
 
   // =========================================================================

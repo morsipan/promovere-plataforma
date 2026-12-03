@@ -49,7 +49,13 @@ function extractPlainText(content: any): string {
 export default async function ComunidadDashboardPage() {
   const payload = await getPayload({ config });
   const headersList = await headers();
-  const { user } = await payload.auth({ headers: headersList });
+  let user: any = null;
+  try {
+    const authRes = await payload.auth({ headers: headersList });
+    user = authRes?.user ?? null;
+  } catch {
+    user = null;
+  }
 
   // Protección de ruta: Si no está autenticado, redirige al login de la comunidad
   if (!user) {

@@ -64,19 +64,28 @@ export default function Sidebar({
       setLoggingOut(true);
       await fetch('/api/users/logout', {
         method: 'POST',
+        credentials: 'include',
       });
-      window.location.href = '/comunidad/login';
+      window.location.assign('/comunidad/login');
     } catch {
-      window.location.href = '/comunidad/login';
+      window.location.assign('/comunidad/login');
     }
   };
 
+  const canSeeContracts = user?.role === 'mayorista' || user?.role === 'admin';
+
   const navLinks = [
     {
-      name: 'Catálogo de Destinos',
-      href: '/comunidad/dashboard#representaciones',
-      icon: Compass,
-      description: 'Marcas y cadenas hoteleras',
+      name: 'Herramientas Inteligentes',
+      href: '/comunidad/dashboard#herramientas',
+      icon: Sparkles,
+      description: 'Itinerarios IA, Copies y Placas',
+    },
+    {
+      name: 'Herramientas Esenciales',
+      href: '/comunidad/dashboard#herramientas-esenciales',
+      icon: Globe,
+      description: 'Pasaportes, vuelos y utilidades',
     },
     {
       name: 'Promociones & Incentivos',
@@ -91,28 +100,44 @@ export default function Sidebar({
       description: 'Calendario y destacados',
     },
     {
-      name: 'Herramientas',
-      href: '/comunidad/dashboard#herramientas',
+      name: 'Catálogo de Marcas',
+      href: '/comunidad/dashboard#representaciones',
+      icon: Compass,
+      description: 'Marcas y cadenas hoteleras',
+    },
+    ...(canSeeContracts
+      ? [
+          {
+            name: 'Mis Contratos',
+            href: '/comunidad/dashboard/contratos',
+            icon: Shield,
+            description: 'Acuerdos exclusivos mayoristas',
+          },
+        ]
+      : []),
+    {
+      name: 'Capacitaciones',
+      href: '/comunidad/dashboard#capacitaciones-capsulas',
       icon: FolderOpen,
-      description: 'Comerciales e Inteligentes',
+      description: 'Cápsulas, mini-tests e insignias',
     },
     {
       name: 'Webinars',
       href: '/comunidad/dashboard#webinars',
       icon: Video,
-      description: 'Videos y capacitaciones',
+      description: 'Videos y grabaciones',
     },
     {
-      name: 'Herramientas Importantes',
+      name: 'Guías y Novedades',
       href: '/comunidad/dashboard#herramientas-importantes',
       icon: BookOpen,
       description: 'Notas de blog y guías',
     },
     {
-      name: 'Mi Perfil y Panel',
+      name: 'Mi Perfil y Logros',
       href: '/comunidad/dashboard/perfil',
       icon: Settings,
-      description: 'Datos, avatar y orden',
+      description: 'Datos, insignias y branding',
     },
   ];
 

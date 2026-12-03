@@ -11,12 +11,11 @@ export default function LogoutButton() {
   const handleLogout = async () => {
     setLoading(true);
     try {
-      await fetch('/api/users/logout', { method: 'POST' });
+      await fetch('/api/users/logout', { method: 'POST', credentials: 'include' });
     } catch (e) {
       console.error('Error logging out', e);
     } finally {
-      router.push('/comunidad/login');
-      router.refresh();
+      window.location.assign('/comunidad/login');
     }
   };
 

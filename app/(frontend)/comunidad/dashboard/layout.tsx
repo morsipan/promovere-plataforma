@@ -14,7 +14,13 @@ export default async function ComunidadDashboardLayout({
 }) {
   const payload = await getPayload({ config });
   const headersList = await headers();
-  const { user } = await payload.auth({ headers: headersList });
+  let user: any = null;
+  try {
+    const authRes = await payload.auth({ headers: headersList });
+    user = authRes?.user ?? null;
+  } catch {
+    user = null;
+  }
 
   if (!user) {
     redirect('/comunidad/login');

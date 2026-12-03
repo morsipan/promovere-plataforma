@@ -116,6 +116,8 @@ export default function EventRegisterActions({
         ) : (
           <Link
             href="/comunidad/login"
+            target="_blank"
+            rel="noopener noreferrer"
             className={`inline-flex items-center gap-1.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold font-sans shadow-sm transition-all ${sizeClass} ${widthClass}`}
           >
             <Lock className="w-3.5 h-3.5 shrink-0" />
