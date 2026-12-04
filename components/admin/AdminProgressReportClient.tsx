@@ -187,11 +187,25 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
       'Restricción de FAQs exclusivamente a Home, Nosotros y Comunidad pública; columnas SEO Ready y AEO Ready con carga base completada en Páginas (13/13), Blog (55/55) y Prensa (94/94); Live Preview completo para Blog, Prensa, Contenidos y Marcas/REPs; y Reporte de Progreso exclusivo para dirección.',
   },
   {
+    date: '04/12/2026',
+    phase: '[Sync] Proyecto Promovere · Revisión Integral, Pausa Temporal y Kit Comercial',
+    status: 'current',
+    summary:
+      'Revisión general de la web institucional de Promovêre y del portal Comunidad / Portal Trade (vista mobile-first responsive, roles diferenciados, CRM comercial con plantillas de activación por perfil, gestión de estados de usuario, límites diarios de consultas IA con Gemini 3.5 Flash, analíticas de clics por sección/banner, agenda personal de Google Calendar en /admin e indicadores SEO Ready / AEO Ready). Acuerdo de pausa temporal y congelamiento: se detienen modificaciones manuales en la página de promoción (salvo ajustes mínimos de textos/logos) y se establece una pausa temporal en nuevos desarrollos para auditar, reordenar y consolidar la navegación, el acceso público al catálogo como gancho de registro y la separación de vistas mayorista vs. minorista. Nuevo frente registrado para análisis: especificación del Kit Comercial (/kit-comercial público oculto con noindex, nofollow, navegación por tabs, vista en contexto mobile-first, Mini Banner de mitad de alto, espacio Interblog con doble instancia / rotación cada 5s, cards de REPs, campañas/marcas y enlace "Ver ejemplo en vivo").',
+    resources: [
+      {
+        label: 'Ver notas y transcripción (04/12)',
+        href: 'https://docs.google.com/document/d/1XUCYh4O8FdsHVUJcxyG466EE-xAqZjraKJCPF4jdnrU/edit?usp=sharing',
+        kind: 'doc',
+      },
+    ],
+  },
+  {
     date: '07–15/12/2026',
     phase: 'Migración, Ciberseguridad y Cierre Tentativo',
     status: 'upcoming',
     summary:
-      'Traspaso y migración llave en mano (7/12 tentativo), auditoría y refuerzo de ciberseguridad (8/12), carga de materiales finales y cierre tentativo de etapa el 15/12.',
+      'Traspaso técnico a GitHub y Vercel de Lucas (tentativo próximo lunes), configuración dual Notion + Supabase, auditoría de ciberseguridad y DNS, enlace de APIs productivas y cierre tentativo de etapa el 15/12.',
   },
 ]
 
@@ -271,47 +285,52 @@ interface ProgressStateItem {
 
 const IN_PROGRESS_ITEMS: ProgressStateItem[] = [
   {
-    title: 'Integraciones y códigos API pendientes de enlazar',
+    title: 'En pausa controlada / Validación interna (Equipo Promovêre — Lucas / Carly / Comunicación / Comercial)',
     detail:
-      'Falta terminar de enlazar y validar las claves/credenciales productivas de las integraciones externas de la plataforma:',
+      'Pausa temporal de nuevos desarrollos acordada el 04/12 para consolidar criterios editoriales y comerciales hacia el cierre tentativo del 15 de diciembre:',
     bullets: [
-      'Integración de Notion: pendiente de terminar de enlazar y configurar en entorno productivo.',
-      'Integración de Google API o Gmail API: pendiente de enlazar y autorizar credenciales definitivas.',
-      'Integración de Google AI Studio: pendiente de enlazar/configurar para la creación de contenido inteligente, junto con otros códigos API o enlaces de integración pendientes de conexión.',
+      'Revisión interna de la web de Promovêre (únicamente ajustes mínimos de textos y logos).',
+      'Definición definitiva de estructura de accesos (Mayorista vs. Minorista), acceso público al catálogo como gancho de registro y componentes de portada en Comunidad.',
+      'Mapeo de redirecciones de producto (destinos, representaciones y marcas comerciales) y entrega de datos finales para el componente de itinerarios.',
     ],
   },
   {
-    title: 'Revisiones finales de experiencia e interfaz',
+    title: 'Integraciones y APIs pendientes de enlazar / migrar',
     detail:
-      'Pulido de grillas balanceadas, consistencia visual desktop/mobile y carga de imágenes/miniaturas faltantes en notas puntuales de Blog (7) y Prensa (11).',
-  },
-  {
-    title: 'Checklist técnico de pre-lanzamiento',
-    detail:
-      'Verificación de variables productivas, backups, correos transaccionales y monitoreo previo al traspaso del 7 de diciembre.',
+      'Credenciales y conexiones productivas programadas para quedar operativas junto con la migración:',
+    bullets: [
+      'Migración de Google AI / Gemini API (límites diarios de consultas IA y generación inteligente).',
+      'Enlace productivo de Notion (administración comercial sincronizada con Supabase).',
+      'Configuración de Google / Gmail API con envíos graduales escalonados para evitar bloqueos o clasificación como spam.',
+    ],
   },
 ]
 
-const NEXT_STEPS_AND_BACKLOG = [
+const NEXT_STEPS_AND_BACKLOG: ProgressStateItem[] = [
   {
-    title: 'Trabajo técnico "invisible" y ciberseguridad (8 dic)',
+    title: 'Migración técnica — Agustín (tentativa próximo lunes)',
     detail:
-      'Hardening de cabeceras, auditoría de rutas API/admin, control de sesiones y pruebas preventivas de seguridad.',
+      'Traspaso del proyecto a GitHub y Vercel de Lucas, y configuración productiva de la arquitectura dual de bases de datos (Notion para administración comercial + Supabase como base funcional operativa).',
   },
   {
-    title: 'Migración y traspaso llave en mano (7 dic tentativo)',
+    title: 'Auditoría de ciberseguridad y DNS — Agustín',
     detail:
-      'Puesta en línea sobre el dominio definitivo, verificación de SSL/DNS y validación de activos multimedia y formularios.',
+      'Blindaje completo de accesos, permisos RBAC por rol, endpoints, cabeceras HTTP y configuración de DNS en producción.',
   },
   {
-    title: 'Backlog futuro: Agenda para Lucas, Cata y Carla',
+    title: 'Integraciones y APIs productivas — Agustín',
     detail:
-      'Integración de acceso a agenda compartida para coordinación interna del equipo directivo y comercial.',
+      'Migración de Google AI / Gemini API, enlace de Notion y configuración de Google / Gmail API con envíos graduales escalonados para evitar bloqueos/spam.',
   },
   {
-    title: 'Backlog futuro: Piezas audiovisuales posteriores',
+    title: 'Análisis técnico del Kit Comercial (/kit-comercial)',
     detail:
-      'Producción e incorporación de nuevas cápsulas, videos de marca y materiales audiovisuales en etapa siguiente.',
+      'Preparación y validación del muestrario comercial público oculto (noindex, nofollow) con navegación por tabs, vista mobile-first, Mini Banner de mitad de alto, espacio Interblog de doble instancia cada 5s y enlaces "Ver ejemplo en vivo".',
+  },
+  {
+    title: 'Backlog posterior al 15 de diciembre',
+    detail:
+      'Agenda compartida para Lucas, Cata y Carla e incorporación de nuevas piezas audiovisuales en etapa siguiente.',
   },
 ]
 
