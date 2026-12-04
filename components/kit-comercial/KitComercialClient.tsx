@@ -57,6 +57,8 @@ interface CommercialSpaceItem {
     audience: string;
     rationale: string;
   };
+  liveExampleUrl: string;
+  liveExampleHint: string;
   keywords: string[];
 }
 
@@ -103,6 +105,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'Acompaña la lectura diaria de novedades del trade y la navegación de herramientas comerciales con visibilidad limpia y sin fricción.',
     },
+    liveExampleUrl: '/prensa',
+    liveExampleHint: 'Prensa / News en vivo',
     keywords: [
       'banner',
       'imagen',
@@ -150,6 +154,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'Ofrece presencia de marca continua y no intrusiva a mitad de altura, ideal para recordatorios de campañas, fechas clave o lanzamientos rápidos.',
     },
+    liveExampleUrl: '/kit-comercial/ejemplos#mini-banner',
+    liveExampleHint: 'Muestra a escala real (mitad de alto)',
     keywords: [
       'mini banner',
       'mitad de alto',
@@ -193,6 +199,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'Duplica la capacidad comunicacional de un microespacio sin saturar la lectura: permite mostrar dos destinos, hoteles o beneficios de una misma marca en ciclos limpios de 5 segundos.',
     },
+    liveExampleUrl: '/kit-comercial/ejemplos#interblog-5s',
+    liveExampleHint: 'Demo en vivo con rotación real cada 5s',
     keywords: [
       'interblog',
       'microespacio',
@@ -242,6 +250,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'Captura la atención en el pico de lectura editorial, integrando la marca en contexto de noticias de alto interés para el trade.',
     },
+    liveExampleUrl: '/blog',
+    liveExampleHint: 'Promo News / Blog en vivo',
     keywords: [
       'promo news',
       'blog',
@@ -290,6 +300,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'Permite lanzar acciones comerciales, invitaciones a eventos o lanzamientos en minutos con tipografía nítida en cualquier pantalla y excelente legibilidad móvil.',
     },
+    liveExampleUrl: '/comunidad',
+    liveExampleHint: 'Landing Comunidad en vivo',
     keywords: [
       'impact banner',
       'impactbanner',
@@ -338,6 +350,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'Combina reconocimiento instantáneo de marca en la Home con profundidad informativa en un clic, conectando directamente con las herramientas comerciales de Comunidad.',
     },
+    liveExampleUrl: '/#representaciones',
+    liveExampleHint: 'Vidriera de REPs en vivo',
     keywords: [
       'rep',
       'reps',
@@ -387,6 +401,8 @@ const COMMERCIAL_SPACES: CommercialSpaceItem[] = [
       rationale:
         'No solo genera recordación de marca: entrega materiales listos para publicar y vender, multiplicando el alcance de la campaña a través de la red de agencias.',
     },
+    liveExampleUrl: '/servicios/marketing-turistico',
+    liveExampleHint: 'Campañas y activaciones en vivo',
     keywords: [
       'campañas',
       'campanas',
@@ -1393,6 +1409,23 @@ export default function KitComercialClient() {
                       </p>
                     </div>
                   </div>
+                </div>
+
+                {/* Pie de tarjeta: acceso directo "Ver ejemplo en vivo" */}
+                <div className="px-4 sm:px-7 py-3.5 bg-[#f9f9f9]/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                  <span className="text-xs text-slate-500">
+                    Inspeccioná este formato funcionando fuera de la maqueta:{' '}
+                    <strong className="text-[#4d4e4f]">{space.liveExampleHint}</strong>
+                  </span>
+                  <a
+                    href={space.liveExampleUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#1673aa] text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs shrink-0"
+                  >
+                    <span>Ver ejemplo en vivo</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
                 </div>
               </article>
             );
