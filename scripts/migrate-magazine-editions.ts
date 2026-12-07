@@ -1,0 +1,124 @@
+import pg from 'pg'
+
+try {
+  process.loadEnvFile?.('.env')
+} catch {}
+
+const { Client } = pg
+
+const connectionString = process.env.DATABASE_URI || ''
+if (!connectionString) {
+  console.error('❌ Falta DATABASE_URI para migrar magazine_editions.')
+  process.exit(1)
+}
+
+const client = new Client({
+  connectionString,
+  ssl: { rejectUnauthorized: false },
+})
+
+async function run() {
+  console.log('🔄 Conectando a PostgreSQL para crear tablas de Magazine Virtual (magazine_editions)...')
+  await client.connect()
+
+  await client.query(`
+    -- 1. Enums
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_ed_st AS ENUM ('draft', 'review', 'approved');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_item_type AS ENUM ('blog_post', 'highlight');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_ad_place AS ENUM ('top', 'between_articles', 'bottom');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_ad_st AS ENUM ('active', 'available', 'paused');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
+    -- 2. Tabla principal magazine_editions
+    CREATE TABLE IF NOT EXISTS magazine_editions (
+      id SERIAL PRIMARY KEY,
+      title VARCHAR NOT NULL,
+      subtitle VARCHAR,
+      cover_image_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+      editorial_note VARCHAR,
+      edition_number VARCHAR,
+      period_label VARCHAR,
+      slug VARCHAR,
+      status enum_mag_ed_st NOT NULL DEFAULT 'draft',
+      updated_at TIMESTAMP(3) WITH TIME ZONE NOT NULL DEFAULT now(),
+      created_at TIMESTAMP(3) WITH TIME ZONE NOT NULL DEFAULT now()
+    );
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_cover_image_idx ON magazine_editions (cover_image_id);
+    CREATE UNIQUE INDEX IF NOT EXISTS magazine_editions_slug_idx ON magazine_editions (slug);
+    CREATE INDEX IF NOT EXISTS magazine_editions_updated_at_idx ON magazine_editions (updated_at);
+    CREATE INDEX IF NOT EXISTS magazine_editions_created_at_idx ON magazine_editions (created_at);
+
+    -- 3. Tabla hija magazine_editions_articles
+    CREATE TABLE IF NOT EXISTS magazine_editions_articles (
+      _order INTEGER NOT NULL,
+      _parent_id INTEGER NOT NULL REFERENCES magazine_editions(id) ON DELETE CASCADE,
+      id VARCHAR PRIMARY KEY,
+      item_type enum_mag_item_type NOT NULL DEFAULT 'blog_post',
+      section_tag VARCHAR,
+      "order" NUMERIC,
+      blog_post_id INTEGER REFERENCES blog_posts(id) ON DELETE SET NULL,
+      featured BOOLEAN DEFAULT false,
+      custom_title VARCHAR,
+      custom_excerpt VARCHAR,
+      custom_image_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+      external_url VARCHAR
+    );
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_articles_order_idx ON magazine_editions_articles (_order);
+    CREATE INDEX IF NOT EXISTS magazine_editions_articles_parent_id_idx ON magazine_editions_articles (_parent_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_articles_blog_post_idx ON magazine_editions_articles (blog_post_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_articles_custom_image_idx ON magazine_editions_articles (custom_image_id);
+
+    -- 4. Tabla hija magazine_editions_ad_slots
+    CREATE TABLE IF NOT EXISTS magazine_editions_ad_slots (
+      _order INTEGER NOT NULL,
+      _parent_id INTEGER NOT NULL REFERENCES magazine_editions(id) ON DELETE CASCADE,
+      id VARCHAR PRIMARY KEY,
+      image_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+      title VARCHAR,
+      alt VARCHAR,
+      link_url VARCHAR,
+      placement enum_mag_ad_place NOT NULL DEFAULT 'between_articles',
+      position NUMERIC NOT NULL DEFAULT 1,
+      status enum_mag_ad_st NOT NULL DEFAULT 'active'
+    );
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_ad_slots_order_idx ON magazine_editions_ad_slots (_order);
+    CREATE INDEX IF NOT EXISTS magazine_editions_ad_slots_parent_id_idx ON magazine_editions_ad_slots (_parent_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_ad_slots_image_idx ON magazine_editions_ad_slots (image_id);
+
+    -- 5. Relación en payload_locked_documents_rels
+    ALTER TABLE IF EXISTS payload_locked_documents_rels
+      ADD COLUMN IF NOT EXISTS magazine_editions_id INTEGER REFERENCES magazine_editions(id) ON DELETE CASCADE;
+
+    CREATE INDEX IF NOT EXISTS payload_locked_documents_rels_magazine_editions_id_idx
+      ON payload_locked_documents_rels (magazine_editions_id);
+  `)
+
+  console.log('✅ Migración de Magazine Virtual (magazine_editions) completada en PostgreSQL.')
+  await client.end()
+}
+
+run().catch((err) => {
+  console.error('❌ Error migrando magazine_editions:', err)
+  process.exit(1)
+})
