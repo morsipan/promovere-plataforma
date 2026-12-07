@@ -274,7 +274,6 @@ export const MagazineEditions: CollectionConfig = {
               type: 'select',
               enumName: 'enum_mag_page_src',
               label: 'Origen del Contenido',
-              required: true,
               defaultValue: 'editorial_blog',
               options: [
                 { label: 'Nota de Blog / Editorial del Sitio', value: 'editorial_blog' },
@@ -432,7 +431,6 @@ export const MagazineEditions: CollectionConfig = {
                   type: 'select',
                   enumName: 'enum_mag_hs_zone',
                   label: 'Tipo de Área',
-                  required: true,
                   defaultValue: 'custom',
                   options: [
                     { label: 'Página Completa (100%)', value: 'full_page' },
@@ -446,9 +444,6 @@ export const MagazineEditions: CollectionConfig = {
             },
             {
               type: 'row',
-              admin: {
-                condition: (_, siblingData) => siblingData?.zoneType === 'custom',
-              },
               fields: [
                 {
                   name: 'x',
@@ -457,7 +452,10 @@ export const MagazineEditions: CollectionConfig = {
                   defaultValue: 10,
                   min: 0,
                   max: 100,
-                  admin: { width: '25%' },
+                  admin: {
+                    width: '25%',
+                    condition: (_, siblingData) => siblingData?.zoneType === 'custom',
+                  },
                 },
                 {
                   name: 'y',
@@ -466,25 +464,34 @@ export const MagazineEditions: CollectionConfig = {
                   defaultValue: 15,
                   min: 0,
                   max: 100,
-                  admin: { width: '25%' },
+                  admin: {
+                    width: '25%',
+                    condition: (_, siblingData) => siblingData?.zoneType === 'custom',
+                  },
                 },
                 {
                   name: 'width',
                   type: 'number',
                   label: 'Ancho (%)',
                   defaultValue: 80,
-                  min: 5,
+                  min: 1,
                   max: 100,
-                  admin: { width: '25%' },
+                  admin: {
+                    width: '25%',
+                    condition: (_, siblingData) => siblingData?.zoneType === 'custom',
+                  },
                 },
                 {
                   name: 'height',
                   type: 'number',
                   label: 'Alto (%)',
                   defaultValue: 25,
-                  min: 5,
+                  min: 1,
                   max: 100,
-                  admin: { width: '25%' },
+                  admin: {
+                    width: '25%',
+                    condition: (_, siblingData) => siblingData?.zoneType === 'custom',
+                  },
                 },
               ],
             },

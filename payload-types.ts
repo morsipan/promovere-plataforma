@@ -1871,7 +1871,7 @@ export interface MagazineEdition {
         /**
          * Elegí si esta hoja se arma desde un posteo del Blog, un PDF subido desde diseño o una imagen directa de Media.
          */
-        sourceType: 'editorial_blog' | 'pdf_design' | 'direct_image';
+        sourceType?: ('editorial_blog' | 'pdf_design' | 'direct_image') | null;
         /**
          * Página específica a tomar si el PDF tiene varias hojas.
          */
@@ -1903,7 +1903,7 @@ export interface MagazineEdition {
         hotspots?:
           | {
               label?: string | null;
-              zoneType: 'full_page' | 'top_half' | 'bottom_half' | 'custom';
+              zoneType?: ('full_page' | 'top_half' | 'bottom_half' | 'custom') | null;
               x?: number | null;
               y?: number | null;
               width?: number | null;

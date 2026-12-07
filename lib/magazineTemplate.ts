@@ -52,6 +52,7 @@ export function buildDefaultCoverTeasers(): MagazineCoverTeaserItem[] {
 export interface MagazinePageTemplateItem {
   pageNumber: number
   pageType: MagazinePageType
+  sourceType: 'editorial_blog' | 'pdf_design' | 'direct_image'
   destinationLabel?: string
   title: string
   subtitle?: string
@@ -89,7 +90,7 @@ export function buildDefault20PageTemplate(
   const post4 = blogPosts[3] || null
   const post5 = blogPosts[4] || null
 
-  return [
+  const rawItems: Array<Omit<MagazinePageTemplateItem, 'sourceType'>> = [
     // Página 1: Portada (Nota Central)
     {
       pageNumber: 1,
@@ -314,4 +315,9 @@ export function buildDefault20PageTemplate(
       ctaLabel: 'Contactar partner',
     },
   ]
+
+  return rawItems.map((item) => ({
+    ...item,
+    sourceType: 'editorial_blog' as const,
+  }))
 }

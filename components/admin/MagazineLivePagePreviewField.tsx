@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useDocumentInfo, useFormFields } from '@payloadcms/ui';
+import { useAllFormFields, useDocumentInfo, useFormModified } from '@payloadcms/ui';
 
 type PageType = 'cover' | 'destination' | 'ad' | 'editorial';
 type AdStatus = 'active' | 'available' | 'paused';
@@ -117,6 +117,8 @@ const PAGE_TYPE_META: Record<
 
 export const MagazineLivePagePreviewField: React.FC = () => {
   const { id: documentId } = useDocumentInfo();
+  const [fields] = useAllFormFields();
+  const isFormModified = useFormModified();
   const [publishing, setPublishing] = useState(false);
   const [publishFeedback, setPublishFeedback] = useState<{
     type: 'success' | 'error';
@@ -124,7 +126,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
     publishedUrl?: string;
   } | null>(null);
 
-  const snapshot = useFormFields(([fields]) => {
+  const snapshot = useMemo(() => {
     const editionTitle = String(fields?.title?.value ?? 'Promovêre Magazine Virtual');
     const editionNumber = String(fields?.editionNumber?.value ?? 'Edición #01');
     const periodLabel = String(fields?.periodLabel?.value ?? '');
@@ -134,28 +136,37 @@ export const MagazineLivePagePreviewField: React.FC = () => {
     const lastPublishedAt = String(fields?.lastPublishedAt?.value ?? '');
     const publishedPagesCount = Number(fields?.publishedPagesCount?.value ?? 0) || 0;
 
-    // Detectar dinámicamente todos los índices presentes en `pages.<idx>.*`
-    const rowIndices = new Set<number>();
     const allKeys = Object.keys(fields || {});
-    for (const key of allKeys) {
-      const m = /^pages\.(\d+)\./.exec(key);
-      if (m) {
-        rowIndices.add(Number(m[1]));
+
+    // Usar `fields.pages.rows` (fuente autoritativa de Payload al agregar/eliminar filas)
+    const pagesRows = (fields?.pages as any)?.rows;
+    let sortedIndices: number[] = [];
+    if (Array.isArray(pagesRows)) {
+      sortedIndices = pagesRows.map((_: unknown, i: number) => i);
+    } else {
+      const rowIndices = new Set<number>();
+      for (const key of allKeys) {
+        const m = /^pages\.(\d+)\./.exec(key);
+        if (m) rowIndices.add(Number(m[1]));
       }
+      sortedIndices = Array.from(rowIndices).sort((a, b) => a - b);
     }
 
-    const sortedIndices = Array.from(rowIndices).sort((a, b) => a - b);
-
-    // Detectar avances/titulares de tapa (`coverTeasers.<idx>.*`)
-    const teaserIndices = new Set<number>();
-    for (const key of allKeys) {
-      const m = /^coverTeasers\.(\d+)\./.exec(key);
-      if (m) {
-        teaserIndices.add(Number(m[1]));
+    // Usar `fields.coverTeasers.rows` como fuente autoritativa
+    const teaserRows = (fields?.coverTeasers as any)?.rows;
+    let sortedTeaserIndices: number[] = [];
+    if (Array.isArray(teaserRows)) {
+      sortedTeaserIndices = teaserRows.map((_: unknown, i: number) => i);
+    } else {
+      const teaserIndices = new Set<number>();
+      for (const key of allKeys) {
+        const m = /^coverTeasers\.(\d+)\./.exec(key);
+        if (m) teaserIndices.add(Number(m[1]));
       }
+      sortedTeaserIndices = Array.from(teaserIndices).sort((a, b) => a - b);
     }
-    const coverTeasers = Array.from(teaserIndices)
-      .sort((a, b) => a - b)
+
+    const coverTeasers = sortedTeaserIndices
       .map((idx) => ({
         kicker: String(fields?.[`coverTeasers.${idx}.kicker`]?.value ?? ''),
         headline: String(fields?.[`coverTeasers.${idx}.headline`]?.value ?? ''),
@@ -180,36 +191,42 @@ export const MagazineLivePagePreviewField: React.FC = () => {
         rawSrc === 'pdf_design' || rawSrc === 'direct_image' ? rawSrc : 'editorial_blog';
       const rawPdfPage = Number(getVal('pdfPageIndex'));
 
-      // Detectar hotspots anidados `pages.<idx>.hotspots.<hIdx>.*`
-      const hsIndices = new Set<number>();
-      const hsPrefix = `pages.${idx}.hotspots.`;
-      for (const key of allKeys) {
-        if (key.startsWith(hsPrefix)) {
-          const rest = key.slice(hsPrefix.length);
-          const m = /^(\d+)\./.exec(rest);
-          if (m) hsIndices.add(Number(m[1]));
+      // Usar `fields['pages.<idx>.hotspots'].rows` como fuente autoritativa
+      const hsRows = (fields?.[`pages.${idx}.hotspots`] as any)?.rows;
+      let sortedHsIndices: number[] = [];
+      if (Array.isArray(hsRows)) {
+        sortedHsIndices = hsRows.map((_: unknown, i: number) => i);
+      } else {
+        const hsIndices = new Set<number>();
+        const hsPrefix = `pages.${idx}.hotspots.`;
+        for (const key of allKeys) {
+          if (key.startsWith(hsPrefix)) {
+            const rest = key.slice(hsPrefix.length);
+            const m = /^(\d+)\./.exec(rest);
+            if (m) hsIndices.add(Number(m[1]));
+          }
         }
+        sortedHsIndices = Array.from(hsIndices).sort((a, b) => a - b);
       }
-      const hotspots: LiveHotspotItem[] = Array.from(hsIndices)
-        .sort((a, b) => a - b)
-        .map((hIdx) => {
-          const hVal = (sub: string) => fields?.[`pages.${idx}.hotspots.${hIdx}.${sub}`]?.value;
-          const rawZone = String(hVal('zoneType') ?? 'custom');
-          const zoneType: LiveHotspotItem['zoneType'] =
-            rawZone === 'full_page' || rawZone === 'top_half' || rawZone === 'bottom_half'
-              ? rawZone
-              : 'custom';
-          return {
-            label: String(hVal('label') ?? ''),
-            zoneType,
-            x: Number(hVal('x') ?? 10) || 0,
-            y: Number(hVal('y') ?? 15) || 0,
-            width: Number(hVal('width') ?? 80) || 80,
-            height: Number(hVal('height') ?? 25) || 25,
-            hasLink: Boolean(hVal('hasLink')),
-            url: String(hVal('url') ?? '').trim(),
-          };
-        });
+
+      const hotspots: LiveHotspotItem[] = sortedHsIndices.map((hIdx) => {
+        const hVal = (sub: string) => fields?.[`pages.${idx}.hotspots.${hIdx}.${sub}`]?.value;
+        const rawZone = String(hVal('zoneType') ?? 'custom');
+        const zoneType: LiveHotspotItem['zoneType'] =
+          rawZone === 'full_page' || rawZone === 'top_half' || rawZone === 'bottom_half'
+            ? rawZone
+            : 'custom';
+        return {
+          label: String(hVal('label') ?? ''),
+          zoneType,
+          x: Number(hVal('x') ?? 10) || 0,
+          y: Number(hVal('y') ?? 15) || 0,
+          width: Number(hVal('width') ?? 80) || 80,
+          height: Number(hVal('height') ?? 25) || 25,
+          hasLink: Boolean(hVal('hasLink')),
+          url: String(hVal('url') ?? '').trim(),
+        };
+      });
 
       return {
         index: idx,
@@ -245,7 +262,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
       coverTeasers,
       pages,
     };
-  });
+  }, [fields]);
 
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [mediaCache, setMediaCache] = useState<Record<string, string>>({});
@@ -565,11 +582,13 @@ export const MagazineLivePagePreviewField: React.FC = () => {
       >
         <span>
           <strong>Estado de publicación:</strong>{' '}
-          {snapshot.publishState === 'published_ready'
-            ? `Edición final publicada (${snapshot.publishedPagesCount || totalPages} imágenes listas en Media).`
-            : snapshot.publishState === 'needs_republish'
-              ? 'Hay cambios en borrador que aún no se publicaron en la edición final.'
-              : 'Solo borrador en vivo. Guardá tus cambios y usá "Publicar / Generar Edición Final" cuando esté lista.'}
+          {isFormModified
+            ? 'Tenés cambios sin guardar en el formulario. Guardá primero ("Guardar") antes de publicar.'
+            : snapshot.publishState === 'published_ready'
+              ? `Edición final publicada (${snapshot.publishedPagesCount || totalPages} imágenes listas en Media).`
+              : snapshot.publishState === 'needs_republish'
+                ? 'Hay cambios en borrador que aún no se publicaron en la edición final.'
+                : 'Solo borrador en vivo. Guardá tus cambios y usá "Publicar / Generar Edición Final" cuando esté lista.'}
         </span>
         {publishFeedback ? (
           <span
