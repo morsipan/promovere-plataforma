@@ -34,6 +34,7 @@ interface MagazinePreviewPageProps {
   searchParams: Promise<{
     edition?: string;
     id?: string;
+    mode?: string;
   }>;
 }
 
@@ -97,10 +98,27 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
         ? item.pageNumber
         : idx + 1;
 
+    const rawSource = String(item?.sourceType || 'editorial_blog');
+    const sourceType: 'editorial_blog' | 'pdf_design' | 'direct_image' =
+      rawSource === 'pdf_design' || rawSource === 'direct_image'
+        ? rawSource
+        : 'editorial_blog';
+
+    const pdfUrl = getMediaUrl(item?.pdfFile, '');
+    const pdfPageIndex =
+      typeof item?.pdfPageIndex === 'number' && item.pdfPageIndex > 0
+        ? Math.floor(item.pdfPageIndex)
+        : 1;
+    const publishedImageUrl = getMediaUrl(item?.publishedImage, '');
+
     return {
       id: String(item?.id || `page-${idx + 1}`),
       pageNumber,
       pageType,
+      sourceType,
+      pdfUrl,
+      pdfPageIndex,
+      publishedImageUrl,
       destinationLabel,
       title,
       subtitle,
@@ -153,6 +171,12 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
     }
   );
 
+  const rawPublishState = String(doc?.publishState || 'draft_only');
+  const publishState: 'draft_only' | 'published_ready' | 'needs_republish' =
+    rawPublishState === 'published_ready' || rawPublishState === 'needs_republish'
+      ? rawPublishState
+      : 'draft_only';
+
   return {
     id: String(doc?.id || ''),
     slug: typeof doc?.slug === 'string' ? doc.slug.trim() : '',
@@ -161,6 +185,10 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
     editionNumber: typeof doc?.editionNumber === 'string' ? doc.editionNumber.trim() : 'Edición #01',
     periodLabel: typeof doc?.periodLabel === 'string' ? doc.periodLabel.trim() : '',
     status: doc?.status === 'review' || doc?.status === 'approved' ? doc.status : 'draft',
+    publishState,
+    lastPublishedAt: typeof doc?.lastPublishedAt === 'string' ? doc.lastPublishedAt : '',
+    publishedPagesCount:
+      typeof doc?.publishedPagesCount === 'number' ? doc.publishedPagesCount : 0,
     coverImageUrl,
     coverImageAlt,
     editorialNote: typeof doc?.editorialNote === 'string' ? doc.editorialNote.trim() : '',
@@ -208,6 +236,8 @@ export default async function MagazinePreviewPage({
     typeof resolvedParams?.edition === 'string' ? resolvedParams.edition.trim() : '';
   const requestedId =
     typeof resolvedParams?.id === 'string' ? resolvedParams.id.trim() : '';
+  const requestedMode: 'draft' | 'published' =
+    resolvedParams?.mode === 'published' ? 'published' : 'draft';
 
   let editionDocs: any[] = [];
   try {
@@ -275,6 +305,10 @@ export default async function MagazinePreviewPage({
         id: `template-p-${idx + 1}`,
         pageNumber: tp.pageNumber,
         pageType: tp.pageType,
+        sourceType: 'editorial_blog',
+        pdfUrl: '',
+        pdfPageIndex: 1,
+        publishedImageUrl: '',
         destinationLabel: tp.destinationLabel || '',
         title: tp.title,
         subtitle: tp.subtitle || '',
@@ -300,6 +334,9 @@ export default async function MagazinePreviewPage({
       editionNumber: selectedDoc?.editionNumber || 'Edición #01',
       periodLabel: selectedDoc?.periodLabel || 'Plantilla Base · 20 Páginas',
       status: 'draft',
+      publishState: 'draft_only',
+      lastPublishedAt: '',
+      publishedPagesCount: 0,
       coverImageUrl: hydratedPages[0]?.imageUrl || '',
       coverImageAlt: hydratedPages[0]?.imageAlt || 'Promovêre Magazine',
       editorialNote: '',
@@ -316,5 +353,11 @@ export default async function MagazinePreviewPage({
     };
   }
 
-  return <MagazinePreviewClient edition={viewData} allEditions={allEditions} />;
+  return (
+    <MagazinePreviewClient
+      edition={viewData}
+      allEditions={allEditions}
+      initialMode={requestedMode}
+    />
+  );
 }

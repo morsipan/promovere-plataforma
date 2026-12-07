@@ -65,6 +65,18 @@ async function run() {
       WHEN duplicate_object THEN null;
     END $$;
 
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_page_src AS ENUM ('editorial_blog', 'pdf_design', 'direct_image');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_pub_st AS ENUM ('draft_only', 'published_ready', 'needs_republish');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
     -- 2. Tabla principal magazine_editions
     CREATE TABLE IF NOT EXISTS magazine_editions (
       id SERIAL PRIMARY KEY,
@@ -163,6 +175,22 @@ async function run() {
     CREATE INDEX IF NOT EXISTS magazine_editions_cover_teasers_order_idx ON magazine_editions_cover_teasers (_order);
     CREATE INDEX IF NOT EXISTS magazine_editions_cover_teasers_parent_id_idx ON magazine_editions_cover_teasers (_parent_id);
     CREATE INDEX IF NOT EXISTS magazine_editions_cover_teasers_blog_post_idx ON magazine_editions_cover_teasers (blog_post_id);
+
+    -- 4d. Columnas híbridas (PDF/Blog/Imagen) y estado de publicación final
+    ALTER TABLE IF EXISTS magazine_editions
+      ADD COLUMN IF NOT EXISTS publish_state enum_mag_pub_st DEFAULT 'draft_only',
+      ADD COLUMN IF NOT EXISTS last_published_at TIMESTAMP(3) WITH TIME ZONE,
+      ADD COLUMN IF NOT EXISTS published_pages_count NUMERIC DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS publish_log VARCHAR;
+
+    ALTER TABLE IF EXISTS magazine_editions_pages
+      ADD COLUMN IF NOT EXISTS source_type enum_mag_page_src NOT NULL DEFAULT 'editorial_blog',
+      ADD COLUMN IF NOT EXISTS pdf_page_index NUMERIC DEFAULT 1,
+      ADD COLUMN IF NOT EXISTS pdf_file_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+      ADD COLUMN IF NOT EXISTS published_image_id INTEGER REFERENCES media(id) ON DELETE SET NULL;
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_pdf_file_idx ON magazine_editions_pages (pdf_file_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_published_image_idx ON magazine_editions_pages (published_image_id);
 
     -- 5. Relación en payload_locked_documents_rels
     ALTER TABLE IF EXISTS payload_locked_documents_rels

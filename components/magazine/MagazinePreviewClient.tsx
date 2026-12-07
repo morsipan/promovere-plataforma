@@ -7,10 +7,12 @@ import {
   ArrowUpRight,
   BookOpen,
   Calendar,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Columns2,
   ExternalLink,
+  FileText,
   Grid,
   Image as ImageIcon,
   Layers,
@@ -30,6 +32,10 @@ export interface MagazinePageViewItem {
   id: string;
   pageNumber: number;
   pageType: MagazineViewPageType;
+  sourceType: 'editorial_blog' | 'pdf_design' | 'direct_image';
+  pdfUrl: string;
+  pdfPageIndex: number;
+  publishedImageUrl: string;
   destinationLabel: string;
   title: string;
   subtitle: string;
@@ -63,6 +69,9 @@ export interface MagazineEditionViewData {
   editionNumber: string;
   periodLabel: string;
   status: 'draft' | 'review' | 'approved';
+  publishState: 'draft_only' | 'published_ready' | 'needs_republish';
+  lastPublishedAt: string;
+  publishedPagesCount: number;
   coverImageUrl: string;
   coverImageAlt: string;
   editorialNote: string;
@@ -82,6 +91,7 @@ export interface MagazineEditionOption {
 interface MagazinePreviewClientProps {
   edition: MagazineEditionViewData;
   allEditions: MagazineEditionOption[];
+  initialMode?: 'draft' | 'published';
 }
 
 const PAGE_TYPE_BADGE: Record<
@@ -118,12 +128,14 @@ function MagazineSheetContent({
   page,
   edition,
   totalPages,
+  viewMode,
   onGoNext,
   onJumpToPage,
 }: {
   page: MagazinePageViewItem;
   edition: MagazineEditionViewData;
   totalPages: number;
+  viewMode: 'draft' | 'published';
   onGoNext: () => void;
   onJumpToPage: (pageNumber: number) => void;
 }) {
@@ -131,7 +143,109 @@ function MagazineSheetContent({
 
   useEffect(() => {
     setImgError(false);
-  }, [page.id, page.imageUrl]);
+  }, [page.id, page.imageUrl, page.publishedImageUrl, viewMode]);
+
+  // MODO EDICIÓN PUBLICADA: renderiza la lámina final convertida a imagen en Media (/api/media/file/[filename])
+  if (viewMode === 'published' && page.publishedImageUrl && !imgError) {
+    return (
+      <div className="relative flex flex-col h-full min-h-[600px] sm:min-h-[660px] bg-white overflow-hidden">
+        <img
+          src={page.publishedImageUrl}
+          alt={page.imageAlt || page.title}
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover flex-1 block"
+        />
+        <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#3cac59]/90 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+          Imagen Final · Pág. {page.pageNumber}
+        </div>
+        {page.href ? (
+          <div className="absolute bottom-4 left-4 right-4 flex justify-end pointer-events-none">
+            <a
+              href={page.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7]/95 hover:bg-[#1b87c7] text-white text-xs sm:text-sm font-bold shadow-lg transition-colors"
+            >
+              <span>{page.ctaLabel || (page.isExternal ? 'Visitar enlace' : 'Leer nota')}</span>
+              {page.isExternal ? (
+                <ExternalLink className="w-3.5 h-3.5" />
+              ) : (
+                <ArrowUpRight className="w-4 h-4" />
+              )}
+            </a>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // MODO BORRADOR EN VIVO — HOJA DE PDF DE DISEÑO (`sourceType === 'pdf_design'`)
+  if (page.sourceType === 'pdf_design') {
+    return (
+      <div className="flex flex-col h-full min-h-[600px] sm:min-h-[660px] bg-[#f9f9f9]">
+        <div className="bg-[#1b87c7] text-white px-5 py-3 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+            <FileText className="w-3.5 h-3.5" />
+            <span>PDF de Diseño · Hoja {page.pdfPageIndex}</span>
+          </span>
+          <span className="text-[11px] font-bold text-white/90">
+            Pág. {page.pageNumber} / {totalPages}
+          </span>
+        </div>
+
+        <div className="flex-1 flex flex-col">
+          {page.pdfUrl ? (
+            <iframe
+              src={`${page.pdfUrl}#toolbar=0&navpanes=0&page=${page.pdfPageIndex}`}
+              title={`PDF Página ${page.pageNumber}`}
+              className="w-full flex-1 min-h-[480px] border-0 bg-white"
+            />
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+              <FileText className="w-10 h-10 text-[#1b87c7]/50 mb-3" />
+              <h2 className="font-heading text-lg font-bold text-[#4d4e4f]">
+                {page.title || 'PDF de diseño pendiente'}
+              </h2>
+              <p className="text-xs text-[#4d4e4f]/70 mt-1 max-w-sm">
+                Subí el PDF desde Media en /admin. Al ejecutar &quot;Publicar / Generar Edición
+                Final&quot;, esta hoja se convertirá a imagen de página.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white border-t border-gray-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold text-[#4d4e4f] truncate">
+            {page.destinationLabel || page.title}
+          </span>
+          <div className="flex items-center gap-2">
+            {page.pdfUrl ? (
+              <a
+                href={page.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f9f9f9] border border-gray-200 text-xs font-bold text-[#1b87c7] hover:bg-[#1b87c7] hover:text-white transition-colors"
+              >
+                <span>Abrir PDF</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            ) : null}
+            {page.href ? (
+              <a
+                href={page.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#3cac59] text-white text-xs font-bold"
+              >
+                <span>{page.ctaLabel || 'Visitar'}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const coverUrl = page.imageUrl || (page.pageType === 'cover' ? edition.coverImageUrl : '');
   const hasImage = Boolean(coverUrl) && !imgError;
@@ -495,11 +609,25 @@ function MagazineSheetContent({
 export default function MagazinePreviewClient({
   edition,
   allEditions,
+  initialMode = 'draft',
 }: MagazinePreviewClientProps) {
+  const hasPublishedEdition =
+    edition.publishState !== 'draft_only' ||
+    edition.pages.some((p) => Boolean(p.publishedImageUrl));
+  const [viewMode, setViewMode] = useState<'draft' | 'published'>(
+    initialMode === 'published' && hasPublishedEdition ? 'published' : 'draft'
+  );
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [turnDirection, setTurnDirection] = useState<'next' | 'prev'>('next');
   const [viewportMode, setViewportMode] = useState<'mobile' | 'desktop' | 'spread'>('mobile');
   const [showIndexDrawer, setShowIndexDrawer] = useState<boolean>(false);
+
+  // En escritorio ancho (lg+), iniciar automáticamente en Pliego doble (AnyFlip); en mobile, 1 hoja táctil
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setViewportMode('spread');
+    }
+  }, []);
 
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -636,9 +764,19 @@ export default function MagazinePreviewClient({
       <header className="sticky top-0 z-40 bg-[#4d4e4f] text-white border-b border-white/10 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3cac59] text-white text-[11px] font-bold uppercase tracking-wider shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Preview PM</span>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-white text-[11px] font-bold uppercase tracking-wider shrink-0 ${
+                viewMode === 'published' ? 'bg-[#3cac59]' : 'bg-[#1b87c7]'
+              }`}
+            >
+              {viewMode === 'published' ? (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              ) : (
+                <ShieldCheck className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {viewMode === 'published' ? 'Edición Publicada' : 'Borrador en Vivo'}
+              </span>
             </span>
             <span className="font-heading text-sm sm:text-base font-bold truncate">
               Magazine Virtual · Revista Táctil
@@ -646,6 +784,43 @@ export default function MagazinePreviewClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Selector Borrador en Vivo vs Edición Final Publicada */}
+            <div
+              className="inline-flex items-center rounded-lg bg-white/10 p-0.5 border border-white/15"
+              role="group"
+              aria-label="Modo Borrador o Publicado"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('draft')}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+                  viewMode === 'draft'
+                    ? 'bg-[#1b87c7] text-white'
+                    : 'text-white/80 hover:text-white'
+                }`}
+              >
+                Borrador
+              </button>
+              <button
+                type="button"
+                disabled={!hasPublishedEdition}
+                title={
+                  hasPublishedEdition
+                    ? 'Ver imágenes finales generadas al publicar'
+                    : 'Ejecutá "Publicar / Generar Edición Final" en /admin primero'
+                }
+                onClick={() => setViewMode('published')}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+                  viewMode === 'published'
+                    ? 'bg-[#3cac59] text-white'
+                    : hasPublishedEdition
+                      ? 'text-white/80 hover:text-white'
+                      : 'text-white/35 cursor-not-allowed'
+                }`}
+              >
+                Publicada
+              </button>
+            </div>
             {allEditions.length > 1 ? (
               <select
                 aria-label="Cambiar edición"
@@ -803,23 +978,26 @@ export default function MagazinePreviewClient({
             <AnimatePresence mode="wait" initial={false}>
               {leftPage ? (
                 <motion.div
-                  key={`${leftPage.id}-${leftSpreadIndex}-${rightSpreadIndex ?? 'single'}`}
+                  key={`${leftPage.id}-${leftSpreadIndex}-${rightSpreadIndex ?? 'single'}-${viewMode}`}
+                  style={{ transformPerspective: 1400 }}
                   initial={{
                     opacity: 0,
-                    x: turnDirection === 'next' ? 42 : -42,
+                    x: turnDirection === 'next' ? 44 : -44,
+                    rotateY: turnDirection === 'next' ? -10 : 10,
                     scale: 0.985,
                   }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
                   exit={{
                     opacity: 0,
-                    x: turnDirection === 'next' ? -42 : 42,
+                    x: turnDirection === 'next' ? -44 : 44,
+                    rotateY: turnDirection === 'next' ? 10 : -10,
                     scale: 0.985,
                   }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className={
                     rightPage
-                      ? 'grid grid-cols-1 lg:grid-cols-2 rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_16px_44px_rgba(77,78,79,0.14)] min-h-[600px]'
-                      : 'relative rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_14px_40px_rgba(77,78,79,0.12)] min-h-[560px] sm:min-h-[620px] flex flex-col'
+                      ? 'relative grid grid-cols-1 lg:grid-cols-2 rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_20px_54px_rgba(77,78,79,0.18)] min-h-[620px]'
+                      : 'relative rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_14px_40px_rgba(77,78,79,0.14)] min-h-[560px] sm:min-h-[620px] flex flex-col'
                   }
                 >
                   {rightPage ? (
@@ -827,12 +1005,13 @@ export default function MagazinePreviewClient({
                       <div className="relative border-r border-gray-200/90 flex flex-col">
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#4d4e4f]/10 to-transparent z-10"
+                          className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#4d4e4f]/15 via-[#4d4e4f]/5 to-transparent z-10"
                         />
                         <MagazineSheetContent
                           page={leftPage}
                           edition={edition}
                           totalPages={totalPages}
+                          viewMode={viewMode}
                           onGoNext={goNext}
                           onJumpToPage={(pageNum) => {
                             const foundIdx = visiblePages.findIndex(
@@ -845,12 +1024,13 @@ export default function MagazinePreviewClient({
                       <div className="relative flex flex-col">
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#4d4e4f]/10 to-transparent z-10"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#4d4e4f]/15 via-[#4d4e4f]/5 to-transparent z-10"
                         />
                         <MagazineSheetContent
                           page={rightPage}
                           edition={edition}
                           totalPages={totalPages}
+                          viewMode={viewMode}
                           onGoNext={goNext}
                           onJumpToPage={(pageNum) => {
                             const foundIdx = visiblePages.findIndex(
@@ -866,12 +1046,13 @@ export default function MagazinePreviewClient({
                       {/* Efecto sutil de lomo de revista a la izquierda */}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-[#4d4e4f]/10 to-transparent z-10"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#4d4e4f]/14 to-transparent z-10"
                       />
                       <MagazineSheetContent
                         page={leftPage}
                         edition={edition}
                         totalPages={totalPages}
+                        viewMode={viewMode}
                         onGoNext={goNext}
                         onJumpToPage={(pageNum) => {
                           const foundIdx = visiblePages.findIndex(

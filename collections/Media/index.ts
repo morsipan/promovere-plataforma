@@ -104,6 +104,7 @@ export const Media: CollectionConfig = {
       'image/vnd.microsoft.icon',
       'video/mp4',
       'video/webm',
+      'application/pdf',
     ],
     focalPoint: true,
   },

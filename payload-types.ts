@@ -1869,7 +1869,19 @@ export interface MagazineEdition {
         pageType: 'cover' | 'destination' | 'ad' | 'editorial';
         destinationLabel?: string | null;
         /**
-         * Vinculá una nota existente de Blog (ideal para la Portada / Nota Central o notas por destino). Si dejás título, bajada o imagen vacíos, hereda los de la nota.
+         * Elegí si esta hoja se arma desde un posteo del Blog, un PDF subido desde diseño o una imagen directa de Media.
+         */
+        sourceType: 'editorial_blog' | 'pdf_design' | 'direct_image';
+        /**
+         * Página específica a tomar si el PDF tiene varias hojas.
+         */
+        pdfPageIndex?: number | null;
+        /**
+         * Subí un archivo PDF (ej. tapa o pliego diseñado en InDesign). Se previsualiza en borrador y se convierte a imagen de página al ejecutar "Publicar / Generar Edición Final".
+         */
+        pdfFile?: (number | null) | Media;
+        /**
+         * Vinculá una nota existente de Blog (ej. nota central en Portada o nota 4 en Destino). Si dejás título, bajada o imagen vacíos, hereda los de la nota.
          */
         blogPost?: (number | null) | BlogPost;
         adBrand?: string | null;
@@ -1881,6 +1893,10 @@ export interface MagazineEdition {
          * Imagen principal de la hoja (o pieza gráfica publicitaria) desde la biblioteca Media.
          */
         image?: (number | null) | Media;
+        /**
+         * Imagen procesada y almacenada en Media al presionar "Publicar / Generar Edición Final".
+         */
+        publishedImage?: (number | null) | Media;
         ctaLabel?: string | null;
         /**
          * Se abrirá en nueva pestaña (target="_blank" rel="noopener noreferrer").
@@ -1925,6 +1941,13 @@ export interface MagazineEdition {
    * Este módulo permanece aislado de la navegación pública hasta su habilitación formal.
    */
   status: 'draft' | 'review' | 'approved';
+  /**
+   * Se actualiza automáticamente al ejecutar la acción explícita "Publicar / Generar Edición Final".
+   */
+  publishState?: ('draft_only' | 'published_ready' | 'needs_republish') | null;
+  lastPublishedAt?: string | null;
+  publishedPagesCount?: number | null;
+  publishLog?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4021,6 +4044,9 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
         pageNumber?: T;
         pageType?: T;
         destinationLabel?: T;
+        sourceType?: T;
+        pdfPageIndex?: T;
+        pdfFile?: T;
         blogPost?: T;
         adBrand?: T;
         adStatus?: T;
@@ -4028,6 +4054,7 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
         subtitle?: T;
         body?: T;
         image?: T;
+        publishedImage?: T;
         ctaLabel?: T;
         externalUrl?: T;
         id?: T;
@@ -4062,6 +4089,10 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
   periodLabel?: T;
   slug?: T;
   status?: T;
+  publishState?: T;
+  lastPublishedAt?: T;
+  publishedPagesCount?: T;
+  publishLog?: T;
   updatedAt?: T;
   createdAt?: T;
 }

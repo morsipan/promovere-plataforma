@@ -49,6 +49,18 @@ export const MagazineEditions: CollectionConfig = {
     delete: onlyProjectManager,
   },
   hooks: {
+    beforeChange: [
+      ({ data, originalDoc, req }) => {
+        if (
+          data &&
+          !req?.context?.isMagazinePublish &&
+          originalDoc?.publishState === 'published_ready'
+        ) {
+          data.publishState = 'needs_republish'
+        }
+        return data
+      },
+    ],
     afterChange: [
       ({ doc }) => {
         try {
@@ -255,14 +267,62 @@ export const MagazineEditions: CollectionConfig = {
           ],
         },
         {
+          type: 'row',
+          fields: [
+            {
+              name: 'sourceType',
+              type: 'select',
+              enumName: 'enum_mag_page_src',
+              label: 'Origen del Contenido',
+              required: true,
+              defaultValue: 'editorial_blog',
+              options: [
+                { label: 'Nota de Blog / Editorial del Sitio', value: 'editorial_blog' },
+                { label: 'PDF de Diseño (InDesign / Maquetación)', value: 'pdf_design' },
+                { label: 'Imagen Directa / Creatividad (Media)', value: 'direct_image' },
+              ],
+              admin: {
+                width: '60%',
+                description:
+                  'Elegí si esta hoja se arma desde un posteo del Blog, un PDF subido desde diseño o una imagen directa de Media.',
+              },
+            },
+            {
+              name: 'pdfPageIndex',
+              type: 'number',
+              label: 'Hoja del PDF (Nº)',
+              defaultValue: 1,
+              min: 1,
+              max: 100,
+              admin: {
+                width: '40%',
+                condition: (_, siblingData) => siblingData?.sourceType === 'pdf_design',
+                description: 'Página específica a tomar si el PDF tiene varias hojas.',
+              },
+            },
+          ],
+        },
+        {
+          name: 'pdfFile',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Archivo PDF de Diseño (Media)',
+          admin: {
+            condition: (_, siblingData) => siblingData?.sourceType === 'pdf_design',
+            description:
+              'Subí un archivo PDF (ej. tapa o pliego diseñado en InDesign). Se previsualiza en borrador y se convierte a imagen de página al ejecutar "Publicar / Generar Edición Final".',
+          },
+        },
+        {
           name: 'blogPost',
           type: 'relationship',
           relationTo: 'blog-posts',
           label: 'Nota del Blog Vinculada (Opcional)',
           admin: {
-            condition: (_, siblingData) => siblingData?.pageType !== 'ad',
+            condition: (_, siblingData) =>
+              siblingData?.pageType !== 'ad' && siblingData?.sourceType !== 'pdf_design',
             description:
-              'Vinculá una nota existente de Blog (ideal para la Portada / Nota Central o notas por destino). Si dejás título, bajada o imagen vacíos, hereda los de la nota.',
+              'Vinculá una nota existente de Blog (ej. nota central en Portada o nota 4 en Destino). Si dejás título, bajada o imagen vacíos, hereda los de la nota.',
           },
         },
         {
@@ -329,6 +389,17 @@ export const MagazineEditions: CollectionConfig = {
           admin: {
             description:
               'Imagen principal de la hoja (o pieza gráfica publicitaria) desde la biblioteca Media.',
+          },
+        },
+        {
+          name: 'publishedImage',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Imagen Final Generada al Publicar (Automática)',
+          admin: {
+            readOnly: true,
+            description:
+              'Imagen procesada y almacenada en Media al presionar "Publicar / Generar Edición Final".',
           },
         },
         {
@@ -599,6 +670,57 @@ export const MagazineEditions: CollectionConfig = {
         position: 'sidebar',
         description:
           'Este módulo permanece aislado de la navegación pública hasta su habilitación formal.',
+      },
+    },
+    {
+      name: 'publishState',
+      type: 'select',
+      enumName: 'enum_mag_pub_st',
+      label: 'Estado de Publicación Final',
+      defaultValue: 'draft_only',
+      options: [
+        { label: 'Solo Borrador (Sin generar edición final)', value: 'draft_only' },
+        { label: 'Edición Final Generada (Imágenes listas)', value: 'published_ready' },
+        { label: 'Cambios en borrador sin publicar', value: 'needs_republish' },
+      ],
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Se actualiza automáticamente al ejecutar la acción explícita "Publicar / Generar Edición Final".',
+      },
+    },
+    {
+      name: 'lastPublishedAt',
+      type: 'date',
+      label: 'Última Publicación Final',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: {
+          pickerAppearance: 'dayAndTime',
+          displayFormat: 'dd/MM/yyyy HH:mm',
+        },
+      },
+    },
+    {
+      name: 'publishedPagesCount',
+      type: 'number',
+      label: 'Páginas Convertidas',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'publishLog',
+      type: 'textarea',
+      label: 'Resumen de Última Publicación',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        rows: 3,
       },
     },
   ],

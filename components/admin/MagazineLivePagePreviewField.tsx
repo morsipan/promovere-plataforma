@@ -1,15 +1,20 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useFormFields } from '@payloadcms/ui';
+import { useDocumentInfo, useFormFields } from '@payloadcms/ui';
 
 type PageType = 'cover' | 'destination' | 'ad' | 'editorial';
 type AdStatus = 'active' | 'available' | 'paused';
+type PageSourceType = 'editorial_blog' | 'pdf_design' | 'direct_image';
 
 interface LivePageItem {
   index: number;
   pageNumber: number;
   pageType: PageType;
+  sourceType: PageSourceType;
+  pdfPageIndex: number;
+  pdfFileRaw: unknown;
+  publishedImageRaw: unknown;
   destinationLabel: string;
   title: string;
   subtitle: string;
@@ -99,12 +104,23 @@ const PAGE_TYPE_META: Record<
 };
 
 export const MagazineLivePagePreviewField: React.FC = () => {
+  const { id: documentId } = useDocumentInfo();
+  const [publishing, setPublishing] = useState(false);
+  const [publishFeedback, setPublishFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+    publishedUrl?: string;
+  } | null>(null);
+
   const snapshot = useFormFields(([fields]) => {
     const editionTitle = String(fields?.title?.value ?? 'Promovêre Magazine Virtual');
     const editionNumber = String(fields?.editionNumber?.value ?? 'Edición #01');
     const periodLabel = String(fields?.periodLabel?.value ?? '');
     const slug = String(fields?.slug?.value ?? '');
     const coverImageRaw = fields?.coverImage?.value ?? null;
+    const publishState = String(fields?.publishState?.value ?? 'draft_only');
+    const lastPublishedAt = String(fields?.lastPublishedAt?.value ?? '');
+    const publishedPagesCount = Number(fields?.publishedPagesCount?.value ?? 0) || 0;
 
     // Detectar dinámicamente todos los índices presentes en `pages.<idx>.*`
     const rowIndices = new Set<number>();
@@ -147,11 +163,19 @@ export const MagazineLivePagePreviewField: React.FC = () => {
       const adStatus: AdStatus =
         rawAdStatus === 'available' || rawAdStatus === 'paused' ? rawAdStatus : 'active';
       const rawNum = Number(getVal('pageNumber'));
+      const rawSrc = String(getVal('sourceType') ?? 'editorial_blog');
+      const sourceType: PageSourceType =
+        rawSrc === 'pdf_design' || rawSrc === 'direct_image' ? rawSrc : 'editorial_blog';
+      const rawPdfPage = Number(getVal('pdfPageIndex'));
 
       return {
         index: idx,
         pageNumber: Number.isFinite(rawNum) && rawNum > 0 ? rawNum : idx + 1,
         pageType,
+        sourceType,
+        pdfPageIndex: Number.isFinite(rawPdfPage) && rawPdfPage > 0 ? rawPdfPage : 1,
+        pdfFileRaw: getVal('pdfFile') ?? null,
+        publishedImageRaw: getVal('publishedImage') ?? null,
         destinationLabel: String(getVal('destinationLabel') ?? ''),
         title: String(getVal('title') ?? ''),
         subtitle: String(getVal('subtitle') ?? ''),
@@ -171,6 +195,9 @@ export const MagazineLivePagePreviewField: React.FC = () => {
       periodLabel,
       slug,
       coverImageRaw,
+      publishState,
+      lastPublishedAt,
+      publishedPagesCount,
       coverTeasers,
       pages,
     };
@@ -184,9 +211,13 @@ export const MagazineLivePagePreviewField: React.FC = () => {
   const safeSelectedIndex = totalPages > 0 ? Math.min(selectedIndex, totalPages - 1) : 0;
   const activePage: LivePageItem | null = snapshot.pages[safeSelectedIndex] || null;
 
-  // Resolver URL de Media (de la página activa y de la portada general)
+  // Resolver URL de Media (de la página activa, PDF y portada general)
   const activeMediaId = useMemo(
     () => (activePage ? extractId(activePage.imageRaw) : ''),
+    [activePage]
+  );
+  const activePdfId = useMemo(
+    () => (activePage ? extractId(activePage.pdfFileRaw) : ''),
     [activePage]
   );
   const coverMediaId = useMemo(
@@ -199,7 +230,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
   );
 
   useEffect(() => {
-    const idsToFetch = [activeMediaId, coverMediaId].filter(
+    const idsToFetch = [activeMediaId, activePdfId, coverMediaId].filter(
       (id) => Boolean(id) && !(id in mediaCache)
     );
     if (idsToFetch.length === 0) return;
@@ -228,7 +259,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeMediaId, coverMediaId, mediaCache]);
+  }, [activeMediaId, activePdfId, coverMediaId, mediaCache]);
 
   // Resolver BlogPost vinculado de la página activa
   useEffect(() => {
@@ -269,13 +300,64 @@ export const MagazineLivePagePreviewField: React.FC = () => {
     };
   }, [activeBlogId, blogCache]);
 
-  const previewUrl = snapshot.slug
-    ? `/magazine-preview?edition=${encodeURIComponent(snapshot.slug)}`
-    : '/magazine-preview';
+  const basePreviewQuery = snapshot.slug
+    ? `edition=${encodeURIComponent(snapshot.slug)}`
+    : documentId
+      ? `id=${encodeURIComponent(String(documentId))}`
+      : '';
+  const draftPreviewUrl = basePreviewQuery
+    ? `/magazine-preview?${basePreviewQuery}&mode=draft`
+    : '/magazine-preview?mode=draft';
+  const publishedPreviewUrl = basePreviewQuery
+    ? `/magazine-preview?${basePreviewQuery}&mode=published`
+    : '/magazine-preview?mode=published';
+
+  const handlePublishFinalEdition = async () => {
+    if (!documentId) {
+      setPublishFeedback({
+        type: 'error',
+        message: 'Primero guardá el borrador de la edición antes de generar la publicación final.',
+      });
+      return;
+    }
+    setPublishing(true);
+    setPublishFeedback(null);
+    try {
+      const res = await fetch('/api/admin/magazine/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ editionId: documentId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.ok) {
+        setPublishFeedback({
+          type: 'error',
+          message: json?.error || 'No se pudo generar la edición final.',
+        });
+      } else {
+        setPublishFeedback({
+          type: 'success',
+          message: `Edición final publicada: ${json.publishedPagesCount}/${json.totalPages} páginas convertidas a imágenes en Media.`,
+          publishedUrl: json.previewPublishedUrl || publishedPreviewUrl,
+        });
+      }
+    } catch {
+      setPublishFeedback({
+        type: 'error',
+        message: 'Error de red al ejecutar la publicación final.',
+      });
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   const resolvedBlog = activeBlogId ? blogCache[activeBlogId] : undefined;
   const directPageImg = activePage ? extractDirectMediaUrl(activePage.imageRaw) : '';
   const cachedPageImg = activeMediaId ? mediaCache[activeMediaId] || '' : '';
+  const directPdfUrl = activePage ? extractDirectMediaUrl(activePage.pdfFileRaw) : '';
+  const cachedPdfUrl = activePdfId ? mediaCache[activePdfId] || '' : '';
+  const resolvedPdfUrl = directPdfUrl || cachedPdfUrl;
   const directCoverImg = extractDirectMediaUrl(snapshot.coverImageRaw);
   const cachedCoverImg = coverMediaId ? mediaCache[coverMediaId] || '' : '';
 
@@ -351,25 +433,110 @@ export const MagazineLivePagePreviewField: React.FC = () => {
           </span>
         </div>
 
-        <a
-          href={previewUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px 12px',
-            borderRadius: '8px',
-            backgroundColor: '#1b87c7',
-            color: '#ffffff',
-            fontSize: '12px',
-            fontWeight: 700,
-            textDecoration: 'none',
-          }}
-        >
-          Abrir Revista Táctil (/magazine-preview) ↗
-        </a>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <a
+            href={draftPreviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '6px 11px',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              color: '#ffffff',
+              fontSize: '12px',
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
+          >
+            Vista Previa Borrador ↗
+          </a>
+
+          <button
+            type="button"
+            disabled={publishing}
+            onClick={handlePublishFinalEdition}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: publishing ? '#7b7d80' : '#3cac59',
+              color: '#ffffff',
+              fontSize: '12px',
+              fontWeight: 700,
+              cursor: publishing ? 'wait' : 'pointer',
+            }}
+          >
+            {publishing ? 'Generando imágenes…' : 'Publicar / Generar Edición Final'}
+          </button>
+
+          {snapshot.publishState !== 'draft_only' || publishFeedback?.type === 'success' ? (
+            <a
+              href={publishFeedback?.publishedUrl || publishedPreviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 11px',
+                borderRadius: '8px',
+                backgroundColor: '#1b87c7',
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              Ver Edición Publicada ↗
+            </a>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Barra de estado Borrador vs Publicación Final */}
+      <div
+        style={{
+          padding: '8px 16px',
+          backgroundColor:
+            snapshot.publishState === 'published_ready'
+              ? '#ecfdf5'
+              : snapshot.publishState === 'needs_republish'
+                ? '#eff6ff'
+                : '#f3f4f6',
+          borderBottom: '1px solid #e5e7eb',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          fontSize: '12px',
+        }}
+      >
+        <span>
+          <strong>Estado de publicación:</strong>{' '}
+          {snapshot.publishState === 'published_ready'
+            ? `Edición final publicada (${snapshot.publishedPagesCount || totalPages} imágenes listas en Media).`
+            : snapshot.publishState === 'needs_republish'
+              ? 'Hay cambios en borrador que aún no se publicaron en la edición final.'
+              : 'Solo borrador en vivo. Guardá tus cambios y usá "Publicar / Generar Edición Final" cuando esté lista.'}
+        </span>
+        {publishFeedback ? (
+          <span
+            style={{
+              fontWeight: 700,
+              color: publishFeedback.type === 'success' ? '#1f7a38' : '#b91c1c',
+            }}
+          >
+            {publishFeedback.message}
+          </span>
+        ) : null}
       </div>
 
       {/* Mapa interactivo de las 20 páginas */}
@@ -457,8 +624,10 @@ export const MagazineLivePagePreviewField: React.FC = () => {
                   >
                     <span>Pág. {String(p.pageNumber).padStart(2, '0')}</span>
                     <span>
+                      {p.sourceType === 'pdf_design' ? '📄 ' : ''}
                       {extractId(p.imageRaw) ? '🖼 ' : ''}
                       {extractId(p.blogPostRaw) ? '📝 ' : ''}
+                      {extractId(p.publishedImageRaw) ? '✓ ' : ''}
                       {meta.short}
                     </span>
                   </div>
@@ -561,8 +730,90 @@ export const MagazineLivePagePreviewField: React.FC = () => {
             </div>
           </div>
 
-          {/* Hoja simulada de revista (Portada Rolling Stone o Hoja Interior) */}
-          {activePage.pageType === 'cover' ? (
+          {/* Hoja simulada de revista (PDF en vivo, Portada Rolling Stone o Hoja Interior) */}
+          {activePage.sourceType === 'pdf_design' ? (
+            <div
+              style={{
+                maxWidth: '460px',
+                margin: '0 auto',
+                borderRadius: '18px',
+                backgroundColor: '#ffffff',
+                border: '1px solid #1b87c7',
+                boxShadow: '0 8px 24px rgba(77,78,79,0.12)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '10px 14px',
+                  backgroundColor: '#1b87c7',
+                  color: '#ffffff',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                }}
+              >
+                <span>📄 PDF DE DISEÑO · HOJA {activePage.pdfPageIndex}</span>
+                <span>
+                  Pág. {activePage.pageNumber} / {totalPages}
+                </span>
+              </div>
+
+              {resolvedPdfUrl ? (
+                <div style={{ width: '100%', height: '480px', backgroundColor: '#f3f4f6' }}>
+                  <iframe
+                    src={`${resolvedPdfUrl}#toolbar=0&navpanes=0&page=${activePage.pdfPageIndex}`}
+                    title={`Vista previa PDF Página ${activePage.pageNumber}`}
+                    style={{ width: '100%', height: '100%', border: 'none' }}
+                  />
+                </div>
+              ) : (
+                <div
+                  style={{
+                    padding: '44px 20px',
+                    textAlign: 'center',
+                    backgroundColor: '#f9f9f9',
+                    color: '#4d4e4f',
+                  }}
+                >
+                  <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>
+                    Pendiente de subir archivo PDF en esta página
+                  </div>
+                  <div style={{ fontSize: '11px', opacity: 0.75 }}>
+                    Subí un PDF desde Media en la fila de la Página {activePage.pageNumber}. Se
+                    convertirá automáticamente a imagen al presionar &quot;Publicar / Generar Edición
+                    Final&quot;.
+                  </div>
+                </div>
+              )}
+
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderTop: '1px solid #e5e7eb',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontSize: '11px',
+                  color: '#4d4e4f',
+                }}
+              >
+                <span>{resolvedTitle}</span>
+                {resolvedPdfUrl ? (
+                  <a
+                    href={resolvedPdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#1b87c7', fontWeight: 700, textDecoration: 'none' }}
+                  >
+                    Abrir PDF ↗
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          ) : activePage.pageType === 'cover' ? (
             <div
               style={{
                 position: 'relative',
