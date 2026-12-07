@@ -1,0 +1,733 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { useFormFields } from '@payloadcms/ui';
+
+type PageType = 'cover' | 'destination' | 'ad' | 'editorial';
+type AdStatus = 'active' | 'available' | 'paused';
+
+interface LivePageItem {
+  index: number;
+  pageNumber: number;
+  pageType: PageType;
+  destinationLabel: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  imageRaw: unknown;
+  blogPostRaw: unknown;
+  adBrand: string;
+  adStatus: AdStatus;
+  ctaLabel: string;
+  externalUrl: string;
+}
+
+interface ResolvedBlogInfo {
+  title: string;
+  excerpt: string;
+  category: string;
+  brand: string;
+  imageUrl: string;
+}
+
+function extractId(raw: unknown): string {
+  if (typeof raw === 'number' || typeof raw === 'string') {
+    return String(raw).trim();
+  }
+  if (typeof raw === 'object' && raw !== null && 'id' in raw) {
+    const idVal = (raw as { id?: unknown }).id;
+    if (typeof idVal === 'number' || typeof idVal === 'string') {
+      return String(idVal).trim();
+    }
+  }
+  return '';
+}
+
+function extractDirectMediaUrl(raw: unknown): string {
+  if (!raw) return '';
+  if (typeof raw === 'object' && raw !== null) {
+    const obj = raw as { url?: unknown; filename?: unknown };
+    if (typeof obj.url === 'string' && obj.url.trim()) return obj.url.trim();
+    if (typeof obj.filename === 'string' && obj.filename.trim()) {
+      return `/api/media/file/${encodeURIComponent(obj.filename.trim())}`;
+    }
+  }
+  return '';
+}
+
+const PAGE_TYPE_META: Record<
+  PageType,
+  { label: string; short: string; bg: string; color: string; border: string }
+> = {
+  cover: {
+    label: 'Portada · Nota Central',
+    short: 'Portada',
+    bg: '#e1f0f9',
+    color: '#0e6aa3',
+    border: '#1b87c7',
+  },
+  destination: {
+    label: 'Destino / Editorial',
+    short: 'Destino',
+    bg: '#e1f6e6',
+    color: '#235831',
+    border: '#3cac59',
+  },
+  ad: {
+    label: 'Página Publicitaria',
+    short: 'Publicidad',
+    bg: '#f1f2f3',
+    color: '#4d4e4f',
+    border: '#4d4e4f',
+  },
+  editorial: {
+    label: 'Editorial / Sumario',
+    short: 'Editorial',
+    bg: '#eef6fc',
+    color: '#1b87c7',
+    border: '#7bc1ea',
+  },
+};
+
+export const MagazineLivePagePreviewField: React.FC = () => {
+  const snapshot = useFormFields(([fields]) => {
+    const editionTitle = String(fields?.title?.value ?? 'Promovêre Magazine Virtual');
+    const editionNumber = String(fields?.editionNumber?.value ?? 'Edición #01');
+    const periodLabel = String(fields?.periodLabel?.value ?? '');
+    const slug = String(fields?.slug?.value ?? '');
+    const coverImageRaw = fields?.coverImage?.value ?? null;
+
+    // Detectar dinámicamente todos los índices presentes en `pages.<idx>.*`
+    const rowIndices = new Set<number>();
+    const allKeys = Object.keys(fields || {});
+    for (const key of allKeys) {
+      const m = /^pages\.(\d+)\./.exec(key);
+      if (m) {
+        rowIndices.add(Number(m[1]));
+      }
+    }
+
+    const sortedIndices = Array.from(rowIndices).sort((a, b) => a - b);
+    const pages: LivePageItem[] = sortedIndices.map((idx) => {
+      const getVal = (sub: string) => fields?.[`pages.${idx}.${sub}`]?.value;
+      const rawType = String(getVal('pageType') ?? 'destination');
+      const pageType: PageType =
+        rawType === 'cover' || rawType === 'ad' || rawType === 'editorial'
+          ? rawType
+          : 'destination';
+      const rawAdStatus = String(getVal('adStatus') ?? 'active');
+      const adStatus: AdStatus =
+        rawAdStatus === 'available' || rawAdStatus === 'paused' ? rawAdStatus : 'active';
+      const rawNum = Number(getVal('pageNumber'));
+
+      return {
+        index: idx,
+        pageNumber: Number.isFinite(rawNum) && rawNum > 0 ? rawNum : idx + 1,
+        pageType,
+        destinationLabel: String(getVal('destinationLabel') ?? ''),
+        title: String(getVal('title') ?? ''),
+        subtitle: String(getVal('subtitle') ?? ''),
+        body: String(getVal('body') ?? ''),
+        imageRaw: getVal('image') ?? null,
+        blogPostRaw: getVal('blogPost') ?? null,
+        adBrand: String(getVal('adBrand') ?? ''),
+        adStatus,
+        ctaLabel: String(getVal('ctaLabel') ?? ''),
+        externalUrl: String(getVal('externalUrl') ?? ''),
+      };
+    });
+
+    return {
+      editionTitle,
+      editionNumber,
+      periodLabel,
+      slug,
+      coverImageRaw,
+      pages,
+    };
+  });
+
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const [mediaCache, setMediaCache] = useState<Record<string, string>>({});
+  const [blogCache, setBlogCache] = useState<Record<string, ResolvedBlogInfo>>({});
+
+  const totalPages = snapshot.pages.length;
+  const safeSelectedIndex = totalPages > 0 ? Math.min(selectedIndex, totalPages - 1) : 0;
+  const activePage: LivePageItem | null = snapshot.pages[safeSelectedIndex] || null;
+
+  // Resolver URL de Media (de la página activa y de la portada general)
+  const activeMediaId = useMemo(
+    () => (activePage ? extractId(activePage.imageRaw) : ''),
+    [activePage]
+  );
+  const coverMediaId = useMemo(
+    () => extractId(snapshot.coverImageRaw),
+    [snapshot.coverImageRaw]
+  );
+  const activeBlogId = useMemo(
+    () => (activePage ? extractId(activePage.blogPostRaw) : ''),
+    [activePage]
+  );
+
+  useEffect(() => {
+    const idsToFetch = [activeMediaId, coverMediaId].filter(
+      (id) => Boolean(id) && !(id in mediaCache)
+    );
+    if (idsToFetch.length === 0) return;
+
+    let cancelled = false;
+    idsToFetch.forEach((id) => {
+      fetch(`/api/media/${encodeURIComponent(id)}?depth=0`, { credentials: 'include' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((doc) => {
+          if (cancelled || !doc) return;
+          const resolved =
+            (typeof doc.filename === 'string' &&
+              doc.filename.trim() &&
+              `/api/media/file/${encodeURIComponent(doc.filename.trim())}`) ||
+            (typeof doc.url === 'string' && doc.url.trim()) ||
+            '';
+          setMediaCache((prev) => ({ ...prev, [id]: resolved }));
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setMediaCache((prev) => ({ ...prev, [id]: '' }));
+          }
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeMediaId, coverMediaId, mediaCache]);
+
+  // Resolver BlogPost vinculado de la página activa
+  useEffect(() => {
+    if (!activeBlogId || activeBlogId in blogCache) return;
+
+    let cancelled = false;
+    fetch(`/api/blog-posts/${encodeURIComponent(activeBlogId)}?depth=1`, {
+      credentials: 'include',
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((doc) => {
+        if (cancelled || !doc) return;
+        const coverObj = doc.coverImage && typeof doc.coverImage === 'object' ? doc.coverImage : null;
+        const imgUrl =
+          (coverObj?.filename &&
+            `/api/media/file/${encodeURIComponent(String(coverObj.filename).trim())}`) ||
+          (typeof coverObj?.url === 'string' && coverObj.url) ||
+          (typeof doc.coverImageUrl === 'string' && doc.coverImageUrl) ||
+          '';
+
+        setBlogCache((prev) => ({
+          ...prev,
+          [activeBlogId]: {
+            title: String(doc.title || ''),
+            excerpt: String(doc.excerpt || ''),
+            category: String(doc.category || ''),
+            brand: String(doc.brand || 'Promovêre'),
+            imageUrl: imgUrl,
+          },
+        }));
+      })
+      .catch(() => {
+        // Fallback silencioso
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBlogId, blogCache]);
+
+  const previewUrl = snapshot.slug
+    ? `/magazine-preview?edition=${encodeURIComponent(snapshot.slug)}`
+    : '/magazine-preview';
+
+  const resolvedBlog = activeBlogId ? blogCache[activeBlogId] : undefined;
+  const directPageImg = activePage ? extractDirectMediaUrl(activePage.imageRaw) : '';
+  const cachedPageImg = activeMediaId ? mediaCache[activeMediaId] || '' : '';
+  const directCoverImg = extractDirectMediaUrl(snapshot.coverImageRaw);
+  const cachedCoverImg = coverMediaId ? mediaCache[coverMediaId] || '' : '';
+
+  const resolvedPageImage =
+    directPageImg ||
+    cachedPageImg ||
+    resolvedBlog?.imageUrl ||
+    (activePage?.pageType === 'cover' ? directCoverImg || cachedCoverImg : '');
+
+  const resolvedTitle =
+    activePage?.title?.trim() ||
+    resolvedBlog?.title ||
+    (activePage?.pageType === 'ad'
+      ? activePage.adBrand || 'Espacio Publicitario'
+      : `Página ${activePage?.pageNumber ?? 1}`);
+
+  const resolvedSubtitle =
+    activePage?.subtitle?.trim() || resolvedBlog?.excerpt || '';
+
+  const typeMeta = activePage
+    ? PAGE_TYPE_META[activePage.pageType]
+    : PAGE_TYPE_META.destination;
+
+  return (
+    <div
+      style={{
+        margin: '16px 0 24px 0',
+        border: '1px solid #d0d1d2',
+        borderRadius: '14px',
+        backgroundColor: '#f9f9f9',
+        overflow: 'hidden',
+        fontFamily: 'Roboto, system-ui, sans-serif',
+        color: '#4d4e4f',
+      }}
+    >
+      {/* Cabecera de la Vista Previa en Vivo */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          padding: '12px 16px',
+          backgroundColor: '#4d4e4f',
+          color: '#ffffff',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span
+            style={{
+              backgroundColor: '#3cac59',
+              color: '#ffffff',
+              fontSize: '11px',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              padding: '3px 9px',
+              borderRadius: '999px',
+            }}
+          >
+            Vista Previa en Vivo · Solo PM
+          </span>
+          <span
+            style={{
+              fontFamily: '"Baloo Da 2", Roboto, sans-serif',
+              fontSize: '15px',
+              fontWeight: 700,
+            }}
+          >
+            {snapshot.editionNumber ? `${snapshot.editionNumber} · ` : ''}
+            {totalPages} {totalPages === 1 ? 'página' : 'páginas'} configuradas
+          </span>
+        </div>
+
+        <a
+          href={previewUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '6px 12px',
+            borderRadius: '8px',
+            backgroundColor: '#1b87c7',
+            color: '#ffffff',
+            fontSize: '12px',
+            fontWeight: 700,
+            textDecoration: 'none',
+          }}
+        >
+          Abrir Revista Táctil (/magazine-preview) ↗
+        </a>
+      </div>
+
+      {/* Mapa interactivo de las 20 páginas */}
+      <div style={{ padding: '14px 16px', borderBottom: '1px solid #e5e7eb', backgroundColor: '#ffffff' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '8px',
+            flexWrap: 'wrap',
+            gap: '8px',
+          }}
+        >
+          <span style={{ fontSize: '12px', fontWeight: 700, color: '#4d4e4f' }}>
+            Mapa de Páginas (hacé clic para previsualizar en tiempo real):
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
+            <span style={{ color: '#0e6aa3', fontWeight: 700 }}>● Portada</span>
+            <span style={{ color: '#235831', fontWeight: 700 }}>● Destino</span>
+            <span style={{ color: '#4d4e4f', fontWeight: 700 }}>● Publicidad</span>
+            <span style={{ color: '#1b87c7', fontWeight: 700 }}>● Editorial</span>
+          </div>
+        </div>
+
+        {totalPages === 0 ? (
+          <div
+            style={{
+              padding: '14px',
+              borderRadius: '10px',
+              border: '1px dashed #b0b2b4',
+              textAlign: 'center',
+              fontSize: '12px',
+              color: '#4d4e4f',
+            }}
+          >
+            Todavía no hay páginas en el listado inferior. Agregá páginas para activar la vista previa en vivo.
+          </div>
+        ) : (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))',
+              gap: '6px',
+            }}
+          >
+            {snapshot.pages.map((p, idx) => {
+              const meta = PAGE_TYPE_META[p.pageType];
+              const isSelected = idx === safeSelectedIndex;
+              const shortLabel =
+                p.destinationLabel?.trim() ||
+                p.adBrand?.trim() ||
+                p.title?.trim() ||
+                meta.short;
+
+              return (
+                <button
+                  key={`mag-pill-${idx}`}
+                  type="button"
+                  onClick={() => setSelectedIndex(idx)}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: '2px',
+                    padding: '6px 8px',
+                    borderRadius: '8px',
+                    border: isSelected ? `2px solid ${meta.border}` : '1px solid #e5e7eb',
+                    backgroundColor: isSelected ? meta.bg : '#f9f9f9',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      width: '100%',
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      color: meta.color,
+                    }}
+                  >
+                    <span>Pág. {String(p.pageNumber).padStart(2, '0')}</span>
+                    <span>{meta.short}</span>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: isSelected ? 700 : 500,
+                      color: '#4d4e4f',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      width: '100%',
+                    }}
+                    title={shortLabel}
+                  >
+                    {shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Previsualización visual en vivo de la hoja seleccionada */}
+      {activePage ? (
+        <div style={{ padding: '16px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '12px',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  backgroundColor: typeMeta.bg,
+                  color: typeMeta.color,
+                  border: `1px solid ${typeMeta.border}`,
+                }}
+              >
+                Página {activePage.pageNumber} de {totalPages} · {typeMeta.label}
+              </span>
+              {activeBlogId ? (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#3cac59',
+                  }}
+                >
+                  ✓ Vinculada a nota de Blog #{activeBlogId}
+                </span>
+              ) : null}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                disabled={safeSelectedIndex <= 0}
+                onClick={() => setSelectedIndex((prev) => Math.max(0, prev - 1))}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: '7px',
+                  border: '1px solid #d0d1d2',
+                  backgroundColor: safeSelectedIndex <= 0 ? '#f3f4f6' : '#ffffff',
+                  color: safeSelectedIndex <= 0 ? '#9ca3af' : '#4d4e4f',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: safeSelectedIndex <= 0 ? 'not-allowed' : 'pointer',
+                }}
+              >
+                ← Anterior
+              </button>
+              <button
+                type="button"
+                disabled={safeSelectedIndex >= totalPages - 1}
+                onClick={() => setSelectedIndex((prev) => Math.min(totalPages - 1, prev + 1))}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: '7px',
+                  border: '1px solid #d0d1d2',
+                  backgroundColor: safeSelectedIndex >= totalPages - 1 ? '#f3f4f6' : '#ffffff',
+                  color: safeSelectedIndex >= totalPages - 1 ? '#9ca3af' : '#4d4e4f',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: safeSelectedIndex >= totalPages - 1 ? 'not-allowed' : 'pointer',
+                }}
+              >
+                Siguiente →
+              </button>
+            </div>
+          </div>
+
+          {/* Hoja simulada de revista (formato libro mobile-first) */}
+          <div
+            style={{
+              maxWidth: '460px',
+              margin: '0 auto',
+              borderRadius: '18px',
+              backgroundColor: '#ffffff',
+              border: '1px solid #d0d1d2',
+              boxShadow: '0 8px 24px rgba(77,78,79,0.10)',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Mini cabecera de hoja */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '10px 14px',
+                borderBottom: '1px solid #ececec',
+                backgroundColor: activePage.pageType === 'cover' ? '#4d4e4f' : '#f9f9f9',
+                color: activePage.pageType === 'cover' ? '#ffffff' : '#4d4e4f',
+                fontSize: '10px',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+              }}
+            >
+              <span>Promovêre Magazine</span>
+              <span>
+                Pág. {activePage.pageNumber} / {totalPages}
+              </span>
+            </div>
+
+            {/* Visual principal (Imagen desde Media o respaldo corporativo) */}
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                aspectRatio: activePage.pageType === 'ad' ? '16 / 10' : '16 / 9',
+                background:
+                  activePage.pageType === 'ad'
+                    ? 'linear-gradient(135deg, #f0f7fc 0%, #f2fbf4 100%)'
+                    : 'linear-gradient(135deg, #4d4e4f 0%, #1b87c7 60%, #3cac59 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+              }}
+            >
+              {resolvedPageImage ? (
+                <img
+                  src={resolvedPageImage}
+                  alt={resolvedTitle}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+              ) : (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '18px',
+                    color: activePage.pageType === 'ad' ? '#4d4e4f' : '#ffffff',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.12em',
+                      opacity: 0.85,
+                      marginBottom: '4px',
+                    }}
+                  >
+                    {activePage.pageType === 'ad'
+                      ? activePage.adStatus === 'available'
+                        ? 'Espacio Publicitario Disponible'
+                        : 'Creatividad Partner (Sin imagen asignada)'
+                      : activePage.destinationLabel || typeMeta.short}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: '"Baloo Da 2", Roboto, sans-serif',
+                      fontSize: '16px',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {activePage.pageType === 'ad'
+                      ? activePage.adBrand || 'Subí una imagen desde Media'
+                      : 'Promovêre · Respaldo Visual'}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Cuerpo textual de la hoja */}
+            <div style={{ padding: '16px' }}>
+              {activePage.destinationLabel ? (
+                <div
+                  style={{
+                    display: 'inline-block',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.07em',
+                    padding: '3px 9px',
+                    borderRadius: '999px',
+                    backgroundColor: typeMeta.bg,
+                    color: typeMeta.color,
+                    marginBottom: '8px',
+                  }}
+                >
+                  {activePage.destinationLabel}
+                </div>
+              ) : null}
+
+              <h3
+                style={{
+                  margin: '0 0 6px 0',
+                  fontFamily: '"Baloo Da 2", Roboto, sans-serif',
+                  fontSize: '19px',
+                  fontWeight: 700,
+                  lineHeight: 1.25,
+                  color: '#4d4e4f',
+                }}
+              >
+                {resolvedTitle}
+              </h3>
+
+              {resolvedSubtitle ? (
+                <p
+                  style={{
+                    margin: '0 0 8px 0',
+                    fontSize: '13px',
+                    lineHeight: 1.45,
+                    color: '#4d4e4f',
+                    opacity: 0.85,
+                  }}
+                >
+                  {resolvedSubtitle}
+                </p>
+              ) : null}
+
+              {activePage.body?.trim() && activePage.pageType !== 'ad' ? (
+                <p
+                  style={{
+                    margin: '0 0 10px 0',
+                    fontSize: '12px',
+                    lineHeight: 1.5,
+                    color: '#4d4e4f',
+                    opacity: 0.75,
+                  }}
+                >
+                  {activePage.body.trim().slice(0, 180)}
+                  {activePage.body.trim().length > 180 ? '…' : ''}
+                </p>
+              ) : null}
+
+              {(activePage.ctaLabel?.trim() || activePage.externalUrl?.trim() || activeBlogId) ? (
+                <div
+                  style={{
+                    marginTop: '10px',
+                    paddingTop: '10px',
+                    borderTop: '1px solid #ececec',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      backgroundColor: activePage.pageType === 'ad' ? '#3cac59' : '#1b87c7',
+                      color: '#ffffff',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {activePage.ctaLabel?.trim() ||
+                      (activePage.externalUrl?.trim()
+                        ? 'Abrir enlace externo ↗'
+                        : 'Ver nota del Blog ↗')}
+                  </span>
+                  {activePage.pageType === 'ad' ? (
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#4d4e4f', opacity: 0.7 }}>
+                      Estado: {activePage.adStatus}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+export default MagazineLivePagePreviewField;

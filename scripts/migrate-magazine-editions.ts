@@ -47,6 +47,18 @@ async function run() {
       WHEN duplicate_object THEN null;
     END $$;
 
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_page_type AS ENUM ('cover', 'destination', 'ad', 'editorial');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_page_ad_st AS ENUM ('active', 'available', 'paused');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
     -- 2. Tabla principal magazine_editions
     CREATE TABLE IF NOT EXISTS magazine_editions (
       id SERIAL PRIMARY KEY,
@@ -105,6 +117,30 @@ async function run() {
     CREATE INDEX IF NOT EXISTS magazine_editions_ad_slots_order_idx ON magazine_editions_ad_slots (_order);
     CREATE INDEX IF NOT EXISTS magazine_editions_ad_slots_parent_id_idx ON magazine_editions_ad_slots (_parent_id);
     CREATE INDEX IF NOT EXISTS magazine_editions_ad_slots_image_idx ON magazine_editions_ad_slots (image_id);
+
+    -- 4b. Tabla hija magazine_editions_pages (Revista Táctil 20 páginas)
+    CREATE TABLE IF NOT EXISTS magazine_editions_pages (
+      _order INTEGER NOT NULL,
+      _parent_id INTEGER NOT NULL REFERENCES magazine_editions(id) ON DELETE CASCADE,
+      id VARCHAR PRIMARY KEY,
+      page_number NUMERIC,
+      page_type enum_mag_page_type NOT NULL DEFAULT 'destination',
+      destination_label VARCHAR,
+      blog_post_id INTEGER REFERENCES blog_posts(id) ON DELETE SET NULL,
+      ad_brand VARCHAR,
+      ad_status enum_mag_page_ad_st DEFAULT 'active',
+      title VARCHAR,
+      subtitle VARCHAR,
+      body VARCHAR,
+      image_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+      cta_label VARCHAR,
+      external_url VARCHAR
+    );
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_order_idx ON magazine_editions_pages (_order);
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_parent_id_idx ON magazine_editions_pages (_parent_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_blog_post_idx ON magazine_editions_pages (blog_post_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_image_idx ON magazine_editions_pages (image_id);
 
     -- 5. Relación en payload_locked_documents_rels
     ALTER TABLE IF EXISTS payload_locked_documents_rels

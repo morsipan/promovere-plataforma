@@ -5,11 +5,13 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { Lock } from 'lucide-react';
 import MagazinePreviewClient, {
-  type MagazineAdSlotViewItem,
-  type MagazineArticleViewItem,
   type MagazineEditionOption,
   type MagazineEditionViewData,
+  type MagazinePageViewItem,
+  type MagazineViewAdStatus,
+  type MagazineViewPageType,
 } from '@/components/magazine/MagazinePreviewClient';
+import { buildDefault20PageTemplate } from '@/lib/magazineTemplate';
 import { getMediaAlt, getMediaUrl } from '@/lib/media';
 import { formatBlogDateUtc, getBlogPostSlug } from '@/lib/blog';
 
@@ -17,7 +19,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Vista Previa — Magazine Virtual | Promovêre',
-  description: 'Previsualización aislada del Magazine Virtual (uso interno Project Manager).',
+  description: 'Previsualización aislada del Magazine Virtual táctil (uso interno Project Manager).',
   robots: {
     index: false,
     follow: false,
@@ -31,126 +33,101 @@ interface MagazinePreviewPageProps {
   }>;
 }
 
-function normalizeEditionToViewData(doc: any): MagazineEditionViewData {
-  const rawArticles: any[] = Array.isArray(doc?.articles) ? doc.articles : [];
+function normalizeEditionPages(doc: any): MagazineEditionViewData {
+  const coverImageUrl = getMediaUrl(doc?.coverImage, '');
+  const coverImageAlt = getMediaAlt(doc?.coverImage, doc?.title || 'Portada Magazine Virtual');
+  const rawPages: any[] = Array.isArray(doc?.pages) ? doc.pages : [];
 
-  const mappedArticles: Array<MagazineArticleViewItem & { _idx: number }> = rawArticles
-    .map((item: any, idx: number) => {
-      const itemType: 'blog_post' | 'highlight' =
-        item?.itemType === 'highlight' ? 'highlight' : 'blog_post';
-      const blogPost =
-        item?.blogPost && typeof item.blogPost === 'object' ? item.blogPost : null;
+  const mappedPages: MagazinePageViewItem[] = rawPages.map((item: any, idx: number) => {
+    const rawType = String(item?.pageType || 'destination');
+    const pageType: MagazineViewPageType =
+      rawType === 'cover' || rawType === 'ad' || rawType === 'editorial'
+        ? rawType
+        : 'destination';
 
-      if (itemType === 'blog_post' && !blogPost && !item?.customTitle) {
-        return null;
-      }
+    const rawAdStatus = String(item?.adStatus || 'active');
+    const adStatus: MagazineViewAdStatus =
+      rawAdStatus === 'available' || rawAdStatus === 'paused' ? rawAdStatus : 'active';
 
-      const title =
-        (typeof item?.customTitle === 'string' && item.customTitle.trim()) ||
-        (typeof blogPost?.title === 'string' && blogPost.title.trim()) ||
-        'Nota editorial';
+    const blogPost =
+      item?.blogPost && typeof item.blogPost === 'object' ? item.blogPost : null;
 
-      const excerpt =
-        (typeof item?.customExcerpt === 'string' && item.customExcerpt.trim()) ||
-        (typeof blogPost?.excerpt === 'string' && blogPost.excerpt.trim()) ||
-        '';
+    const title =
+      (typeof item?.title === 'string' && item.title.trim()) ||
+      (typeof blogPost?.title === 'string' && blogPost.title.trim()) ||
+      (pageType === 'ad'
+        ? (typeof item?.adBrand === 'string' && item.adBrand.trim()) || 'Espacio Publicitario'
+        : `Página ${idx + 1}`);
 
-      const customImgUrl = getMediaUrl(item?.customImage, '');
-      const blogImgUrl = blogPost
-        ? getMediaUrl(blogPost.coverImage, blogPost.coverImageUrl || '')
-        : '';
-      const imageUrl = customImgUrl || blogImgUrl;
-      const imageAlt =
-        getMediaAlt(item?.customImage, '') ||
-        (blogPost ? getMediaAlt(blogPost.coverImage, title) : title);
+    const subtitle =
+      (typeof item?.subtitle === 'string' && item.subtitle.trim()) ||
+      (typeof blogPost?.excerpt === 'string' && blogPost.excerpt.trim()) ||
+      '';
 
-      const sectionTag =
-        (typeof item?.sectionTag === 'string' && item.sectionTag.trim()) ||
-        (typeof blogPost?.category === 'string' && blogPost.category.trim()) ||
-        (itemType === 'highlight' ? 'Destacado' : 'Promo News');
+    const body = typeof item?.body === 'string' ? item.body.trim() : '';
 
-      const brand =
-        (typeof blogPost?.brand === 'string' && blogPost.brand.trim()) || 'Promovêre';
+    const ownImg = getMediaUrl(item?.image, '');
+    const blogImg = blogPost
+      ? getMediaUrl(blogPost.coverImage, blogPost.coverImageUrl || '')
+      : '';
+    const imageUrl = ownImg || blogImg || (pageType === 'cover' ? coverImageUrl : '');
 
-      const dateLabel = blogPost
+    const imageAlt =
+      getMediaAlt(item?.image, '') ||
+      (blogPost ? getMediaAlt(blogPost.coverImage, title) : '') ||
+      title;
+
+    const destinationLabel =
+      (typeof item?.destinationLabel === 'string' && item.destinationLabel.trim()) ||
+      (typeof blogPost?.category === 'string' && blogPost.category.trim()) ||
+      '';
+
+    const externalUrl =
+      typeof item?.externalUrl === 'string' ? item.externalUrl.trim() : '';
+    const blogHref = blogPost ? `/blog/${getBlogPostSlug(blogPost)}` : '';
+    const href = externalUrl || blogHref;
+    const isExternal = Boolean(externalUrl);
+
+    const pageNumber =
+      typeof item?.pageNumber === 'number' && Number.isFinite(item.pageNumber) && item.pageNumber > 0
+        ? item.pageNumber
+        : idx + 1;
+
+    return {
+      id: String(item?.id || `page-${idx + 1}`),
+      pageNumber,
+      pageType,
+      destinationLabel,
+      title,
+      subtitle,
+      body,
+      imageUrl,
+      imageAlt,
+      brand: (typeof blogPost?.brand === 'string' && blogPost.brand.trim()) || '',
+      dateLabel: blogPost
         ? formatBlogDateUtc(blogPost.publishedDate || blogPost.createdAt)
-        : '';
-
-      const isExternal = itemType === 'highlight';
-      const href = isExternal
-        ? typeof item?.externalUrl === 'string'
-          ? item.externalUrl.trim()
-          : ''
-        : blogPost
-          ? `/blog/${getBlogPostSlug(blogPost)}`
-          : '';
-
-      const orderVal =
-        typeof item?.order === 'number' && Number.isFinite(item.order) ? item.order : null;
-
-      return {
-        id: String(item?.id || `art-${idx}`),
-        itemType,
-        sectionTag,
-        featured: Boolean(item?.featured),
-        title,
-        excerpt,
-        imageUrl,
-        imageAlt,
-        brand,
-        dateLabel,
-        href,
-        isExternal,
-        order: orderVal,
-        _idx: idx,
-      };
-    })
-    .filter((item): item is MagazineArticleViewItem & { _idx: number } => item !== null);
-
-  mappedArticles.sort((a, b) => {
-    if (a.order !== null && b.order !== null && a.order !== b.order) {
-      return a.order - b.order;
-    }
-    if (a.order !== null && b.order === null) return -1;
-    if (a.order === null && b.order !== null) return 1;
-    return a._idx - b._idx;
+        : '',
+      adBrand: typeof item?.adBrand === 'string' ? item.adBrand.trim() : '',
+      adStatus,
+      ctaLabel: typeof item?.ctaLabel === 'string' ? item.ctaLabel.trim() : '',
+      href,
+      isExternal,
+      hasLinkedBlog: Boolean(blogPost),
+    };
   });
-
-  const rawAdSlots: any[] = Array.isArray(doc?.adSlots) ? doc.adSlots : [];
-  const mappedAdSlots: MagazineAdSlotViewItem[] = rawAdSlots.map((slot: any, idx: number) => ({
-    id: String(slot?.id || `ad-${idx}`),
-    imageUrl: getMediaUrl(slot?.image, ''),
-    title: typeof slot?.title === 'string' ? slot.title.trim() : '',
-    alt:
-      (typeof slot?.alt === 'string' && slot.alt.trim()) ||
-      getMediaAlt(slot?.image, slot?.title || 'Espacio partner'),
-    linkUrl: typeof slot?.linkUrl === 'string' ? slot.linkUrl.trim() : '',
-    placement:
-      slot?.placement === 'top' || slot?.placement === 'bottom'
-        ? slot.placement
-        : 'between_articles',
-    position:
-      typeof slot?.position === 'number' && Number.isFinite(slot.position) && slot.position >= 1
-        ? slot.position
-        : idx + 1,
-    status:
-      slot?.status === 'available' || slot?.status === 'paused' ? slot.status : 'active',
-  }));
 
   return {
     id: String(doc?.id || ''),
     slug: typeof doc?.slug === 'string' ? doc.slug.trim() : '',
     title: typeof doc?.title === 'string' ? doc.title.trim() : 'Magazine Virtual Promovêre',
     subtitle: typeof doc?.subtitle === 'string' ? doc.subtitle.trim() : '',
-    editionNumber: typeof doc?.editionNumber === 'string' ? doc.editionNumber.trim() : '',
+    editionNumber: typeof doc?.editionNumber === 'string' ? doc.editionNumber.trim() : 'Edición #01',
     periodLabel: typeof doc?.periodLabel === 'string' ? doc.periodLabel.trim() : '',
-    status:
-      doc?.status === 'review' || doc?.status === 'approved' ? doc.status : 'draft',
-    coverImageUrl: getMediaUrl(doc?.coverImage, ''),
-    coverImageAlt: getMediaAlt(doc?.coverImage, doc?.title || 'Portada Magazine Virtual'),
+    status: doc?.status === 'review' || doc?.status === 'approved' ? doc.status : 'draft',
+    coverImageUrl,
+    coverImageAlt,
     editorialNote: typeof doc?.editorialNote === 'string' ? doc.editorialNote.trim() : '',
-    articles: mappedArticles.map(({ _idx: _ignored, ...rest }) => rest),
-    adSlots: mappedAdSlots,
+    pages: mappedPages,
   };
 }
 
@@ -230,10 +207,10 @@ export default async function MagazinePreviewPage({
 
   let viewData: MagazineEditionViewData;
 
-  if (selectedDoc) {
-    viewData = normalizeEditionToViewData(selectedDoc);
+  if (selectedDoc && Array.isArray(selectedDoc.pages) && selectedDoc.pages.length > 0) {
+    viewData = normalizeEditionPages(selectedDoc);
   } else {
-    // Respaldo estructural con notas reales del Blog si aún no hay ediciones creadas
+    // Respaldo con la plantilla base de 20 páginas vinculada a notas reales del Blog
     let recentPosts: any[] = [];
     try {
       const blogRes = await payload.find({
@@ -241,57 +218,55 @@ export default async function MagazinePreviewPage({
         where: { status: { equals: 'published' } },
         sort: '-createdAt',
         depth: 1,
-        limit: 4,
+        limit: 6,
       });
       recentPosts = blogRes?.docs || [];
     } catch {
       recentPosts = [];
     }
 
-    const fallbackArticles: MagazineArticleViewItem[] = recentPosts.map(
-      (post: any, idx: number) => ({
-        id: String(post.id || `demo-${idx}`),
-        itemType: 'blog_post',
-        sectionTag: post.category || 'Promo News',
-        featured: idx === 0,
-        title: post.title || 'Nota de Blog',
-        excerpt: post.excerpt || '',
-        imageUrl: getMediaUrl(post.coverImage, post.coverImageUrl || ''),
-        imageAlt: getMediaAlt(post.coverImage, post.title || 'Nota de Blog'),
-        brand: post.brand || 'Promovêre',
-        dateLabel: formatBlogDateUtc(post.publishedDate || post.createdAt),
-        href: `/blog/${getBlogPostSlug(post)}`,
-        isExternal: false,
-        order: idx + 1,
-      })
-    );
+    const postById = new Map<string, any>();
+    for (const p of recentPosts) {
+      postById.set(String(p.id), p);
+    }
+
+    const templatePages = buildDefault20PageTemplate(recentPosts);
+    const hydratedPages: MagazinePageViewItem[] = templatePages.map((tp, idx) => {
+      const linked = tp.blogPost ? postById.get(String(tp.blogPost)) : null;
+      return {
+        id: `template-p-${idx + 1}`,
+        pageNumber: tp.pageNumber,
+        pageType: tp.pageType,
+        destinationLabel: tp.destinationLabel || '',
+        title: tp.title,
+        subtitle: tp.subtitle || '',
+        body: tp.body || '',
+        imageUrl: linked ? getMediaUrl(linked.coverImage, linked.coverImageUrl || '') : '',
+        imageAlt: linked ? getMediaAlt(linked.coverImage, tp.title) : tp.title,
+        brand: linked?.brand || '',
+        dateLabel: linked ? formatBlogDateUtc(linked.publishedDate || linked.createdAt) : '',
+        adBrand: tp.adBrand || '',
+        adStatus: tp.adStatus || 'active',
+        ctaLabel: tp.ctaLabel || '',
+        href: linked ? `/blog/${getBlogPostSlug(linked)}` : tp.externalUrl || '',
+        isExternal: Boolean(tp.externalUrl),
+        hasLinkedBlog: Boolean(linked),
+      };
+    });
 
     viewData = {
-      id: 'demo',
-      slug: 'demo',
-      title: 'Promovêre Magazine Virtual',
-      subtitle:
-        'Edición digital curada con novedades del Blog y espacios destacados para marcas y destinos.',
-      editionNumber: 'Edición Preview',
-      periodLabel: 'En preparación',
+      id: selectedDoc ? String(selectedDoc.id) : 'demo',
+      slug: selectedDoc?.slug || 'edicion-01-base',
+      title: selectedDoc?.title || 'Promovêre Magazine — Edición Especial Trade LATAM',
+      subtitle: selectedDoc?.subtitle || '',
+      editionNumber: selectedDoc?.editionNumber || 'Edición #01',
+      periodLabel: selectedDoc?.periodLabel || 'Plantilla Base · 20 Páginas',
       status: 'draft',
-      coverImageUrl: fallbackArticles[0]?.imageUrl || '',
-      coverImageAlt: fallbackArticles[0]?.imageAlt || 'Promovêre Magazine Virtual',
+      coverImageUrl: hydratedPages[0]?.imageUrl || '',
+      coverImageAlt: hydratedPages[0]?.imageAlt || 'Promovêre Magazine',
       editorialNote: '',
-      articles: fallbackArticles,
-      adSlots: [
-        {
-          id: 'demo-slot-1',
-          imageUrl: '',
-          title: 'Espacio Partner #1 (Intercalado)',
-          alt: 'Espacio publicitario disponible',
-          linkUrl: '',
-          placement: 'between_articles',
-          position: 2,
-          status: 'available',
-        },
-      ],
-      isFallbackDemo: true,
+      pages: hydratedPages,
+      isFallbackDemo: !selectedDoc,
     };
   }
 

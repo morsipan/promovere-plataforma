@@ -1818,7 +1818,7 @@ export interface BlogPost {
   createdAt: string;
 }
 /**
- * Módulo aislado de Magazine Virtual (exclusivo Project Manager). Permite curar notas del Blog, bloques destacados y espacios publicitarios con vista previa independiente en /magazine-preview.
+ * Módulo aislado de Magazine Virtual (exclusivo Project Manager). Gestioná las 20 páginas de la revista táctil (portada con nota central, páginas por destino y páginas publicitarias) con vista previa en vivo y previsualización independiente en /magazine-preview.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "magazine-editions".
@@ -1831,67 +1831,66 @@ export interface MagazineEdition {
    */
   subtitle?: string | null;
   /**
-   * Imagen principal de la tapa digital (formato vertical o panorámico desde la biblioteca Media).
+   * Imagen de respaldo para la tapa digital si la Página 1 (Portada) no define una imagen propia.
    */
   coverImage?: (number | null) | Media;
   /**
-   * Texto breve de bienvenida o curaduría editorial para abrir la edición.
+   * Texto breve de bienvenida o curaduría editorial para la edición.
    */
   editorialNote?: string | null;
   /**
-   * Seleccioná notas existentes del Blog o agregá bloques destacados. Podés arrastrar para ordenar o definir un número de orden manual.
+   * Cada fila corresponde a una hoja de la revista táctil (Página 1 = Portada / Nota Central, páginas de Publicidad y páginas por Destino). Podés arrastrar para reordenar y ver los cambios en tiempo real en la vista previa superior.
    */
+  pages?:
+    | {
+        /**
+         * Ej: 1 a 20
+         */
+        pageNumber?: number | null;
+        pageType: 'cover' | 'destination' | 'ad' | 'editorial';
+        destinationLabel?: string | null;
+        /**
+         * Vinculá una nota existente de Blog (ideal para la Portada / Nota Central o notas por destino). Si dejás título, bajada o imagen vacíos, hereda los de la nota.
+         */
+        blogPost?: (number | null) | BlogPost;
+        adBrand?: string | null;
+        adStatus?: ('active' | 'available' | 'paused') | null;
+        title?: string | null;
+        subtitle?: string | null;
+        body?: string | null;
+        /**
+         * Imagen principal de la hoja (o pieza gráfica publicitaria) desde la biblioteca Media.
+         */
+        image?: (number | null) | Media;
+        ctaLabel?: string | null;
+        /**
+         * Se abrirá en nueva pestaña (target="_blank" rel="noopener noreferrer").
+         */
+        externalUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   articles?:
     | {
         itemType: 'blog_post' | 'highlight';
         sectionTag?: string | null;
-        /**
-         * Menor número aparece primero.
-         */
         order?: number | null;
-        /**
-         * Seleccioná una nota existente de la colección Blog.
-         */
         blogPost?: (number | null) | BlogPost;
-        /**
-         * Resalta esta nota con formato de tarjeta principal en el Magazine.
-         */
         featured?: boolean | null;
-        /**
-         * Obligatorio para bloques destacados. En notas del Blog, si queda vacío usa el título original.
-         */
         customTitle?: string | null;
-        /**
-         * En notas del Blog, si queda vacío usa el resumen original del artículo.
-         */
         customExcerpt?: string | null;
-        /**
-         * Reemplaza la portada de la nota o ilustra un bloque destacado.
-         */
         customImage?: (number | null) | Media;
         externalUrl?: string | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Configurá piezas gráficas desde Media, enlace externo, ubicación/orden y estado (sin tarifas ni precios públicos).
-   */
   adSlots?:
     | {
-        /**
-         * Pieza gráfica del anunciante subida en la biblioteca Media.
-         */
         image?: (number | null) | Media;
         title?: string | null;
         alt?: string | null;
-        /**
-         * Se abrirá siempre en nueva pestaña (target="_blank" rel="noopener noreferrer").
-         */
         linkUrl?: string | null;
         placement: 'top' | 'between_articles' | 'bottom';
-        /**
-         * En "Intercalado", indica después de qué nota se muestra (ej: 2).
-         */
         position: number;
         status: 'active' | 'available' | 'paused';
         id?: string | null;
@@ -3987,6 +3986,23 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
   subtitle?: T;
   coverImage?: T;
   editorialNote?: T;
+  pages?:
+    | T
+    | {
+        pageNumber?: T;
+        pageType?: T;
+        destinationLabel?: T;
+        blogPost?: T;
+        adBrand?: T;
+        adStatus?: T;
+        title?: T;
+        subtitle?: T;
+        body?: T;
+        image?: T;
+        ctaLabel?: T;
+        externalUrl?: T;
+        id?: T;
+      };
   articles?:
     | T
     | {

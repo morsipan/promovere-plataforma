@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
+import { buildDefault20PageTemplate } from '../../lib/magazineTemplate'
 
 /**
  * Control de visibilidad y acceso estricto al rol Project Manager (admin).
@@ -36,7 +37,7 @@ export const MagazineEditions: CollectionConfig = {
     group: 'News',
     hidden: ({ user }) => !isProjectManager(user),
     description:
-      'Módulo aislado de Magazine Virtual (exclusivo Project Manager). Permite curar notas del Blog, bloques destacados y espacios publicitarios con vista previa independiente en /magazine-preview.',
+      'Módulo aislado de Magazine Virtual (exclusivo Project Manager). Gestioná las 20 páginas de la revista táctil (portada con nota central, páginas por destino y páginas publicitarias) con vista previa en vivo y previsualización independiente en /magazine-preview.',
   },
   access: {
     read: onlyProjectManager,
@@ -68,6 +69,7 @@ export const MagazineEditions: CollectionConfig = {
       type: 'text',
       label: 'Título de la Edición',
       required: true,
+      defaultValue: 'Promovêre Magazine — Edición Especial Trade LATAM',
       admin: {
         placeholder: 'Ej: Promovêre Magazine — Temporada Caribe & Brasil',
       },
@@ -85,10 +87,10 @@ export const MagazineEditions: CollectionConfig = {
       name: 'coverImage',
       type: 'upload',
       relationTo: 'media',
-      label: 'Imagen de Portada (Media)',
+      label: 'Imagen de Portada General (Media)',
       admin: {
         description:
-          'Imagen principal de la tapa digital (formato vertical o panorámico desde la biblioteca Media).',
+          'Imagen de respaldo para la tapa digital si la Página 1 (Portada) no define una imagen propia.',
       },
     },
     {
@@ -97,56 +99,72 @@ export const MagazineEditions: CollectionConfig = {
       label: 'Nota Editorial / Introducción (Opcional)',
       admin: {
         rows: 3,
-        description: 'Texto breve de bienvenida o curaduría editorial para abrir la edición.',
+        description: 'Texto breve de bienvenida o curaduría editorial para la edición.',
       },
     },
+    // Vista previa visual en vivo por página (reactiva con useFormFields)
     {
-      name: 'articles',
-      type: 'array',
-      label: 'Notas y Bloques Editoriales',
-      labels: {
-        singular: 'Nota / Bloque',
-        plural: 'Notas y Bloques',
+      name: 'livePagePreview',
+      type: 'ui',
+      label: 'Vista Previa Visual en Vivo (Página por Página)',
+      admin: {
+        components: {
+          Field: '/components/admin/MagazineLivePagePreviewField#MagazineLivePagePreviewField',
+        },
       },
+    },
+    // Estructura principal paginada de 20 páginas (Revista Táctil / Flipbook)
+    {
+      name: 'pages',
+      type: 'array',
+      label: 'Páginas de la Revista (Plantilla 20 Páginas)',
+      labels: {
+        singular: 'Página de Revista',
+        plural: 'Páginas de Revista',
+      },
+      defaultValue: () => buildDefault20PageTemplate(),
       admin: {
         description:
-          'Seleccioná notas existentes del Blog o agregá bloques destacados. Podés arrastrar para ordenar o definir un número de orden manual.',
-        initCollapsed: false,
+          'Cada fila corresponde a una hoja de la revista táctil (Página 1 = Portada / Nota Central, páginas de Publicidad y páginas por Destino). Podés arrastrar para reordenar y ver los cambios en tiempo real en la vista previa superior.',
+        initCollapsed: true,
       },
       fields: [
         {
           type: 'row',
           fields: [
             {
-              name: 'itemType',
-              type: 'select',
-              enumName: 'enum_mag_item_type',
-              label: 'Tipo de Contenido',
-              required: true,
-              defaultValue: 'blog_post',
-              options: [
-                { label: 'Nota existente del Blog', value: 'blog_post' },
-                { label: 'Bloque Destacado / Editorial', value: 'highlight' },
-              ],
-              admin: { width: '50%' },
-            },
-            {
-              name: 'sectionTag',
-              type: 'text',
-              label: 'Sección / Etiqueta (Opcional)',
+              name: 'pageNumber',
+              type: 'number',
+              label: 'Nº Página',
+              min: 1,
+              max: 40,
               admin: {
-                width: '30%',
-                placeholder: 'Ej: Portada, Destinos, Hotelería',
+                width: '15%',
+                description: 'Ej: 1 a 20',
               },
             },
             {
-              name: 'order',
-              type: 'number',
-              label: 'Orden (Opcional)',
-              min: 1,
+              name: 'pageType',
+              type: 'select',
+              enumName: 'enum_mag_page_type',
+              label: 'Tipo de Página',
+              required: true,
+              defaultValue: 'destination',
+              options: [
+                { label: 'Portada (Nota Central)', value: 'cover' },
+                { label: 'Destino / Editorial', value: 'destination' },
+                { label: 'Página Publicitaria', value: 'ad' },
+                { label: 'Editorial / Sumario', value: 'editorial' },
+              ],
+              admin: { width: '35%' },
+            },
+            {
+              name: 'destinationLabel',
+              type: 'text',
+              label: 'Destino / Etiqueta de Sección',
               admin: {
-                width: '20%',
-                description: 'Menor número aparece primero.',
+                width: '50%',
+                placeholder: 'Ej: Caribe Mexicano, Brasil, Grecia, Islas Caimán, Espacio Partner',
               },
             },
           ],
@@ -155,166 +173,292 @@ export const MagazineEditions: CollectionConfig = {
           name: 'blogPost',
           type: 'relationship',
           relationTo: 'blog-posts',
-          label: 'Nota del Blog',
+          label: 'Nota del Blog Vinculada (Opcional)',
           admin: {
-            condition: (_, siblingData) => siblingData?.itemType !== 'highlight',
-            description: 'Seleccioná una nota existente de la colección Blog.',
-          },
-        },
-        {
-          name: 'featured',
-          type: 'checkbox',
-          label: 'Destacar como nota principal',
-          defaultValue: false,
-          admin: {
-            description: 'Resalta esta nota con formato de tarjeta principal en el Magazine.',
-          },
-        },
-        {
-          name: 'customTitle',
-          type: 'text',
-          label: 'Título personalizado (Opcional)',
-          admin: {
+            condition: (_, siblingData) => siblingData?.pageType !== 'ad',
             description:
-              'Obligatorio para bloques destacados. En notas del Blog, si queda vacío usa el título original.',
-          },
-        },
-        {
-          name: 'customExcerpt',
-          type: 'textarea',
-          label: 'Bajada / Texto destacado (Opcional)',
-          admin: {
-            rows: 2,
-            description:
-              'En notas del Blog, si queda vacío usa el resumen original del artículo.',
+              'Vinculá una nota existente de Blog (ideal para la Portada / Nota Central o notas por destino). Si dejás título, bajada o imagen vacíos, hereda los de la nota.',
           },
         },
         {
           type: 'row',
           fields: [
             {
-              name: 'customImage',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'Imagen personalizada (Opcional)',
+              name: 'adBrand',
+              type: 'text',
+              label: 'Marca / Campaña Publicitaria',
               admin: {
-                width: '50%',
-                description: 'Reemplaza la portada de la nota o ilustra un bloque destacado.',
+                width: '60%',
+                condition: (_, siblingData) => siblingData?.pageType === 'ad',
+                placeholder: 'Ej: Cadena Hotelera / Destino Partner',
+              },
+            },
+            {
+              name: 'adStatus',
+              type: 'select',
+              enumName: 'enum_mag_page_ad_st',
+              label: 'Estado del Espacio',
+              defaultValue: 'active',
+              options: [
+                { label: 'Activo (Publicado)', value: 'active' },
+                { label: 'Disponible (Espacio reservable)', value: 'available' },
+                { label: 'Pausado', value: 'paused' },
+              ],
+              admin: {
+                width: '40%',
+                condition: (_, siblingData) => siblingData?.pageType === 'ad',
+              },
+            },
+          ],
+        },
+        {
+          name: 'title',
+          type: 'text',
+          label: 'Titular de Página',
+          admin: {
+            placeholder: 'Titular principal visible en la hoja (Baloo Da 2)',
+          },
+        },
+        {
+          name: 'subtitle',
+          type: 'textarea',
+          label: 'Bajada / Subtítulo',
+          admin: {
+            rows: 2,
+          },
+        },
+        {
+          name: 'body',
+          type: 'textarea',
+          label: 'Texto Editorial de Página (Opcional)',
+          admin: {
+            rows: 3,
+            condition: (_, siblingData) => siblingData?.pageType !== 'ad',
+          },
+        },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Imagen de Página / Creatividad (Media)',
+          admin: {
+            description:
+              'Imagen principal de la hoja (o pieza gráfica publicitaria) desde la biblioteca Media.',
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'ctaLabel',
+              type: 'text',
+              label: 'Texto del Botón / CTA (Opcional)',
+              admin: {
+                width: '40%',
+                placeholder: 'Ej: Leer nota central / Conocer campaña',
               },
             },
             {
               name: 'externalUrl',
               type: 'text',
-              label: 'Enlace externo (Opcional)',
+              label: 'Enlace Externo Comercial / Editorial (Opcional)',
               validate: validateOptionalUrl,
               admin: {
-                width: '50%',
-                condition: (_, siblingData) => siblingData?.itemType === 'highlight',
+                width: '60%',
                 placeholder: 'https://...',
+                description:
+                  'Se abrirá en nueva pestaña (target="_blank" rel="noopener noreferrer").',
               },
             },
           ],
         },
       ],
     },
+    // Bloques complementarios (conservados en colapsable para compatibilidad con estructura previa)
     {
-      name: 'adSlots',
-      type: 'array',
-      label: 'Espacios Publicitarios',
-      labels: {
-        singular: 'Espacio Publicitario',
-        plural: 'Espacios Publicitarios',
-      },
+      type: 'collapsible',
+      label: 'Opciones Avanzadas (Notas Complementarias y Slots Adicionales)',
       admin: {
+        initCollapsed: true,
         description:
-          'Configurá piezas gráficas desde Media, enlace externo, ubicación/orden y estado (sin tarifas ni precios públicos).',
-        initCollapsed: false,
+          'Campos heredados de compatibilidad. La revista táctil utiliza prioritariamente las 20 páginas configuradas arriba.',
       },
       fields: [
         {
-          name: 'image',
-          type: 'upload',
-          relationTo: 'media',
-          label: 'Imagen / Creatividad (Media)',
-          admin: {
-            description: 'Pieza gráfica del anunciante subida en la biblioteca Media.',
+          name: 'articles',
+          type: 'array',
+          label: 'Notas y Bloques Complementarios',
+          labels: {
+            singular: 'Nota / Bloque',
+            plural: 'Notas y Bloques',
           },
-        },
-        {
-          type: 'row',
+          admin: {
+            initCollapsed: true,
+          },
           fields: [
             {
-              name: 'title',
-              type: 'text',
-              label: 'Título / Marca (Opcional)',
+              type: 'row',
+              fields: [
+                {
+                  name: 'itemType',
+                  type: 'select',
+                  enumName: 'enum_mag_item_type',
+                  label: 'Tipo de Contenido',
+                  required: true,
+                  defaultValue: 'blog_post',
+                  options: [
+                    { label: 'Nota existente del Blog', value: 'blog_post' },
+                    { label: 'Bloque Destacado / Editorial', value: 'highlight' },
+                  ],
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'sectionTag',
+                  type: 'text',
+                  label: 'Sección / Etiqueta (Opcional)',
+                  admin: { width: '30%' },
+                },
+                {
+                  name: 'order',
+                  type: 'number',
+                  label: 'Orden',
+                  min: 1,
+                  admin: { width: '20%' },
+                },
+              ],
+            },
+            {
+              name: 'blogPost',
+              type: 'relationship',
+              relationTo: 'blog-posts',
+              label: 'Nota del Blog',
               admin: {
-                width: '50%',
-                placeholder: 'Ej: Destino Partner — Temporada 2026',
+                condition: (_, siblingData) => siblingData?.itemType !== 'highlight',
               },
             },
             {
-              name: 'alt',
+              name: 'featured',
+              type: 'checkbox',
+              label: 'Destacar como nota principal',
+              defaultValue: false,
+            },
+            {
+              name: 'customTitle',
               type: 'text',
-              label: 'Texto Alternativo / Alt (Opcional)',
-              admin: {
-                width: '50%',
-                placeholder: 'Descripción breve de la creatividad para accesibilidad',
-              },
+              label: 'Título personalizado (Opcional)',
+            },
+            {
+              name: 'customExcerpt',
+              type: 'textarea',
+              label: 'Bajada / Texto destacado (Opcional)',
+              admin: { rows: 2 },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'customImage',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Imagen personalizada (Opcional)',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'externalUrl',
+                  type: 'text',
+                  label: 'Enlace externo (Opcional)',
+                  validate: validateOptionalUrl,
+                  admin: {
+                    width: '50%',
+                    condition: (_, siblingData) => siblingData?.itemType === 'highlight',
+                  },
+                },
+              ],
             },
           ],
         },
         {
-          name: 'linkUrl',
-          type: 'text',
-          label: 'Enlace Externo (Opcional)',
-          validate: validateOptionalUrl,
-          admin: {
-            placeholder: 'https://...',
-            description: 'Se abrirá siempre en nueva pestaña (target="_blank" rel="noopener noreferrer").',
+          name: 'adSlots',
+          type: 'array',
+          label: 'Espacios Publicitarios Adicionales',
+          labels: {
+            singular: 'Espacio Publicitario',
+            plural: 'Espacios Publicitarios',
           },
-        },
-        {
-          type: 'row',
+          admin: {
+            initCollapsed: true,
+          },
           fields: [
             {
-              name: 'placement',
-              type: 'select',
-              enumName: 'enum_mag_ad_place',
-              label: 'Ubicación',
-              required: true,
-              defaultValue: 'between_articles',
-              options: [
-                { label: 'Superior (Bajo Portada)', value: 'top' },
-                { label: 'Intercalado entre Notas', value: 'between_articles' },
-                { label: 'Cierre / Contratapa', value: 'bottom' },
-              ],
-              admin: { width: '40%' },
+              name: 'image',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen / Creatividad (Media)',
             },
             {
-              name: 'position',
-              type: 'number',
-              label: 'Posición / Orden',
-              required: true,
-              defaultValue: 1,
-              min: 1,
-              admin: {
-                width: '25%',
-                description: 'En "Intercalado", indica después de qué nota se muestra (ej: 2).',
-              },
+              type: 'row',
+              fields: [
+                {
+                  name: 'title',
+                  type: 'text',
+                  label: 'Título / Marca (Opcional)',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'alt',
+                  type: 'text',
+                  label: 'Texto Alternativo / Alt (Opcional)',
+                  admin: { width: '50%' },
+                },
+              ],
             },
             {
-              name: 'status',
-              type: 'select',
-              enumName: 'enum_mag_ad_st',
-              label: 'Estado',
-              required: true,
-              defaultValue: 'active',
-              options: [
-                { label: 'Activo', value: 'active' },
-                { label: 'Disponible', value: 'available' },
-                { label: 'Pausado', value: 'paused' },
+              name: 'linkUrl',
+              type: 'text',
+              label: 'Enlace Externo (Opcional)',
+              validate: validateOptionalUrl,
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'placement',
+                  type: 'select',
+                  enumName: 'enum_mag_ad_place',
+                  label: 'Ubicación',
+                  required: true,
+                  defaultValue: 'between_articles',
+                  options: [
+                    { label: 'Superior (Bajo Portada)', value: 'top' },
+                    { label: 'Intercalado entre Notas', value: 'between_articles' },
+                    { label: 'Cierre / Contratapa', value: 'bottom' },
+                  ],
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'position',
+                  type: 'number',
+                  label: 'Posición / Orden',
+                  required: true,
+                  defaultValue: 1,
+                  min: 1,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'status',
+                  type: 'select',
+                  enumName: 'enum_mag_ad_st',
+                  label: 'Estado',
+                  required: true,
+                  defaultValue: 'active',
+                  options: [
+                    { label: 'Activo', value: 'active' },
+                    { label: 'Disponible', value: 'available' },
+                    { label: 'Pausado', value: 'paused' },
+                  ],
+                  admin: { width: '35%' },
+                },
               ],
-              admin: { width: '35%' },
             },
           ],
         },
@@ -325,6 +469,7 @@ export const MagazineEditions: CollectionConfig = {
       name: 'editionNumber',
       type: 'text',
       label: 'Número de Edición',
+      defaultValue: 'Edición #01',
       admin: {
         position: 'sidebar',
         placeholder: 'Ej: Edición #01',
@@ -334,6 +479,7 @@ export const MagazineEditions: CollectionConfig = {
       name: 'periodLabel',
       type: 'text',
       label: 'Período / Fecha',
+      defaultValue: 'Edición Base · 20 Páginas',
       admin: {
         position: 'sidebar',
         placeholder: 'Ej: Mayo 2026',
