@@ -46,6 +46,15 @@ export interface MagazinePageViewItem {
   hasLinkedBlog: boolean;
 }
 
+export interface MagazineCoverTeaserViewItem {
+  id: string;
+  kicker: string;
+  headline: string;
+  accentColor: 'green' | 'blue' | 'white';
+  targetPageNumber: number | null;
+  blogHref: string;
+}
+
 export interface MagazineEditionViewData {
   id: string;
   slug: string;
@@ -57,6 +66,7 @@ export interface MagazineEditionViewData {
   coverImageUrl: string;
   coverImageAlt: string;
   editorialNote: string;
+  coverTeasers: MagazineCoverTeaserViewItem[];
   pages: MagazinePageViewItem[];
   isFallbackDemo?: boolean;
 }
@@ -109,11 +119,13 @@ function MagazineSheetContent({
   edition,
   totalPages,
   onGoNext,
+  onJumpToPage,
 }: {
   page: MagazinePageViewItem;
   edition: MagazineEditionViewData;
   totalPages: number;
   onGoNext: () => void;
+  onJumpToPage: (pageNumber: number) => void;
 }) {
   const [imgError, setImgError] = useState(false);
 
@@ -121,98 +133,169 @@ function MagazineSheetContent({
     setImgError(false);
   }, [page.id, page.imageUrl]);
 
-  const hasImage = Boolean(page.imageUrl) && !imgError;
+  const coverUrl = page.imageUrl || (page.pageType === 'cover' ? edition.coverImageUrl : '');
+  const hasImage = Boolean(coverUrl) && !imgError;
   const badgeMeta = PAGE_TYPE_BADGE[page.pageType];
 
-  // 1. PORTADA (Página 1 — Nota Central)
+  // 1. PORTADA / TAPA ESTILO ROLLING STONE (Página 1 — Imagen a sangre + múltiples titulares de tapa)
   if (page.pageType === 'cover') {
-    return (
-      <div className="flex flex-col h-full bg-white">
-        {/* Masthead superior de tapa */}
-        <div className="bg-[#4d4e4f] text-white px-5 py-3.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#3cac59]" />
-            <span className="font-heading text-sm font-bold tracking-wider uppercase">
-              Promovêre Magazine
-            </span>
-          </div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-white/80">
-            {edition.editionNumber || 'Edición #01'}
-          </span>
-        </div>
+    const teasers = (edition.coverTeasers || []).slice(0, 6);
+    const leftTeasers = teasers.filter((_, i) => i % 2 === 0);
+    const rightTeasers = teasers.filter((_, i) => i % 2 === 1);
 
-        {/* Hero visual de Portada */}
-        <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] overflow-hidden shrink-0">
-          {hasImage ? (
-            <img
-              src={page.imageUrl}
-              alt={page.imageAlt || page.title}
-              onError={() => setImgError(true)}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-white text-center">
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/80 mb-2">
-                Revista Digital · Trade Turístico LATAM
+    const getKickerColor = (accent: 'green' | 'blue' | 'white') => {
+      if (accent === 'green') return 'text-[#64c581]';
+      if (accent === 'blue') return 'text-[#7bc1ea]';
+      return 'text-white/90';
+    };
+
+    const renderTeaserItem = (teaser: MagazineCoverTeaserViewItem, align: 'left' | 'right') => {
+      const content = (
+        <div
+          className={`group/teaser backdrop-blur-[2px] bg-[#4d4e4f]/45 hover:bg-[#4d4e4f]/70 border border-white/15 rounded-xl px-3 py-2 transition-all ${
+            align === 'right' ? 'text-right' : 'text-left'
+          }`}
+        >
+          <div
+            className={`flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] ${getKickerColor(
+              teaser.accentColor
+            )} ${align === 'right' ? 'justify-end' : 'justify-start'}`}
+          >
+            <span>{teaser.kicker || 'DESTACADO'}</span>
+            {teaser.targetPageNumber ? (
+              <span className="px-1.5 py-0.5 rounded bg-white/15 text-white text-[9px] font-bold">
+                P.{String(teaser.targetPageNumber).padStart(2, '0')}
               </span>
-              <span className="font-heading text-3xl font-extrabold">Promovêre</span>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#4d4e4f]/80 via-[#4d4e4f]/20 to-transparent" />
-          <div className="absolute top-3.5 left-4 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3cac59] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
-              <Sparkles className="w-3 h-3" />
-              <span>{page.destinationLabel || 'Nota Central'}</span>
-            </span>
+            ) : null}
           </div>
-          {edition.periodLabel ? (
-            <div className="absolute bottom-3 left-4 text-[11px] font-bold uppercase tracking-wider text-white/90">
-              {edition.periodLabel}
+          <p className="mt-0.5 font-heading text-xs sm:text-sm font-bold text-white leading-snug group-hover/teaser:text-[#64c581] transition-colors line-clamp-2">
+            {teaser.headline}
+          </p>
+        </div>
+      );
+
+      if (teaser.targetPageNumber) {
+        return (
+          <button
+            key={teaser.id}
+            type="button"
+            onClick={() => onJumpToPage(teaser.targetPageNumber!)}
+            className="block w-full focus:outline-none focus:ring-2 focus:ring-[#3cac59] rounded-xl"
+          >
+            {content}
+          </button>
+        );
+      }
+
+      if (teaser.blogHref) {
+        return (
+          <a
+            key={teaser.id}
+            href={teaser.blogHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full focus:outline-none focus:ring-2 focus:ring-[#1b87c7] rounded-xl"
+          >
+            {content}
+          </a>
+        );
+      }
+
+      return <div key={teaser.id}>{content}</div>;
+    };
+
+    return (
+      <div className="relative flex flex-col justify-between min-h-[600px] sm:min-h-[660px] h-full w-full overflow-hidden bg-[#4d4e4f] text-white">
+        {/* Fotografía de tapa a sangre completa (full-bleed) */}
+        {hasImage ? (
+          <img
+            src={coverUrl}
+            alt={page.imageAlt || edition.coverImageAlt || page.title}
+            onError={() => setImgError(true)}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#266f39]" />
+        )}
+
+        {/* Velos editoriales superior e inferior para legibilidad impecable de titulares */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#4d4e4f]/85 via-[#4d4e4f]/25 to-[#4d4e4f]/95"
+        />
+
+        {/* 1. CABECERA / MASTHEAD ESTILO ROLLING STONE */}
+        <div className="relative z-10 px-5 pt-4 pb-2">
+          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-white/85 border-b border-white/25 pb-1.5 mb-2">
+            <span>{edition.editionNumber || 'EDICIÓN #01'}</span>
+            <span>{edition.periodLabel || 'MAGAZINE VIRTUAL · LATAM'}</span>
+            <span>PÁG. 01 / {String(totalPages).padStart(2, '0')}</span>
+          </div>
+          <div className="text-center">
+            <div className="font-heading text-4xl sm:text-5xl font-extrabold tracking-[0.06em] uppercase leading-none text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.45)]">
+              PROMOVÊRE
             </div>
-          ) : null}
+            <div className="mt-1 inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.26em] text-[#64c581]">
+              <span className="w-5 h-[2px] bg-[#3cac59] inline-block" />
+              <span>MAGAZINE DIGITAL DEL TRADE</span>
+              <span className="w-5 h-[2px] bg-[#3cac59] inline-block" />
+            </div>
+          </div>
         </div>
 
-        {/* Contenido de Portada */}
-        <div className="flex-1 p-5 sm:p-7 flex flex-col justify-between gap-4">
-          <div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#4d4e4f] leading-tight tracking-tight">
-              {page.title}
-            </h1>
-            {page.subtitle ? (
-              <p className="mt-2.5 text-sm sm:text-base text-[#4d4e4f]/80 leading-relaxed">
-                {page.subtitle}
-              </p>
-            ) : null}
-            {page.body ? (
-              <p className="mt-3 text-xs sm:text-sm text-[#4d4e4f]/70 leading-relaxed">
-                {page.body}
-              </p>
-            ) : null}
+        {/* 2. AVANCES / TITULARES SECUNDARIOS DE TAPA (columnas izquierda y derecha) */}
+        {teasers.length > 0 ? (
+          <div className="relative z-10 px-4 sm:px-5 py-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start my-auto">
+            <div className="space-y-2">{leftTeasers.map((t) => renderTeaserItem(t, 'left'))}</div>
+            <div className="space-y-2">
+              {rightTeasers.map((t) => renderTeaserItem(t, 'right'))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1" />
+        )}
+
+        {/* 3. TITULAR PRINCIPAL / NOTA CENTRAL DE TAPA */}
+        <div className="relative z-10 px-5 sm:px-6 pb-5 pt-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3cac59] text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider shadow-md mb-2.5">
+            <Sparkles className="w-3 h-3" />
+            <span>{page.destinationLabel || 'Nota Central'}</span>
           </div>
 
-          <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
-            {page.href ? (
-              <a
-                href={page.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#1b87c7]/90 text-white text-xs sm:text-sm font-bold transition-colors"
-              >
-                <span>{page.ctaLabel || 'Leer nota central'}</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
-            ) : (
+          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+            {page.title || edition.title}
+          </h1>
+
+          {(page.subtitle || edition.subtitle) ? (
+            <p className="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-xl line-clamp-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+              {page.subtitle || edition.subtitle}
+            </p>
+          ) : null}
+
+          <div className="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {page.href ? (
+                <a
+                  href={page.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#1b87c7]/90 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
+                >
+                  <span>{page.ctaLabel || 'Leer nota central'}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              ) : null}
               <button
                 type="button"
                 onClick={onGoNext}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#3cac59]/90 text-white text-xs sm:text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3cac59] hover:bg-[#3cac59]/90 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
               >
                 <span>Abrir Revista</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
-            )}
-            <span className="text-[11px] font-bold text-[#4d4e4f]/60 uppercase tracking-wider">
-              Página {page.pageNumber} de {totalPages}
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/75">
+              Tocá un titular para ir directo
             </span>
           </div>
         </div>
@@ -751,6 +834,12 @@ export default function MagazinePreviewClient({
                           edition={edition}
                           totalPages={totalPages}
                           onGoNext={goNext}
+                          onJumpToPage={(pageNum) => {
+                            const foundIdx = visiblePages.findIndex(
+                              (vp) => vp.pageNumber === pageNum
+                            );
+                            goToPage(foundIdx >= 0 ? foundIdx : Math.max(0, pageNum - 1));
+                          }}
                         />
                       </div>
                       <div className="relative flex flex-col">
@@ -763,6 +852,12 @@ export default function MagazinePreviewClient({
                           edition={edition}
                           totalPages={totalPages}
                           onGoNext={goNext}
+                          onJumpToPage={(pageNum) => {
+                            const foundIdx = visiblePages.findIndex(
+                              (vp) => vp.pageNumber === pageNum
+                            );
+                            goToPage(foundIdx >= 0 ? foundIdx : Math.max(0, pageNum - 1));
+                          }}
                         />
                       </div>
                     </>
@@ -778,6 +873,12 @@ export default function MagazinePreviewClient({
                         edition={edition}
                         totalPages={totalPages}
                         onGoNext={goNext}
+                        onJumpToPage={(pageNum) => {
+                          const foundIdx = visiblePages.findIndex(
+                            (vp) => vp.pageNumber === pageNum
+                          );
+                          goToPage(foundIdx >= 0 ? foundIdx : Math.max(0, pageNum - 1));
+                        }}
                       />
                     </>
                   )}

@@ -1,6 +1,9 @@
 import { getPayload } from 'payload'
 import config from '../payload.config'
-import { buildDefault20PageTemplate } from '../lib/magazineTemplate'
+import {
+  buildDefault20PageTemplate,
+  buildDefaultCoverTeasers,
+} from '../lib/magazineTemplate'
 
 try {
   process.loadEnvFile?.('.env')
@@ -18,33 +21,41 @@ async function run() {
 
   if (existing.totalDocs > 0) {
     const first = existing.docs[0] as any
-    if (Array.isArray(first?.pages) && first.pages.length >= 20) {
+    const hasPages = Array.isArray(first?.pages) && first.pages.length >= 20
+    const hasTeasers = Array.isArray(first?.coverTeasers) && first.coverTeasers.length > 0
+
+    if (hasPages && hasTeasers) {
       console.log(
-        `✅ Ya existe una edición con ${first.pages.length} páginas ("${first.title}", id=${first.id}). No se sobrescribe.`
+        `✅ Ya existe una edición con ${first.pages.length} páginas y ${first.coverTeasers.length} avances de tapa ("${first.title}", id=${first.id}). No se sobrescribe.`
       )
       process.exit(0)
     }
 
-    // Si existía una edición previa sin las 20 páginas, completamos `pages` sin borrar otros campos
-    const blogRes = await payload.find({
-      collection: 'blog-posts',
-      where: { status: { equals: 'published' } },
-      sort: '-createdAt',
-      depth: 0,
-      limit: 6,
-      overrideAccess: true,
-    })
+    const updateData: Record<string, unknown> = {}
+    if (!hasPages) {
+      const blogRes = await payload.find({
+        collection: 'blog-posts',
+        where: { status: { equals: 'published' } },
+        sort: '-createdAt',
+        depth: 0,
+        limit: 6,
+        overrideAccess: true,
+      })
+      updateData.pages = buildDefault20PageTemplate(blogRes.docs as any[])
+    }
+    if (!hasTeasers) {
+      updateData.coverTeasers = buildDefaultCoverTeasers()
+    }
 
-    const templatePages = buildDefault20PageTemplate(blogRes.docs as any[])
     await payload.update({
       collection: 'magazine-editions',
       id: first.id,
-      data: {
-        pages: templatePages as any,
-      },
+      data: updateData as any,
       overrideAccess: true,
     })
-    console.log(`✅ Edición existente (id=${first.id}) completada con plantilla de 20 páginas.`)
+    console.log(
+      `✅ Edición existente (id=${first.id}) actualizada con plantilla de 20 páginas y avances de tapa Rolling Stone.`
+    )
     process.exit(0)
   }
 
@@ -81,6 +92,7 @@ async function run() {
       coverImage: leadCoverId,
       editorialNote:
         'Esta edición base de 20 páginas sirve como plantilla lista para usar en el Magazine Virtual de Promovêre. Editá cada hoja, vinculá notas del Blog o cargá creatividades desde Media.',
+      coverTeasers: buildDefaultCoverTeasers() as any,
       pages: templatePages as any,
     },
     overrideAccess: true,

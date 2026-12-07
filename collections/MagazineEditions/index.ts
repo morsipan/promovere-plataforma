@@ -1,6 +1,9 @@
 import type { Access, CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
-import { buildDefault20PageTemplate } from '../../lib/magazineTemplate'
+import {
+  buildDefault20PageTemplate,
+  buildDefaultCoverTeasers,
+} from '../../lib/magazineTemplate'
 
 /**
  * Control de visibilidad y acceso estricto al rol Project Manager (admin).
@@ -87,11 +90,93 @@ export const MagazineEditions: CollectionConfig = {
       name: 'coverImage',
       type: 'upload',
       relationTo: 'media',
-      label: 'Imagen de Portada General (Media)',
+      label: 'Imagen de Tapa / Portada Full-Bleed (Media)',
       admin: {
         description:
-          'Imagen de respaldo para la tapa digital si la Página 1 (Portada) no define una imagen propia.',
+          'Fotografía principal a sangre completa de la Página 1 (estilo tapa de revista Rolling Stone). Si queda vacía, usa la imagen de la Página 1 o la de la nota central vinculada.',
       },
+    },
+    {
+      name: 'coverTeasers',
+      type: 'array',
+      label: 'Titulares y Avances de Tapa (Portada Estilo Revista)',
+      labels: {
+        singular: 'Avance de Tapa',
+        plural: 'Avances de Tapa',
+      },
+      maxRows: 6,
+      defaultValue: () => buildDefaultCoverTeasers(),
+      admin: {
+        description:
+          'Titulares secundarios que aparecen sobre la Portada (Página 1) anticipando los destinos y temas interiores. Cada avance puede saltar directo a una página interior o abrir una nota del Blog.',
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'kicker',
+              type: 'text',
+              label: 'Volanta / Destino',
+              admin: {
+                width: '35%',
+                placeholder: 'Ej: CARIBE MEXICANO, BRASIL, ESPECIAL',
+              },
+            },
+            {
+              name: 'headline',
+              type: 'text',
+              label: 'Titular de Avance en Tapa',
+              required: true,
+              admin: {
+                width: '65%',
+                placeholder: 'Ej: Nuevas propuestas all-inclusive y claves comerciales',
+              },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'accentColor',
+              type: 'select',
+              enumName: 'enum_mag_teaser_col',
+              label: 'Color de Volanta',
+              defaultValue: 'green',
+              options: [
+                { label: 'Verde Corporativo (#3cac59)', value: 'green' },
+                { label: 'Azul Brillante (#1b87c7)', value: 'blue' },
+                { label: 'Blanco (#ffffff)', value: 'white' },
+              ],
+              admin: { width: '35%' },
+            },
+            {
+              name: 'targetPageNumber',
+              type: 'number',
+              label: 'Saltar a Página Interior (Nº)',
+              min: 2,
+              max: 40,
+              admin: {
+                width: '25%',
+                placeholder: 'Ej: 4',
+                description: 'Página destino al hacer clic.',
+              },
+            },
+            {
+              name: 'blogPost',
+              type: 'relationship',
+              relationTo: 'blog-posts',
+              label: 'Nota del Blog (Opcional)',
+              admin: {
+                width: '40%',
+                description: 'Enlace alternativo si no apunta a una página interior.',
+              },
+            },
+          ],
+        },
+      ],
     },
     {
       name: 'editorialNote',

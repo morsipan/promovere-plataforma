@@ -1831,9 +1831,28 @@ export interface MagazineEdition {
    */
   subtitle?: string | null;
   /**
-   * Imagen de respaldo para la tapa digital si la Página 1 (Portada) no define una imagen propia.
+   * Fotografía principal a sangre completa de la Página 1 (estilo tapa de revista Rolling Stone). Si queda vacía, usa la imagen de la Página 1 o la de la nota central vinculada.
    */
   coverImage?: (number | null) | Media;
+  /**
+   * Titulares secundarios que aparecen sobre la Portada (Página 1) anticipando los destinos y temas interiores. Cada avance puede saltar directo a una página interior o abrir una nota del Blog.
+   */
+  coverTeasers?:
+    | {
+        kicker?: string | null;
+        headline: string;
+        accentColor?: ('green' | 'blue' | 'white') | null;
+        /**
+         * Página destino al hacer clic.
+         */
+        targetPageNumber?: number | null;
+        /**
+         * Enlace alternativo si no apunta a una página interior.
+         */
+        blogPost?: (number | null) | BlogPost;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Texto breve de bienvenida o curaduría editorial para la edición.
    */
@@ -3985,6 +4004,16 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
   title?: T;
   subtitle?: T;
   coverImage?: T;
+  coverTeasers?:
+    | T
+    | {
+        kicker?: T;
+        headline?: T;
+        accentColor?: T;
+        targetPageNumber?: T;
+        blogPost?: T;
+        id?: T;
+      };
   editorialNote?: T;
   pages?:
     | T

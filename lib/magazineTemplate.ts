@@ -1,5 +1,53 @@
 export type MagazinePageType = 'cover' | 'destination' | 'ad' | 'editorial'
 export type MagazinePageAdStatus = 'active' | 'available' | 'paused'
+export type MagazineCoverTeaserColor = 'green' | 'blue' | 'white'
+
+export interface MagazineCoverTeaserItem {
+  kicker: string
+  headline: string
+  accentColor: MagazineCoverTeaserColor
+  targetPageNumber?: number | null
+  blogPost?: number | string | null
+}
+
+/**
+ * Avances / titulares secundarios precargados para la Portada estilo Rolling Stone (Página 1),
+ * enlazados directamente a las páginas interiores de destinos y tendencias.
+ */
+export function buildDefaultCoverTeasers(): MagazineCoverTeaserItem[] {
+  return [
+    {
+      kicker: 'CARIBE MEXICANO',
+      headline: 'All-inclusive de nueva generación y claves para el trade',
+      accentColor: 'green',
+      targetPageNumber: 4,
+    },
+    {
+      kicker: 'BRASIL',
+      headline: 'Playas, hospitalidad boutique y rutas combinadas todo el año',
+      accentColor: 'blue',
+      targetPageNumber: 7,
+    },
+    {
+      kicker: 'GRECIA',
+      headline: 'Islas icónicas, circuitos culturales y lunas de miel a medida',
+      accentColor: 'white',
+      targetPageNumber: 10,
+    },
+    {
+      kicker: 'ISLAS CAIMÁN',
+      headline: 'Capital culinaria del Caribe y lujo relajado en Seven Mile Beach',
+      accentColor: 'green',
+      targetPageNumber: 13,
+    },
+    {
+      kicker: 'TENDENCIAS',
+      headline: 'Turismo de lujo, grupos MICE y bodas de destino en LATAM',
+      accentColor: 'blue',
+      targetPageNumber: 16,
+    },
+  ]
+}
 
 export interface MagazinePageTemplateItem {
   pageNumber: number

@@ -117,6 +117,25 @@ export const MagazineLivePagePreviewField: React.FC = () => {
     }
 
     const sortedIndices = Array.from(rowIndices).sort((a, b) => a - b);
+
+    // Detectar avances/titulares de tapa (`coverTeasers.<idx>.*`)
+    const teaserIndices = new Set<number>();
+    for (const key of allKeys) {
+      const m = /^coverTeasers\.(\d+)\./.exec(key);
+      if (m) {
+        teaserIndices.add(Number(m[1]));
+      }
+    }
+    const coverTeasers = Array.from(teaserIndices)
+      .sort((a, b) => a - b)
+      .map((idx) => ({
+        kicker: String(fields?.[`coverTeasers.${idx}.kicker`]?.value ?? ''),
+        headline: String(fields?.[`coverTeasers.${idx}.headline`]?.value ?? ''),
+        accentColor: String(fields?.[`coverTeasers.${idx}.accentColor`]?.value ?? 'green'),
+        targetPageNumber: Number(fields?.[`coverTeasers.${idx}.targetPageNumber`]?.value ?? 0) || null,
+      }))
+      .filter((t) => Boolean(t.headline.trim()));
+
     const pages: LivePageItem[] = sortedIndices.map((idx) => {
       const getVal = (sub: string) => fields?.[`pages.${idx}.${sub}`]?.value;
       const rawType = String(getVal('pageType') ?? 'destination');
@@ -152,6 +171,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
       periodLabel,
       slug,
       coverImageRaw,
+      coverTeasers,
       pages,
     };
   });
@@ -541,18 +561,216 @@ export const MagazineLivePagePreviewField: React.FC = () => {
             </div>
           </div>
 
-          {/* Hoja simulada de revista (formato libro mobile-first) */}
-          <div
-            style={{
-              maxWidth: '460px',
-              margin: '0 auto',
-              borderRadius: '18px',
-              backgroundColor: '#ffffff',
-              border: '1px solid #d0d1d2',
-              boxShadow: '0 8px 24px rgba(77,78,79,0.10)',
-              overflow: 'hidden',
-            }}
-          >
+          {/* Hoja simulada de revista (Portada Rolling Stone o Hoja Interior) */}
+          {activePage.pageType === 'cover' ? (
+            <div
+              style={{
+                position: 'relative',
+                maxWidth: '460px',
+                minHeight: '560px',
+                margin: '0 auto',
+                borderRadius: '18px',
+                backgroundColor: '#4d4e4f',
+                color: '#ffffff',
+                border: '1px solid #d0d1d2',
+                boxShadow: '0 10px 28px rgba(77,78,79,0.18)',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              {resolvedPageImage ? (
+                <img
+                  src={resolvedPageImage}
+                  alt={resolvedTitle}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
+              ) : (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'linear-gradient(135deg, #4d4e4f 0%, #1b87c7 55%, #266f39 100%)',
+                  }}
+                />
+              )}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background:
+                    'linear-gradient(to bottom, rgba(77,78,79,0.85) 0%, rgba(77,78,79,0.25) 45%, rgba(77,78,79,0.95) 100%)',
+                }}
+              />
+
+              {/* Masthead Rolling Stone */}
+              <div style={{ position: 'relative', zIndex: 2, padding: '14px 16px 8px 16px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '9px',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.14em',
+                    borderBottom: '1px solid rgba(255,255,255,0.25)',
+                    paddingBottom: '5px',
+                    marginBottom: '6px',
+                  }}
+                >
+                  <span>{snapshot.editionNumber || 'EDICIÓN #01'}</span>
+                  <span>{snapshot.periodLabel || 'MAGAZINE VIRTUAL'}</span>
+                  <span>PÁG. 01/{String(totalPages).padStart(2, '0')}</span>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div
+                    style={{
+                      fontFamily: '"Baloo Da 2", Roboto, sans-serif',
+                      fontSize: '32px',
+                      fontWeight: 800,
+                      letterSpacing: '0.06em',
+                      lineHeight: 1,
+                    }}
+                  >
+                    PROMOVÊRE
+                  </div>
+                  <div
+                    style={{
+                      fontSize: '9px',
+                      fontWeight: 700,
+                      letterSpacing: '0.22em',
+                      color: '#64c581',
+                      marginTop: '3px',
+                    }}
+                  >
+                    MAGAZINE DIGITAL DEL TRADE
+                  </div>
+                </div>
+              </div>
+
+              {/* Avances de Tapa en Vivo */}
+              {snapshot.coverTeasers.length > 0 ? (
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    padding: '8px 14px',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '7px',
+                  }}
+                >
+                  {snapshot.coverTeasers.slice(0, 6).map((t, i) => {
+                    const kickerHex =
+                      t.accentColor === 'blue'
+                        ? '#7bc1ea'
+                        : t.accentColor === 'white'
+                          ? '#ffffff'
+                          : '#64c581';
+                    return (
+                      <div
+                        key={`live-teaser-${i}`}
+                        style={{
+                          backgroundColor: 'rgba(77,78,79,0.52)',
+                          border: '1px solid rgba(255,255,255,0.18)',
+                          borderRadius: '8px',
+                          padding: '6px 8px',
+                          textAlign: i % 2 === 1 ? 'right' : 'left',
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: '8.5px',
+                            fontWeight: 800,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.1em',
+                            color: kickerHex,
+                          }}
+                        >
+                          {t.kicker || 'DESTACADO'}
+                          {t.targetPageNumber ? ` · P.${t.targetPageNumber}` : ''}
+                        </div>
+                        <div
+                          style={{
+                            fontFamily: '"Baloo Da 2", Roboto, sans-serif',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            lineHeight: 1.25,
+                            marginTop: '2px',
+                          }}
+                        >
+                          {t.headline}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {/* Titular Principal / Nota Central */}
+              <div style={{ position: 'relative', zIndex: 2, padding: '10px 16px 16px 16px' }}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    backgroundColor: '#3cac59',
+                    color: '#ffffff',
+                    fontSize: '9.5px',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    padding: '3px 9px',
+                    borderRadius: '999px',
+                    marginBottom: '6px',
+                  }}
+                >
+                  {activePage.destinationLabel || 'Nota Central'}
+                </span>
+                <h3
+                  style={{
+                    margin: '0 0 5px 0',
+                    fontFamily: '"Baloo Da 2", Roboto, sans-serif',
+                    fontSize: '21px',
+                    fontWeight: 800,
+                    lineHeight: 1.12,
+                    color: '#ffffff',
+                  }}
+                >
+                  {resolvedTitle}
+                </h3>
+                {resolvedSubtitle ? (
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: '12px',
+                      lineHeight: 1.4,
+                      color: 'rgba(255,255,255,0.88)',
+                    }}
+                  >
+                    {resolvedSubtitle.slice(0, 140)}
+                    {resolvedSubtitle.length > 140 ? '…' : ''}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                maxWidth: '460px',
+                margin: '0 auto',
+                borderRadius: '18px',
+                backgroundColor: '#ffffff',
+                border: '1px solid #d0d1d2',
+                boxShadow: '0 8px 24px rgba(77,78,79,0.10)',
+                overflow: 'hidden',
+              }}
+            >
             {/* Mini cabecera de hoja */}
             <div
               style={{
@@ -561,8 +779,8 @@ export const MagazineLivePagePreviewField: React.FC = () => {
                 justifyContent: 'space-between',
                 padding: '10px 14px',
                 borderBottom: '1px solid #ececec',
-                backgroundColor: activePage.pageType === 'cover' ? '#4d4e4f' : '#f9f9f9',
-                color: activePage.pageType === 'cover' ? '#ffffff' : '#4d4e4f',
+                backgroundColor: '#f9f9f9',
+                color: '#4d4e4f',
                 fontSize: '10px',
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -736,7 +954,8 @@ export const MagazineLivePagePreviewField: React.FC = () => {
                 </div>
               ) : null}
             </div>
-          </div>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

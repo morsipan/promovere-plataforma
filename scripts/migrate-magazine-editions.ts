@@ -59,6 +59,12 @@ async function run() {
       WHEN duplicate_object THEN null;
     END $$;
 
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_teaser_col AS ENUM ('green', 'blue', 'white');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
     -- 2. Tabla principal magazine_editions
     CREATE TABLE IF NOT EXISTS magazine_editions (
       id SERIAL PRIMARY KEY,
@@ -141,6 +147,22 @@ async function run() {
     CREATE INDEX IF NOT EXISTS magazine_editions_pages_parent_id_idx ON magazine_editions_pages (_parent_id);
     CREATE INDEX IF NOT EXISTS magazine_editions_pages_blog_post_idx ON magazine_editions_pages (blog_post_id);
     CREATE INDEX IF NOT EXISTS magazine_editions_pages_image_idx ON magazine_editions_pages (image_id);
+
+    -- 4c. Tabla hija magazine_editions_cover_teasers (Avances de tapa estilo Rolling Stone)
+    CREATE TABLE IF NOT EXISTS magazine_editions_cover_teasers (
+      _order INTEGER NOT NULL,
+      _parent_id INTEGER NOT NULL REFERENCES magazine_editions(id) ON DELETE CASCADE,
+      id VARCHAR PRIMARY KEY,
+      kicker VARCHAR,
+      headline VARCHAR NOT NULL,
+      accent_color enum_mag_teaser_col DEFAULT 'green',
+      target_page_number NUMERIC,
+      blog_post_id INTEGER REFERENCES blog_posts(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_cover_teasers_order_idx ON magazine_editions_cover_teasers (_order);
+    CREATE INDEX IF NOT EXISTS magazine_editions_cover_teasers_parent_id_idx ON magazine_editions_cover_teasers (_parent_id);
+    CREATE INDEX IF NOT EXISTS magazine_editions_cover_teasers_blog_post_idx ON magazine_editions_cover_teasers (blog_post_id);
 
     -- 5. Relación en payload_locked_documents_rels
     ALTER TABLE IF EXISTS payload_locked_documents_rels

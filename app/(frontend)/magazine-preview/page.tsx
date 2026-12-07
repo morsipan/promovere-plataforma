@@ -5,13 +5,17 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { Lock } from 'lucide-react';
 import MagazinePreviewClient, {
+  type MagazineCoverTeaserViewItem,
   type MagazineEditionOption,
   type MagazineEditionViewData,
   type MagazinePageViewItem,
   type MagazineViewAdStatus,
   type MagazineViewPageType,
 } from '@/components/magazine/MagazinePreviewClient';
-import { buildDefault20PageTemplate } from '@/lib/magazineTemplate';
+import {
+  buildDefault20PageTemplate,
+  buildDefaultCoverTeasers,
+} from '@/lib/magazineTemplate';
 import { getMediaAlt, getMediaUrl } from '@/lib/media';
 import { formatBlogDateUtc, getBlogPostSlug } from '@/lib/blog';
 
@@ -116,6 +120,39 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
     };
   });
 
+  const rawTeasers: any[] =
+    Array.isArray(doc?.coverTeasers) && doc.coverTeasers.length > 0
+      ? doc.coverTeasers
+      : buildDefaultCoverTeasers();
+
+  const coverTeasers: MagazineCoverTeaserViewItem[] = rawTeasers.map(
+    (teaser: any, idx: number) => {
+      const blogPost =
+        teaser?.blogPost && typeof teaser.blogPost === 'object' ? teaser.blogPost : null;
+      const rawColor = String(teaser?.accentColor || 'green');
+      const accentColor: 'green' | 'blue' | 'white' =
+        rawColor === 'blue' || rawColor === 'white' ? rawColor : 'green';
+      const targetPageNumber =
+        typeof teaser?.targetPageNumber === 'number' &&
+        Number.isFinite(teaser.targetPageNumber) &&
+        teaser.targetPageNumber >= 1
+          ? Math.floor(teaser.targetPageNumber)
+          : null;
+
+      return {
+        id: String(teaser?.id || `teaser-${idx + 1}`),
+        kicker: typeof teaser?.kicker === 'string' ? teaser.kicker.trim() : '',
+        headline:
+          (typeof teaser?.headline === 'string' && teaser.headline.trim()) ||
+          (typeof blogPost?.title === 'string' && blogPost.title.trim()) ||
+          'Especial interior',
+        accentColor,
+        targetPageNumber,
+        blogHref: blogPost ? `/blog/${getBlogPostSlug(blogPost)}` : '',
+      };
+    }
+  );
+
   return {
     id: String(doc?.id || ''),
     slug: typeof doc?.slug === 'string' ? doc.slug.trim() : '',
@@ -127,6 +164,7 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
     coverImageUrl,
     coverImageAlt,
     editorialNote: typeof doc?.editorialNote === 'string' ? doc.editorialNote.trim() : '',
+    coverTeasers,
     pages: mappedPages,
   };
 }
@@ -265,6 +303,14 @@ export default async function MagazinePreviewPage({
       coverImageUrl: hydratedPages[0]?.imageUrl || '',
       coverImageAlt: hydratedPages[0]?.imageAlt || 'Promovêre Magazine',
       editorialNote: '',
+      coverTeasers: buildDefaultCoverTeasers().map((t, idx) => ({
+        id: `demo-teaser-${idx + 1}`,
+        kicker: t.kicker,
+        headline: t.headline,
+        accentColor: t.accentColor,
+        targetPageNumber: t.targetPageNumber ?? null,
+        blogHref: '',
+      })),
       pages: hydratedPages,
       isFallbackDemo: !selectedDoc,
     };
