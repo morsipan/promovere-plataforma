@@ -423,6 +423,21 @@ export async function POST(req: Request) {
         subtitle: p.subtitle,
         body: p.body,
         image: extractMediaId(p.image),
+        videoFile: extractMediaId(p.videoFile),
+        hotspots: Array.isArray(p.hotspots)
+          ? p.hotspots.map((hs: any) => ({
+              id: hs.id,
+              label: hs.label,
+              zoneType: hs.zoneType || 'custom',
+              x: hs.x,
+              y: hs.y,
+              width: hs.width,
+              height: hs.height,
+              hasLink: Boolean(hs.hasLink),
+              showBadge: Boolean(hs.showBadge),
+              url: hs.url,
+            }))
+          : [],
         publishedImage: publishedImageId,
         ctaLabel: p.ctaLabel,
         externalUrl: p.externalUrl,

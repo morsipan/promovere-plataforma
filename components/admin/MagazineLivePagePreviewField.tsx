@@ -7,6 +7,17 @@ type PageType = 'cover' | 'destination' | 'ad' | 'editorial';
 type AdStatus = 'active' | 'available' | 'paused';
 type PageSourceType = 'editorial_blog' | 'pdf_design' | 'direct_image';
 
+interface LiveHotspotItem {
+  label: string;
+  zoneType: 'full_page' | 'top_half' | 'bottom_half' | 'custom';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  hasLink: boolean;
+  url: string;
+}
+
 interface LivePageItem {
   index: number;
   pageNumber: number;
@@ -15,6 +26,7 @@ interface LivePageItem {
   pdfPageIndex: number;
   pdfFileRaw: unknown;
   publishedImageRaw: unknown;
+  hotspots: LiveHotspotItem[];
   destinationLabel: string;
   title: string;
   subtitle: string;
@@ -168,6 +180,37 @@ export const MagazineLivePagePreviewField: React.FC = () => {
         rawSrc === 'pdf_design' || rawSrc === 'direct_image' ? rawSrc : 'editorial_blog';
       const rawPdfPage = Number(getVal('pdfPageIndex'));
 
+      // Detectar hotspots anidados `pages.<idx>.hotspots.<hIdx>.*`
+      const hsIndices = new Set<number>();
+      const hsPrefix = `pages.${idx}.hotspots.`;
+      for (const key of allKeys) {
+        if (key.startsWith(hsPrefix)) {
+          const rest = key.slice(hsPrefix.length);
+          const m = /^(\d+)\./.exec(rest);
+          if (m) hsIndices.add(Number(m[1]));
+        }
+      }
+      const hotspots: LiveHotspotItem[] = Array.from(hsIndices)
+        .sort((a, b) => a - b)
+        .map((hIdx) => {
+          const hVal = (sub: string) => fields?.[`pages.${idx}.hotspots.${hIdx}.${sub}`]?.value;
+          const rawZone = String(hVal('zoneType') ?? 'custom');
+          const zoneType: LiveHotspotItem['zoneType'] =
+            rawZone === 'full_page' || rawZone === 'top_half' || rawZone === 'bottom_half'
+              ? rawZone
+              : 'custom';
+          return {
+            label: String(hVal('label') ?? ''),
+            zoneType,
+            x: Number(hVal('x') ?? 10) || 0,
+            y: Number(hVal('y') ?? 15) || 0,
+            width: Number(hVal('width') ?? 80) || 80,
+            height: Number(hVal('height') ?? 25) || 25,
+            hasLink: Boolean(hVal('hasLink')),
+            url: String(hVal('url') ?? '').trim(),
+          };
+        });
+
       return {
         index: idx,
         pageNumber: Number.isFinite(rawNum) && rawNum > 0 ? rawNum : idx + 1,
@@ -176,6 +219,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
         pdfPageIndex: Number.isFinite(rawPdfPage) && rawPdfPage > 0 ? rawPdfPage : 1,
         pdfFileRaw: getVal('pdfFile') ?? null,
         publishedImageRaw: getVal('publishedImage') ?? null,
+        hotspots,
         destinationLabel: String(getVal('destinationLabel') ?? ''),
         title: String(getVal('title') ?? ''),
         subtitle: String(getVal('subtitle') ?? ''),
@@ -627,6 +671,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
                       {p.sourceType === 'pdf_design' ? '📄 ' : ''}
                       {extractId(p.imageRaw) ? '🖼 ' : ''}
                       {extractId(p.blogPostRaw) ? '📝 ' : ''}
+                      {p.hotspots.length > 0 ? `🔗${p.hotspots.length} ` : ''}
                       {extractId(p.publishedImageRaw) ? '✓ ' : ''}
                       {meta.short}
                     </span>
@@ -730,7 +775,73 @@ export const MagazineLivePagePreviewField: React.FC = () => {
             </div>
           </div>
 
-          {/* Hoja simulada de revista (PDF en vivo, Portada Rolling Stone o Hoja Interior) */}
+          {/* Hoja simulada de revista (PDF en vivo, Portada Rolling Stone o Hoja Interior) + Overlay de Zonas */}
+          <div style={{ position: 'relative', maxWidth: '460px', margin: '0 auto' }}>
+            {activePage.hotspots.length > 0 ? (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  zIndex: 20,
+                  pointerEvents: 'none',
+                  borderRadius: '18px',
+                  overflow: 'hidden',
+                }}
+              >
+                {activePage.hotspots.map((hs, hIdx) => {
+                  const hasDestination = Boolean(hs.hasLink && hs.url);
+                  const boxStyle: React.CSSProperties =
+                    hs.zoneType === 'full_page'
+                      ? { left: '0%', top: '0%', width: '100%', height: '100%' }
+                      : hs.zoneType === 'top_half'
+                        ? { left: '0%', top: '0%', width: '100%', height: '50%' }
+                        : hs.zoneType === 'bottom_half'
+                          ? { left: '0%', top: '50%', width: '100%', height: '50%' }
+                          : {
+                              left: `${Math.max(0, Math.min(95, hs.x))}%`,
+                              top: `${Math.max(0, Math.min(95, hs.y))}%`,
+                              width: `${Math.max(5, Math.min(100, hs.width))}%`,
+                              height: `${Math.max(5, Math.min(100, hs.height))}%`,
+                            };
+                  return (
+                    <div
+                      key={`live-hs-${hIdx}`}
+                      style={{
+                        position: 'absolute',
+                        ...boxStyle,
+                        border: hasDestination ? '2px dashed #3cac59' : '2px dashed #4d4e4f',
+                        backgroundColor: hasDestination
+                          ? 'rgba(60, 172, 89, 0.16)'
+                          : 'rgba(77, 78, 79, 0.12)',
+                        boxSizing: 'border-box',
+                        padding: '4px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          fontSize: '9.5px',
+                          fontWeight: 700,
+                          padding: '2px 6px',
+                          borderRadius: '999px',
+                          backgroundColor: hasDestination ? '#3cac59' : '#4d4e4f',
+                          color: '#ffffff',
+                          maxWidth: '100%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {hasDestination ? '🔗 ' : '○ '}
+                        {hs.label || `Zona ${hIdx + 1}`}
+                        {hasDestination ? ' · Con destino' : ' · Sin destino'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+
           {activePage.sourceType === 'pdf_design' ? (
             <div
               style={{
@@ -1207,6 +1318,30 @@ export const MagazineLivePagePreviewField: React.FC = () => {
             </div>
             </div>
           )}
+          </div>
+
+          {activePage.hotspots.length > 0 ? (
+            <div
+              style={{
+                maxWidth: '460px',
+                margin: '10px auto 0 auto',
+                padding: '8px 12px',
+                borderRadius: '10px',
+                backgroundColor: '#ffffff',
+                border: '1px solid #e5e7eb',
+                fontSize: '11px',
+                color: '#4d4e4f',
+              }}
+            >
+              <strong>Zonas interactivas en esta página ({activePage.hotspots.length}):</strong>{' '}
+              {activePage.hotspots
+                .map(
+                  (h, i) =>
+                    `${h.label || `Zona ${i + 1}`} (${h.hasLink && h.url ? 'Con destino ↗' : 'Sin destino'})`
+                )
+                .join(' · ')}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

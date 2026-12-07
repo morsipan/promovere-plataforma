@@ -77,6 +77,12 @@ async function run() {
       WHEN duplicate_object THEN null;
     END $$;
 
+    DO $$ BEGIN
+      CREATE TYPE enum_mag_hs_zone AS ENUM ('full_page', 'top_half', 'bottom_half', 'custom');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;
+
     -- 2. Tabla principal magazine_editions
     CREATE TABLE IF NOT EXISTS magazine_editions (
       id SERIAL PRIMARY KEY,
@@ -191,6 +197,30 @@ async function run() {
 
     CREATE INDEX IF NOT EXISTS magazine_editions_pages_pdf_file_idx ON magazine_editions_pages (pdf_file_id);
     CREATE INDEX IF NOT EXISTS magazine_editions_pages_published_image_idx ON magazine_editions_pages (published_image_id);
+
+    -- 4e. Video opcional por página y zonas interactivas clicables (hotspots)
+    ALTER TABLE IF EXISTS magazine_editions_pages
+      ADD COLUMN IF NOT EXISTS video_file_id INTEGER REFERENCES media(id) ON DELETE SET NULL;
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_video_file_idx ON magazine_editions_pages (video_file_id);
+
+    CREATE TABLE IF NOT EXISTS magazine_editions_pages_hotspots (
+      _order INTEGER NOT NULL,
+      _parent_id VARCHAR NOT NULL REFERENCES magazine_editions_pages(id) ON DELETE CASCADE,
+      id VARCHAR PRIMARY KEY,
+      label VARCHAR,
+      zone_type enum_mag_hs_zone NOT NULL DEFAULT 'custom',
+      x NUMERIC DEFAULT 10,
+      y NUMERIC DEFAULT 15,
+      width NUMERIC DEFAULT 80,
+      height NUMERIC DEFAULT 25,
+      has_link BOOLEAN DEFAULT true,
+      show_badge BOOLEAN DEFAULT false,
+      url VARCHAR
+    );
+
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_hotspots_order_idx ON magazine_editions_pages_hotspots (_order);
+    CREATE INDEX IF NOT EXISTS magazine_editions_pages_hotspots_parent_id_idx ON magazine_editions_pages_hotspots (_parent_id);
 
     -- 5. Relación en payload_locked_documents_rels
     ALTER TABLE IF EXISTS payload_locked_documents_rels

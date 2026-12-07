@@ -1894,6 +1894,30 @@ export interface MagazineEdition {
          */
         image?: (number | null) | Media;
         /**
+         * Video opcional servido desde Media (/api/media/file/[filename]). Se pausa automáticamente al pasar de página para no pisar audios ni bloquear el giro de hoja.
+         */
+        videoFile?: (number | null) | Media;
+        /**
+         * Definí áreas sobre la hoja (página completa, media página superior/inferior o coordenadas % X/Y/Ancho/Alto) indicando si tienen enlace de destino externo o no. Se previsualizan en vivo arriba.
+         */
+        hotspots?:
+          | {
+              label?: string | null;
+              zoneType: 'full_page' | 'top_half' | 'bottom_half' | 'custom';
+              x?: number | null;
+              y?: number | null;
+              width?: number | null;
+              height?: number | null;
+              hasLink?: boolean | null;
+              showBadge?: boolean | null;
+              /**
+               * Se abrirá con target="_blank" rel="noopener noreferrer" sin interferir con el paso de página.
+               */
+              url?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
          * Imagen procesada y almacenada en Media al presionar "Publicar / Generar Edición Final".
          */
         publishedImage?: (number | null) | Media;
@@ -4054,6 +4078,21 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
         subtitle?: T;
         body?: T;
         image?: T;
+        videoFile?: T;
+        hotspots?:
+          | T
+          | {
+              label?: T;
+              zoneType?: T;
+              x?: T;
+              y?: T;
+              width?: T;
+              height?: T;
+              hasLink?: T;
+              showBadge?: T;
+              url?: T;
+              id?: T;
+            };
         publishedImage?: T;
         ctaLabel?: T;
         externalUrl?: T;

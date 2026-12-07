@@ -8,6 +8,7 @@ import MagazinePreviewClient, {
   type MagazineCoverTeaserViewItem,
   type MagazineEditionOption,
   type MagazineEditionViewData,
+  type MagazineHotspotViewItem,
   type MagazinePageViewItem,
   type MagazineViewAdStatus,
   type MagazineViewPageType,
@@ -110,6 +111,27 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
         ? Math.floor(item.pdfPageIndex)
         : 1;
     const publishedImageUrl = getMediaUrl(item?.publishedImage, '');
+    const videoUrl = getMediaUrl(item?.videoFile, '');
+    const rawHotspots: any[] = Array.isArray(item?.hotspots) ? item.hotspots : [];
+    const hotspots: MagazineHotspotViewItem[] = rawHotspots.map((hs: any, hIdx: number) => {
+      const rawZone = String(hs?.zoneType || 'custom');
+      const zoneType: MagazineHotspotViewItem['zoneType'] =
+        rawZone === 'full_page' || rawZone === 'top_half' || rawZone === 'bottom_half'
+          ? rawZone
+          : 'custom';
+      return {
+        id: String(hs?.id || `hs-${idx}-${hIdx}`),
+        label: typeof hs?.label === 'string' ? hs.label.trim() : '',
+        zoneType,
+        x: typeof hs?.x === 'number' && Number.isFinite(hs.x) ? hs.x : 10,
+        y: typeof hs?.y === 'number' && Number.isFinite(hs.y) ? hs.y : 15,
+        width: typeof hs?.width === 'number' && Number.isFinite(hs.width) ? hs.width : 80,
+        height: typeof hs?.height === 'number' && Number.isFinite(hs.height) ? hs.height : 25,
+        hasLink: Boolean(hs?.hasLink),
+        showBadge: Boolean(hs?.showBadge),
+        url: typeof hs?.url === 'string' ? hs.url.trim() : '',
+      };
+    });
 
     return {
       id: String(item?.id || `page-${idx + 1}`),
@@ -119,6 +141,8 @@ function normalizeEditionPages(doc: any): MagazineEditionViewData {
       pdfUrl,
       pdfPageIndex,
       publishedImageUrl,
+      videoUrl,
+      hotspots,
       destinationLabel,
       title,
       subtitle,
@@ -309,6 +333,8 @@ export default async function MagazinePreviewPage({
         pdfUrl: '',
         pdfPageIndex: 1,
         publishedImageUrl: '',
+        videoUrl: '',
+        hotspots: [],
         destinationLabel: tp.destinationLabel || '',
         title: tp.title,
         subtitle: tp.subtitle || '',

@@ -392,6 +392,136 @@ export const MagazineEditions: CollectionConfig = {
           },
         },
         {
+          name: 'videoFile',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Video Embebido en Página (Opcional · MP4/WebM desde Media)',
+          admin: {
+            description:
+              'Video opcional servido desde Media (/api/media/file/[filename]). Se pausa automáticamente al pasar de página para no pisar audios ni bloquear el giro de hoja.',
+          },
+        },
+        {
+          name: 'hotspots',
+          type: 'array',
+          label: 'Zonas / Elementos Clicables sobre la Página',
+          labels: {
+            singular: 'Zona Interactiva',
+            plural: 'Zonas Interactivas',
+          },
+          admin: {
+            initCollapsed: true,
+            description:
+              'Definí áreas sobre la hoja (página completa, media página superior/inferior o coordenadas % X/Y/Ancho/Alto) indicando si tienen enlace de destino externo o no. Se previsualizan en vivo arriba.',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  label: 'Etiqueta / Nombre de la Zona',
+                  admin: {
+                    width: '50%',
+                    placeholder: 'Ej: Banner Superior, Botón Campaña, Logo Partner',
+                  },
+                },
+                {
+                  name: 'zoneType',
+                  type: 'select',
+                  enumName: 'enum_mag_hs_zone',
+                  label: 'Tipo de Área',
+                  required: true,
+                  defaultValue: 'custom',
+                  options: [
+                    { label: 'Página Completa (100%)', value: 'full_page' },
+                    { label: 'Media Página Superior (50%)', value: 'top_half' },
+                    { label: 'Media Página Inferior (50%)', value: 'bottom_half' },
+                    { label: 'Área Personalizada (% X / Y / Ancho / Alto)', value: 'custom' },
+                  ],
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              admin: {
+                condition: (_, siblingData) => siblingData?.zoneType === 'custom',
+              },
+              fields: [
+                {
+                  name: 'x',
+                  type: 'number',
+                  label: 'X (%)',
+                  defaultValue: 10,
+                  min: 0,
+                  max: 100,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'y',
+                  type: 'number',
+                  label: 'Y (%)',
+                  defaultValue: 15,
+                  min: 0,
+                  max: 100,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'width',
+                  type: 'number',
+                  label: 'Ancho (%)',
+                  defaultValue: 80,
+                  min: 5,
+                  max: 100,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'height',
+                  type: 'number',
+                  label: 'Alto (%)',
+                  defaultValue: 25,
+                  min: 5,
+                  max: 100,
+                  admin: { width: '25%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'hasLink',
+                  type: 'checkbox',
+                  label: 'Tiene destino / URL externa',
+                  defaultValue: true,
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'showBadge',
+                  type: 'checkbox',
+                  label: 'Mostrar etiqueta visible en revista',
+                  defaultValue: false,
+                  admin: { width: '60%' },
+                },
+              ],
+            },
+            {
+              name: 'url',
+              type: 'text',
+              label: 'URL de Destino (abre en pestaña nueva)',
+              validate: validateOptionalUrl,
+              admin: {
+                condition: (_, siblingData) => Boolean(siblingData?.hasLink),
+                placeholder: 'https://...',
+                description:
+                  'Se abrirá con target="_blank" rel="noopener noreferrer" sin interferir con el paso de página.',
+              },
+            },
+          ],
+        },
+        {
           name: 'publishedImage',
           type: 'upload',
           relationTo: 'media',

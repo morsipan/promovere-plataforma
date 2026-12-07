@@ -29,6 +29,21 @@ export type MagazineViewPageType = 'cover' | 'destination' | 'ad' | 'editorial';
 export type MagazineViewAdStatus = 'active' | 'available' | 'paused';
 export type MagazineDeviceMode = 'auto' | 'desktop' | 'mobile';
 
+export type MagazineHotspotZoneType = 'full_page' | 'top_half' | 'bottom_half' | 'custom';
+
+export interface MagazineHotspotViewItem {
+  id: string;
+  label: string;
+  zoneType: MagazineHotspotZoneType;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  hasLink: boolean;
+  showBadge: boolean;
+  url: string;
+}
+
 export interface MagazinePageViewItem {
   id: string;
   pageNumber: number;
@@ -37,6 +52,8 @@ export interface MagazinePageViewItem {
   pdfUrl: string;
   pdfPageIndex: number;
   publishedImageUrl: string;
+  videoUrl: string;
+  hotspots: MagazineHotspotViewItem[];
   destinationLabel: string;
   title: string;
   subtitle: string;
@@ -129,11 +146,118 @@ const stopFlipDrag = (e: React.SyntheticEvent) => {
   e.stopPropagation();
 };
 
+function getHotspotBoxStyle(hs: MagazineHotspotViewItem): React.CSSProperties {
+  if (hs.zoneType === 'full_page') {
+    return { left: '0%', top: '0%', width: '100%', height: '100%' };
+  }
+  if (hs.zoneType === 'top_half') {
+    return { left: '0%', top: '0%', width: '100%', height: '50%' };
+  }
+  if (hs.zoneType === 'bottom_half') {
+    return { left: '0%', top: '50%', width: '100%', height: '50%' };
+  }
+  return {
+    left: `${Math.max(0, Math.min(95, hs.x))}%`,
+    top: `${Math.max(0, Math.min(95, hs.y))}%`,
+    width: `${Math.max(5, Math.min(100, hs.width))}%`,
+    height: `${Math.max(5, Math.min(100, hs.height))}%`,
+  };
+}
+
+function HotspotOverlayLayer({ hotspots }: { hotspots: MagazineHotspotViewItem[] }) {
+  if (!hotspots || hotspots.length === 0) return null;
+
+  return (
+    <div className="absolute inset-0 z-20 pointer-events-none">
+      {hotspots.map((hs) => {
+        const style = getHotspotBoxStyle(hs);
+        const isClickable = Boolean(hs.hasLink && hs.url);
+
+        if (isClickable) {
+          return (
+            <a
+              key={hs.id}
+              href={hs.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={hs.label || hs.url}
+              aria-label={hs.label || 'Abrir enlace externo'}
+              style={style}
+              onMouseDown={stopFlipDrag}
+              onTouchStart={stopFlipDrag}
+              onClick={stopFlipDrag}
+              className="pointer-events-auto absolute block transition-all rounded-md hover:bg-[#1b87c7]/15 hover:ring-2 hover:ring-[#3cac59]/75 focus:outline-none focus:ring-2 focus:ring-[#3cac59]"
+            >
+              {hs.showBadge && hs.label ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 m-2 rounded-full bg-[#3cac59]/95 text-white text-[10px] font-bold shadow-md">
+                  <span>{hs.label}</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </span>
+              ) : null}
+            </a>
+          );
+        }
+
+        if (hs.showBadge && hs.label) {
+          return (
+            <div key={hs.id} style={style} className="pointer-events-none absolute">
+              <span className="inline-flex items-center px-2.5 py-1 m-2 rounded-full bg-[#4d4e4f]/80 text-white text-[10px] font-bold">
+                {hs.label}
+              </span>
+            </div>
+          );
+        }
+
+        return null;
+      })}
+    </div>
+  );
+}
+
+function SafePageVideoPlayer({
+  videoUrl,
+  isVisiblePage,
+}: {
+  videoUrl: string;
+  isVisiblePage: boolean;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  // Pausa automática cuando el usuario pasa a otra hoja para evitar audios superpuestos
+  useEffect(() => {
+    if (!isVisiblePage && videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+    }
+  }, [isVisiblePage]);
+
+  if (!videoUrl) return null;
+
+  return (
+    <div
+      onMouseDown={stopFlipDrag}
+      onTouchStart={stopFlipDrag}
+      onClick={stopFlipDrag}
+      className="relative z-30 mt-2 rounded-xl overflow-hidden bg-black border border-gray-200 shadow-sm shrink-0"
+    >
+      <video
+        ref={videoRef}
+        src={videoUrl}
+        controls
+        playsInline
+        muted
+        preload="metadata"
+        className="w-full max-h-[165px] object-cover block"
+      />
+    </div>
+  );
+}
+
 function MagazineSheetContent({
   page,
   edition,
   totalPages,
   viewMode,
+  isVisiblePage,
   onGoNext,
   onJumpToPage,
 }: {
@@ -141,6 +265,7 @@ function MagazineSheetContent({
   edition: MagazineEditionViewData;
   totalPages: number;
   viewMode: 'draft' | 'published';
+  isVisiblePage: boolean;
   onGoNext: () => void;
   onJumpToPage: (pageNumber: number) => void;
 }) {
@@ -594,12 +719,14 @@ function MagazineSheetContent({
             </p>
           ) : null}
 
-          {page.body ? (
-            <p className="mt-2 text-[11px] sm:text-xs text-[#4d4e4f]/75 leading-relaxed line-clamp-4 whitespace-pre-line">
-              {page.body}
-            </p>
-          ) : null}
-        </div>
+        {page.body ? (
+          <p className="mt-2 text-[11px] sm:text-xs text-[#4d4e4f]/75 leading-relaxed line-clamp-4 whitespace-pre-line">
+            {page.body}
+          </p>
+        ) : null}
+
+        <SafePageVideoPlayer videoUrl={page.videoUrl} isVisiblePage={isVisiblePage} />
+      </div>
 
         <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0">
           {page.href ? (
@@ -1049,17 +1176,20 @@ export default function MagazinePreviewClient({
             >
               {visiblePages.map((page, idx) => {
                 const isHardCover = idx === 0 || idx === totalPages - 1;
+                const isVisiblePage =
+                  idx === safeIndex || (isSpreadDisplay && idx === safeIndex + 1);
                 return (
                   <div
                     key={`${page.id}-${idx}`}
                     data-density={isHardCover ? 'hard' : 'soft'}
-                    className="mag-flip-page bg-white overflow-hidden border border-gray-200/80"
+                    className="mag-flip-page relative bg-white overflow-hidden border border-gray-200/80"
                   >
                     <MagazineSheetContent
                       page={page}
                       edition={edition}
                       totalPages={totalPages}
                       viewMode={viewMode}
+                      isVisiblePage={isVisiblePage}
                       onGoNext={goNext}
                       onJumpToPage={(pageNum) => {
                         const foundIdx = visiblePages.findIndex(
@@ -1068,6 +1198,7 @@ export default function MagazinePreviewClient({
                         goToPageIndex(foundIdx >= 0 ? foundIdx : Math.max(0, pageNum - 1));
                       }}
                     />
+                    <HotspotOverlayLayer hotspots={page.hotspots} />
                   </div>
                 );
               })}
