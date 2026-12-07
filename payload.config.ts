@@ -32,6 +32,7 @@ import { CommunityPolls } from './collections/CommunityPolls'
 import { CommunityTrainings } from './collections/CommunityTrainings'
 import { PromoSelectLinks } from './collections/PromoSelectLinks'
 import { BlogPosts } from './collections/BlogPosts'
+import { MagazineEditions } from './collections/MagazineEditions'
 import { PressItems } from './collections/PressItems'
 import { AnalyticsEvents } from './collections/AnalyticsEvents'
 import { Media } from './collections/Media'
@@ -125,6 +126,7 @@ export default buildConfig({
   collections: [
     Pages,
     BlogPosts,
+    MagazineEditions,
     PressItems,
     Representations,
     CommunityContent,

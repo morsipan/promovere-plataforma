@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     'blog-posts': BlogPost;
+    'magazine-editions': MagazineEdition;
     'press-items': PressItem;
     representations: Representation;
     'community-content': CommunityContent;
@@ -96,6 +97,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
+    'magazine-editions': MagazineEditionsSelect<false> | MagazineEditionsSelect<true>;
     'press-items': PressItemsSelect<false> | PressItemsSelect<true>;
     representations: RepresentationsSelect<false> | RepresentationsSelect<true>;
     'community-content': CommunityContentSelect<false> | CommunityContentSelect<true>;
@@ -1816,6 +1818,99 @@ export interface BlogPost {
   createdAt: string;
 }
 /**
+ * Módulo aislado de Magazine Virtual (exclusivo Project Manager). Permite curar notas del Blog, bloques destacados y espacios publicitarios con vista previa independiente en /magazine-preview.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine-editions".
+ */
+export interface MagazineEdition {
+  id: number;
+  title: string;
+  /**
+   * Resumen breve que acompaña el título principal en la portada del Magazine.
+   */
+  subtitle?: string | null;
+  /**
+   * Imagen principal de la tapa digital (formato vertical o panorámico desde la biblioteca Media).
+   */
+  coverImage?: (number | null) | Media;
+  /**
+   * Texto breve de bienvenida o curaduría editorial para abrir la edición.
+   */
+  editorialNote?: string | null;
+  /**
+   * Seleccioná notas existentes del Blog o agregá bloques destacados. Podés arrastrar para ordenar o definir un número de orden manual.
+   */
+  articles?:
+    | {
+        itemType: 'blog_post' | 'highlight';
+        sectionTag?: string | null;
+        /**
+         * Menor número aparece primero.
+         */
+        order?: number | null;
+        /**
+         * Seleccioná una nota existente de la colección Blog.
+         */
+        blogPost?: (number | null) | BlogPost;
+        /**
+         * Resalta esta nota con formato de tarjeta principal en el Magazine.
+         */
+        featured?: boolean | null;
+        /**
+         * Obligatorio para bloques destacados. En notas del Blog, si queda vacío usa el título original.
+         */
+        customTitle?: string | null;
+        /**
+         * En notas del Blog, si queda vacío usa el resumen original del artículo.
+         */
+        customExcerpt?: string | null;
+        /**
+         * Reemplaza la portada de la nota o ilustra un bloque destacado.
+         */
+        customImage?: (number | null) | Media;
+        externalUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Configurá piezas gráficas desde Media, enlace externo, ubicación/orden y estado (sin tarifas ni precios públicos).
+   */
+  adSlots?:
+    | {
+        /**
+         * Pieza gráfica del anunciante subida en la biblioteca Media.
+         */
+        image?: (number | null) | Media;
+        title?: string | null;
+        alt?: string | null;
+        /**
+         * Se abrirá siempre en nueva pestaña (target="_blank" rel="noopener noreferrer").
+         */
+        linkUrl?: string | null;
+        placement: 'top' | 'between_articles' | 'bottom';
+        /**
+         * En "Intercalado", indica después de qué nota se muestra (ej: 2).
+         */
+        position: number;
+        status: 'active' | 'available' | 'paused';
+        id?: string | null;
+      }[]
+    | null;
+  editionNumber?: string | null;
+  periodLabel?: string | null;
+  /**
+   * Permite previsualizar esta edición directamente en /magazine-preview?edition=<slug>
+   */
+  slug?: string | null;
+  /**
+   * Este módulo permanece aislado de la navegación pública hasta su habilitación formal.
+   */
+  status: 'draft' | 'review' | 'approved';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Sección unificada de Prensa: gestioná notas en medios externos, entrevistas y coberturas en video.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2702,6 +2797,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'blog-posts';
         value: number | BlogPost;
+      } | null)
+    | ({
+        relationTo: 'magazine-editions';
+        value: number | MagazineEdition;
       } | null)
     | ({
         relationTo: 'press-items';
@@ -3876,6 +3975,48 @@ export interface BlogPostsSelect<T extends boolean = true> {
   slug?: T;
   category?: T;
   brand?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine-editions_select".
+ */
+export interface MagazineEditionsSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  coverImage?: T;
+  editorialNote?: T;
+  articles?:
+    | T
+    | {
+        itemType?: T;
+        sectionTag?: T;
+        order?: T;
+        blogPost?: T;
+        featured?: T;
+        customTitle?: T;
+        customExcerpt?: T;
+        customImage?: T;
+        externalUrl?: T;
+        id?: T;
+      };
+  adSlots?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        alt?: T;
+        linkUrl?: T;
+        placement?: T;
+        position?: T;
+        status?: T;
+        id?: T;
+      };
+  editionNumber?: T;
+  periodLabel?: T;
+  slug?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
