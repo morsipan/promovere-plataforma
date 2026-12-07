@@ -34,10 +34,19 @@ function extractId(raw: unknown): string {
   if (typeof raw === 'number' || typeof raw === 'string') {
     return String(raw).trim();
   }
-  if (typeof raw === 'object' && raw !== null && 'id' in raw) {
-    const idVal = (raw as { id?: unknown }).id;
-    if (typeof idVal === 'number' || typeof idVal === 'string') {
-      return String(idVal).trim();
+  if (typeof raw === 'object' && raw !== null) {
+    const obj = raw as { id?: unknown; value?: unknown };
+    if (typeof obj.id === 'number' || typeof obj.id === 'string') {
+      return String(obj.id).trim();
+    }
+    if (typeof obj.value === 'number' || typeof obj.value === 'string') {
+      return String(obj.value).trim();
+    }
+    if (typeof obj.value === 'object' && obj.value !== null && 'id' in obj.value) {
+      const nestedId = (obj.value as { id?: unknown }).id;
+      if (typeof nestedId === 'number' || typeof nestedId === 'string') {
+        return String(nestedId).trim();
+      }
     }
   }
   return '';
@@ -427,7 +436,11 @@ export const MagazineLivePagePreviewField: React.FC = () => {
                     }}
                   >
                     <span>Pág. {String(p.pageNumber).padStart(2, '0')}</span>
-                    <span>{meta.short}</span>
+                    <span>
+                      {extractId(p.imageRaw) ? '🖼 ' : ''}
+                      {extractId(p.blogPostRaw) ? '📝 ' : ''}
+                      {meta.short}
+                    </span>
                   </div>
                   <span
                     style={{

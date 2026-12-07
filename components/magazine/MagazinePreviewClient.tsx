@@ -2,12 +2,14 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   BookOpen,
   Calendar,
   ChevronLeft,
   ChevronRight,
+  Columns2,
   ExternalLink,
   Grid,
   Image as ImageIcon,
@@ -413,7 +415,7 @@ export default function MagazinePreviewClient({
 }: MagazinePreviewClientProps) {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [turnDirection, setTurnDirection] = useState<'next' | 'prev'>('next');
-  const [viewportMode, setViewportMode] = useState<'mobile' | 'desktop'>('mobile');
+  const [viewportMode, setViewportMode] = useState<'mobile' | 'desktop' | 'spread'>('mobile');
   const [showIndexDrawer, setShowIndexDrawer] = useState<boolean>(false);
 
   const touchStartX = useRef<number | null>(null);
@@ -436,13 +438,48 @@ export default function MagazinePreviewClient({
     [safeIndex, totalPages]
   );
 
+  const isSpreadMode = viewportMode === 'spread';
+  // En modo pliego (libro abierto): Pág. 1 (portada) sola, luego pares (2-3, 4-5, ...), y última sola si es par
+  const isSingleInSpread =
+    !isSpreadMode || safeIndex === 0 || (safeIndex === totalPages - 1 && totalPages % 2 === 0);
+  const leftSpreadIndex = isSingleInSpread
+    ? safeIndex
+    : safeIndex % 2 === 1
+      ? safeIndex
+      : Math.max(1, safeIndex - 1);
+  const rightSpreadIndex =
+    !isSingleInSpread && leftSpreadIndex + 1 < totalPages ? leftSpreadIndex + 1 : null;
+
+  const leftPage = visiblePages[leftSpreadIndex] || null;
+  const rightPage = rightSpreadIndex !== null ? visiblePages[rightSpreadIndex] || null : null;
+
   const goPrev = useCallback(() => {
-    if (safeIndex > 0) goToPage(safeIndex - 1);
-  }, [safeIndex, goToPage]);
+    if (safeIndex <= 0) return;
+    if (isSpreadMode) {
+      if (leftSpreadIndex <= 1) {
+        goToPage(0);
+      } else {
+        goToPage(leftSpreadIndex - 2);
+      }
+      return;
+    }
+    goToPage(safeIndex - 1);
+  }, [safeIndex, isSpreadMode, leftSpreadIndex, goToPage]);
 
   const goNext = useCallback(() => {
-    if (safeIndex < totalPages - 1) goToPage(safeIndex + 1);
-  }, [safeIndex, totalPages, goToPage]);
+    if (safeIndex >= totalPages - 1) return;
+    if (isSpreadMode) {
+      if (safeIndex === 0) {
+        goToPage(1);
+      } else if (rightSpreadIndex !== null && rightSpreadIndex < totalPages - 1) {
+        goToPage(rightSpreadIndex + 1);
+      } else {
+        goToPage(totalPages - 1);
+      }
+      return;
+    }
+    goToPage(safeIndex + 1);
+  }, [safeIndex, totalPages, isSpreadMode, rightSpreadIndex, goToPage]);
 
   // Navegación por teclado (Flechas izquierda/derecha, Inicio/Fin)
   useEffect(() => {
@@ -582,7 +619,19 @@ export default function MagazinePreviewClient({
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5" />
-                <span>Revista</span>
+                <span>Hoja</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewportMode('spread')}
+                className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+                  viewportMode === 'spread'
+                    ? 'bg-[#1b87c7] text-white'
+                    : 'text-white/80 hover:text-white'
+                }`}
+              >
+                <Columns2 className="w-3.5 h-3.5" />
+                <span>Pliego</span>
               </button>
             </div>
 
@@ -617,10 +666,12 @@ export default function MagazinePreviewClient({
       {/* Escenario principal tipo libro / flipbook táctil */}
       <main className="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-5 sm:py-7">
         {/* Indicador superior de página actual */}
-        <div className="w-full max-w-2xl flex items-center justify-between gap-3 mb-3 px-1">
+        <div className="w-full max-w-4xl flex items-center justify-between gap-3 mb-3 px-1">
           <div className="flex items-center gap-2">
             <span className="font-heading text-sm sm:text-base font-bold text-[#4d4e4f]">
-              Página {safeIndex + 1} de {totalPages}
+              {rightSpreadIndex !== null
+                ? `Páginas ${leftSpreadIndex + 1}–${rightSpreadIndex + 1} de ${totalPages}`
+                : `Página ${safeIndex + 1} de ${totalPages}`}
             </span>
             {currentPage ? (
               <span
@@ -637,8 +688,8 @@ export default function MagazinePreviewClient({
           </span>
         </div>
 
-        {/* Contenedor con botones laterales + hoja central */}
-        <div className="w-full max-w-4xl flex items-center justify-center gap-3 sm:gap-5">
+        {/* Contenedor con botones laterales + hoja/pliego central */}
+        <div className="w-full max-w-6xl flex items-center justify-center gap-3 sm:gap-5">
           {/* Flecha izquierda (Desktop) */}
           <button
             type="button"
@@ -654,50 +705,107 @@ export default function MagazinePreviewClient({
             <ChevronLeft className="w-6 h-6" />
           </button>
 
-          {/* Hoja de la Revista (Flipbook Sheet) */}
+          {/* Hoja o Pliego de la Revista (Flipbook táctil con transición direccional) */}
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             className={`w-full transition-all duration-200 ${
-              viewportMode === 'mobile' ? 'max-w-[430px]' : 'max-w-[660px]'
+              viewportMode === 'mobile'
+                ? 'max-w-[430px]'
+                : viewportMode === 'spread' && rightPage
+                  ? 'max-w-[1040px]'
+                  : 'max-w-[660px]'
             }`}
           >
-            {currentPage ? (
-              <div
-                key={`${currentPage.id}-${safeIndex}`}
-                className="relative rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_14px_40px_rgba(77,78,79,0.12)] min-h-[560px] sm:min-h-[620px] flex flex-col animate-fade-in"
-                data-turn-direction={turnDirection}
-              >
-                {/* Efecto sutil de lomo de revista a la izquierda */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-[#4d4e4f]/10 to-transparent z-10"
-                />
-
-                <MagazineSheetContent
-                  page={currentPage}
-                  edition={edition}
-                  totalPages={totalPages}
-                  onGoNext={goNext}
-                />
-              </div>
-            ) : (
-              <div className="rounded-2xl bg-white border border-gray-200 p-10 text-center">
-                <p className="font-heading text-lg font-bold text-[#4d4e4f]">
-                  No hay páginas disponibles en esta edición
-                </p>
-              </div>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              {leftPage ? (
+                <motion.div
+                  key={`${leftPage.id}-${leftSpreadIndex}-${rightSpreadIndex ?? 'single'}`}
+                  initial={{
+                    opacity: 0,
+                    x: turnDirection === 'next' ? 42 : -42,
+                    scale: 0.985,
+                  }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{
+                    opacity: 0,
+                    x: turnDirection === 'next' ? -42 : 42,
+                    scale: 0.985,
+                  }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className={
+                    rightPage
+                      ? 'grid grid-cols-1 lg:grid-cols-2 rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_16px_44px_rgba(77,78,79,0.14)] min-h-[600px]'
+                      : 'relative rounded-[24px] overflow-hidden bg-white border border-gray-200/90 shadow-[0_14px_40px_rgba(77,78,79,0.12)] min-h-[560px] sm:min-h-[620px] flex flex-col'
+                  }
+                >
+                  {rightPage ? (
+                    <>
+                      <div className="relative border-r border-gray-200/90 flex flex-col">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#4d4e4f]/10 to-transparent z-10"
+                        />
+                        <MagazineSheetContent
+                          page={leftPage}
+                          edition={edition}
+                          totalPages={totalPages}
+                          onGoNext={goNext}
+                        />
+                      </div>
+                      <div className="relative flex flex-col">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#4d4e4f]/10 to-transparent z-10"
+                        />
+                        <MagazineSheetContent
+                          page={rightPage}
+                          edition={edition}
+                          totalPages={totalPages}
+                          onGoNext={goNext}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Efecto sutil de lomo de revista a la izquierda */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-[#4d4e4f]/10 to-transparent z-10"
+                      />
+                      <MagazineSheetContent
+                        page={leftPage}
+                        edition={edition}
+                        totalPages={totalPages}
+                        onGoNext={goNext}
+                      />
+                    </>
+                  )}
+                </motion.div>
+              ) : (
+                <div className="rounded-2xl bg-white border border-gray-200 p-10 text-center">
+                  <p className="font-heading text-lg font-bold text-[#4d4e4f]">
+                    No hay páginas disponibles en esta edición
+                  </p>
+                </div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Flecha derecha (Desktop) */}
           <button
             type="button"
             onClick={goNext}
-            disabled={safeIndex >= totalPages - 1}
+            disabled={
+              isSpreadMode
+                ? (rightSpreadIndex ?? leftSpreadIndex) >= totalPages - 1
+                : safeIndex >= totalPages - 1
+            }
             aria-label="Página siguiente"
             className={`hidden md:flex w-11 h-11 rounded-full items-center justify-center border shadow-sm transition-all shrink-0 ${
-              safeIndex >= totalPages - 1
+              (isSpreadMode
+                ? (rightSpreadIndex ?? leftSpreadIndex) >= totalPages - 1
+                : safeIndex >= totalPages - 1)
                 ? 'bg-gray-100 border-gray-200 text-gray-300 cursor-not-allowed'
                 : 'bg-white border-gray-200 text-[#4d4e4f] hover:border-[#1b87c7] hover:text-[#1b87c7] hover:shadow-md'
             }`}
