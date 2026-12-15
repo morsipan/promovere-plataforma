@@ -364,7 +364,7 @@ export const partnersContent = {
       initials: "LH",
     },
     {
-      name: "Lifestyle",
+      name: "Lifestyle Vacation Resorts",
       category: "Vacation Resorts",
       description: "Resorts vacacionales y hospitalidad all-inclusive de alta gama.",
       initials: "LS",
@@ -400,10 +400,10 @@ export const partnersContent = {
       initials: "CO",
     },
     {
-      name: "Paranair",
+      name: "Arajet",
       category: "Aerolínea Regional",
       description: "Conectividad aérea ágil y directa en el Cono Sur de América Latina.",
-      initials: "PA",
+      initials: "AJ",
     },
     {
       name: "Doppler",

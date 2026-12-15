@@ -387,7 +387,7 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                       required
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Cuéntanos sobre tu marca, objetivos de expansión en LATAM o necesidades comerciales..."
+                      placeholder="Cuéntanos sobre tu marca, objetivos de expansión o consultas comerciales..."
                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-white text-sm text-[#4d4e4f] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1b87c7] focus:border-transparent transition-all resize-none"
                     />
                   </div>
