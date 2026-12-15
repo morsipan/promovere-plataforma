@@ -45,6 +45,7 @@ const DEFAULT_COMMUNITY_LINKS = [
   { label: 'Herramientas', href: '#herramientas' },
   { label: 'Promos y Eventos', href: '#promociones' },
   { label: 'Herramientas IA', href: '#ia' },
+  { label: 'Representaciones', href: '#reps' },
   { label: 'Destinos y Marcas', href: '#destinos' },
   { label: 'Novedades y Prensa', href: '#novedades' },
 ];

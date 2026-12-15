@@ -20,6 +20,7 @@ export default async function ComunidadLandingPage() {
   let blogSettings: any = null;
   let blogPosts: any[] = [];
   let pressItems: any[] = [];
+  let representations: any[] = [];
 
   try {
     const payload = await getPayload({ config });
@@ -33,6 +34,7 @@ export default async function ComunidadLandingPage() {
       blogSettingsRes,
       blogPostsRes,
       pressRes,
+      repsRes,
     ] = await Promise.all([
         payload.find({
           collection: 'pages',
@@ -65,6 +67,15 @@ export default async function ComunidadLandingPage() {
             limit: 20,
           })
           .catch(() => null),
+        payload
+          .find({
+            collection: 'representations',
+            where: { isPublished: { equals: true } },
+            sort: 'order',
+            depth: 2,
+            limit: 50,
+          })
+          .catch(() => null),
       ]);
 
     if (pageRes.docs && pageRes.docs.length > 0) {
@@ -77,6 +88,7 @@ export default async function ComunidadLandingPage() {
     blogSettings = blogSettingsRes;
     blogPosts = blogPostsRes?.docs || [];
     pressItems = pressRes?.docs || [];
+    representations = repsRes?.docs || [];
   } catch (error) {
     console.warn('Payload Comunidad Landing: usando configuración base.', error);
   }
@@ -91,6 +103,7 @@ export default async function ComunidadLandingPage() {
       blogSettings={blogSettings}
       blogPosts={blogPosts}
       pressItems={pressItems}
+      representations={representations}
       slug="comunidad"
       showFaqs={true}
     />

@@ -39,6 +39,7 @@ import SmartToolsPreview from '@/components/comunidad/landing/SmartToolsPreview'
 import FeaturedProducts from '@/components/comunidad/landing/FeaturedProducts';
 import CommunityNewsBlogSection from '@/components/comunidad/landing/CommunityNewsBlogSection';
 import CommunityPressMediaSection from '@/components/comunidad/landing/CommunityPressMediaSection';
+import CommunityRepsGridSection from '@/components/comunidad/landing/CommunityRepsGridSection';
 import WhatsAppBanner from '@/components/comunidad/landing/WhatsAppBanner';
 import type { CSSProperties } from 'react';
 
@@ -330,6 +331,14 @@ export default function PageLivePreview({
             collectionItems={pressItems}
           />
         );
+      case 'communityRepsGrid':
+        return (
+          <CommunityRepsGridSection
+            key={`block-${index}`}
+            data={block}
+            collectionReps={representations}
+          />
+        );
       case 'communityWhatsApp':
         return <WhatsAppBanner key={`block-${index}`} data={block} />;
       case 'communityLanding':
@@ -436,6 +445,7 @@ export default function PageLivePreview({
           <PromotionsEventsPreview />
           <SmartToolsPreview />
           <FeaturedProducts />
+          <CommunityRepsGridSection collectionReps={representations} />
           <WhatsAppBanner />
         </>
       ) : (

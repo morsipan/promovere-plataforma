@@ -26,6 +26,7 @@ import {
 } from './blocks/CommunityLandingBlocks'
 import { CommunityNewsBlogBlock } from './blocks/CommunityNewsBlog'
 import { CommunityPressMediaBlock } from './blocks/CommunityPressMedia'
+import { CommunityRepsGridBlock } from './blocks/CommunityRepsGrid'
 import { FullWidthImageBlock } from './blocks/FullWidthImage'
 import { ImpactBannerBlock } from './blocks/ImpactBanner'
 import { PartnersMarqueeBlock } from './blocks/PartnersMarquee'
@@ -290,6 +291,7 @@ export const Pages: CollectionConfig = {
         PrMetricsBlock,
         PressCtaBannerBlock,
         CommunityTradeBannerBlock,
+        CommunityRepsGridBlock,
       ],
     },
     {
