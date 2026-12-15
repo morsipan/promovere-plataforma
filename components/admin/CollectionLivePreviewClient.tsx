@@ -23,6 +23,10 @@ import {
   Video,
 } from 'lucide-react'
 import BlogRichText from '@/components/blocks/BlogRichText'
+import RepSectionsRenderer, {
+  FeaturedVideoBlock,
+  StrategicAllianceBlock,
+} from '@/components/reps/RepSectionsRenderer'
 import { getMediaUrl } from '@/lib/media'
 import { resolveBlogSettings } from '@/lib/blogSettings'
 import {
@@ -531,10 +535,10 @@ export default function CollectionLivePreviewClient({
                   ) : null}
                 </section>
 
-                {/* Descripción Comercial + Descripción Completa + Contenido Editorial */}
+                {/* Descripción Comercial + Descripción Completa + Alianza + Video */}
                 <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-xs space-y-5">
                   <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#4d4e4f]">
-                    Propuesta de Valor y Descripción de la Marca
+                    {doc.introTitle || 'Propuesta de Valor y Descripción de la Marca'}
                   </h2>
                   {doc.description ? (
                     <p className="text-sm sm:text-base text-[#4d4e4f]/90 leading-relaxed font-medium">
@@ -552,6 +556,12 @@ export default function CollectionLivePreviewClient({
                     </div>
                   ) : null}
                 </section>
+
+                <StrategicAllianceBlock alliance={doc.strategicAlliance} />
+                <FeaturedVideoBlock video={doc.featuredVideo} />
+
+                {/* Secciones Modulares de la Landing (Galerías, Carretes, Conectividad, Tour VR 360°, Banner Cierre) */}
+                <RepSectionsRenderer sections={Array.isArray(doc.sections) ? doc.sections : []} />
 
                 {/* Pilares y Diferenciales de Venta */}
                 {highlights.length > 0 ? (
@@ -689,6 +699,17 @@ export default function CollectionLivePreviewClient({
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     ) : null}
+                    {Array.isArray(doc.customCtas) && doc.customCtas.length > 0
+                      ? doc.customCtas.map((cta: any, idx: number) => (
+                          <span
+                            key={`prev-cta-${idx}`}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1b87c7] text-white text-xs sm:text-sm font-bold"
+                          >
+                            <span>{cta.label || 'Botón CTA'}</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </span>
+                        ))
+                      : null}
                     {doc.mediaKitUrl ? (
                       <a
                         href={doc.mediaKitUrl}

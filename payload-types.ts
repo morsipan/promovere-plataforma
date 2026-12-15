@@ -2063,7 +2063,7 @@ export interface PressItem {
   createdAt: string;
 }
 /**
- * Catálogo oficial de Reps y marcas representadas por Promovêre. Controla su publicación en la Home (/reps/[slug]) y en Comunidad.
+ * Catálogo oficial 100% editable de Reps y marcas representadas por Promovêre. Controla su publicación en /reps/[slug] y en Comunidad.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "representations".
@@ -2071,11 +2071,11 @@ export interface PressItem {
 export interface Representation {
   id: number;
   /**
-   * Ej: Cuba, México, Grecia, Islas Caimán, Estados Unidos.
+   * Ej: Caribe Mexicano, México, Grecia, Islas Caimán, Estados Unidos.
    */
   title: string;
   /**
-   * Ej: Gaviota Hoteles, Atelier de Hoteles, Hellenic Travel Network.
+   * Ej: Atelier de Hoteles, Hoteles Solaris, Hellenic Travel Network.
    */
   brand: string;
   country: string;
@@ -2089,7 +2089,7 @@ export interface Representation {
     | 'Cruceros & Navieras'
     | 'Otro';
   /**
-   * Ej: Caribe Histórico, Mediterráneo & Islas.
+   * Ej: Todo Incluido, Lujo Descalzo, DMC.
    */
   tag?: string | null;
   /**
@@ -2097,24 +2097,32 @@ export interface Representation {
    */
   serviceBadge?: string | null;
   /**
-   * Ej: 12 destinos para explorar, Playa Mujeres, Cancún y Los Cabos.
+   * Ej: Cancún y Los Cabos, 12 destinos para explorar, Playa Mujeres.
    */
   locationSubtitle?: string | null;
+  tagline?: string | null;
   /**
-   * Resumen de la propuesta de valor y diferencial para el trade turístico (sin tarifas ni precios públicos).
+   * Resumen de la propuesta de valor para tarjetas (sin tarifas ni precios públicos).
    */
   description: string;
   /**
-   * Texto breve que se muestra al abrir el modal/pop-up de esta representación en la Home (sin tarifas ni CTA de suscripción).
+   * Foto principal en alta resolución para el Hero y las tarjetas.
    */
+  coverImage?: (number | null) | Media;
+  /**
+   * PNG o SVG con fondo transparente.
+   */
+  logo?: (number | null) | Media;
+  coverImageUrl?: string | null;
+  backToCommunityLabel?: string | null;
+  backToCommunityUrl?: string | null;
   popupSummary?: string | null;
-  /**
-   * Separar múltiples cifras con "·". Ej: "+7.000 hoteles y servicios" o "+50 circuitos garantizados".
-   */
   popupHighlights?: string | null;
+  introTitle?: string | null;
   /**
-   * Contenido editorial de la página pública de la Rep (nunca incluir tarifas ni precios públicos).
+   * Texto extendido editable de la marca/destino (sin precios públicos).
    */
+  fullDescription?: string | null;
   content?: {
     root: {
       type: string;
@@ -2130,40 +2138,25 @@ export interface Representation {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Foto principal en alta resolución para la tarjeta del destino/marca.
-   */
-  coverImage?: (number | null) | Media;
-  /**
-   * PNG o SVG con fondo transparente.
-   */
-  logo?: (number | null) | Media;
-  /**
-   * Se utiliza automáticamente si no se subió una imagen en el campo anterior.
-   */
-  coverImageUrl?: string | null;
-  websiteUrl?: string | null;
-  /**
-   * Enlace al banco fotográfico / kit visual de la REP (protegido por login en /reps/[slug]).
-   */
-  mediaKitUrl?: string | null;
-  contactEmail?: string | null;
-  /**
-   * Ej: https://wa.me/5491112345678
-   */
-  contactWhatsapp?: string | null;
-  tagline?: string | null;
-  /**
-   * Texto extendido para el agente de viajes con el posicionamiento completo de la marca (sin precios públicos).
-   */
-  fullDescription?: string | null;
+  strategicAlliance?: {
+    enabled?: boolean | null;
+    partnerName?: string | null;
+    partnerLogo?: (number | null) | Media;
+    description?: string | null;
+  };
   keyStats?:
     | {
         value: string;
         label: string;
+        sublabel?: string | null;
         id?: string | null;
       }[]
     | null;
+  featuredVideo?: {
+    title?: string | null;
+    youtubeOrEmbedUrl?: string | null;
+    fallbackNotice?: string | null;
+  };
   highlights?:
     | {
         title: string;
@@ -2177,6 +2170,92 @@ export interface Representation {
         id?: string | null;
       }[]
     | null;
+  sections?:
+    | (
+        | {
+            title?: string | null;
+            subtitle?: string | null;
+            images?:
+              | {
+                  image?: (number | null) | Media;
+                  imageUrl?: string | null;
+                  caption?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'photoGallery';
+          }
+        | {
+            title?: string | null;
+            items?:
+              | {
+                  image?: (number | null) | Media;
+                  imageUrl?: string | null;
+                  title: string;
+                  description?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'visualHighlights';
+          }
+        | {
+            title?: string | null;
+            subtitle?: string | null;
+            slides?:
+              | {
+                  image?: (number | null) | Media;
+                  imageUrl?: string | null;
+                  name: string;
+                  locationTag?: string | null;
+                  description?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'propertiesCarousel';
+          }
+        | {
+            badge?: string | null;
+            title: string;
+            subtitle?: string | null;
+            items?:
+              | {
+                  image?: (number | null) | Media;
+                  title: string;
+                  description?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'differentialsGrid';
+          }
+        | {
+            title?: string | null;
+            description?: string | null;
+            vrEmbedUrl: string;
+            ctaLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'virtualTourVr';
+          }
+        | {
+            title: string;
+            subtitle?: string | null;
+            backgroundImage?: (number | null) | Media;
+            ctaLabel?: string | null;
+            ctaUrl?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'closingHighlightBanner';
+          }
+      )[]
+    | null;
   gallery?:
     | {
         image: number | Media;
@@ -2185,28 +2264,49 @@ export interface Representation {
       }[]
     | null;
   /**
-   * Abre en pestaña nueva desde la landing de marca.
+   * Configurá todos los botones comerciales de esta REP (descarga multimedia, brochure, conectividad, capacitación, contratos) con control de login y visibilidad por rol.
    */
-  officialWebsiteUrl?: string | null;
-  /**
-   * Ficha técnica o brochure en PDF servido desde Media (protegido por login).
-   */
-  brochureOrKit?: (number | null) | Media;
-  /**
-   * Carpeta o enlace de videos comerciales de la REP (protegido por login).
-   */
+  customCtas?:
+    | {
+        label: string;
+        ctaType?: ('multimedia_drive' | 'documentation' | 'connectivity' | 'training' | 'contract' | 'custom') | null;
+        actionSource?: ('external_url' | 'media_file') | null;
+        visibleFor?: ('all' | 'mayorista' | 'minorista') | null;
+        requiresLogin?: boolean | null;
+        url?: string | null;
+        mediaFile?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  mediaKitUrl?: string | null;
   videosKitUrl?: string | null;
-  /**
-   * Alternativa externa si no se sube un PDF directo en el campo anterior.
-   */
+  brochureOrKit?: (number | null) | Media;
   factsheetsUrl?: string | null;
   latestTrainingTitle?: string | null;
-  /**
-   * Enlace a la última capacitación grabada de esta REP (protegido por login).
-   */
   latestTrainingUrl?: string | null;
+  officialWebsiteUrl?: string | null;
+  websiteUrl?: string | null;
+  contactEmail?: string | null;
+  contactWhatsapp?: string | null;
   /**
-   * Si se desmarca, la Rep desaparece automáticamente de la Home y su página /reps/[slug] devuelve 404.
+   * Además de los enlaces aprobados en la colección Promo Select, podés gestionar operadores directos aquí.
+   */
+  promoSelectCustom?:
+    | {
+        operatorName: string;
+        tag?: string | null;
+        operatorLogo?: (number | null) | Media;
+        promoUrl: string;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    aeoSummary?: string | null;
+  };
+  /**
+   * Si se desmarca, la Rep desaparece de Comunidad y su página /reps/[slug] devuelve 404.
    */
   isPublished?: boolean | null;
   /**
@@ -4263,25 +4363,40 @@ export interface RepresentationsSelect<T extends boolean = true> {
   tag?: T;
   serviceBadge?: T;
   locationSubtitle?: T;
+  tagline?: T;
   description?: T;
-  popupSummary?: T;
-  popupHighlights?: T;
-  content?: T;
   coverImage?: T;
   logo?: T;
   coverImageUrl?: T;
-  websiteUrl?: T;
-  mediaKitUrl?: T;
-  contactEmail?: T;
-  contactWhatsapp?: T;
-  tagline?: T;
+  backToCommunityLabel?: T;
+  backToCommunityUrl?: T;
+  popupSummary?: T;
+  popupHighlights?: T;
+  introTitle?: T;
   fullDescription?: T;
+  content?: T;
+  strategicAlliance?:
+    | T
+    | {
+        enabled?: T;
+        partnerName?: T;
+        partnerLogo?: T;
+        description?: T;
+      };
   keyStats?:
     | T
     | {
         value?: T;
         label?: T;
+        sublabel?: T;
         id?: T;
+      };
+  featuredVideo?:
+    | T
+    | {
+        title?: T;
+        youtubeOrEmbedUrl?: T;
+        fallbackNotice?: T;
       };
   highlights?:
     | T
@@ -4296,6 +4411,98 @@ export interface RepresentationsSelect<T extends boolean = true> {
         segment?: T;
         id?: T;
       };
+  sections?:
+    | T
+    | {
+        photoGallery?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              images?:
+                | T
+                | {
+                    image?: T;
+                    imageUrl?: T;
+                    caption?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        visualHighlights?:
+          | T
+          | {
+              title?: T;
+              items?:
+                | T
+                | {
+                    image?: T;
+                    imageUrl?: T;
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        propertiesCarousel?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              slides?:
+                | T
+                | {
+                    image?: T;
+                    imageUrl?: T;
+                    name?: T;
+                    locationTag?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        differentialsGrid?:
+          | T
+          | {
+              badge?: T;
+              title?: T;
+              subtitle?: T;
+              items?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        virtualTourVr?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              vrEmbedUrl?: T;
+              ctaLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        closingHighlightBanner?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              backgroundImage?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   gallery?:
     | T
     | {
@@ -4303,12 +4510,44 @@ export interface RepresentationsSelect<T extends boolean = true> {
         caption?: T;
         id?: T;
       };
-  officialWebsiteUrl?: T;
-  brochureOrKit?: T;
+  customCtas?:
+    | T
+    | {
+        label?: T;
+        ctaType?: T;
+        actionSource?: T;
+        visibleFor?: T;
+        requiresLogin?: T;
+        url?: T;
+        mediaFile?: T;
+        id?: T;
+      };
+  mediaKitUrl?: T;
   videosKitUrl?: T;
+  brochureOrKit?: T;
   factsheetsUrl?: T;
   latestTrainingTitle?: T;
   latestTrainingUrl?: T;
+  officialWebsiteUrl?: T;
+  websiteUrl?: T;
+  contactEmail?: T;
+  contactWhatsapp?: T;
+  promoSelectCustom?:
+    | T
+    | {
+        operatorName?: T;
+        tag?: T;
+        operatorLogo?: T;
+        promoUrl?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        aeoSummary?: T;
+      };
   isPublished?: T;
   slug?: T;
   sourceUrl?: T;

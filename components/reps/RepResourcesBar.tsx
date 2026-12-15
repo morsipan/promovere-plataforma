@@ -9,16 +9,31 @@ import {
   FileText,
   Film,
   Images,
+  Link2,
   Lock,
   LogIn,
   Mail,
   PlayCircle,
+  Wifi,
 } from 'lucide-react';
+
+export interface RepCustomCtaItem {
+  id?: string;
+  label: string;
+  ctaType?: 'multimedia_drive' | 'documentation' | 'connectivity' | 'training' | 'contract' | 'custom';
+  actionSource?: 'external_url' | 'media_file';
+  url?: string;
+  mediaFileUrl?: string;
+  requiresLogin?: boolean;
+  visibleFor?: 'all' | 'mayorista' | 'minorista';
+}
 
 export interface RepResourcesBarProps {
   brandTitle: string;
   repSlug: string;
   isAuthenticated: boolean;
+  userRole?: string | null;
+  customCtas?: RepCustomCtaItem[];
   imagesKitUrl: string;
   videosKitUrl: string;
   brochureUrl: string;
@@ -37,10 +52,29 @@ interface ResourceActionItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+function getCustomCtaIcon(ctaType?: string) {
+  switch (ctaType) {
+    case 'multimedia_drive':
+      return Images;
+    case 'documentation':
+      return FileText;
+    case 'connectivity':
+      return Wifi;
+    case 'training':
+      return PlayCircle;
+    case 'contract':
+      return FileSignature;
+    default:
+      return Link2;
+  }
+}
+
 export default function RepResourcesBar({
   brandTitle,
   repSlug,
   isAuthenticated,
+  userRole,
+  customCtas = [],
   imagesKitUrl,
   videosKitUrl,
   brochureUrl,
@@ -51,6 +85,14 @@ export default function RepResourcesBar({
 }: RepResourcesBarProps) {
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const loginHref = `/login?redirect=${encodeURIComponent(`/reps/${repSlug}`)}`;
+
+  const visibleCustomCtas = customCtas.filter((cta) => {
+    if (!cta?.label) return false;
+    if (!cta.visibleFor || cta.visibleFor === 'all') return true;
+    if (userRole === 'admin' || userRole === 'editor') return true;
+    if (!isAuthenticated) return true; // Se muestra con candado si requiere login
+    return userRole === cta.visibleFor;
+  });
 
   const resources: ResourceActionItem[] = [
     {
@@ -123,8 +165,60 @@ export default function RepResourcesBar({
         </div>
       ) : null}
 
-      {/* 4 Botones de Recursos y Capacitación */}
+      {/* Botones CTA Personalizables (editables desde Pestaña 4 en /admin) */}
       <div className="flex flex-col gap-2.5">
+        {visibleCustomCtas.map((cta, idx) => {
+          const Icon = getCustomCtaIcon(cta.ctaType);
+          const resolvedHref =
+            cta.actionSource === 'media_file' ? cta.mediaFileUrl || '' : cta.url || '';
+          const needsLogin = cta.requiresLogin !== false;
+          const isLocked = needsLogin && !isAuthenticated;
+
+          if (isLocked) {
+            return (
+              <button
+                key={cta.id || `ccta-${idx}`}
+                type="button"
+                onClick={() => setLockedNotice(cta.label)}
+                className="w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className="w-4 h-4 text-[#1b87c7] shrink-0" />
+                  <span className="text-xs sm:text-sm font-bold text-[#4d4e4f] truncate">
+                    {cta.label}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#4d4e4f] shrink-0">
+                  <Lock className="w-3 h-3 text-[#4d4e4f]" />
+                  <span>Login</span>
+                </span>
+              </button>
+            );
+          }
+
+          if (!resolvedHref) return null;
+
+          return (
+            <a
+              key={cta.id || `ccta-${idx}`}
+              href={resolvedHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              download={cta.actionSource === 'media_file' ? true : undefined}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white no-underline transition-colors shadow-xs"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <Icon className="w-4 h-4 text-white shrink-0" />
+                <span className="text-xs sm:text-sm font-bold text-white truncate">
+                  {cta.label}
+                </span>
+              </span>
+              <ExternalLink className="w-4 h-4 text-white shrink-0" />
+            </a>
+          );
+        })}
+
+        {/* 4 Botones Estándar de Recursos y Capacitación */}
         {resources.map((item) => {
           const Icon = item.icon;
           const hasResource = Boolean(item.href);

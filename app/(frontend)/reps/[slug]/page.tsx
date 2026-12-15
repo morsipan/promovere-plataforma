@@ -25,7 +25,11 @@ import {
 import Footer from '@/components/Footer';
 import BlogRichText from '@/components/blocks/BlogRichText';
 import RepCommunityHeader from '@/components/reps/RepCommunityHeader';
-import RepResourcesBar from '@/components/reps/RepResourcesBar';
+import RepResourcesBar, { type RepCustomCtaItem } from '@/components/reps/RepResourcesBar';
+import RepSectionsRenderer, {
+  FeaturedVideoBlock,
+  StrategicAllianceBlock,
+} from '@/components/reps/RepSectionsRenderer';
 import { getMediaUrl } from '@/lib/media';
 import { getBlogPostSlug, formatBlogDateUtc } from '@/lib/blog';
 
@@ -100,14 +104,15 @@ export async function generateMetadata({ params }: RepPageProps): Promise<Metada
   const brandTitle = rep.brand || rep.title;
 
   return {
-    title: `${brandTitle} — Nuestras REPS | Comunidad Promovêre`,
+    title: rep.seo?.metaTitle?.trim() || `${brandTitle} — Nuestras REPS | Comunidad Promovêre`,
     description:
+      rep.seo?.metaDescription?.trim() ||
       rep.tagline ||
       rep.description ||
       `${brandTitle}, representación oficial de Promovêre para el trade turístico de América Latina.`,
     openGraph: {
-      title: `${brandTitle} — Nuestras REPS | Comunidad Promovêre`,
-      description: rep.tagline || rep.description || undefined,
+      title: rep.seo?.metaTitle?.trim() || `${brandTitle} — Nuestras REPS | Comunidad Promovêre`,
+      description: rep.seo?.metaDescription?.trim() || rep.tagline || rep.description || undefined,
       images: imageUrl ? [{ url: imageUrl }] : undefined,
     },
   };
@@ -159,6 +164,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
   let fallbackTrainingTitle = '';
   let hasMayoristaContract = false;
   let isAuthenticated = false;
+  let userRole: string | null = null;
 
   try {
     const payload = await getPayload({ config });
@@ -166,6 +172,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
     const authRes = await payload.auth({ headers: headersList }).catch(() => ({ user: null }));
     const user = authRes?.user as any;
     isAuthenticated = Boolean(user?.id);
+    userRole = typeof user?.role === 'string' ? user.role : null;
     const isMayoristaOrAdmin = user?.role === 'mayorista' || user?.role === 'admin';
 
     const [
@@ -359,9 +366,29 @@ export default async function RepDetailPage({ params }: RepPageProps) {
     (typeof rep.latestTrainingTitle === 'string' && rep.latestTrainingTitle.trim()) ||
     fallbackTrainingTitle;
 
-  const keyStats: Array<{ value: string; label: string }> = Array.isArray(rep.keyStats)
+  const keyStats: Array<{ value: string; label: string; sublabel?: string }> = Array.isArray(
+    rep.keyStats
+  )
     ? rep.keyStats.filter((s: any) => s?.value && s?.label)
     : [];
+  const customCtas: RepCustomCtaItem[] = Array.isArray(rep.customCtas)
+    ? rep.customCtas
+        .filter((c: any) => c?.label)
+        .map((c: any) => ({
+          id: c.id,
+          label: String(c.label),
+          ctaType: c.ctaType || 'custom',
+          actionSource: c.actionSource || 'external_url',
+          url: typeof c.url === 'string' ? c.url.trim() : '',
+          mediaFileUrl: getMediaUrl(c.mediaFile, ''),
+          requiresLogin: c.requiresLogin !== false,
+          visibleFor: c.visibleFor || 'all',
+        }))
+    : [];
+  const promoSelectCustom: any[] = Array.isArray(rep.promoSelectCustom)
+    ? rep.promoSelectCustom.filter((p: any) => p?.operatorName && p?.promoUrl)
+    : [];
+  const sections: any[] = Array.isArray(rep.sections) ? rep.sections : [];
   const highlights: Array<{ title: string; description: string }> = Array.isArray(rep.highlights)
     ? rep.highlights.filter((h: any) => h?.title && h?.description)
     : [];
@@ -377,8 +404,17 @@ export default async function RepDetailPage({ params }: RepPageProps) {
         .filter((g: any) => Boolean(g.url))
     : [];
 
-  // Navegación contenida siempre dentro de Comunidad (nunca vuelve a `/`)
-  const backToRepsHref = isAuthenticated ? '/comunidad/dashboard#marcas' : '/comunidad/marcas';
+  // Navegación contenida siempre dentro de Comunidad (editable en Tab 1, nunca vuelve a `/`)
+  const configuredBackUrl =
+    typeof rep.backToCommunityUrl === 'string' &&
+    rep.backToCommunityUrl.trim().startsWith('/comunidad')
+      ? rep.backToCommunityUrl.trim()
+      : '';
+  const backToRepsHref =
+    configuredBackUrl || (isAuthenticated ? '/comunidad/dashboard#marcas' : '/comunidad#reps');
+  const backToRepsLabel =
+    (typeof rep.backToCommunityLabel === 'string' && rep.backToCommunityLabel.trim()) ||
+    'Volver a Comunidad';
   const loginRedirectHref = `/login?redirect=${encodeURIComponent(`/reps/${normalizedSlug}`)}`;
   const contactHref =
     rep.contactWhatsapp?.trim() ||
@@ -412,7 +448,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
               className="inline-flex items-center gap-2 text-xs font-bold text-white/90 hover:text-white transition-colors no-underline"
             >
               <ArrowLeft className="w-4 h-4 text-white" />
-              <span>Volver a Nuestras REPS en Comunidad</span>
+              <span>{backToRepsLabel}</span>
             </Link>
             <Link
               href={isAuthenticated ? '/comunidad/dashboard' : '/comunidad'}
@@ -497,6 +533,11 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                 <div className="text-xs sm:text-sm font-medium text-[#4d4e4f]/80 leading-snug mt-1">
                   {stat.label}
                 </div>
+                {stat.sublabel ? (
+                  <div className="text-[11px] text-[#4d4e4f]/60 leading-snug">
+                    {stat.sublabel}
+                  </div>
+                ) : null}
               </div>
             ))}
           </section>
@@ -507,7 +548,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
               <h2 className="font-baloo text-2xl sm:text-3xl font-extrabold text-[#4d4e4f]">
-                Sobre {brandTitle}
+                {rep.introTitle || `Sobre ${brandTitle}`}
               </h2>
               <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed whitespace-pre-line">
                 {rep.fullDescription || rep.description}
@@ -518,6 +559,12 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                 </div>
               )}
             </div>
+
+            {/* Alianza Estratégica Oficial (si está habilitada en Tab 2) */}
+            <StrategicAllianceBlock alliance={rep.strategicAlliance} />
+
+            {/* Video Destacado de la Marca (si está cargado en Tab 2) */}
+            <FeaturedVideoBlock video={rep.featuredVideo} />
 
             {highlights.length > 0 && (
               <div className="space-y-4">
@@ -567,11 +614,13 @@ export default async function RepDetailPage({ params }: RepPageProps) {
               </div>
             )}
 
-            {/* 4. BARRA DE RECURSOS DESCARGABLES Y CAPACITACIÓN (CON CONTROL DE LOGIN) */}
+            {/* 4. BARRA DE RECURSOS DESCARGABLES, BOTONES CTA PERSONALIZABLES Y CAPACITACIÓN */}
             <RepResourcesBar
               brandTitle={brandTitle}
               repSlug={normalizedSlug}
               isAuthenticated={isAuthenticated}
+              userRole={userRole}
+              customCtas={customCtas}
               imagesKitUrl={imagesKitUrl}
               videosKitUrl={videosKitUrl}
               brochureUrl={brochureUrl}
@@ -582,6 +631,9 @@ export default async function RepDetailPage({ params }: RepPageProps) {
             />
           </aside>
         </section>
+
+        {/* SECCIONES MODULARES 100% EDITABLES EN /admin (Galerías, Carretes, Conectividad, Tour VR 360°, Banner de Cierre) */}
+        <RepSectionsRenderer sections={sections} />
 
         {/* GALERÍA COMPLEMENTARIA (SI EXISTE) */}
         {galleryItems.length > 0 && (
@@ -882,7 +934,9 @@ export default async function RepDetailPage({ params }: RepPageProps) {
           )}
 
           {/* 6. PROMO SELECT DE LA REP + ACCESO CONTRATO MAYORISTA */}
-          {(relatedPromoLinks.length > 0 || (isAuthenticated && hasMayoristaContract)) && (
+          {(relatedPromoLinks.length > 0 ||
+            promoSelectCustom.length > 0 ||
+            (isAuthenticated && hasMayoristaContract)) && (
             <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4d4e4f]">
@@ -900,8 +954,41 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                 ) : null}
               </div>
 
-              {relatedPromoLinks.length > 0 ? (
+              {(relatedPromoLinks.length > 0 || promoSelectCustom.length > 0) ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {promoSelectCustom.map((op: any, idx: number) => {
+                    const opLogo = getMediaUrl(op.operatorLogo, '');
+                    return (
+                      <a
+                        key={op.id || `psc-${idx}`}
+                        href={op.promoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            {opLogo ? (
+                              <img
+                                src={opLogo}
+                                alt={op.operatorName}
+                                className="h-6 w-auto max-w-[120px] object-contain"
+                              />
+                            ) : (
+                              <span className="text-[11px] font-bold text-[#1b87c7]">
+                                {op.tag || 'Operador Oficial'}
+                              </span>
+                            )}
+                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          </div>
+                          <h3 className="font-baloo text-sm sm:text-base font-extrabold text-[#4d4e4f] leading-snug">
+                            {op.operatorName}
+                          </h3>
+                        </div>
+                        <span className="text-xs font-bold text-[#1b87c7]">Ver operador →</span>
+                      </a>
+                    );
+                  })}
                   {relatedPromoLinks.map((pl) => {
                     const mayorista =
                       typeof pl.mayoristaUser === 'object' && pl.mayoristaUser !== null
