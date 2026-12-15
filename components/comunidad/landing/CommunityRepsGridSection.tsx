@@ -219,6 +219,37 @@ export default function CommunityRepsGridSection({
               </a>
             );
           })}
+
+          {/* Última tarjeta gancho: Próximas Representaciones y Novedades */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#113d5b] p-6 sm:p-7 shadow-md hover:shadow-xl transition-shadow duration-300 min-h-[400px] sm:min-h-[420px] flex flex-col justify-between text-white">
+            <div className="pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full bg-white/10 blur-2xl" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider shadow-xs font-sans">
+                Próximas Incorporaciones
+              </span>
+            </div>
+
+            <div className="relative z-10 my-auto py-5 space-y-3">
+              <h3 className="font-heading text-2xl sm:text-3xl font-black text-white leading-tight">
+                Nuevas representaciones en camino
+              </h3>
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-sans">
+                Sumamos continuamente destinos, cadenas hoteleras y DMCs estratégicos a nuestro
+                portafolio LATAM. Suscribite a nuestras novedades o registrate en Comunidad para
+                enterarte primero de cada lanzamiento.
+              </p>
+            </div>
+
+            <div className="relative z-10 flex flex-col gap-2">
+              <a
+                href="#novedades"
+                className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs sm:text-sm font-bold shadow-md transition-colors no-underline font-sans"
+              >
+                <span>Ver novedades y lanzamientos</span>
+                <ArrowUpRight className="w-4 h-4 text-white" />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

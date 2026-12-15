@@ -17,6 +17,7 @@ import { getBrandSlug } from '@/lib/brands';
 
 export interface PublicBrandItem {
   id: string | number;
+  slug?: string | null;
   title: string;
   brand: string;
   country: string;
@@ -154,7 +155,7 @@ export default function BrandCatalogClient({ brands }: BrandCatalogClientProps) 
                           <span>{item.category}</span>
                         </span>
                         {item.tag ? (
-                          <span className="px-2.5 py-1 rounded-full bg-[#3cac59] text-white text-[11px] font-bold shadow-sm">
+                          <span className="px-2.5 py-1 rounded-full bg-[#1b87c7] text-white text-[11px] font-bold shadow-sm">
                             {item.tag}
                           </span>
                         ) : null}
@@ -173,8 +174,8 @@ export default function BrandCatalogClient({ brands }: BrandCatalogClientProps) 
 
                     {/* Contenido — Prioriza MARCA COMERCIAL */}
                     <div className="p-6">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#3cac59] uppercase tracking-wider mb-1.5">
-                        <MapPin className="w-3.5 h-3.5" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#4d4e4f]/75 uppercase tracking-wider mb-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#4d4e4f]" />
                         <span>
                           {item.country}
                           {item.title && item.title !== item.country ? ` · ${item.title}` : ''}
@@ -218,17 +219,46 @@ export default function BrandCatalogClient({ brands }: BrandCatalogClientProps) 
                       ) : null}
                     </div>
 
-                    <Link
-                      href={`/comunidad/marcas/${slug}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs font-bold shadow-sm transition-all"
+                    <a
+                      href={`/reps/${item.slug || slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs font-bold shadow-sm transition-all no-underline"
                     >
-                      <span>Ver marca</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                      <span>Ver ficha completa</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-white" />
+                    </a>
                   </div>
                 </article>
               );
             })}
+
+            {/* Tarjeta gancho final: Próximas Representaciones y Novedades */}
+            <article className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#113d5b] text-white p-7 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between min-h-[380px]">
+              <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
+              <div className="relative z-10 space-y-4">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-[#1b87c7]" />
+                  <span>Próximas Incorporaciones</span>
+                </span>
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                  Nuevas representaciones en camino
+                </h2>
+                <p className="text-sm text-white/85 leading-relaxed">
+                  Sumamos continuamente destinos, cadenas hoteleras y DMCs estratégicos a nuestro
+                  portafolio LATAM. Seguí nuestras novedades y enterate primero de cada lanzamiento.
+                </p>
+              </div>
+              <div className="relative z-10 pt-6">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs sm:text-sm font-bold shadow-md transition-colors no-underline"
+                >
+                  <span>Ver novedades y lanzamientos</span>
+                  <ArrowRight className="w-4 h-4 text-white" />
+                </Link>
+              </div>
+            </article>
           </div>
         )}
 

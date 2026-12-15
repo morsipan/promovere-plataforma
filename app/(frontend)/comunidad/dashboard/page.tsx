@@ -159,7 +159,10 @@ export default async function ComunidadDashboardPage() {
         .find({
           collection: 'representations',
           where: {
-            status: { equals: 'active' },
+            and: [
+              { status: { equals: 'active' } },
+              { isPublished: { equals: true } },
+            ],
           },
           sort: 'order',
           depth: 1,

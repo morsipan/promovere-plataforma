@@ -28,7 +28,12 @@ export default async function ComunidadMarcasCatalogPage() {
       payload
         .find({
           collection: 'representations',
-          where: { status: { equals: 'active' } },
+          where: {
+            and: [
+              { status: { equals: 'active' } },
+              { isPublished: { equals: true } },
+            ],
+          },
           sort: 'order',
           depth: 1,
           limit: 100,
@@ -46,6 +51,7 @@ export default async function ComunidadMarcasCatalogPage() {
     if (repsRes?.docs && repsRes.docs.length > 0) {
       brands = repsRes.docs.map((doc: any) => ({
         id: doc.id,
+        slug: doc.slug ?? null,
         title: doc.title,
         brand: doc.brand,
         country: doc.country,

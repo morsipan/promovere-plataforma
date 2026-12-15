@@ -886,6 +886,37 @@ export default function CommunityDashboardClient({
                   </div>
                 );
               })}
+
+              {/* Última tarjeta gancho: Próximas Representaciones y Novedades */}
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#113d5b] shadow-sm hover:shadow-md transition-all duration-300 min-h-[390px] flex flex-col justify-between p-6 text-white border border-slate-200/20">
+                <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider shadow-xs">
+                    Próximas Incorporaciones
+                  </span>
+                </div>
+
+                <div className="relative z-10 my-auto py-4 space-y-2.5">
+                  <h3 className="font-baloo text-2xl sm:text-[1.65rem] font-black text-white leading-tight">
+                    Nuevas representaciones en camino
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                    Sumamos continuamente destinos, cadenas hoteleras y DMCs estratégicos a nuestro
+                    portafolio LATAM. Mantenete al tanto de las próximas incorporaciones y
+                    novedades del ecosistema.
+                  </p>
+                </div>
+
+                <div className="relative z-10 pt-3 border-t border-white/20">
+                  <Link
+                    href="/blog"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-sm transition-colors no-underline"
+                  >
+                    <span>Explorar novedades y lanzamientos</span>
+                    <ArrowUpRight className="w-4 h-4 text-white" />
+                  </Link>
+                </div>
+              </div>
             </div>
           </section>
         );
