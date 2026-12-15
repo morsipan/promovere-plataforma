@@ -2107,6 +2107,9 @@ export interface Representation {
    */
   coverImageUrl?: string | null;
   websiteUrl?: string | null;
+  /**
+   * Enlace al banco fotográfico / kit visual de la REP (protegido por login en /reps/[slug]).
+   */
   mediaKitUrl?: string | null;
   contactEmail?: string | null;
   /**
@@ -2149,7 +2152,23 @@ export interface Representation {
    * Abre en pestaña nueva desde la landing de marca.
    */
   officialWebsiteUrl?: string | null;
+  /**
+   * Ficha técnica o brochure en PDF servido desde Media (protegido por login).
+   */
   brochureOrKit?: (number | null) | Media;
+  /**
+   * Carpeta o enlace de videos comerciales de la REP (protegido por login).
+   */
+  videosKitUrl?: string | null;
+  /**
+   * Alternativa externa si no se sube un PDF directo en el campo anterior.
+   */
+  factsheetsUrl?: string | null;
+  latestTrainingTitle?: string | null;
+  /**
+   * Enlace a la última capacitación grabada de esta REP (protegido por login).
+   */
+  latestTrainingUrl?: string | null;
   /**
    * Si se desmarca, la Rep desaparece automáticamente de la Home y su página /reps/[slug] devuelve 404.
    */
@@ -4226,6 +4245,10 @@ export interface RepresentationsSelect<T extends boolean = true> {
       };
   officialWebsiteUrl?: T;
   brochureOrKit?: T;
+  videosKitUrl?: T;
+  factsheetsUrl?: T;
+  latestTrainingTitle?: T;
+  latestTrainingUrl?: T;
   isPublished?: T;
   slug?: T;
   sourceUrl?: T;

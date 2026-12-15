@@ -244,8 +244,11 @@ export const Representations: CollectionConfig = {
         {
           name: 'mediaKitUrl',
           type: 'text',
-          label: 'Banco de Fotos / Media Kit (URL Drive/Dropbox)',
-          admin: { width: '50%' },
+          label: 'Descargar Imágenes — Banco de Fotos / Media Kit (URL)',
+          admin: {
+            width: '50%',
+            description: 'Enlace al banco fotográfico / kit visual de la REP (protegido por login en /reps/[slug]).',
+          },
         },
       ],
     },
@@ -398,8 +401,60 @@ export const Representations: CollectionConfig = {
               name: 'brochureOrKit',
               type: 'upload',
               relationTo: 'media',
-              label: 'Presentación Comercial / Ficha Técnica PDF (Opcional)',
-              admin: { width: '50%' },
+              label: 'Descargar Factsheets / Brochure PDF (Media)',
+              admin: {
+                width: '50%',
+                description: 'Ficha técnica o brochure en PDF servido desde Media (protegido por login).',
+              },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'videosKitUrl',
+              type: 'text',
+              label: 'Descargar Videos — Material Audiovisual (URL)',
+              admin: {
+                width: '50%',
+                placeholder: 'https://...',
+                description: 'Carpeta o enlace de videos comerciales de la REP (protegido por login).',
+              },
+            },
+            {
+              name: 'factsheetsUrl',
+              type: 'text',
+              label: 'Factsheets / Brochure Externo (URL opcional)',
+              admin: {
+                width: '50%',
+                placeholder: 'https://...',
+                description: 'Alternativa externa si no se sube un PDF directo en el campo anterior.',
+              },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'latestTrainingTitle',
+              type: 'text',
+              label: 'Título de la Última Capacitación (Opcional)',
+              admin: {
+                width: '50%',
+                placeholder: 'Ej: Webinar Novedades Temporada 2026',
+              },
+            },
+            {
+              name: 'latestTrainingUrl',
+              type: 'text',
+              label: 'Ver Última Capacitación — Video / Enlace (URL)',
+              admin: {
+                width: '50%',
+                placeholder: 'https://...',
+                description: 'Enlace a la última capacitación grabada de esta REP (protegido por login).',
+              },
             },
           ],
         },

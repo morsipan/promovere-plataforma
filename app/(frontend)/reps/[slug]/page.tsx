@@ -9,21 +9,23 @@ import {
   ArrowUpRight,
   BookOpen,
   Building2,
+  Calendar,
   CheckCircle2,
+  Clock,
   Download,
   ExternalLink,
   FileSignature,
-  FileText,
   Globe,
-  Mail,
+  Lock,
   MapPin,
-  Sparkles,
   Store,
+  Tag,
   Users,
 } from 'lucide-react';
-import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BlogRichText from '@/components/blocks/BlogRichText';
+import RepCommunityHeader from '@/components/reps/RepCommunityHeader';
+import RepResourcesBar from '@/components/reps/RepResourcesBar';
 import { getMediaUrl } from '@/lib/media';
 import { getBlogPostSlug, formatBlogDateUtc } from '@/lib/blog';
 
@@ -31,6 +33,18 @@ export const dynamic = 'force-dynamic';
 
 interface RepPageProps {
   params: Promise<{ slug: string }>;
+}
+
+const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function formatDateEs(dateStr?: string | null): string {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return '';
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  const month = MONTHS_ES[d.getUTCMonth()];
+  const year = d.getUTCFullYear();
+  return `${day} ${month} ${year}`;
 }
 
 function normalizeRepSlug(raw: string): string {
@@ -86,20 +100,24 @@ export async function generateMetadata({ params }: RepPageProps): Promise<Metada
   const brandTitle = rep.brand || rep.title;
 
   return {
-    title: `${brandTitle} — Nuestras REPS | Promovêre`,
+    title: `${brandTitle} — Nuestras REPS | Comunidad Promovêre`,
     description:
       rep.tagline ||
       rep.description ||
       `${brandTitle}, representación oficial de Promovêre para el trade turístico de América Latina.`,
     openGraph: {
-      title: `${brandTitle} — Nuestras REPS | Promovêre`,
+      title: `${brandTitle} — Nuestras REPS | Comunidad Promovêre`,
       description: rep.tagline || rep.description || undefined,
       images: imageUrl ? [{ url: imageUrl }] : undefined,
     },
   };
 }
 
-function matchesBrandName(candidate: string | null | undefined, brandTitle: string, repTitle: string): boolean {
+function matchesBrandName(
+  candidate: string | null | undefined,
+  brandTitle: string,
+  repTitle: string
+): boolean {
   if (!candidate) return false;
   const c = candidate.toLowerCase().trim();
   const b = brandTitle.toLowerCase().trim();
@@ -110,6 +128,13 @@ function matchesBrandName(candidate: string | null | undefined, brandTitle: stri
   return firstToken.length >= 5 && c.includes(firstToken);
 }
 
+const MODALITY_LABELS: Record<string, string> = {
+  webinar: 'Webinar en Vivo',
+  presencial: 'Evento Presencial',
+  fam_trip: 'Fam Tour / Fam Trip',
+  on_demand: 'Capacitación On-Demand',
+};
+
 export default async function RepDetailPage({ params }: RepPageProps) {
   const { slug } = await params;
   const rep = await fetchPublishedRep(slug);
@@ -118,6 +143,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
     notFound();
   }
 
+  const normalizedSlug = normalizeRepSlug(rep.slug || slug);
   const brandTitle = String(rep.brand || rep.title || 'Marca Representada');
   const repTitle = String(rep.title || brandTitle);
 
@@ -127,6 +153,10 @@ export default async function RepDetailPage({ params }: RepPageProps) {
   let relatedAssets: any[] = [];
   let relatedBlogs: any[] = [];
   let relatedPromoLinks: any[] = [];
+  let relatedEvents: any[] = [];
+  let relatedPromotions: any[] = [];
+  let fallbackTrainingUrl = '';
+  let fallbackTrainingTitle = '';
   let hasMayoristaContract = false;
   let isAuthenticated = false;
 
@@ -145,6 +175,9 @@ export default async function RepDetailPage({ params }: RepPageProps) {
       assetsRes,
       blogsRes,
       promoLinksRes,
+      eventsRes,
+      promotionsRes,
+      trainingsRes,
       contractsRes,
     ] = await Promise.all([
       payload.findGlobal({ slug: 'header', depth: 1 }).catch(() => null),
@@ -174,6 +207,36 @@ export default async function RepDetailPage({ params }: RepPageProps) {
           where: { status: { equals: 'approved' } },
           limit: 50,
           depth: 1,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'community-events' as any,
+          where: { status: { equals: 'active' } },
+          sort: 'eventDate',
+          limit: 50,
+          depth: 1,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'community-promotions' as any,
+          where: { status: { equals: 'active' } },
+          sort: 'validUntil',
+          limit: 50,
+          depth: 1,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'community-trainings' as any,
+          where: { isActive: { equals: true } },
+          sort: 'order',
+          limit: 30,
+          depth: 0,
           overrideAccess: true,
         })
         .catch(() => null),
@@ -209,16 +272,69 @@ export default async function RepDetailPage({ params }: RepPageProps) {
 
     relatedPromoLinks = ((promoLinksRes?.docs || []) as any[])
       .filter((pl) => {
-        const repObj = typeof pl.brandOrRep === 'object' && pl.brandOrRep !== null ? pl.brandOrRep : null;
+        const repObj =
+          typeof pl.brandOrRep === 'object' && pl.brandOrRep !== null ? pl.brandOrRep : null;
         if (repObj && String(repObj.id) === String(rep.id)) return true;
         if (pl.brandOrRep && String(pl.brandOrRep) === String(rep.id)) return true;
         return matchesBrandName(pl.brandName, brandTitle, repTitle);
       })
       .slice(0, 6);
 
+    const nowMs = Date.now();
+
+    // Eventos / Webinars vigentes de esta REP
+    const matchedEvents = ((eventsRes?.docs || []) as any[]).filter(
+      (ev) =>
+        matchesBrandName(ev.title, brandTitle, repTitle) ||
+        matchesBrandName(ev.speaker, brandTitle, repTitle) ||
+        matchesBrandName(ev.description, brandTitle, repTitle)
+    );
+
+    relatedEvents = matchedEvents
+      .filter((ev) => {
+        if (ev.modality === 'on_demand') return true;
+        if (!ev.eventDate) return true;
+        const ts = new Date(ev.eventDate).getTime();
+        return Number.isNaN(ts) || ts >= nowMs - 86_400_000;
+      })
+      .slice(0, 3);
+
+    // Respaldo automático de "Ver última capacitación" si existe evento grabado o cápsula de esta REP
+    const recordedEvent = matchedEvents.find((ev) => Boolean(ev.recordingUrl));
+    if (recordedEvent) {
+      fallbackTrainingUrl = String(recordedEvent.recordingUrl || '').trim();
+      fallbackTrainingTitle = String(recordedEvent.title || '').trim();
+    } else {
+      const matchedTraining = ((trainingsRes?.docs || []) as any[]).find(
+        (tr) =>
+          matchesBrandName(tr.brandOrDestination, brandTitle, repTitle) ||
+          matchesBrandName(tr.title, brandTitle, repTitle)
+      );
+      if (matchedTraining) {
+        fallbackTrainingUrl = '/comunidad/dashboard#capacitaciones';
+        fallbackTrainingTitle = String(matchedTraining.title || '').trim();
+      }
+    }
+
+    // Promociones e incentivos vigentes de esta REP (sin mostrar vencidos)
+    relatedPromotions = ((promotionsRes?.docs || []) as any[])
+      .filter((pr) => {
+        const matchesRep =
+          matchesBrandName(pr.title, brandTitle, repTitle) ||
+          matchesBrandName(pr.description, brandTitle, repTitle);
+        if (!matchesRep) return false;
+        if (!pr.validUntil) return true;
+        const untilTs = new Date(pr.validUntil).getTime();
+        return Number.isNaN(untilTs) || untilTs >= nowMs - 86_400_000;
+      })
+      .slice(0, 4);
+
     if (contractsRes?.docs) {
       hasMayoristaContract = (contractsRes.docs as any[]).some((c) => {
-        const cRep = typeof c.representation === 'object' && c.representation !== null ? c.representation : null;
+        const cRep =
+          typeof c.representation === 'object' && c.representation !== null
+            ? c.representation
+            : null;
         if (cRep && String(cRep.id) === String(rep.id)) return true;
         if (c.representation && String(c.representation) === String(rep.id)) return true;
         return matchesBrandName(c.brandName, brandTitle, repTitle);
@@ -231,7 +347,18 @@ export default async function RepDetailPage({ params }: RepPageProps) {
   const coverUrl = getMediaUrl(rep.coverImage, rep.coverImageUrl || '');
   const logoUrl = getMediaUrl(rep.logo, '');
   const officialUrl = rep.officialWebsiteUrl || rep.websiteUrl || '';
-  const brochureUrl = getMediaUrl(rep.brochureOrKit, '');
+  const imagesKitUrl = typeof rep.mediaKitUrl === 'string' ? rep.mediaKitUrl.trim() : '';
+  const videosKitUrl = typeof rep.videosKitUrl === 'string' ? rep.videosKitUrl.trim() : '';
+  const brochureUrl =
+    getMediaUrl(rep.brochureOrKit, '') ||
+    (typeof rep.factsheetsUrl === 'string' ? rep.factsheetsUrl.trim() : '');
+  const latestTrainingUrl =
+    (typeof rep.latestTrainingUrl === 'string' && rep.latestTrainingUrl.trim()) ||
+    fallbackTrainingUrl;
+  const latestTrainingTitle =
+    (typeof rep.latestTrainingTitle === 'string' && rep.latestTrainingTitle.trim()) ||
+    fallbackTrainingTitle;
+
   const keyStats: Array<{ value: string; label: string }> = Array.isArray(rep.keyStats)
     ? rep.keyStats.filter((s: any) => s?.value && s?.label)
     : [];
@@ -250,8 +377,9 @@ export default async function RepDetailPage({ params }: RepPageProps) {
         .filter((g: any) => Boolean(g.url))
     : [];
 
-  const encodedBrand = encodeURIComponent(brandTitle);
+  // Navegación contenida siempre dentro de Comunidad (nunca vuelve a `/`)
   const backToRepsHref = isAuthenticated ? '/comunidad/dashboard#marcas' : '/comunidad/marcas';
+  const loginRedirectHref = `/login?redirect=${encodeURIComponent(`/reps/${normalizedSlug}`)}`;
   const contactHref =
     rep.contactWhatsapp?.trim() ||
     `mailto:${rep.contactEmail || 'marketing@promovere.com.ar'}?subject=${encodeURIComponent(
@@ -260,10 +388,15 @@ export default async function RepDetailPage({ params }: RepPageProps) {
 
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-roboto">
-      <Navbar data={headerData} />
+      {/* Header contextual de Comunidad */}
+      <RepCommunityHeader
+        headerData={headerData}
+        isAuthenticated={isAuthenticated}
+        currentRepSlug={normalizedSlug}
+      />
 
-      {/* 1. HERO PANORÁMICO DE MARCA */}
-      <header className="relative pt-28 pb-16 sm:pb-20 bg-[#4d4e4f] text-white overflow-hidden">
+      {/* 1. HERO PANORÁMICO DE LA REP */}
+      <header className="relative pt-24 pb-16 sm:pb-20 bg-[#4d4e4f] text-white overflow-hidden">
         {coverUrl && (
           <div
             className="absolute inset-0 bg-cover bg-center pointer-events-none"
@@ -276,16 +409,16 @@ export default async function RepDetailPage({ params }: RepPageProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href={backToRepsHref}
-              className="inline-flex items-center gap-2 text-xs font-bold text-white/85 hover:text-white transition-colors no-underline"
+              className="inline-flex items-center gap-2 text-xs font-bold text-white/90 hover:text-white transition-colors no-underline"
             >
               <ArrowLeft className="w-4 h-4 text-white" />
-              <span>Volver a Nuestras REPS</span>
+              <span>Volver a Nuestras REPS en Comunidad</span>
             </Link>
             <Link
-              href="/comunidad/dashboard"
+              href={isAuthenticated ? '/comunidad/dashboard' : '/comunidad'}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-bold no-underline transition-colors"
             >
-              <span>Ir a Comunidad B2B</span>
+              <span>{isAuthenticated ? 'Ir a mi Panel Comunidad' : 'Ir a Comunidad B2B'}</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-white" />
             </Link>
           </div>
@@ -331,8 +464,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              {officialUrl && (
+            {officialUrl ? (
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <a
                   href={officialUrl}
                   target="_blank"
@@ -343,26 +476,14 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                   <span>Sitio Oficial</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#4d4e4f]" />
                 </a>
-              )}
-              {brochureUrl && (
-                <a
-                  href={brochureUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold shadow-sm no-underline transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-white" />
-                  <span>Descargar Ficha PDF</span>
-                </a>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
-        {/* 2. FRANJA DE HITOS Y NÚMEROS CLAVE */}
+        {/* 2. FRANJA DE HITOS Y CIFRAS CLAVE */}
         {keyStats.length > 0 && (
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {keyStats.map((stat, idx) => (
@@ -381,7 +502,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
           </section>
         )}
 
-        {/* 3. SOBRE LA MARCA, DIFERENCIALES Y PERFILES IDEALES */}
+        {/* 3. PROPUESTA COMERCIAL, DIFERENCIALES, PERFILES IDEALES Y RECURSOS CON LOGIN GATE */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
@@ -425,7 +546,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
             )}
           </div>
 
-          {/* Columna derecha: Perfiles Ideales + Barra de Acción Comercial */}
+          {/* Columna derecha: Perfiles Ideales + Barra de Recursos Descargables y Capacitación */}
           <aside className="lg:col-span-5 space-y-6">
             {targetSegments.length > 0 && (
               <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
@@ -437,7 +558,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                   {targetSegments.map((seg, idx) => (
                     <span
                       key={`seg-${idx}`}
-                      className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#f9f9f9] border border-slate-200 text-xs font-bold text-[#4d4e4f]"
+                      className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#4d4e4f]"
                     >
                       {seg.segment}
                     </span>
@@ -446,65 +567,19 @@ export default async function RepDetailPage({ params }: RepPageProps) {
               </div>
             )}
 
-            {/* 5. BARRA DE ACCIÓN COMERCIAL PARA EL AGENTE */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1b87c7]">
-                  <Sparkles className="w-4 h-4" />
-                  <span>Acciones Comerciales para Agentes</span>
-                </div>
-                <h3 className="font-baloo text-xl font-extrabold text-[#4d4e4f] mt-1">
-                  Potenciá tus ventas con {brandTitle}
-                </h3>
-                <p className="text-xs text-[#4d4e4f]/75 mt-1">
-                  Utilizá las herramientas inteligentes de Comunidad o contactá directamente a nuestro equipo comercial.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                <Link
-                  href={`/comunidad/dashboard/herramientas/itinerarios?marca=${encodedBrand}`}
-                  className="inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs sm:text-sm font-bold no-underline transition-colors"
-                >
-                  <span>Armar itinerario IA con esta marca</span>
-                  <ArrowUpRight className="w-4 h-4 text-white shrink-0" />
-                </Link>
-
-                <Link
-                  href={`/comunidad/dashboard/herramientas/redes?marca=${encodedBrand}`}
-                  className="inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#4d4e4f] hover:bg-[#3b3c3d] text-white text-xs sm:text-sm font-bold no-underline transition-colors"
-                >
-                  <span>Generar copy para redes</span>
-                  <ArrowUpRight className="w-4 h-4 text-white shrink-0" />
-                </Link>
-
-                <a
-                  href={contactHref}
-                  target={contactHref.startsWith('http') ? '_blank' : undefined}
-                  rel={contactHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs sm:text-sm font-bold no-underline transition-colors"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-white shrink-0" />
-                    <span>Consultar con equipo Promovêre / Solicitar capacitación</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-white shrink-0" />
-                </a>
-
-                {hasMayoristaContract && (
-                  <Link
-                    href="/comunidad/dashboard/contratos"
-                    className="inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] text-xs sm:text-sm font-bold no-underline transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <FileSignature className="w-4 h-4 text-[#1b87c7]" />
-                      <span>Ver mi contrato asignado</span>
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#4d4e4f]" />
-                  </Link>
-                )}
-              </div>
-            </div>
+            {/* 4. BARRA DE RECURSOS DESCARGABLES Y CAPACITACIÓN (CON CONTROL DE LOGIN) */}
+            <RepResourcesBar
+              brandTitle={brandTitle}
+              repSlug={normalizedSlug}
+              isAuthenticated={isAuthenticated}
+              imagesKitUrl={imagesKitUrl}
+              videosKitUrl={videosKitUrl}
+              brochureUrl={brochureUrl}
+              latestTrainingUrl={latestTrainingUrl}
+              latestTrainingTitle={latestTrainingTitle}
+              contactHref={contactHref}
+              hasMayoristaContract={hasMayoristaContract}
+            />
           </aside>
         </section>
 
@@ -537,22 +612,149 @@ export default async function RepDetailPage({ params }: RepPageProps) {
           </section>
         )}
 
-        {/* 4. ECOSISTEMA CONECTADO DE LA MARCA */}
-        <section className="space-y-8">
-          {/* 4A. Materiales y Piezas Listas (MarketingAssets) */}
-          {relatedAssets.length > 0 && (
+        {/* 5. BLOQUE DINÁMICO INFERIOR: TODO LO VIGENTE DE LA REP */}
+        <section className="space-y-10">
+          {/* 5A. Próximo Webinar / Eventos de la REP */}
+          {relatedEvents.length > 0 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-baloo text-2xl font-extrabold text-[#4d4e4f]">
-                  Materiales y Piezas Listas
+                <h2 className="font-baloo text-2xl font-extrabold text-[#4d4e4f] flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-[#1b87c7]" />
+                  <span>Próximos Webinars y Eventos de {brandTitle}</span>
                 </h2>
-                <Link
-                  href="/comunidad/dashboard/herramientas/piezas"
-                  className="text-xs font-bold text-[#1b87c7] hover:underline no-underline"
-                >
-                  Abrir Estudio de Piezas y Placas →
-                </Link>
               </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {relatedEvents.map((ev) => {
+                  const dateLabel = formatDateEs(ev.eventDate);
+                  const modalityLabel = MODALITY_LABELS[ev.modality] || 'Evento Trade';
+                  const actionUrl = ev.registrationUrl || ev.recordingUrl || '';
+                  return (
+                    <article
+                      key={String(ev.id)}
+                      className="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f9f9f9] border border-slate-200 text-[10px] font-bold uppercase text-[#4d4e4f]">
+                            {modalityLabel}
+                          </span>
+                          {dateLabel ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4d4e4f]/70">
+                              <Clock className="w-3 h-3 text-[#1b87c7]" />
+                              <span>{dateLabel}</span>
+                            </span>
+                          ) : null}
+                        </div>
+                        <h3 className="font-baloo text-base font-extrabold text-[#4d4e4f] leading-snug">
+                          {ev.title}
+                        </h3>
+                        {ev.description ? (
+                          <p className="text-xs text-[#4d4e4f]/75 leading-relaxed line-clamp-3">
+                            {ev.description}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {actionUrl ? (
+                        isAuthenticated ? (
+                          <a
+                            href={actionUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
+                          >
+                            <span>{ev.registrationUrl ? 'Inscribirme al evento' : 'Ver grabación'}</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-white" />
+                          </a>
+                        ) : (
+                          <Link
+                            href={loginRedirectHref}
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] text-xs font-bold no-underline transition-colors"
+                          >
+                            <Lock className="w-3.5 h-3.5 text-[#1b87c7]" />
+                            <span>Iniciar sesión para acceder</span>
+                          </Link>
+                        )
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5B. Promociones e Incentivos Vigentes de la REP */}
+          {relatedPromotions.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="font-baloo text-2xl font-extrabold text-[#4d4e4f] flex items-center gap-2">
+                <Tag className="w-5 h-5 text-[#1b87c7]" />
+                <span>Promociones e Incentivos Vigentes</span>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {relatedPromotions.map((pr) => {
+                  const validUntilLabel = formatDateEs(pr.validUntil);
+                  return (
+                    <article
+                      key={String(pr.id)}
+                      className="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          {pr.benefitBadge ? (
+                            <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#1b87c7]/10 text-[#1b87c7] text-[11px] font-bold">
+                              {pr.benefitBadge}
+                            </span>
+                          ) : null}
+                          {validUntilLabel ? (
+                            <span className="text-[11px] font-semibold text-[#4d4e4f]/65">
+                              Vigente hasta {validUntilLabel}
+                            </span>
+                          ) : null}
+                        </div>
+                        <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug">
+                          {pr.title}
+                        </h3>
+                        {pr.description ? (
+                          <p className="text-xs sm:text-sm text-[#4d4e4f]/75 leading-relaxed line-clamp-3">
+                            {pr.description}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {pr.ctaUrl ? (
+                        isAuthenticated ? (
+                          <a
+                            href={pr.ctaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
+                          >
+                            <span>{pr.ctaLabel || 'Consultar Promoción'}</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-white" />
+                          </a>
+                        ) : (
+                          <Link
+                            href={loginRedirectHref}
+                            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] text-xs font-bold no-underline transition-colors"
+                          >
+                            <Lock className="w-3.5 h-3.5 text-[#1b87c7]" />
+                            <span>Iniciar sesión para consultar</span>
+                          </Link>
+                        )
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5C. Materiales Descargables Adicionales (MarketingAssets — con control de Login) */}
+          {relatedAssets.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="font-baloo text-2xl font-extrabold text-[#4d4e4f]">
+                Materiales y Piezas Descargables
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {relatedAssets.map((asset) => {
                   const fileUrl = getMediaUrl(asset.file, '');
@@ -581,18 +783,28 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                             {asset.title}
                           </h3>
                         </div>
-                        {fileUrl && (
-                          <a
-                            href={fileUrl}
-                            download
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
-                          >
-                            <Download className="w-3.5 h-3.5 text-white" />
-                            <span>Descargar pieza en 1 clic</span>
-                          </a>
-                        )}
+                        {fileUrl ? (
+                          isAuthenticated ? (
+                            <a
+                              href={fileUrl}
+                              download
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
+                            >
+                              <Download className="w-3.5 h-3.5 text-white" />
+                              <span>Descargar material</span>
+                            </a>
+                          ) : (
+                            <Link
+                              href={loginRedirectHref}
+                              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] text-xs font-bold no-underline transition-colors"
+                            >
+                              <Lock className="w-3.5 h-3.5 text-[#1b87c7]" />
+                              <span>Iniciar sesión para descargar</span>
+                            </Link>
+                          )
+                        ) : null}
                       </div>
                     </article>
                   );
@@ -601,58 +813,16 @@ export default async function RepDetailPage({ params }: RepPageProps) {
             </div>
           )}
 
-          {/* 4B. Dónde Comprar (Promo Select) */}
-          {relatedPromoLinks.length > 0 && (
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4d4e4f]">
-                <Store className="w-4 h-4 text-[#4d4e4f]" />
-                <span>Dónde Comprar — Operadores Oficiales Promo Select</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {relatedPromoLinks.map((pl) => {
-                  const mayorista =
-                    typeof pl.mayoristaUser === 'object' && pl.mayoristaUser !== null
-                      ? pl.mayoristaUser.agencyName ||
-                        pl.mayoristaUser.company ||
-                        pl.mayoristaUser.name
-                      : 'Operador Oficial';
-                  return (
-                    <a
-                      key={String(pl.id)}
-                      href={pl.externalPromoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-[#1b87c7]">{mayorista}</span>
-                          <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        </div>
-                        <h3 className="font-baloo text-sm sm:text-base font-extrabold text-[#4d4e4f] leading-snug">
-                          {pl.campaignTitle}
-                        </h3>
-                      </div>
-                      <span className="text-xs font-bold text-[#1b87c7]">Ver producto →</span>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* 4C. Guías y Novedades Relacionadas (Blog / Promo News) */}
+          {/* 5D. Guías Prácticas y Notas Relacionadas (rutas relativas /blog/[slug]) */}
           {relatedBlogs.length > 0 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-baloo text-2xl font-extrabold text-[#4d4e4f] flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-[#1b87c7]" />
-                  <span>Guías y Novedades Relacionadas</span>
+                  <span>Guías Prácticas y Notas Relacionadas</span>
                 </h2>
                 <Link
                   href="/blog"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="text-xs font-bold text-[#1b87c7] hover:underline no-underline"
                 >
                   Ver todo Promo News →
@@ -660,7 +830,6 @@ export default async function RepDetailPage({ params }: RepPageProps) {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {relatedBlogs.map((post) => {
-                  // Ruta relativa siempre hacia el blog propio de la nueva plataforma
                   const postHref = `/blog/${getBlogPostSlug(post)}`;
                   const imgSrc =
                     getMediaUrl(post.coverImage, '') ||
@@ -673,10 +842,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                       key={String(post.id)}
                       className="group bg-white rounded-2xl border border-slate-200 hover:border-slate-300 hover:shadow-md overflow-hidden transition-all flex flex-col justify-between"
                     >
-                      <a
+                      <Link
                         href={postHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="block h-40 w-full overflow-hidden bg-slate-100"
                       >
                         <img
@@ -685,7 +852,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                      </a>
+                      </Link>
                       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div>
                           {dateLabel && (
@@ -694,30 +861,77 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                             </p>
                           )}
                           <h3 className="font-baloo text-base font-extrabold text-[#4d4e4f] leading-snug line-clamp-2">
-                            <a
-                              href={postHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="no-underline text-inherit"
-                            >
+                            <Link href={postHref} className="no-underline text-inherit">
                               {post.title}
-                            </a>
+                            </Link>
                           </h3>
                         </div>
-                        <a
+                        <Link
                           href={postHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs font-bold text-[#1b87c7] no-underline"
                         >
                           <span>Leer nota completa</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[#1b87c7]" />
+                        </Link>
                       </div>
                     </article>
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {/* 6. PROMO SELECT DE LA REP + ACCESO CONTRATO MAYORISTA */}
+          {(relatedPromoLinks.length > 0 || (isAuthenticated && hasMayoristaContract)) && (
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4d4e4f]">
+                  <Store className="w-4 h-4 text-[#4d4e4f]" />
+                  <span>Promo Select — Operadores Mayoristas Oficiales</span>
+                </div>
+                {isAuthenticated && hasMayoristaContract ? (
+                  <Link
+                    href="/comunidad/dashboard/contratos"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
+                  >
+                    <FileSignature className="w-3.5 h-3.5 text-white" />
+                    <span>Ver mi contrato vigente</span>
+                  </Link>
+                ) : null}
+              </div>
+
+              {relatedPromoLinks.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {relatedPromoLinks.map((pl) => {
+                    const mayorista =
+                      typeof pl.mayoristaUser === 'object' && pl.mayoristaUser !== null
+                        ? pl.mayoristaUser.agencyName ||
+                          pl.mayoristaUser.company ||
+                          pl.mayoristaUser.name
+                        : 'Operador Oficial';
+                    return (
+                      <a
+                        key={String(pl.id)}
+                        href={pl.externalPromoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-[#1b87c7]">{mayorista}</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          </div>
+                          <h3 className="font-baloo text-sm sm:text-base font-extrabold text-[#4d4e4f] leading-snug">
+                            {pl.campaignTitle}
+                          </h3>
+                        </div>
+                        <span className="text-xs font-bold text-[#1b87c7]">Ver operador →</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
           )}
         </section>
