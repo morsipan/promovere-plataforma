@@ -89,7 +89,7 @@ export const siteConfig: SiteConfig = {
   tagline: "Marketing Turístico",
   description:
     "Con una década de experiencia comercial en el trade de LATAM, conectamos destinos, cadenas hoteleras y marcas de viajes con los principales operadores y agencias de la región.",
-  phone: "+54 9 11 4587 6932",
+  phone: "+54 9 11 3472-4020",
   email: "marketing@promovere.com.ar",
   address: "Av. Roque Sáenz Peña 720",
   addressDetail: "Piso 6 - Of AB, Ciudad Autónoma de Buenos Aires, Argentina",
@@ -113,7 +113,7 @@ export const heroContent = {
   badge: "Especialistas en Marketing y Representación Turística",
   title: "Somos Promovêre",
   subtitle:
-    "Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su presencia comercial y posicionamiento en una amplia red de tour operadores, agencias de viajes y medios especializados / masivos.",
+    "Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su desarrollo comercial y posicionamiento a partir de estrategias personalizadas para una amplia red de tour operadores y agencias de viajes que denominamos Comunidad Promovere con el soporte de alianzas de relaciones públicas con medios especializados, tradicionales, masivos, creadores de contenidos e influencers.",
   cta1: { label: "Nuestras Representaciones", href: "#representaciones" },
   cta2: { label: "Comunidad Promovêre", href: "/comunidad" },
   backgroundImage: "/assets/WebP/hero-bg-promovere.webp",
@@ -123,7 +123,7 @@ export const servicesContent = {
   badge: "Nuestros Servicios",
   title: "Solución integral para tu marca turística",
   subtitle:
-    "Ecosistema estratégico 360° para comercializar, posicionar y expandir marcas turísticas internacionales en el trade y público final de América Latina.",
+    "Contamos con un ecosistema estratégico 360 para apoyar la comercialización, posicionar y expandir marcas turísticas en los mercados de Argentina, Brasil, Bolivia, Chile, Colombia, Paraguay, Perú y Uruguay.",
   services: [
     {
       id: "ve-reps",
@@ -171,7 +171,7 @@ export const servicesContent = {
       id: "events",
       image: "/assets/SVG/servicio-events.svg",
       title: "Eventos personalizados",
-      subtitle: "DIFERENCIACIÓN Y VALOR PARA TU MARCA",
+      subtitle: "Organización de eventos",
       description:
         "Organización integral de eventos de lanzamiento y presentaciones de producto, organización de caravanas comerciales y roadshows, coordinación logística en ciudades estratégicas de América Latina.",
       highlights: [
@@ -185,7 +185,7 @@ export const servicesContent = {
       id: "trade",
       image: "/assets/SVG/servicio-trade.svg",
       title: "Capacitación en el sector turístico",
-      subtitle: "FORMACIÓN ESPECIALIZADA Y PRESENCIA CONTINUA",
+      subtitle: "Posicionamiento a través de capacitaciones trade",
       description:
         "Formación especializada para la red de distribución de mayoristas y agencias de viajes, tanto online como en formato presencial. Apoyo en desarrollo de producto y capacitación para la fuerza de ventas.",
       highlights: [
@@ -198,8 +198,8 @@ export const servicesContent = {
     {
       id: "fams",
       image: "/assets/SVG/servicio-fams.svg",
-      title: "Viajes de familiarización",
-      subtitle: "EXPERIENCIAS MEMORABLES DE INMERSIÓN",
+      title: "Gestión y organización de viajes de familiarización",
+      subtitle: "Experiencias memorables que incentivan la venta",
       description:
         "Diseño y coordinación integral de Fam Tours para agentes top producers y Fam Press con periodistas y medios estratégicos para vivir el destino y las marcas turísticas en primera persona.",
       highlights: [
@@ -216,7 +216,7 @@ export const representationsContent = {
   badge: "Nuestras Representaciones",
   title: "Destinos y Marcas Internacionales",
   subtitle:
-    "Orgullosos de representar de forma oficial a prestigiosos destinos turísticos, DMC's y cadenas hoteleras líderes con los que compartimos valores, visión comercial y el potencial de crecimiento que América Latina puede ofrecerles.",
+    "Orgullosos de ser representantes de prestigiosos destinos turísticos, cadenas hoteleras líderes y DMC's.",
   items: [
     {
       id: "caribe-mexicano",
@@ -358,21 +358,21 @@ export const partnersContent = {
   ctaHref: "#contacto",
   partners: [
     {
-      name: "Lomas Hospitality",
+      name: "Grupo LOMAS",
       category: "Hotelería y Resorts",
-      description: "Colección exclusiva de hoteles y experiencias en el Caribe Mexicano.",
-      initials: "LH",
+      description: "Colección exclusiva de hoteles y experiencias en el Caribe Mexicano y Los Cabos.",
+      initials: "GL",
     },
     {
       name: "Lifestyle Vacation Resorts",
-      category: "Vacation Resorts",
-      description: "Resorts vacacionales y hospitalidad all-inclusive de alta gama.",
+      category: "Hotelería y Resorts",
+      description: "Resorts vacacionales y hospitalidad all-inclusive en Puerto Plata.",
       initials: "LS",
     },
     {
       name: "Vila Galé",
       category: "Cadena Hotelera",
-      description: "Uno de los mayores grupos hoteleros de Portugal y Brasil.",
+      description: "Uno de los mayores grupos hoteleros de Portugal. Líderes en Brasil y con opciones también en España.",
       initials: "VG",
     },
     {
@@ -390,7 +390,7 @@ export const partnersContent = {
     {
       name: "Sun Vista",
       category: "Operador Turístico",
-      description: "Servicios integrales y distribución de productos turísticos en LATAM.",
+      description: "DMC especializado en Islas Caimán con propuestas de lujo y actividades imperdibles.",
       initials: "SV",
     },
     {
@@ -402,7 +402,7 @@ export const partnersContent = {
     {
       name: "Arajet",
       category: "Aerolínea Regional",
-      description: "Conectividad aérea ágil y directa en el Cono Sur de América Latina.",
+      description: "La Aerolínea líder de República Dominicana con Cono Sur.",
       initials: "AJ",
     },
     {
@@ -418,7 +418,7 @@ export const distributionContent = {
   badge: "Alcance Comercial Regional",
   title: "Red de Distribución Turística en LATAM",
   subtitle:
-    "Presencia activa y capilar en los principales mercados emisores de América Latina. Conectamos tu producto directamente con quienes deciden la compra turística.",
+    "Presencia activa en los principales mercados emisores de América Latina. Conectamos tu producto directamente con quienes deciden la compra turística",
   stats: [
     { value: "+ 150", label: "Tour operadores mayoristas" },
     { value: "+ 18.000", label: "Agentes de viajes" },

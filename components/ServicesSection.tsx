@@ -1,5 +1,8 @@
+'use client';
+
 import Image from 'next/image';
 import {
+  ArrowRight,
   Briefcase,
   Megaphone,
   Users,
@@ -205,22 +208,49 @@ export default function ServicesSection({ data }: ServicesSectionProps = {}) {
                   </p>
                 </div>
 
-                {/* Highlights List */}
-                {highlights.length > 0 ? (
-                  <div className={`pt-4 border-t space-y-2 ${sectionAppearance.borderClass}`}>
-                    {highlights.map((highlight, hIdx) => (
-                      <div
-                        key={`highlight-${hIdx}`}
-                        className={`flex items-center gap-2 text-xs font-medium ${sectionAppearance.isDark ? 'text-white/90' : 'text-[#4d4e4f]/90'}`}
-                      >
-                        <CheckCircle2
-                          className={`w-3.5 h-3.5 flex-shrink-0 ${sectionAppearance.accentTextClass}`}
-                        />
-                        <span>{highlight}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
+                {/* Highlights List + CTA de consulta del servicio */}
+                <div className={`pt-4 border-t space-y-4 ${sectionAppearance.borderClass}`}>
+                  {highlights.length > 0 ? (
+                    <div className="space-y-2">
+                      {highlights.map((highlight, hIdx) => (
+                        <div
+                          key={`highlight-${hIdx}`}
+                          className={`flex items-center gap-2 text-xs font-medium ${sectionAppearance.isDark ? 'text-white/90' : 'text-[#4d4e4f]/90'}`}
+                        >
+                          <CheckCircle2
+                            className={`w-3.5 h-3.5 flex-shrink-0 ${sectionAppearance.accentTextClass}`}
+                          />
+                          <span>{highlight}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <a
+                    href="#contacto"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (typeof window !== 'undefined') {
+                        window.dispatchEvent(
+                          new CustomEvent('promovere:select-service', {
+                            detail: service.title,
+                          })
+                        );
+                        document
+                          .getElementById('contacto')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }
+                    }}
+                    className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold font-sans transition-all duration-200 no-underline ${
+                      sectionAppearance.isDark
+                        ? 'bg-white/15 hover:bg-white/25 text-white border border-white/25'
+                        : 'bg-[#f9f9f9] hover:bg-[#1b87c7] text-[#4d4e4f] hover:text-white border border-gray-200 hover:border-[#1b87c7]'
+                    }`}
+                  >
+                    <span>Consultar servicio</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               </div>
             );
           })}

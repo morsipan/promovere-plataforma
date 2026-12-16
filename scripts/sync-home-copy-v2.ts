@@ -2,8 +2,8 @@ import { getPayload } from 'payload'
 import config from '../payload.config'
 
 /**
- * Sincronización idempotente de textos de `textos promovere.com.ar_2.docx`
- * sobre la página Home (`slug: 'home'`) en PostgreSQL.
+ * Sincronización idempotente de textos de la Home (`slug: 'home'`) en PostgreSQL
+ * incorporando todas las anotaciones al margen de Andrea Tosi y Carla Polise.
  *
  * REGLA ESTRICTA: preserva 100 % intactos todos los IDs de Media (logos,
  * customIcon, image, backgroundImage), appearance, overlays y bloques existentes.
@@ -76,7 +76,7 @@ async function run() {
     {
       match: /evento|event/i,
       title: 'Eventos personalizados',
-      subtitle: 'DIFERENCIACIÓN Y VALOR PARA TU MARCA',
+      subtitle: 'Organización de eventos',
       description:
         'Organización integral de eventos de lanzamiento y presentaciones de producto, organización de caravanas comerciales y roadshows, coordinación logística en ciudades estratégicas de América Latina.',
       highlights: [
@@ -89,7 +89,7 @@ async function run() {
     {
       match: /capacitaci|trade/i,
       title: 'Capacitación en el sector turístico',
-      subtitle: 'FORMACIÓN ESPECIALIZADA Y PRESENCIA CONTINUA',
+      subtitle: 'Posicionamiento a través de capacitaciones trade',
       description:
         'Formación especializada para la red de distribución de mayoristas y agencias de viajes, tanto online como en formato presencial. Apoyo en desarrollo de producto y capacitación para la fuerza de ventas.',
       highlights: [
@@ -101,8 +101,8 @@ async function run() {
     },
     {
       match: /familiarizaci|fam/i,
-      title: 'Viajes de familiarización',
-      subtitle: 'EXPERIENCIAS MEMORABLES DE INMERSIÓN',
+      title: 'Gestión y organización de viajes de familiarización',
+      subtitle: 'Experiencias memorables que incentivan la venta',
       description:
         'Diseño y coordinación integral de Fam Tours para agentes top producers y Fam Press con periodistas y medios estratégicos para vivir el destino y las marcas turísticas en primera persona.',
       highlights: [
@@ -114,25 +114,39 @@ async function run() {
     },
   ]
 
-  const PARTNER_COPY: Record<string, { category?: string; description: string }> = {
+  const PARTNER_COPY: Record<
+    string,
+    { name?: string; category?: string; initials?: string; description: string }
+  > = {
     'lomas hospitality': {
+      name: 'Grupo LOMAS',
       category: 'Hotelería y Resorts',
-      description: 'Colección exclusiva de hoteles y experiencias en el Caribe Mexicano.',
+      initials: 'GL',
+      description: 'Colección exclusiva de hoteles y experiencias en el Caribe Mexicano y Los Cabos.',
+    },
+    'grupo lomas': {
+      name: 'Grupo LOMAS',
+      category: 'Hotelería y Resorts',
+      initials: 'GL',
+      description: 'Colección exclusiva de hoteles y experiencias en el Caribe Mexicano y Los Cabos.',
     },
     'lifestyle vacation resorts': {
-      description: 'Resorts vacacionales y hospitalidad all-inclusive de alta gama.',
+      category: 'Hotelería y Resorts',
+      description: 'Resorts vacacionales y hospitalidad all-inclusive en Puerto Plata.',
     },
     'vila galé': {
       category: 'Cadena Hotelera',
-      description: 'Uno de los mayores grupos hoteleros de Portugal y Brasil.',
+      description:
+        'Uno de los mayores grupos hoteleros de Portugal. Líderes en Brasil y con opciones también en España.',
     },
     'sun vista': {
       category: 'Operador Turístico',
-      description: 'Servicios integrales y distribución de productos turísticos en LATAM.',
+      description:
+        'DMC especializado en Islas Caimán con propuestas de lujo y actividades imperdibles.',
     },
     arajet: {
       category: 'Aerolínea Regional',
-      description: 'Conectividad aérea ágil y directa en el Cono Sur de América Latina.',
+      description: 'La Aerolínea líder de República Dominicana con Cono Sur.',
     },
   }
 
@@ -143,7 +157,7 @@ async function run() {
       return {
         ...block,
         subtitle:
-          'Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su presencia comercial y posicionamiento en una amplia red de tour operadores, agencias de viajes y medios especializados / masivos.',
+          'Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su desarrollo comercial y posicionamiento a partir de estrategias personalizadas para una amplia red de tour operadores y agencias de viajes que denominamos Comunidad Promovere con el soporte de alianzas de relaciones públicas con medios especializados, tradicionales, masivos, creadores de contenidos e influencers.',
       }
     }
 
@@ -170,7 +184,7 @@ async function run() {
       return {
         ...block,
         subtitle:
-          'Ecosistema estratégico 360° para comercializar, posicionar y expandir marcas turísticas internacionales en el trade y público final de América Latina.',
+          'Contamos con un ecosistema estratégico 360 para apoyar la comercialización, posicionar y expandir marcas turísticas en los mercados de Argentina, Brasil, Bolivia, Chile, Colombia, Paraguay, Perú y Uruguay.',
         servicesList: updatedServices,
       }
     }
@@ -179,7 +193,7 @@ async function run() {
       return {
         ...block,
         subtitle:
-          "Orgullosos de representar de forma oficial a prestigiosos destinos turísticos, DMC's y cadenas hoteleras líderes con los que compartimos valores, visión comercial y el potencial de crecimiento que América Latina puede ofrecerles.",
+          "Orgullosos de ser representantes de prestigiosos destinos turísticos, cadenas hoteleras líderes y DMC's.",
       }
     }
 
@@ -187,7 +201,7 @@ async function run() {
       return {
         ...block,
         subtitle:
-          'Presencia activa y capilar en los principales mercados emisores de América Latina. Conectamos tu producto directamente con quienes deciden la compra turística.',
+          'Presencia activa en los principales mercados emisores de América Latina. Conectamos tu producto directamente con quienes deciden la compra turística',
       }
     }
 
@@ -198,7 +212,9 @@ async function run() {
             const spec = PARTNER_COPY[key]
             if (!spec) return partner
             return {
-              ...partner, // Preserva logo, logoUrl, initials, id
+              ...partner, // Preserva logo, logoUrl, id
+              ...(spec.name ? { name: spec.name } : {}),
+              ...(spec.initials ? { initials: spec.initials } : {}),
               ...(spec.category ? { category: spec.category } : {}),
               description: spec.description,
             }
@@ -219,7 +235,7 @@ async function run() {
                 ...m,
                 label: 'Notas y entrevistas en medios de B2B y B2C en Latam',
                 description:
-                  'Coberturas en prensa del trade, medios masivos, entrevistas audiovisuales y activaciones de relaciones públicas.',
+                  'Gestionamos medios trade, masivos, coberturas de prensa, entrevistas audiovisuales, armado de gacetillas y boletines y activaciones de relaciones públicas.',
               }
             }
             return m
@@ -237,7 +253,7 @@ async function run() {
     if (block.blockType === 'contact') {
       return {
         ...block,
-        phone: '+54 9 11 4587 6932',
+        phone: '+54 9 11 3472-4020',
         submitButtonLabel: 'Enviar mensaje comercial',
       }
     }
@@ -254,7 +270,9 @@ async function run() {
     overrideAccess: true,
   })
 
-  console.log(`✅ Home (id=${homeDoc.id}) sincronizada con todos los textos de textos promovere.com.ar_2.docx (logos y assets preservados).`)
+  console.log(
+    `✅ Home (id=${homeDoc.id}) sincronizada con las anotaciones de Andrea Tosi y Carla Polise (logos y assets preservados).`
+  )
   process.exit(0)
 }
 

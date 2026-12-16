@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
   MapPin,
@@ -75,6 +75,30 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleSelectService = (event: Event) => {
+      const customEvt = event as CustomEvent<string>;
+      const rawTitle = String(customEvt.detail || '').trim();
+      if (!rawTitle) return;
+      const lower = rawTitle.toLowerCase();
+      let matched = rawTitle;
+      if (lower.includes('rep')) matched = 'Representaciones Turísticas (Vê REPS®)';
+      else if (lower.includes('marketing') || lower.includes('mkt'))
+        matched = 'Marketing Turístico (Vê MKT®)';
+      else if (lower.includes('relaciones') || lower.includes('pr'))
+        matched = 'Relaciones Públicas (Vê PR®)';
+      else if (lower.includes('event')) matched = 'Eventos personalizados';
+      else if (lower.includes('capacitaci') || lower.includes('trade'))
+        matched = 'Capacitación en el sector turístico';
+      else if (lower.includes('familiarizaci') || lower.includes('fam'))
+        matched = 'Gestión y organización de viajes de familiarización';
+
+      setFormData((prev) => ({ ...prev, service: matched }));
+    };
+    window.addEventListener('promovere:select-service', handleSelectService);
+    return () => window.removeEventListener('promovere:select-service', handleSelectService);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,7 +215,9 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                       Teléfono / WhatsApp Trade
                     </span>
                     <a
-                      href={`tel:${phone.replace(/\s+/g, '')}`}
+                      href={`https://wa.me/${phone.replace(/[^\d]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-xs sm:text-sm font-semibold text-[#4d4e4f] hover:text-[#1b87c7] transition-colors"
                     >
                       {phone}
@@ -368,7 +394,7 @@ export default function ContactSection({ data }: ContactSectionProps = {}) {
                       <option value="Relaciones Públicas (Vê PR®)">Relaciones Públicas (Vê PR®)</option>
                       <option value="Eventos personalizados">Eventos personalizados</option>
                       <option value="Capacitación en el sector turístico">Capacitación en el sector turístico</option>
-                      <option value="Viajes de familiarización">Viajes de familiarización</option>
+                      <option value="Gestión y organización de viajes de familiarización">Gestión y organización de viajes de familiarización</option>
                     </select>
                   </div>
                 </div>

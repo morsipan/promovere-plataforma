@@ -56,7 +56,7 @@ const DEFAULT_PR_METRICS: PrMetricItemCMS[] = [
     label: 'Notas y entrevistas en medios de B2B y B2C en Latam',
     value: '+500',
     description:
-      'Coberturas en prensa del trade, medios masivos, entrevistas audiovisuales y activaciones de relaciones públicas.',
+      'Gestionamos medios trade, masivos, coberturas de prensa, entrevistas audiovisuales, armado de gacetillas y boletines y activaciones de relaciones públicas.',
   },
 ];
 
