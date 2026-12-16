@@ -58,7 +58,7 @@ export const DEFAULT_SCORING_RULES: ScoringRulesConfig = {
   toolOrDownloadPoints: 5,
   dailyToolPointsCap: 25,
   frequencyVisitPoints: 15,
-  gestorContentUploadPoints: 15,
+  gestorContentUploadPoints: 5,
   trainingPassPercent: 75,
   pollBadgeThreshold: 5,
   pollBadgeName: 'Amante de las Encuestas',

@@ -395,7 +395,11 @@ export default async function ComunidadDashboardPage() {
       const now = Date.now();
       const userKey = String(user.id);
       activePolls = (pollsRes.docs as any[])
-        .filter((doc) => !doc.expiresAt || new Date(doc.expiresAt).getTime() >= now)
+        .filter(
+          (doc) =>
+            (!doc.expiresAt || new Date(doc.expiresAt).getTime() >= now) &&
+            matchesTargetAudience(doc.targetAudience),
+        )
         .map((doc) => {
           const votedUsers =
             doc.votedUsers && typeof doc.votedUsers === 'object' ? doc.votedUsers : {};

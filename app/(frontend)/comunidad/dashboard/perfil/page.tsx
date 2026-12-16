@@ -20,8 +20,9 @@ export default async function ComunidadPerfilPage() {
   let fullUser: any = user;
   let badgesCatalog: any[] = [];
   let scoringContext: any = undefined;
+  let representations: Array<{ id: string | number; label: string }> = [];
   try {
-    const [userRes, rulesRes] = await Promise.all([
+    const [userRes, rulesRes, repsRes] = await Promise.all([
       payload.findByID({
         collection: 'users',
         id: user.id,
@@ -29,8 +30,29 @@ export default async function ComunidadPerfilPage() {
         overrideAccess: true,
       }),
       getScoringRules(payload).catch(() => null),
+      payload
+        .find({
+          collection: 'representations',
+          where: {
+            and: [
+              { status: { equals: 'active' } },
+              { isPublished: { equals: true } },
+            ],
+          },
+          sort: 'order',
+          depth: 0,
+          limit: 50,
+          overrideAccess: true,
+        })
+        .catch(() => null),
     ]);
     if (userRes) fullUser = userRes;
+    if (repsRes?.docs) {
+      representations = (repsRes.docs as any[]).map((r) => ({
+        id: r.id,
+        label: r.brand || r.title || 'Representación',
+      }));
+    }
     if (rulesRes) {
       badgesCatalog = rulesRes.badgesCatalog || [];
       scoringContext = {
@@ -77,6 +99,7 @@ export default async function ComunidadPerfilPage() {
       }}
       badgesCatalog={badgesCatalog}
       scoringContext={scoringContext}
+      representations={representations}
     />
   );
 }

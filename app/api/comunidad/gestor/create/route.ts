@@ -6,7 +6,7 @@ import { awardUserPoints, getScoringRules } from '@/lib/scoring'
 
 export const dynamic = 'force-dynamic'
 
-type GestorCreateKind = 'promotion' | 'event' | 'webinar' | 'promo_select' | 'training'
+type GestorCreateKind = 'promotion' | 'event' | 'webinar' | 'promo_select' | 'training' | 'poll'
 type TargetAudience = 'ambos' | 'minorista' | 'mayorista'
 
 const ALLOWED_KINDS = new Set<GestorCreateKind>([
@@ -15,6 +15,7 @@ const ALLOWED_KINDS = new Set<GestorCreateKind>([
   'webinar',
   'promo_select',
   'training',
+  'poll',
 ])
 
 function isAuthorizedGestor(user: any): boolean {
@@ -243,6 +244,80 @@ export async function POST(req: Request) {
         } as any,
         overrideAccess: true,
       })
+    } else if (kind === 'poll') {
+      const pollTitle = fields.title || ''
+      const pollDescription = fields.description || ''
+      const rawPoints = Number(fields.pointsReward)
+      const pointsReward =
+        Number.isFinite(rawPoints) && rawPoints >= 0 ? Math.min(500, Math.round(rawPoints)) : 10
+      const isActiveStr = (fields.isActive || '').toLowerCase()
+      const isActive = isActiveStr === '' ? true : isActiveStr !== 'false' && isActiveStr !== '0'
+      const rawQuestionsStr = fields.questionsJson || ''
+
+      let parsedQuestions: Array<{ question: string; options: string[] }> = []
+      if (rawQuestionsStr) {
+        try {
+          const arr = JSON.parse(rawQuestionsStr)
+          if (Array.isArray(arr)) {
+            parsedQuestions = arr
+              .map((q: any) => ({
+                question: typeof q?.question === 'string' ? q.question.trim() : '',
+                options: Array.isArray(q?.options)
+                  ? q.options
+                      .map((o: unknown) => (typeof o === 'string' ? o.trim() : ''))
+                      .filter(Boolean)
+                  : [],
+              }))
+              .filter((q) => q.question.length > 0 && q.options.length >= 2)
+          }
+        } catch {
+          parsedQuestions = []
+        }
+      }
+
+      if (!pollTitle && parsedQuestions.length === 0) {
+        return NextResponse.json(
+          { error: 'Ingresá un título y al menos una pregunta con 2 opciones de respuesta.' },
+          { status: 400 }
+        )
+      }
+
+      if (parsedQuestions.length === 0) {
+        return NextResponse.json(
+          { error: 'Agregá al menos una pregunta con 2 opciones de respuesta válidas.' },
+          { status: 400 }
+        )
+      }
+
+      const createdPolls: any[] = []
+      for (let i = 0; i < parsedQuestions.length; i++) {
+        const item = parsedQuestions[i]
+        const fullQuestion =
+          parsedQuestions.length === 1
+            ? item.question || pollTitle
+            : pollTitle && !item.question.toLowerCase().includes(pollTitle.toLowerCase())
+              ? `${pollTitle} — ${item.question}`
+              : item.question
+
+        const doc = await payload.create({
+          collection: 'community-polls' as any,
+          data: {
+            question: fullQuestion,
+            description: pollDescription || undefined,
+            targetAudience: audience,
+            pointsReward,
+            isActive,
+            options: item.options.slice(0, 8).map((label) => ({
+              label,
+              votesCount: 0,
+            })),
+          } as any,
+          overrideAccess: true,
+        })
+        createdPolls.push(doc)
+      }
+
+      createdDoc = createdPolls[0]
     }
 
     let pointsAwarded = 0
@@ -251,10 +326,15 @@ export async function POST(req: Request) {
     const currentRole = String((user as any)?.role || '').toLowerCase()
     if (currentRole === 'gestor') {
       const scoringRules = await getScoringRules(payload)
+      const uploadPts =
+        typeof scoringRules.gestorContentUploadPoints === 'number' &&
+        scoringRules.gestorContentUploadPoints >= 0
+          ? scoringRules.gestorContentUploadPoints
+          : 5
       const scoring = await awardUserPoints({
         payload,
         userId: user.id,
-        points: scoringRules.gestorContentUploadPoints,
+        points: uploadPts,
         kind: 'gestor_upload',
       })
       pointsAwarded = scoring.awarded
@@ -263,6 +343,7 @@ export async function POST(req: Request) {
 
     try {
       revalidatePath('/comunidad/dashboard')
+      revalidatePath('/comunidad/dashboard/perfil')
       revalidatePath('/reps', 'layout')
     } catch {}
 

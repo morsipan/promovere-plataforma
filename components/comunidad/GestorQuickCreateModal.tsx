@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  BarChart3,
   Calendar,
   CheckCircle2,
   GraduationCap,
@@ -11,12 +12,13 @@ import {
   Plus,
   Store,
   Tag,
+  Trash2,
   Users,
   Video,
   X,
 } from 'lucide-react';
 
-export type GestorModalKind = 'promotion' | 'event' | 'webinar' | 'promo_select' | 'training';
+export type GestorModalKind = 'promotion' | 'event' | 'webinar' | 'promo_select' | 'training' | 'poll';
 export type TargetAudienceValue = 'ambos' | 'minorista' | 'mayorista';
 
 export interface GestorRepOption {
@@ -59,6 +61,11 @@ const MODAL_META: Record<
     title: 'Nueva Cápsula Corta / Capacitación',
     subtitle: 'Se publicará en Cápsulas Cortas con certificación y quedará editable en /admin.',
     icon: GraduationCap,
+  },
+  poll: {
+    title: 'Nueva Encuesta para la Comunidad',
+    subtitle: 'Se publicará en Encuestas Rápidas (CommunityPolls) y quedará editable en /admin.',
+    icon: BarChart3,
   },
 };
 
@@ -103,6 +110,13 @@ export default function GestorQuickCreateModal({
   const [capsuleVideoUrl, setCapsuleVideoUrl] = useState('');
   const [capsuleKeyPoints, setCapsuleKeyPoints] = useState('');
 
+  // Campos específicos de Nueva Encuesta
+  const [pollPointsReward, setPollPointsReward] = useState('10');
+  const [pollIsActive, setPollIsActive] = useState(true);
+  const [pollQuestions, setPollQuestions] = useState<Array<{ question: string; options: string[] }>>([
+    { question: '', options: ['', '', ''] },
+  ]);
+
   useEffect(() => {
     if (!kind) return;
     setErrorMsg(null);
@@ -132,6 +146,9 @@ export default function GestorQuickCreateModal({
     setCapsuleTitle('');
     setCapsuleVideoUrl('');
     setCapsuleKeyPoints('');
+    setPollPointsReward('10');
+    setPollIsActive(true);
+    setPollQuestions([{ question: '', options: ['', '', ''] }]);
   }, [kind]);
 
   useEffect(() => {
@@ -192,6 +209,12 @@ export default function GestorQuickCreateModal({
         fd.append('capsuleTitle', capsuleTitle);
         fd.append('capsuleVideoUrl', capsuleVideoUrl);
         fd.append('capsuleKeyPoints', capsuleKeyPoints);
+      } else if (kind === 'poll') {
+        fd.append('title', title);
+        fd.append('description', description);
+        fd.append('pointsReward', pollPointsReward);
+        fd.append('isActive', String(pollIsActive));
+        fd.append('questionsJson', JSON.stringify(pollQuestions));
       }
 
       const res = await fetch('/api/comunidad/gestor/create', {
@@ -703,19 +726,217 @@ export default function GestorQuickCreateModal({
             </div>
           ) : null}
 
-          {/* Subida opcional de imagen a Media */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold text-[#4d4e4f] mb-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-[#1b87c7]" />
-              <span>Imagen / Flyer (se guarda en Media · Opcional)</span>
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-              className="block w-full text-xs text-[#4d4e4f] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#1b87c7]/10 file:text-[#1b87c7] file:font-bold hover:file:bg-[#1b87c7]/20 cursor-pointer"
-            />
-          </div>
+          {/* ============================================================== */}
+          {/* 6. NUEVA ENCUESTA (CommunityPolls)                             */}
+          {/* ============================================================== */}
+          {kind === 'poll' ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#4d4e4f] mb-1">
+                  Título de la encuesta *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ej: Tendencias de viajes de lujo 2027"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#4d4e4f] focus:ring-2 focus:ring-[#1b87c7] outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#4d4e4f] mb-1">
+                  Descripción / consigna breve (Opcional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Contexto breve para los agentes y operadores que responderán la encuesta..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#4d4e4f] focus:ring-2 focus:ring-[#1b87c7] outline-none resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div>
+                  <label className="block text-xs font-bold text-[#4d4e4f] mb-1">
+                    Puntos que otorga al agente al responder
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={500}
+                    value={pollPointsReward}
+                    onChange={(e) => setPollPointsReward(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#4d4e4f] focus:ring-2 focus:ring-[#1b87c7] outline-none"
+                  />
+                </div>
+                <label className="inline-flex items-center gap-2.5 pt-4 sm:pt-5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={pollIsActive}
+                    onChange={(e) => setPollIsActive(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-[#3cac59] accent-[#3cac59] cursor-pointer"
+                  />
+                  <span className="text-xs font-bold text-[#4d4e4f]">
+                    Publicar activa para la comunidad
+                  </span>
+                </label>
+              </div>
+
+              {/* Preguntas y opciones dinámicas */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]">
+                    Preguntas y opciones de respuesta
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPollQuestions((prev) => [
+                        ...prev,
+                        { question: '', options: ['', ''] },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1b87c7]/10 hover:bg-[#1b87c7] text-[#1b87c7] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Agregar pregunta</span>
+                  </button>
+                </div>
+
+                {pollQuestions.map((qItem, qIdx) => (
+                  <div
+                    key={`poll-q-${qIdx}`}
+                    className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1b87c7]">
+                        Pregunta {qIdx + 1}
+                      </span>
+                      {pollQuestions.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPollQuestions((prev) => prev.filter((_, idx) => idx !== qIdx))
+                          }
+                          className="text-[11px] font-bold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>Quitar</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      type="text"
+                      required
+                      value={qItem.question}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPollQuestions((prev) =>
+                          prev.map((item, idx) =>
+                            idx === qIdx ? { ...item, question: val } : item
+                          )
+                        );
+                      }}
+                      placeholder="Ej: ¿Qué destino te están consultando más para el próximo trimestre?"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-[#f9f9f9] focus:bg-white text-xs sm:text-sm text-[#4d4e4f] outline-none"
+                    />
+
+                    <div className="space-y-1.5 pl-1">
+                      <span className="block text-[11px] font-semibold text-slate-500">
+                        Opciones de respuesta (mínimo 2):
+                      </span>
+                      {qItem.options.map((opt, oIdx) => (
+                        <div key={`poll-q-${qIdx}-opt-${oIdx}`} className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            required={oIdx < 2}
+                            value={opt}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setPollQuestions((prev) =>
+                                prev.map((item, idx) =>
+                                  idx === qIdx
+                                    ? {
+                                        ...item,
+                                        options: item.options.map((o, i) =>
+                                          i === oIdx ? val : o
+                                        ),
+                                      }
+                                    : item
+                                )
+                              );
+                            }}
+                            placeholder={`Opción ${oIdx + 1}`}
+                            className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-[#4d4e4f] outline-none"
+                          />
+                          {qItem.options.length > 2 && (
+                            <button
+                              type="button"
+                              aria-label="Eliminar opción"
+                              onClick={() =>
+                                setPollQuestions((prev) =>
+                                  prev.map((item, idx) =>
+                                    idx === qIdx
+                                      ? {
+                                          ...item,
+                                          options: item.options.filter((_, i) => i !== oIdx),
+                                        }
+                                      : item
+                                  )
+                                )
+                              }
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+
+                      {qItem.options.length < 8 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPollQuestions((prev) =>
+                              prev.map((item, idx) =>
+                                idx === qIdx
+                                  ? { ...item, options: [...item.options, ''] }
+                                  : item
+                              )
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1b87c7] hover:underline pt-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Agregar opción</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Subida opcional de imagen a Media (oculta para encuestas) */}
+          {kind !== 'poll' ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-[#4d4e4f] mb-1.5">
+                <ImageIcon className="w-3.5 h-3.5 text-[#1b87c7]" />
+                <span>Imagen / Flyer (se guarda en Media · Opcional)</span>
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                className="block w-full text-xs text-[#4d4e4f] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#1b87c7]/10 file:text-[#1b87c7] file:font-bold hover:file:bg-[#1b87c7]/20 cursor-pointer"
+              />
+            </div>
+          ) : null}
 
           {errorMsg ? (
             <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">

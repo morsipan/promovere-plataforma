@@ -23,8 +23,18 @@ import {
   Trash2,
   Upload,
   X,
+  Calendar,
+  Tag,
+  Store,
+  GraduationCap,
+  Video,
+  BarChart3,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
+import GestorQuickCreateModal, {
+  type GestorModalKind,
+  type GestorRepOption,
+} from './GestorQuickCreateModal';
 import {
   COMMUNITY_BADGE_CATALOG,
   getBadgeDetails,
@@ -94,6 +104,7 @@ export interface ProfileSettingsClientProps {
   };
   badgesCatalog?: ResolvedCommunityBadge[];
   scoringContext?: BadgeScoringContext;
+  representations?: GestorRepOption[];
 }
 
 function normalizeOrder(order?: string[] | null): string[] {
@@ -107,7 +118,16 @@ export default function ProfileSettingsClient({
   initialUser,
   badgesCatalog,
   scoringContext,
+  representations = [],
 }: ProfileSettingsClientProps) {
+  const canManageTradePortal =
+    initialUser.role === 'gestor' ||
+    initialUser.role === 'admin' ||
+    String(initialUser.email || '').trim().toLowerCase() === 'projectmanager@promovere.com.ar';
+  const [liveScoringPoints, setLiveScoringPoints] = useState<number>(
+    initialUser.scoringPoints ?? 0
+  );
+  const [gestorModalKind, setGestorModalKind] = useState<GestorModalKind | null>(null);
   const effectiveBadgesCatalog: ResolvedCommunityBadge[] =
     Array.isArray(badgesCatalog) && badgesCatalog.length > 0
       ? badgesCatalog
@@ -553,7 +573,7 @@ export default function ProfileSettingsClient({
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f]">
               <span className="font-baloo text-lg font-extrabold text-[#1b87c7]">
-                {initialUser.scoringPoints ?? 0}
+                {liveScoringPoints}
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70">
                 {initialUser.role === 'gestor'
@@ -665,6 +685,96 @@ export default function ProfileSettingsClient({
             </div>
           )}
         </section>
+
+        {/* 2B. Accesos Directos de Gestión (Carga Rápida · Solo Gestor / Admin / PM) */}
+        {canManageTradePortal && (
+          <section
+            id="accesos-rapidos-gestor"
+            className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-5 scroll-mt-24"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3cac59] mb-1">
+                  <span>Carga Rápida · Portal Trade</span>
+                </span>
+                <h2 className="font-baloo text-xl font-extrabold text-[#4d4e4f]">
+                  Accesos Directos de Gestión
+                </h2>
+                <p className="text-xs sm:text-sm text-[#4d4e4f]/70 mt-0.5">
+                  Publicá novedades, actividades y encuestas directo en el Portal Trade y sincronizalas automáticamente con /admin.
+                </p>
+              </div>
+              {initialUser.role === 'gestor' && (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#ecfdf5] border border-[#3cac59]/35 text-[#1f7a38] text-xs font-extrabold">
+                  +5 pts por cada carga
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                {
+                  kind: 'event' as GestorModalKind,
+                  label: 'Nuevo Evento',
+                  desc: 'Fam Tours y eventos presenciales',
+                  icon: Calendar,
+                },
+                {
+                  kind: 'promotion' as GestorModalKind,
+                  label: 'Nueva Promoción',
+                  desc: 'Promociones e incentivos Trade',
+                  icon: Tag,
+                },
+                {
+                  kind: 'promo_select' as GestorModalKind,
+                  label: 'Nuevo Promo Select',
+                  desc: 'Vidriera de operadores oficiales',
+                  icon: Store,
+                },
+                {
+                  kind: 'training' as GestorModalKind,
+                  label: 'Nueva Cápsula',
+                  desc: 'Cápsulas cortas y capacitación',
+                  icon: GraduationCap,
+                },
+                {
+                  kind: 'webinar' as GestorModalKind,
+                  label: 'Nuevo Webinar',
+                  desc: 'Webinars en vivo u on-demand',
+                  icon: Video,
+                },
+                {
+                  kind: 'poll' as GestorModalKind,
+                  label: 'Nueva Encuesta',
+                  desc: 'Encuesta rápida para la comunidad',
+                  icon: BarChart3,
+                },
+              ].map((shortcut) => {
+                const IconComp = shortcut.icon;
+                return (
+                  <button
+                    key={shortcut.kind}
+                    type="button"
+                    onClick={() => setGestorModalKind(shortcut.kind)}
+                    className="group text-left rounded-2xl border border-slate-200 bg-[#f9f9f9] hover:bg-white hover:border-[#1b87c7] p-4 transition-all shadow-2xs hover:shadow-sm flex items-start gap-3 cursor-pointer"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-[#3cac59]/12 text-[#3cac59] group-hover:bg-[#3cac59] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                      <IconComp className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-baloo text-sm font-extrabold text-[#4d4e4f] group-hover:text-[#1b87c7] transition-colors">
+                        {shortcut.label}
+                      </div>
+                      <p className="text-[11px] text-[#4d4e4f]/70 mt-0.5 leading-snug">
+                        {shortcut.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 3. Branding de Mi Agencia (Logo + hasta 3 colores opcionales) */}
         <div
@@ -1048,6 +1158,16 @@ export default function ProfileSettingsClient({
           </div>
         );
       })()}
+
+      {/* Modal responsive de Carga Rápida para Gestor / Admin / PM */}
+      {canManageTradePortal && (
+        <GestorQuickCreateModal
+          kind={gestorModalKind}
+          onClose={() => setGestorModalKind(null)}
+          representations={representations}
+          onPointsUpdated={(newTotal) => setLiveScoringPoints(newTotal)}
+        />
+      )}
     </div>
   );
 }

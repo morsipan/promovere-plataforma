@@ -2735,6 +2735,8 @@ export interface FlyerTemplate {
 export interface CommunityPoll {
   id: number;
   question: string;
+  description?: string | null;
+  targetAudience?: ('ambos' | 'minorista' | 'mayorista') | null;
   /**
    * Al votar, esta etiqueta se agrega automáticamente al campo Intereses del agente si aún no la tenía.
    */
@@ -4679,6 +4681,8 @@ export interface FlyerTemplatesSelect<T extends boolean = true> {
  */
 export interface CommunityPollsSelect<T extends boolean = true> {
   question?: T;
+  description?: T;
+  targetAudience?: T;
   categoryTag?: T;
   pointsReward?: T;
   options?:
@@ -5873,7 +5877,7 @@ export interface ScoringSetting {
   dailyToolPointsCap?: number | null;
   frequencyVisitPoints?: number | null;
   /**
-   * Puntos acreditados al rol Gestor al subir o publicar nuevo contenido en el Portal Trade.
+   * Puntos acreditados al rol Gestor al subir o publicar nuevo contenido en el Portal Trade (+5 pts por carga).
    */
   gestorContentUploadPoints?: number | null;
   /**

@@ -33,6 +33,26 @@ export const CommunityPolls: CollectionConfig = {
       },
     },
     {
+      name: 'description',
+      type: 'textarea',
+      label: 'Descripción / Consigna Breve (opcional)',
+      admin: {
+        placeholder: 'Contexto breve para orientar al agente al responder la encuesta.',
+      },
+    },
+    {
+      name: 'targetAudience',
+      type: 'select',
+      enumName: 'enum_cp_audience',
+      label: 'Audiencia Objetivo',
+      defaultValue: 'ambos',
+      options: [
+        { label: 'Para Ambos (Minoristas y Mayoristas)', value: 'ambos' },
+        { label: 'Solo Minoristas', value: 'minorista' },
+        { label: 'Solo Mayoristas', value: 'mayorista' },
+      ],
+    },
+    {
       type: 'row',
       fields: [
         {

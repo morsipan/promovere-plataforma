@@ -123,12 +123,12 @@ export const ScoringSettings: GlobalConfig = {
               name: 'gestorContentUploadPoints',
               type: 'number',
               label: 'Puntos por carga de material (Rol Gestor)',
-              defaultValue: 15,
+              defaultValue: 5,
               min: 0,
               admin: {
                 width: '33.3%',
                 description:
-                  'Puntos acreditados al rol Gestor al subir o publicar nuevo contenido en el Portal Trade.',
+                  'Puntos acreditados al rol Gestor al subir o publicar nuevo contenido en el Portal Trade (+5 pts por carga).',
               },
             },
             {

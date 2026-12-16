@@ -36,6 +36,9 @@ import {
   FileSignature,
   BarChart3,
   Plus,
+  Calendar,
+  Store,
+  GraduationCap,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import {
@@ -1829,19 +1832,60 @@ export default function CommunityDashboardClient({
               </span>
             </div>
 
-            {/* Botón único de acceso a Encuestas Rápidas Encadenadas */}
-            <button
-              type="button"
-              onClick={() => setPollsModalOpen(true)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ${accentBtnClass} text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer`}
-            >
-              <BarChart3 className="w-4 h-4 text-white" />
-              <span>
-                Hacer encuestas{pendingPollsCount > 0 ? ` (${pendingPollsCount})` : ''}
-              </span>
-            </button>
+            {/* Botón único de acceso a Encuestas Rápidas Encadenadas (exclusivo minorista/mayorista; oculto para rol Gestor) */}
+            {userRole !== 'gestor' && (
+              <button
+                type="button"
+                onClick={() => setPollsModalOpen(true)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ${accentBtnClass} text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer`}
+              >
+                <BarChart3 className="w-4 h-4 text-white" />
+                <span>
+                  Hacer encuestas{pendingPollsCount > 0 ? ` (${pendingPollsCount})` : ''}
+                </span>
+              </button>
+            )}
           </div>
         </div>
+
+        {/* PANEL DE 6 ACCESOS DIRECTOS DE GESTIÓN (CARGA RÁPIDA · +5 PTS POR CARGA) */}
+        {canManageTradePortal && (
+          <div className="mt-5 pt-4 border-t border-white/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className={`text-[11px] font-bold uppercase tracking-wider opacity-90 ${welcomeTextClass}`}>
+                Accesos Directos de Gestión · Carga Rápida
+              </span>
+              {userRole === 'gestor' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/95 text-[#266f39] text-[11px] font-extrabold shadow-2xs">
+                  +5 pts por cada carga
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {[
+                { kind: 'event' as GestorModalKind, label: 'Nuevo Evento', icon: Calendar },
+                { kind: 'promotion' as GestorModalKind, label: 'Nueva Promoción', icon: Tag },
+                { kind: 'promo_select' as GestorModalKind, label: 'Nuevo Promo Select', icon: Store },
+                { kind: 'training' as GestorModalKind, label: 'Nueva Cápsula', icon: GraduationCap },
+                { kind: 'webinar' as GestorModalKind, label: 'Nuevo Webinar', icon: Video },
+                { kind: 'poll' as GestorModalKind, label: 'Nueva Encuesta', icon: BarChart3 },
+              ].map((shortcut) => {
+                const IconComp = shortcut.icon;
+                return (
+                  <button
+                    key={shortcut.kind}
+                    type="button"
+                    onClick={() => setGestorModalKind(shortcut.kind)}
+                    className="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#4d4e4f] hover:text-[#1b87c7] border border-white/40 shadow-2xs transition-all text-xs font-bold cursor-pointer"
+                  >
+                    <IconComp className="w-4 h-4 text-[#3cac59] shrink-0" />
+                    <span className="truncate">{shortcut.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* 2. BUSCADOR + HERRAMIENTAS INTELIGENTES (1° lugar) Y HERRAMIENTAS ESENCIALES (2° lugar) */}
