@@ -253,31 +253,60 @@ export default function ComunidadLoginPage() {
               </form>
 
               {/* Accesos Demo Rápidos */}
-              <div className="mt-6 pt-5 border-t border-slate-100">
-                <p className="text-[11px] font-semibold text-slate-400 mb-2.5 text-center uppercase tracking-wider">
-                  Credenciales Demo
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fillDemo('mayorista@promovere.com.ar', 'PromovereMayorista2026!')}
-                    className="p-2.5 rounded-xl border border-slate-200/90 text-left hover:border-[#1b87c7] hover:bg-[#f0f7fc] transition-colors"
-                  >
-                    <span className="block text-xs font-bold text-[#1b87c7]">Mayorista</span>
-                    <span className="block text-[10px] text-slate-500 truncate">
-                      mayorista@promovere.com.ar
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo('minorista@promovere.com.ar', 'PromovereMinorista2026!')}
-                    className="p-2.5 rounded-xl border border-slate-200/90 text-left hover:border-[#3cac59] hover:bg-[#f2fbf4] transition-colors"
-                  >
-                    <span className="block text-xs font-bold text-[#3cac59]">Minorista</span>
-                    <span className="block text-[10px] text-slate-500 truncate">
-                      minorista@promovere.com.ar
-                    </span>
-                  </button>
+              <div className="mt-6 pt-5 border-t border-slate-100 space-y-3.5">
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-400 mb-2 text-center uppercase tracking-wider">
+                    Credenciales Demo
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fillDemo('mayorista@promovere.com.ar', 'PromovereMayorista2026!')}
+                      className="p-2.5 rounded-xl border border-slate-200/90 text-left hover:border-[#1b87c7] hover:bg-[#f0f7fc] transition-colors cursor-pointer"
+                    >
+                      <span className="block text-xs font-bold text-[#1b87c7]">Mayorista</span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        mayorista@promovere.com.ar
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fillDemo('minorista@promovere.com.ar', 'PromovereMinorista2026!')}
+                      className="p-2.5 rounded-xl border border-slate-200/90 text-left hover:border-[#3cac59] hover:bg-[#f2fbf4] transition-colors cursor-pointer"
+                    >
+                      <span className="block text-xs font-bold text-[#3cac59]">Minorista</span>
+                      <span className="block text-[10px] text-slate-500 truncate">
+                        minorista@promovere.com.ar
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Accesos rápidos Rol Gestor (Portal Trade) */}
+                <div>
+                  <p className="text-[11px] font-semibold text-[#4d4e4f]/75 mb-2 text-center uppercase tracking-wider">
+                    Gestor (Portal Trade)
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { name: 'Mariano', email: 'mariano@promovere.com.ar' },
+                      { name: 'Claudia', email: 'claudia@promovere.com.ar' },
+                      { name: 'Fernanda', email: 'fernanda@promovere.com.ar' },
+                    ].map((gestor) => (
+                      <button
+                        key={gestor.email}
+                        type="button"
+                        onClick={() => fillDemo(gestor.email, 'PromovereGestor2026!')}
+                        className="p-2 rounded-xl border border-slate-200/90 text-left hover:border-[#4d4e4f] hover:bg-[#f9f9f9] transition-colors cursor-pointer"
+                        title={`Autocompletar acceso de ${gestor.name} (${gestor.email})`}
+                      >
+                        <span className="block text-xs font-bold text-[#4d4e4f]">{gestor.name}</span>
+                        <span className="block text-[10px] text-slate-500 truncate">
+                          {gestor.email}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
