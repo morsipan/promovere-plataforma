@@ -62,33 +62,33 @@ function formatDeterministicIsoDate(iso?: string | null): string {
 
 const MILESTONES = [
   {
-    date: 'Diciembre 2026',
-    tag: 'Completado',
-    title: 'Web Institucional, 8 REPs y Rol Gestor Operativo',
+    date: '16–17 de diciembre',
+    tag: 'Hito 1',
+    title: 'Validación comercial y cierre de definiciones',
     description:
-      'Textos institucionales actualizados, 8 REPs 100 % editables en /admin, Portal Trade con rol gestor (+5 pts por carga), modales de carga rápida y banners de invitación editables vía Gmail/WhatsApp.',
-    accent: '#3cac59',
-    bg: '#ecfdf5',
-    icon: CheckCircle2,
-  },
-  {
-    date: 'Corto plazo',
-    tag: 'En curso',
-    title: 'Definiciones Comerciales, Insumos y Credenciales',
-    description:
-      'Cierre de contratos para mayoristas, banners mobile del Portal Trade, insumos de marca (video Caribe Mexicano, fotos de testimonios, métricas PR) y credenciales de Notion, Gmail API y Google AI Studio.',
+      'Reunión de alineación con Lucas y Carla, cierre de definiciones (contratos, banners mobile, video Caribe Mexicano, credenciales) y confirmación formal de fechas.',
     accent: '#1b87c7',
     bg: '#eff6ff',
+    icon: ClipboardCheck,
+  },
+  {
+    date: '17–21 de diciembre',
+    tag: 'Hito 2',
+    title: 'Métricas avanzadas, cupos y sincronización final',
+    description:
+      'Descuento automático de cupos en webinars/FAMs, etiquetas automáticas de intereses y sincronización productiva final con Notion y Gmail Workspace.',
+    accent: '#4d4e4f',
+    bg: '#f9f9f9',
     icon: ShieldCheck,
   },
   {
-    date: 'Salida a Producción',
-    tag: 'Próximo paso',
+    date: '22–23 de diciembre',
+    tag: 'Hito 3 · Tentativo',
     title: 'Auditoría Seguridad/SEO 301 y Migración Llave en Mano',
     description:
-      'Validación RBAC, redirecciones 301, Google Search Console, sincronización con GitHub/Vercel de Promovêre y apuntado final de DNS preservando Google Workspace.',
-    accent: '#4d4e4f',
-    bg: '#f9f9f9',
+      'Auditoría de ciberseguridad, permisos API/RLS, redirecciones 301 + Google Search Console y migración llave en mano al repositorio GitHub y Vercel de Promovêre preservando Google Workspace (a confirmar).',
+    accent: '#3cac59',
+    bg: '#ecfdf5',
     icon: Rocket,
   },
 ]
@@ -208,11 +208,11 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
       'Actualización completa de textos en Web Institucional (/ y /nosotros) y 6 unidades de negocio; catálogo y landings de las 8 REPs 100 % editables desde /admin con galerías, carretes, videos, tour VR (Atelier), alianza Interlux Group y banner Omnirooms (Solaris); incorporación del rol gestor (Mariano, Claudia y Fernanda) con 6 accesos rápidos de carga visual, +5 pts por carga, agenda lateral con scroll y modal "Más información", y banners de invitación a Influencers/Prensa y WhatsApp Trade con vista previa editable conectada a Gmail.',
   },
   {
-    date: 'Próxima etapa',
-    phase: 'Auditoría de Ciberseguridad, Redirecciones 301 y Migración a Producción',
+    date: '16–23/12/2026',
+    phase: 'Ventana Reprogramada · Validación, Sincronización Final y Pase a Producción',
     status: 'upcoming',
     summary:
-      'Métricas avanzadas con descuento automático de cupos, validación RBAC y protección de archivos privados, redirecciones 301 + Google Search Console, y migración llave en mano a GitHub/Vercel de Promovêre preservando DNS de Google Workspace.',
+      'Corrimiento de 1 semana por pausa operativa de ~5–6 días vinculada a la mudanza: Hito 1 (16–17 dic) cierre comercial y credenciales con Lucas y Carla; Hito 2 (17–21 dic) métricas avanzadas, cupos automáticos y enlace productivo Notion/Gmail; Hito 3 (ventana tentativa 22–23 dic, a confirmar) auditoría de ciberseguridad, redirecciones 301 + Search Console y migración llave en mano a GitHub/Vercel preservando Google Workspace.',
   },
 ]
 
@@ -297,19 +297,19 @@ const IN_PROGRESS_ITEMS: ProgressStateItem[] = [
 
 const NEXT_STEPS_AND_BACKLOG: ProgressStateItem[] = [
   {
-    title: 'Métricas Avanzadas, Cupos y Etiquetado',
+    title: 'Hito 1 (16–17 dic): Validación comercial y cierre de definiciones',
     detail:
-      'Descuento automático de cupos en webinars/FAMs con inscripción 1-clic, tablero de métricas por REP/usuario y etiquetas automáticas de intereses para segmentación por Gmail.',
+      'Reunión de validación comercial con Lucas y Carla, cierre de definiciones (contratos, banners mobile, video Caribe Mexicano, credenciales) y confirmación formal de fechas.',
   },
   {
-    title: 'Auditoría de Ciberseguridad, SEO y Redirecciones 301',
+    title: 'Hito 2 (17–21 dic): Métricas avanzadas, cupos y sincronización productiva',
     detail:
-      'Validación de permisos por rol a nivel API/base de datos, protección de archivos privados, redirecciones 301 de URLs históricas y alta en Google Search Console.',
+      'Métricas avanzadas, descuento automático de cupos en webinars/FAMs, etiquetas automáticas de intereses y sincronización final en producción con Notion y Gmail Workspace.',
   },
   {
-    title: 'Migración Llave en Mano a Producción',
+    title: 'Hito 3 (Ventana tentativa 22–23 dic, a confirmar): Auditoría y Migración Llave en Mano',
     detail:
-      'Sincronización con el repositorio GitHub y Vercel de Promovêre, configuración de variables de entorno en producción y apuntado final de DNS preservando Google Workspace.',
+      'Auditoría de ciberseguridad, permisos API/RLS, redirecciones 301 + Google Search Console y migración llave en mano al repositorio GitHub y Vercel de Promovêre preservando Google Workspace.',
   },
 ]
 
@@ -477,7 +477,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
               }}
             >
               <CalendarClock size={14} />
-              Objetivo de cierre tentativo: 15 de diciembre
+              Ventana tentativa de cierre: 22–23 de diciembre de 2026
             </span>
 
             {!isEditing ? (
@@ -587,17 +587,50 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
             lineHeight: 1.65,
             color: '#4d4e4f',
             opacity: 0.85,
-            margin: '0 0 22px 0',
-            maxWidth: '900px',
+            margin: '0 0 14px 0',
+            maxWidth: '920px',
           }}
         >
           Hola {adminName}: este informe ejecutivo consolida el avance acumulado desde el inicio del
-          proyecto (13/11/2026) y la cercanía al cierre tentativo del{' '}
-          <strong>15 de diciembre</strong>. La base arquitectónica, editorial, de marcas REPs y de
-          Comunidad B2B ya está construida; en la recta final restan completar insumos editoriales
-          pendientes, ejecutar la migración llave en mano (<strong>7/12 tentativo</strong>) y
-          realizar la auditoría/refuerzo de ciberseguridad (<strong>8/12</strong>).
+          proyecto (13/11/2026) con la Web Institucional, las 8 REPs 100 % editables, el Portal Trade
+          con rol <strong>gestor</strong> y las comunicaciones vía Gmail ya operativos.
         </p>
+
+        {/* Nota de Cronograma / Ventana de Entrega Reprogramada */}
+        <div
+          style={{
+            marginBottom: '20px',
+            padding: '14px 16px',
+            borderRadius: '12px',
+            backgroundColor: '#eff6ff',
+            border: '1px solid #bfdbfe',
+            borderLeft: '4px solid #1b87c7',
+            fontSize: '13px',
+            lineHeight: 1.55,
+            color: '#4d4e4f',
+          }}
+        >
+          <div
+            style={{
+              fontFamily: '"Baloo Da 2", sans-serif',
+              fontSize: '14px',
+              fontWeight: 800,
+              color: '#1b87c7',
+              marginBottom: '4px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <CalendarClock size={15} />
+            <span>Nota de Cronograma / Ventana de Entrega (Corrimiento de 1 semana)</span>
+          </div>
+          Tras la pausa operativa de ~5–6 días vinculada a la mudanza, los hitos originalmente
+          previstos alrededor del 15–17 de diciembre se reprogramaron{' '}
+          <strong>1 semana hacia adelante</strong>, proyectando el pase final a producción para la{' '}
+          <strong>ventana tentativa del 22 al 23 de diciembre de 2026</strong> (sujeto a
+          confirmación formal en la reunión de alineación con Lucas y Carla).
+        </div>
 
         {/* Barra de Avance Estimado */}
         <div
@@ -626,7 +659,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 color: '#4d4e4f',
               }}
             >
-              Nivel de avance general de la etapa hacia el 15 de diciembre
+              Nivel de avance general de la etapa hacia el 22–23 de diciembre de 2026
             </span>
             <span
               style={{
@@ -1601,7 +1634,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 margin: 0,
               }}
             >
-              Próximos Pasos a Corto Plazo
+              Próximos Pasos Reprogramados (22–23 dic)
             </h3>
           </div>
 
