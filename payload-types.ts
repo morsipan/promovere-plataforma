@@ -5873,6 +5873,10 @@ export interface ScoringSetting {
   dailyToolPointsCap?: number | null;
   frequencyVisitPoints?: number | null;
   /**
+   * Puntos acreditados al rol Gestor al subir o publicar nuevo contenido en el Portal Trade.
+   */
+  gestorContentUploadPoints?: number | null;
+  /**
    * Ej: 75% equivale a 3 de 4 preguntas correctas.
    */
   trainingPassPercent?: number | null;
@@ -6540,6 +6544,7 @@ export interface ScoringSettingsSelect<T extends boolean = true> {
   toolOrDownloadPoints?: T;
   dailyToolPointsCap?: T;
   frequencyVisitPoints?: T;
+  gestorContentUploadPoints?: T;
   trainingPassPercent?: T;
   pollBadgeThreshold?: T;
   pollBadgeName?: T;

@@ -138,7 +138,10 @@ export async function POST(request: Request) {
         completedPollsCount,
       }
 
+      const isGestorRole = String(freshUser?.role || '').toLowerCase() === 'gestor'
+
       if (
+        !isGestorRole &&
         completedPollsCount >= scoringRules.pollBadgeThreshold &&
         !currentBadges.includes('amante_encuestas')
       ) {

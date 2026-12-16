@@ -34,6 +34,7 @@ export interface ScoringRulesConfig {
   toolOrDownloadPoints: number
   dailyToolPointsCap: number
   frequencyVisitPoints: number
+  gestorContentUploadPoints: number
   trainingPassPercent: number
   pollBadgeThreshold: number
   pollBadgeName: string
@@ -57,6 +58,7 @@ export const DEFAULT_SCORING_RULES: ScoringRulesConfig = {
   toolOrDownloadPoints: 5,
   dailyToolPointsCap: 25,
   frequencyVisitPoints: 15,
+  gestorContentUploadPoints: 15,
   trainingPassPercent: 75,
   pollBadgeThreshold: 5,
   pollBadgeName: 'Amante de las Encuestas',
@@ -133,6 +135,10 @@ export async function getScoringRules(payload: Payload): Promise<ScoringRulesCon
         doc.frequencyVisitPoints,
         DEFAULT_SCORING_RULES.frequencyVisitPoints,
       ),
+      gestorContentUploadPoints: numOrDefault(
+        doc.gestorContentUploadPoints,
+        DEFAULT_SCORING_RULES.gestorContentUploadPoints,
+      ),
       trainingPassPercent: Math.min(
         100,
         Math.max(50, numOrDefault(doc.trainingPassPercent, DEFAULT_SCORING_RULES.trainingPassPercent, 50)),
@@ -170,7 +176,7 @@ export async function awardUserPoints(params: {
   payload: Payload
   userId: string | number
   points: number
-  kind: 'poll' | 'event' | 'tool_or_download' | 'training' | 'capsule' | 'frequency'
+  kind: 'poll' | 'event' | 'tool_or_download' | 'training' | 'capsule' | 'frequency' | 'gestor_upload'
   interestTagToAdd?: string | null
   dailyCapOverride?: number
 }): Promise<{
@@ -202,6 +208,18 @@ export async function awardUserPoints(params: {
       typeof userDoc.scoringPoints === 'number' && Number.isFinite(userDoc.scoringPoints)
         ? userDoc.scoringPoints
         : 0
+
+    // Regla de negocio: el rol "gestor" NO suma puntos de consumo (encuestas, microcápsulas,
+    // inscripciones a eventos ni uso/descarga de herramientas). Solo suma por carga de material.
+    const userRole = String(userDoc.role || '').toLowerCase()
+    if (userRole === 'gestor' && kind !== 'gestor_upload') {
+      return {
+        awarded: 0,
+        totalPoints: currentPoints,
+        dailyCapReached: false,
+        interestAdded: false,
+      }
+    }
 
     let awarded = Math.max(0, Math.round(points))
     let dailyCapReached = false

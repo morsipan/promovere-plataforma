@@ -19,6 +19,8 @@ import {
   Plane,
   Video,
   Plus,
+  Info,
+  X,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import EventRegisterActions from './EventRegisterActions';
@@ -184,6 +186,16 @@ export default function CommunityEventsCalendar({
   const [registeredSet, setRegisteredSet] = useState<Set<string>>(
     () => new Set(registeredEventIds.map(String))
   );
+  const [selectedEventModal, setSelectedEventModal] = useState<CalendarEventItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedEventModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedEventModal(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedEventModal]);
   const [view, setView] = useState<CalendarView>('month');
   const [todayKey, setTodayKey] = useState<string>('');
   const [anchorDate, setAnchorDate] = useState<Date>(() => {
@@ -811,9 +823,9 @@ export default function CommunityEventsCalendar({
         </div>
 
         {/* ================================================================== */}
-        {/* COLUMNA DERECHA: Listado de Eventos Destacados                     */}
+        {/* COLUMNA DERECHA: Listado Compacto con Scroll de Eventos Destacados */}
         {/* ================================================================== */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5 space-y-3">
           <div className="flex items-center justify-between px-1">
             <div className="inline-flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center">
@@ -839,34 +851,26 @@ export default function CommunityEventsCalendar({
               </p>
             </div>
           ) : (
-            featuredEvents.map((ev) => {
-              const meta = getModMeta(ev.modality);
-              const coverSrc = getMediaUrl(ev.coverImage);
-              const repLabel =
-                typeof ev.representation === 'object' && ev.representation !== null
-                  ? `${ev.representation.title} (${ev.representation.brand})`
-                  : null;
+            <div className="max-h-[540px] overflow-y-auto pr-1 space-y-2.5">
+              {featuredEvents.map((ev) => {
+                const meta = getModMeta(ev.modality);
+                const repLabel =
+                  typeof ev.representation === 'object' && ev.representation !== null
+                    ? `${ev.representation.title}${ev.representation.brand ? ` (${ev.representation.brand})` : ''}`
+                    : null;
+                const modalityLine = [ev.locationOrPlatform, ev.speaker]
+                  .filter((part) => typeof part === 'string' && part.trim().length > 0)
+                  .join(' · ');
 
-              return (
-                <article
-                  key={`feat-${ev.id}`}
-                  className="bg-white rounded-3xl border border-slate-200/90 hover:border-[#1b87c7]/40 shadow-xs hover:shadow-md transition-all overflow-hidden"
-                >
-                  {coverSrc && (
-                    <div className="relative h-36 w-full overflow-hidden bg-slate-100">
-                      <img
-                        src={coverSrc}
-                        alt={ev.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-                  )}
-
-                  <div className="p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                return (
+                  <article
+                    key={`feat-${ev.id}`}
+                    className="bg-white rounded-2xl border border-slate-200/90 hover:border-[#1b87c7]/50 shadow-2xs hover:shadow-sm transition-all p-3.5"
+                  >
+                    {/* 1. Etiqueta de tipo + 2. Fecha */}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${meta.badgeClass}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${meta.badgeClass}`}
                       >
                         {ev.modality === 'fam_trip' ? (
                           <Plane className="w-3 h-3" />
@@ -879,53 +883,167 @@ export default function CommunityEventsCalendar({
                       </span>
 
                       {ev.eventDate && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4d4e4f] bg-slate-100 px-2.5 py-1 rounded-lg">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4d4e4f] bg-[#f9f9f9] border border-slate-200/70 px-2 py-0.5 rounded-md">
                           <Clock className="w-3 h-3 text-[#1b87c7]" />
                           <span>{formatShortDate(ev.eventDate, true)} hs</span>
                         </span>
                       )}
                     </div>
 
+                    {/* 3. Destino / Marca */}
                     {repLabel && (
-                      <p className="text-[11px] font-semibold text-[#1b87c7] flex items-center gap-1 mb-1">
-                        <Building2 className="w-3 h-3" />
-                        <span>{repLabel}</span>
+                      <p className="text-[11px] font-semibold text-[#1b87c7] flex items-center gap-1 mb-0.5 truncate">
+                        <Building2 className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{repLabel}</span>
                       </p>
                     )}
 
-                    <h4 className="font-baloo text-lg font-extrabold text-[#4d4e4f] leading-snug mb-1.5">
+                    {/* 4. Título */}
+                    <h4 className="font-baloo text-[15px] font-extrabold text-[#4d4e4f] leading-snug line-clamp-2">
                       {ev.title}
                     </h4>
 
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-3 mb-3">
-                      {ev.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mb-4">
-                      {ev.locationOrPlatform && (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#3cac59]" />
-                          <span>{ev.locationOrPlatform}</span>
-                        </span>
-                      )}
-                      {ev.speaker && (
-                        <span className="inline-flex items-center gap-1">
-                          <UserCheck className="w-3 h-3 text-[#1b87c7]" />
-                          <span>{ev.speaker}</span>
-                        </span>
-                      )}
+                    {/* 5. Línea breve modalidad/organizador + 6. Botón compacto "Más información" */}
+                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <p className="text-[11px] text-[#4d4e4f]/75 truncate min-w-0">
+                        {modalityLine || 'Actividad Comunidad Promovêre'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEventModal(ev)}
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1b87c7]/10 hover:bg-[#1b87c7] text-[#1b87c7] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                      >
+                        <Info className="w-3 h-3" />
+                        <span>Más información</span>
+                      </button>
                     </div>
-
-                    <div className="pt-3 border-t border-slate-100">
-                      {renderEventActions(ev)}
-                    </div>
-                  </div>
-                </article>
-              );
-            })
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
       </div>
+
+      {/* ================================================================== */}
+      {/* MODAL DE DETALLE Y ACCIONES ("Más información")                    */}
+      {/* ================================================================== */}
+      {selectedEventModal && (() => {
+        const ev = selectedEventModal;
+        const meta = getModMeta(ev.modality);
+        const coverSrc = getMediaUrl(ev.coverImage);
+        const repLabel =
+          typeof ev.representation === 'object' && ev.representation !== null
+            ? `${ev.representation.title}${ev.representation.brand ? ` (${ev.representation.brand})` : ''}`
+            : null;
+        const modalityLine = [ev.locationOrPlatform, ev.speaker]
+          .filter((part) => typeof part === 'string' && part.trim().length > 0)
+          .join(' · ');
+
+        return (
+          <div
+            className="fixed inset-0 z-[75] bg-[#4d4e4f]/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={ev.title}
+            onClick={() => setSelectedEventModal(null)}
+          >
+            <div
+              className="w-full sm:max-w-xl max-h-[90vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Imagen superior si existe en Media */}
+              {coverSrc ? (
+                <div className="relative h-48 sm:h-56 w-full bg-slate-100 shrink-0 overflow-hidden">
+                  <img
+                    src={coverSrc}
+                    alt={ev.title}
+                    className="w-full h-full object-cover object-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEventModal(null)}
+                    aria-label="Cerrar detalle del evento"
+                    className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#4d4e4f] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-slate-100 shrink-0">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#1b87c7]">
+                    Detalle de la actividad
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEventModal(null)}
+                    aria-label="Cerrar detalle del evento"
+                    className="p-1.5 rounded-xl hover:bg-slate-100 text-[#4d4e4f] transition-colors cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
+
+              {/* Contenido con scroll interno */}
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${meta.badgeClass}`}
+                  >
+                    {ev.modality === 'fam_trip' ? (
+                      <Plane className="w-3.5 h-3.5" />
+                    ) : ev.modality === 'on_demand' ? (
+                      <Video className="w-3.5 h-3.5" />
+                    ) : (
+                      <Calendar className="w-3.5 h-3.5" />
+                    )}
+                    <span>{meta.label}</span>
+                  </span>
+
+                  {ev.eventDate && (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#4d4e4f] bg-[#f9f9f9] border border-slate-200 px-2.5 py-1 rounded-lg">
+                      <Clock className="w-3.5 h-3.5 text-[#1b87c7]" />
+                      <span>{formatShortDate(ev.eventDate, true)} hs</span>
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  {repLabel && (
+                    <p className="text-xs font-bold text-[#1b87c7] flex items-center gap-1.5 mb-1">
+                      <Building2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{repLabel}</span>
+                    </p>
+                  )}
+                  <h3 className="font-baloo text-xl sm:text-2xl font-extrabold text-[#4d4e4f] leading-tight">
+                    {ev.title}
+                  </h3>
+                  {modalityLine && (
+                    <p className="text-xs font-medium text-[#4d4e4f]/75 flex items-center gap-1.5 mt-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#1b87c7] shrink-0" />
+                      <span>{modalityLine}</span>
+                    </p>
+                  )}
+                </div>
+
+                {ev.description && (
+                  <div className="rounded-2xl bg-[#f9f9f9] border border-slate-200/70 p-4">
+                    <p className="text-xs sm:text-sm text-[#4d4e4f]/90 leading-relaxed whitespace-pre-line">
+                      {ev.description}
+                    </p>
+                  </div>
+                )}
+
+                {/* Botones de acción completos: Inscribirme, Agendar en Google Calendar, Enlace a la sala */}
+                <div className="pt-3 border-t border-slate-100">
+                  {renderEventActions(ev)}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }

@@ -117,7 +117,19 @@ export const ScoringSettings: GlobalConfig = {
               label: 'Puntos por frecuencia / visita activa',
               defaultValue: 15,
               min: 0,
-              admin: { width: '50%' },
+              admin: { width: '33.3%' },
+            },
+            {
+              name: 'gestorContentUploadPoints',
+              type: 'number',
+              label: 'Puntos por carga de material (Rol Gestor)',
+              defaultValue: 15,
+              min: 0,
+              admin: {
+                width: '33.3%',
+                description:
+                  'Puntos acreditados al rol Gestor al subir o publicar nuevo contenido en el Portal Trade.',
+              },
             },
             {
               name: 'trainingPassPercent',
@@ -127,7 +139,7 @@ export const ScoringSettings: GlobalConfig = {
               min: 50,
               max: 100,
               admin: {
-                width: '50%',
+                width: '33.3%',
                 description: 'Ej: 75% equivale a 3 de 4 preguntas correctas.',
               },
             },

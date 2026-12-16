@@ -1811,11 +1811,21 @@ export default function CommunityDashboardClient({
           </div>
 
           <div className="flex flex-wrap items-center justify-between sm:justify-start lg:justify-end gap-2.5 sm:gap-3 w-full lg:w-auto">
-            {/* Puntos acumulados */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 border border-white/40 text-[#4d4e4f] shadow-2xs">
+            {/* Puntos acumulados (diferenciado para rol Gestor: material subido / gestión) */}
+            <div
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 border border-white/40 text-[#4d4e4f] shadow-2xs"
+              title={
+                userRole === 'gestor'
+                  ? 'Puntos acumulados por carga y gestión de material en el Portal Trade'
+                  : 'Puntos acumulados en Comunidad Promovêre'
+              }
+            >
               <Award className="w-4 h-4 text-[#1b87c7] shrink-0" />
               <span className="font-baloo text-base font-extrabold leading-none">
-                {scoringPoints} <span className="text-xs font-bold text-[#4d4e4f]/70">pts</span>
+                {scoringPoints}{' '}
+                <span className="text-xs font-bold text-[#4d4e4f]/70">
+                  {userRole === 'gestor' ? 'pts gestión' : 'pts'}
+                </span>
               </span>
             </div>
 
@@ -2221,6 +2231,7 @@ export default function CommunityDashboardClient({
             id: r.id,
             label: r.brand || r.title,
           }))}
+          onPointsUpdated={(newTotal) => setScoringPoints(newTotal)}
         />
       )}
     </div>

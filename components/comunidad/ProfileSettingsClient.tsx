@@ -556,7 +556,9 @@ export default function ProfileSettingsClient({
                 {initialUser.scoringPoints ?? 0}
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-[#4d4e4f]/70">
-                puntos acumulados
+                {initialUser.role === 'gestor'
+                  ? 'puntos por material subido / gestión'
+                  : 'puntos acumulados'}
               </span>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { awardUserPoints, getScoringRules } from '@/lib/scoring'
 
 export const dynamic = 'force-dynamic'
 
@@ -244,6 +245,22 @@ export async function POST(req: Request) {
       })
     }
 
+    let pointsAwarded = 0
+    let totalPoints: number | undefined
+
+    const currentRole = String((user as any)?.role || '').toLowerCase()
+    if (currentRole === 'gestor') {
+      const scoringRules = await getScoringRules(payload)
+      const scoring = await awardUserPoints({
+        payload,
+        userId: user.id,
+        points: scoringRules.gestorContentUploadPoints,
+        kind: 'gestor_upload',
+      })
+      pointsAwarded = scoring.awarded
+      totalPoints = scoring.totalPoints
+    }
+
     try {
       revalidatePath('/comunidad/dashboard')
       revalidatePath('/reps', 'layout')
@@ -253,6 +270,8 @@ export async function POST(req: Request) {
       ok: true,
       kind,
       id: createdDoc?.id,
+      pointsAwarded,
+      totalPoints,
     })
   } catch (err: any) {
     console.error('[POST /api/comunidad/gestor/create] Error:', err)

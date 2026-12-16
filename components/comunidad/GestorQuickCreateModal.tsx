@@ -28,6 +28,7 @@ interface GestorQuickCreateModalProps {
   kind: GestorModalKind | null;
   onClose: () => void;
   representations?: GestorRepOption[];
+  onPointsUpdated?: (newTotalPoints: number) => void;
 }
 
 const MODAL_META: Record<
@@ -65,6 +66,7 @@ export default function GestorQuickCreateModal({
   kind,
   onClose,
   representations = [],
+  onPointsUpdated,
 }: GestorQuickCreateModalProps) {
   const router = useRouter();
   const [audience, setAudience] = useState<TargetAudienceValue>('ambos');
@@ -202,11 +204,18 @@ export default function GestorQuickCreateModal({
         throw new Error(json?.error || 'No se pudo guardar el registro.');
       }
 
-      setSuccessMsg('¡Creado y sincronizado en PostgreSQL y /admin!');
+      if (typeof json?.totalPoints === 'number') {
+        onPointsUpdated?.(json.totalPoints);
+      }
+      const ptsSuffix =
+        typeof json?.pointsAwarded === 'number' && json.pointsAwarded > 0
+          ? ` (+${json.pointsAwarded} pts por material subido)`
+          : '';
+      setSuccessMsg(`¡Creado y sincronizado en PostgreSQL y /admin!${ptsSuffix}`);
       router.refresh();
       window.setTimeout(() => {
         onClose();
-      }, 900);
+      }, 1000);
     } catch (err: any) {
       setErrorMsg(err?.message || 'Error al guardar el registro.');
     } finally {
