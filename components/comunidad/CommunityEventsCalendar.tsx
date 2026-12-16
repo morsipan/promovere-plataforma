@@ -18,6 +18,7 @@ import {
   Star,
   Plane,
   Video,
+  Plus,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import EventRegisterActions from './EventRegisterActions';
@@ -42,6 +43,7 @@ export interface CommunityEventsCalendarProps {
   events: CalendarEventItem[];
   registeredEventIds?: string[];
   headingTextClass?: string;
+  onQuickCreate?: () => void;
 }
 
 type CalendarView = 'month' | 'week' | 'list';
@@ -177,6 +179,7 @@ export default function CommunityEventsCalendar({
   events,
   registeredEventIds = [],
   headingTextClass = 'text-[#4d4e4f]',
+  onQuickCreate,
 }: CommunityEventsCalendarProps) {
   const [registeredSet, setRegisteredSet] = useState<Set<string>>(
     () => new Set(registeredEventIds.map(String))
@@ -391,9 +394,21 @@ export default function CommunityEventsCalendar({
             Eventos & Fam Tours
           </h2>
         </div>
-        <span className="text-xs font-medium text-slate-500">
-          {events.length} {events.length === 1 ? 'actividad programada' : 'actividades programadas'}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-medium text-slate-500">
+            {events.length} {events.length === 1 ? 'actividad programada' : 'actividades programadas'}
+          </span>
+          {onQuickCreate && (
+            <button
+              type="button"
+              onClick={onQuickCreate}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nuevo</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Grilla 2 Columnas: Izquierda Calendario (7 cols) | Derecha Destacados (5 cols) */}

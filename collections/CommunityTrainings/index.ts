@@ -89,6 +89,19 @@ export const CommunityTrainings: CollectionConfig = {
           admin: { width: '50%' },
         },
         {
+          name: 'targetAudience',
+          type: 'select',
+          enumName: 'enum_ct_audience',
+          label: 'Audiencia / Alcance',
+          defaultValue: 'ambos',
+          options: [
+            { label: 'Para Ambos (Minoristas y Mayoristas)', value: 'ambos' },
+            { label: 'Para Minoristas', value: 'minorista' },
+            { label: 'Para Mayoristas', value: 'mayorista' },
+          ],
+          admin: { width: '50%' },
+        },
+        {
           name: 'coverImageUrl',
           type: 'text',
           label: 'URL de Imagen (Respaldo opcional)',

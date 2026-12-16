@@ -138,6 +138,20 @@ export default async function ComunidadDashboardPage() {
   let featuredBlogPosts: DashboardFeaturedBlogPost[] = [];
 
   const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
+  const userEmail = String((user as any)?.email || '').trim().toLowerCase();
+  const canManageTradePortal =
+    userRole === 'gestor' ||
+    userRole === 'admin' ||
+    userEmail === 'projectmanager@promovere.com.ar';
+
+  const matchesTargetAudience = (audience?: string | null): boolean => {
+    if (canManageTradePortal || userRole === 'editor') return true;
+    const val = audience || 'ambos';
+    if (val === 'ambos') return true;
+    if (userRole === 'minorista') return val === 'minorista';
+    if (userRole === 'mayorista') return val === 'mayorista';
+    return true;
+  };
 
   try {
     const [
@@ -307,7 +321,9 @@ export default async function ComunidadDashboardPage() {
     }
 
     if (trainingsRes?.docs) {
-      trainings = (trainingsRes.docs as any[]).map((t) => ({
+      trainings = (trainingsRes.docs as any[])
+        .filter((t) => matchesTargetAudience(t.targetAudience))
+        .map((t) => ({
         id: t.id,
         title: t.title || 'Capacitación',
         brandOrDestination: t.brandOrDestination || 'Promovêre',
@@ -404,7 +420,11 @@ export default async function ComunidadDashboardPage() {
 
     if (promoLinksRes?.docs) {
       promoSelectLinks = (promoLinksRes.docs as any[])
-        .filter((doc) => doc.status === 'approved' || doc.status === 'pending')
+        .filter(
+          (doc) =>
+            (doc.status === 'approved' || doc.status === 'pending') &&
+            matchesTargetAudience(doc.targetAudience),
+        )
         .map((doc) => {
           const rep =
             typeof doc.brandOrRep === 'object' && doc.brandOrRep !== null
@@ -564,6 +584,7 @@ export default async function ComunidadDashboardPage() {
       earnedCertifications={earnedCertifications}
       scoringRules={scoringRules}
       featuredBlogPosts={featuredBlogPosts}
+      canManageTradePortal={canManageTradePortal}
     />
   );
 }

@@ -2,7 +2,7 @@ import type { Access, CollectionConfig, Where } from 'payload'
 import { syncUserToNotion } from '../../lib/notionSync'
 import { sendApprovalWelcomeEmail } from '../../lib/gmailMailer'
 
-export type UserRole = 'admin' | 'editor' | 'mayorista' | 'minorista'
+export type UserRole = 'admin' | 'editor' | 'gestor' | 'mayorista' | 'minorista'
 
 /**
  * Control de Acceso Estricto para el Panel de Administración (/admin):
@@ -255,6 +255,10 @@ export const Users: CollectionConfig = {
         {
           label: 'Editor de Contenidos (editor)',
           value: 'editor',
+        },
+        {
+          label: 'Gestor Portal Trade (gestor)',
+          value: 'gestor',
         },
         {
           label: 'Operador Mayorista (mayorista)',

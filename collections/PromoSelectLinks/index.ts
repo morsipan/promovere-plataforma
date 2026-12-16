@@ -5,7 +5,7 @@ const isStaff = (user: any): boolean =>
 
 const canReadPromoSelectLinks: Access = ({ req: { user } }) => {
   if (!user) return false
-  if (isStaff(user)) return true
+  if (isStaff(user) || user.role === 'gestor') return true
 
   const query: Where = {
     or: [
@@ -109,6 +109,31 @@ export const PromoSelectLinks: CollectionConfig = {
         description:
           'URL directa a la landing o paquete cargado en el sitio del operador mayorista oficial.',
       },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'targetAudience',
+          type: 'select',
+          enumName: 'enum_psl_audience',
+          label: 'Audiencia / Alcance',
+          defaultValue: 'ambos',
+          options: [
+            { label: 'Para Ambos (Minoristas y Mayoristas)', value: 'ambos' },
+            { label: 'Para Minoristas', value: 'minorista' },
+            { label: 'Para Mayoristas', value: 'mayorista' },
+          ],
+          admin: { width: '50%' },
+        },
+        {
+          name: 'coverImage',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Imagen / Logo del Operador (Media, Opcional)',
+          admin: { width: '50%' },
+        },
+      ],
     },
   ],
 }

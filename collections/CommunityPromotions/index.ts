@@ -2,7 +2,7 @@ import type { Access, CollectionConfig, Where } from 'payload'
 
 const canReadPromotions: Access = ({ req: { user } }) => {
   if (!user) return false
-  if (user.role && ['admin', 'editor'].includes(user.role)) return true
+  if (user.role && ['admin', 'editor', 'gestor'].includes(user.role)) return true
 
   if (user.role === 'mayorista' || user.role === 'minorista') {
     const query: Where = {

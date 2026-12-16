@@ -33,6 +33,17 @@ export const canReadCommunityContent: Access = ({ req: { user } }) => {
     return true
   }
 
+  // Gestor Portal Trade: audita contenidos minorista/mayorista pero sin acceso a contratos ni tarifarios
+  if (user.role === 'gestor') {
+    const gestorQuery: Where = {
+      and: [
+        { category: { not_equals: 'contratos' } },
+        { title: { not_like: '%tarif%' } },
+      ],
+    }
+    return gestorQuery
+  }
+
   // Operadores mayoristas ven contenido segmentado para su rol
   if (user.role === 'mayorista') {
     const mayoristaQuery: Where = {

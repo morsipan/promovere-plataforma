@@ -4,11 +4,12 @@
  * Para acceso a base de datos (PostgreSQL), usar `lib/roleCapabilitiesServer.ts` exclusivamente en servidor.
  */
 
-export type RoleKey = 'admin' | 'editor' | 'mayorista' | 'minorista'
+export type RoleKey = 'admin' | 'editor' | 'gestor' | 'mayorista' | 'minorista'
 
 export type CapabilityKey =
   | 'managePagesBlocks'
   | 'manageNewsContent'
+  | 'manageTradePortalItems'
   | 'accessAiTools'
   | 'accessCommercialTools'
   | 'viewMyContracts'
@@ -50,6 +51,15 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
     description: 'Equipo interno de Promovêre con acceso al CMS (/admin) según capacidades habilitadas.',
     accent: '#3cac59',
     bg: '#ecfdf5',
+  },
+  {
+    key: 'gestor',
+    label: 'Gestor Portal Trade (gestor)',
+    shortLabel: 'Gestor',
+    description:
+      'Gestión operativa desde /comunidad/dashboard (Promos, Eventos, Webinars, Promo Select y Cápsulas) sin acceso destructivo a Sitios ni Contratos.',
+    accent: '#1b87c7',
+    bg: '#f0f7fc',
   },
   {
     key: 'mayorista',
@@ -95,6 +105,13 @@ export const CAPABILITY_DEFINITIONS: CapabilityDefinition[] = [
     scope: 'admin',
   },
   {
+    key: 'manageTradePortalItems',
+    label: 'Alta Visual en Portal Trade',
+    description:
+      'Crear promociones, eventos, webinars, operadores Promo Select y cápsulas cortas mediante botón "+ Nuevo" en /comunidad/dashboard.',
+    scope: 'comunidad',
+  },
+  {
     key: 'accessAiTools',
     label: 'Herramientas Inteligentes (IA)',
     description: 'Usar Generador de Itinerarios IA y Generador de Copies IA en Comunidad.',
@@ -120,6 +137,7 @@ export const DEFAULT_ROLE_CAPABILITIES: RoleCapabilitiesMatrix = {
     manageNewsContent: true,
     manageScoringAndTrainings: true,
     viewAnalyticsAndReports: true,
+    manageTradePortalItems: true,
     accessAiTools: true,
     accessCommercialTools: true,
     viewMyContracts: true,
@@ -129,6 +147,17 @@ export const DEFAULT_ROLE_CAPABILITIES: RoleCapabilitiesMatrix = {
     manageNewsContent: true,
     manageScoringAndTrainings: true,
     viewAnalyticsAndReports: true,
+    manageTradePortalItems: false,
+    accessAiTools: true,
+    accessCommercialTools: true,
+    viewMyContracts: false,
+  },
+  gestor: {
+    managePagesBlocks: false,
+    manageNewsContent: false,
+    manageScoringAndTrainings: false,
+    viewAnalyticsAndReports: false,
+    manageTradePortalItems: true,
     accessAiTools: true,
     accessCommercialTools: true,
     viewMyContracts: false,
@@ -138,6 +167,7 @@ export const DEFAULT_ROLE_CAPABILITIES: RoleCapabilitiesMatrix = {
     manageNewsContent: false,
     manageScoringAndTrainings: false,
     viewAnalyticsAndReports: false,
+    manageTradePortalItems: false,
     accessAiTools: true,
     accessCommercialTools: true,
     viewMyContracts: true,
@@ -147,6 +177,7 @@ export const DEFAULT_ROLE_CAPABILITIES: RoleCapabilitiesMatrix = {
     manageNewsContent: false,
     manageScoringAndTrainings: false,
     viewAnalyticsAndReports: false,
+    manageTradePortalItems: false,
     accessAiTools: true,
     accessCommercialTools: true,
     viewMyContracts: false,
@@ -171,7 +202,13 @@ export function getLockedCapabilityValue(
   cap: CapabilityKey,
 ): boolean | null {
   if (role === 'admin') return true
-  if ((role === 'mayorista' || role === 'minorista') && ADMIN_ONLY_SCOPE_KEYS.has(cap)) {
+  if ((role === 'mayorista' || role === 'minorista' || role === 'gestor') && ADMIN_ONLY_SCOPE_KEYS.has(cap)) {
+    return false
+  }
+  if ((role === 'minorista' || role === 'mayorista') && cap === 'manageTradePortalItems') {
+    return false
+  }
+  if (role === 'gestor' && cap === 'viewMyContracts') {
     return false
   }
   if (role === 'minorista' && cap === 'viewMyContracts') {

@@ -2526,7 +2526,7 @@ export interface User {
   /**
    * Define los permisos del usuario. Roles "admin" y "editor" tienen acceso a /admin. Roles "mayorista" y "minorista" acceden exclusivamente al portal privado de la Comunidad.
    */
-  role: 'admin' | 'editor' | 'mayorista' | 'minorista';
+  role: 'admin' | 'editor' | 'gestor' | 'mayorista' | 'minorista';
   /**
    * Acceso rápido privado a tu agenda personal (exclusivo para equipo interno admin/editor en /admin; nunca visible para agencias ni público).
    */
@@ -2787,6 +2787,7 @@ export interface CommunityTraining {
    */
   summary: string;
   coverImage?: (number | null) | Media;
+  targetAudience?: ('ambos' | 'minorista' | 'mayorista') | null;
   coverImageUrl?: string | null;
   capsules?:
     | {
@@ -2845,6 +2846,8 @@ export interface PromoSelectLink {
    * URL directa a la landing o paquete cargado en el sitio del operador mayorista oficial.
    */
   externalPromoUrl: string;
+  targetAudience?: ('ambos' | 'minorista' | 'mayorista') | null;
+  coverImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -4700,6 +4703,7 @@ export interface CommunityTrainingsSelect<T extends boolean = true> {
   brandOrDestination?: T;
   summary?: T;
   coverImage?: T;
+  targetAudience?: T;
   coverImageUrl?: T;
   capsules?:
     | T
@@ -4743,6 +4747,8 @@ export interface PromoSelectLinksSelect<T extends boolean = true> {
   brandOrRep?: T;
   brandName?: T;
   externalPromoUrl?: T;
+  targetAudience?: T;
+  coverImage?: T;
   updatedAt?: T;
   createdAt?: T;
 }

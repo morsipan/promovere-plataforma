@@ -10,6 +10,7 @@ import {
   FileDown,
   GraduationCap,
   Play,
+  Plus,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -70,6 +71,7 @@ interface CommunityTrainingsSectionProps {
     totalPoints?: number
     earnedCertifications?: EarnedCertification[]
   }) => void
+  onQuickCreate?: () => void
 }
 
 function getEmbedUrl(url?: string | null): { type: 'iframe' | 'video' | 'none'; src: string } {
@@ -103,6 +105,7 @@ export default function CommunityTrainingsSection({
   capsulePoints = 10,
   passPercent = 75,
   onPointsOrCertUpdated,
+  onQuickCreate,
 }: CommunityTrainingsSectionProps) {
   const [progressMap, setProgressMap] =
     useState<Record<string, TrainingProgressEntry>>(initialProgress || {})
@@ -252,7 +255,7 @@ export default function CommunityTrainingsSection({
     }
   }
 
-  if (!trainings || trainings.length === 0) {
+  if (!onQuickCreate && (!trainings || trainings.length === 0)) {
     return null
   }
 
@@ -275,8 +278,26 @@ export default function CommunityTrainingsSection({
             sumá puntos e insignias oficiales a tu perfil profesional.
           </p>
         </div>
+
+        {onQuickCreate && (
+          <button
+            type="button"
+            onClick={onQuickCreate}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Nuevo</span>
+          </button>
+        )}
       </div>
 
+      {!trainings || trainings.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-[#f9f9f9] p-8 text-center">
+          <p className="text-sm font-semibold text-[#4d4e4f]">
+            Aún no hay cápsulas cortas cargadas. Usá el botón &quot;+ Nuevo&quot; para crear la primera.
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {trainings.map((training) => {
           const entry = progressMap[String(training.id)]
@@ -374,6 +395,7 @@ export default function CommunityTrainingsSection({
           )
         })}
       </div>
+      )}
 
       {/* Modal Interactivo de Cápsulas + Mini-Test */}
       {activeTraining ? (

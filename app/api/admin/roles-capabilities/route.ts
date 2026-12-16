@@ -7,7 +7,7 @@ import {
   type RoleKey,
 } from '@/lib/roleCapabilitiesServer'
 
-const VALID_ROLES = new Set<RoleKey>(['admin', 'editor', 'mayorista', 'minorista'])
+const VALID_ROLES = new Set<RoleKey>(['admin', 'editor', 'gestor', 'mayorista', 'minorista'])
 const PROTECTED_PM_EMAIL = 'projectmanager@promovere.com.ar'
 
 async function requireAdmin(request: Request) {
@@ -110,7 +110,7 @@ export async function PATCH(request: Request) {
       const nextRole = String(body.role || '').trim().toLowerCase() as RoleKey
       if (!VALID_ROLES.has(nextRole)) {
         return NextResponse.json(
-          { error: 'Rol inválido. Valores permitidos: admin, editor, mayorista, minorista.' },
+          { error: 'Rol inválido. Valores permitidos: admin, editor, gestor, mayorista, minorista.' },
           { status: 400 },
         )
       }

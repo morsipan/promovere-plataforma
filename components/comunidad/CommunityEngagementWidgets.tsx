@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Loader2,
+  Plus,
   PlusCircle,
   Send,
   Sparkles,
@@ -303,14 +304,20 @@ interface PromoSelectShowcaseProps {
   promoSelectLinks: DashboardPromoSelectLink[];
   canSubmitPromoSelect: boolean;
   representations: SimpleRepOption[];
+  onQuickCreate?: () => void;
 }
 
 export function PromoSelectShowcase({
   promoSelectLinks: initialLinks,
   canSubmitPromoSelect,
   representations,
+  onQuickCreate,
 }: PromoSelectShowcaseProps) {
   const [links, setLinks] = useState<DashboardPromoSelectLink[]>(initialLinks);
+
+  useEffect(() => {
+    setLinks(initialLinks);
+  }, [initialLinks]);
   const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>('all');
   const [showSubmitForm, setShowSubmitForm] = useState(false);
   const [campaignTitle, setCampaignTitle] = useState('');
@@ -453,19 +460,31 @@ export function PromoSelectShowcase({
           </p>
         </div>
 
-        {canSubmitPromoSelect && (
-          <button
-            type="button"
-            onClick={() => {
-              setShowSubmitForm((v) => !v);
-              setLinkFeedback(null);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>{showSubmitForm ? 'Ocultar formulario' : 'Publicar link de mi promoción'}</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {onQuickCreate && (
+            <button
+              type="button"
+              onClick={onQuickCreate}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nuevo</span>
+            </button>
+          )}
+          {canSubmitPromoSelect && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowSubmitForm((v) => !v);
+                setLinkFeedback(null);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>{showSubmitForm ? 'Ocultar formulario' : 'Publicar link de mi promoción'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {canSubmitPromoSelect && showSubmitForm && (

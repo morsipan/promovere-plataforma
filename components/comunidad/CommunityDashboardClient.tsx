@@ -35,6 +35,7 @@ import {
   Award,
   FileSignature,
   BarChart3,
+  Plus,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import {
@@ -59,6 +60,7 @@ import type { ScoringRulesConfig } from '@/lib/scoring';
 import { getBadgeSvgPath } from '@/lib/communityBadges';
 import { DEFAULT_DASHBOARD_ORDER } from './ProfileSettingsClient';
 import { getBrandSlug } from '@/lib/brands';
+import GestorQuickCreateModal, { type GestorModalKind } from './GestorQuickCreateModal';
 
 export interface DashboardRepresentation {
   id: string | number;
@@ -221,6 +223,7 @@ export interface CommunityDashboardClientProps {
   earnedCertifications?: EarnedCertification[];
   scoringRules?: ScoringRulesConfig;
   featuredBlogPosts?: DashboardFeaturedBlogPost[];
+  canManageTradePortal?: boolean;
 }
 
 const BADGE_LABELS: Record<string, string> = {
@@ -449,7 +452,9 @@ export default function CommunityDashboardClient({
   earnedCertifications: initialEarnedCertifications = [],
   scoringRules,
   featuredBlogPosts = [],
+  canManageTradePortal = false,
 }: CommunityDashboardClientProps) {
+  const [gestorModalKind, setGestorModalKind] = useState<GestorModalKind | null>(null);
   const [scoringPoints, setScoringPoints] = useState<number>(initialScoringPoints);
   const [userBadges, setUserBadges] = useState<string[]>(initialUserBadges);
   const [earnedCertifications, setEarnedCertifications] = useState<EarnedCertification[]>(
@@ -935,17 +940,29 @@ export default function CommunityDashboardClient({
                 </h2>
               </div>
 
-              {expiredPromotionsCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowExpiredPromos((prev) => !prev)}
-                  className={`text-xs font-bold ${accentTextClass} hover:underline cursor-pointer self-start sm:self-auto`}
-                >
-                  {showExpiredPromos
-                    ? 'Ocultar promociones vencidas'
-                    : `Ver también vencidas (${expiredPromotionsCount})`}
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+                {expiredPromotionsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowExpiredPromos((prev) => !prev)}
+                    className={`text-xs font-bold ${accentTextClass} hover:underline cursor-pointer`}
+                  >
+                    {showExpiredPromos
+                      ? 'Ocultar promociones vencidas'
+                      : `Ver también vencidas (${expiredPromotionsCount})`}
+                  </button>
+                )}
+                {canManageTradePortal && (
+                  <button
+                    type="button"
+                    onClick={() => setGestorModalKind('promotion')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Nuevo</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {activePromotions.length === 0 ? (
@@ -1084,6 +1101,7 @@ export default function CommunityDashboardClient({
             events={events}
             registeredEventIds={registeredEventIds}
             headingTextClass={headingTextClass}
+            onQuickCreate={canManageTradePortal ? () => setGestorModalKind('event') : undefined}
           />
         );
 
@@ -1440,9 +1458,21 @@ export default function CommunityDashboardClient({
                   Webinars Exclusivos
                 </h2>
               </div>
-              <span className="text-xs text-slate-500 font-medium">
-                Hacé clic en cualquier webinar para verlo completo y descubrir sugerencias
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs text-slate-500 font-medium">
+                  Hacé clic en cualquier webinar para verlo completo y descubrir sugerencias
+                </span>
+                {canManageTradePortal && (
+                  <button
+                    type="button"
+                    onClick={() => setGestorModalKind('webinar')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Nuevo</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {webinarItems.length === 0 ? (
@@ -1681,13 +1711,21 @@ export default function CommunityDashboardClient({
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0 text-left">
-            {welcome?.badge ? (
-              <span
-                className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 mb-2 ${welcomeTextClass}`}
-              >
-                {welcome.badge}
-              </span>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              {welcome?.badge ? (
+                <span
+                  className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 ${welcomeTextClass}`}
+                >
+                  {welcome.badge}
+                </span>
+              ) : null}
+              {canManageTradePortal && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#3cac59] text-white shadow-xs">
+                  <Shield className="w-3 h-3" />
+                  <span>Modo Gestor Portal Trade</span>
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-start gap-2.5 sm:gap-3 w-full text-left">
               <h1
                 suppressHydrationWarning
@@ -2065,6 +2103,7 @@ export default function CommunityDashboardClient({
           id: r.id,
           label: r.brand || r.title,
         }))}
+        onQuickCreate={canManageTradePortal ? () => setGestorModalKind('promo_select') : undefined}
       />
 
       {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO) */}
@@ -2115,6 +2154,7 @@ export default function CommunityDashboardClient({
           if (typeof totalPoints === 'number') setScoringPoints(totalPoints);
           if (Array.isArray(nextCerts)) setEarnedCertifications(nextCerts);
         }}
+        onQuickCreate={canManageTradePortal ? () => setGestorModalKind('training') : undefined}
       />
 
       {/* 7. WEBINARS Y GUÍAS */}
@@ -2171,6 +2211,17 @@ export default function CommunityDashboardClient({
             </a>
           </div>
         </section>
+      )}
+      {/* MODAL RESPONSIVE DE CREACIÓN RÁPIDA (SOLO ROL GESTOR / ADMIN / PM) */}
+      {canManageTradePortal && (
+        <GestorQuickCreateModal
+          kind={gestorModalKind}
+          onClose={() => setGestorModalKind(null)}
+          representations={representations.map((r) => ({
+            id: r.id,
+            label: r.brand || r.title,
+          }))}
+        />
       )}
     </div>
   );

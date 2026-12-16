@@ -179,7 +179,7 @@ export async function hasRoleCapability(
 ): Promise<boolean> {
   if (!role) return false
   const normalized = role.toLowerCase() as RoleKey
-  if (!['admin', 'editor', 'mayorista', 'minorista'].includes(normalized)) {
+  if (!['admin', 'editor', 'gestor', 'mayorista', 'minorista'].includes(normalized)) {
     return false
   }
   const locked = getLockedCapabilityValue(normalized, capability)
@@ -193,12 +193,13 @@ export async function getCapabilitiesForRole(
   role: string | null | undefined,
 ): Promise<RoleCapabilitiesRow> {
   const normalized = (role || '').toLowerCase() as RoleKey
-  if (!['admin', 'editor', 'mayorista', 'minorista'].includes(normalized)) {
+  if (!['admin', 'editor', 'gestor', 'mayorista', 'minorista'].includes(normalized)) {
     return {
       managePagesBlocks: false,
       manageNewsContent: false,
       manageScoringAndTrainings: false,
       viewAnalyticsAndReports: false,
+      manageTradePortalItems: false,
       accessAiTools: false,
       accessCommercialTools: false,
       viewMyContracts: false,
