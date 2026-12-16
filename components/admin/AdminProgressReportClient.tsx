@@ -39,7 +39,7 @@ interface AdminProgressReportClientProps {
   initialOverrides?: ProgressReportOverrides
 }
 
-const DEFAULT_STAGE_PROGRESS_PERCENT = 91
+const DEFAULT_STAGE_PROGRESS_PERCENT = 95
 
 const MATERIAL_STATUS_OPTIONS = [
   'Pendiente de entrega',
@@ -62,34 +62,34 @@ function formatDeterministicIsoDate(iso?: string | null): string {
 
 const MILESTONES = [
   {
-    date: '7 de diciembre',
-    tag: 'Tentativo',
-    title: 'Traspaso y migración llave en mano',
+    date: 'Diciembre 2026',
+    tag: 'Completado',
+    title: 'Web Institucional, 8 REPs y Rol Gestor Operativo',
     description:
-      'Coordinación de dominio productivo, variables de entorno finales y verificación end-to-end de la plataforma en régimen de producción.',
-    accent: '#1b87c7',
-    bg: '#eff6ff',
-    icon: Rocket,
-  },
-  {
-    date: '8 de diciembre',
-    tag: 'Agendado',
-    title: 'Auditoría y refuerzo de ciberseguridad',
-    description:
-      'Revisión integral de seguridad ("trabajo invisible"): cabeceras HTTP, permisos RBAC por rol, endurecimiento de endpoints y validaciones.',
-    accent: '#4d4e4f',
-    bg: '#f9f9f9',
-    icon: ShieldCheck,
-  },
-  {
-    date: '15 de diciembre',
-    tag: 'Cierre tentativo',
-    title: 'Cierre de etapa y puesta en régimen',
-    description:
-      'Validación final de todos los frentes (Sitios, News, Comunidad, SEO/AEO y analíticas) y entrega formal de la etapa.',
+      'Textos institucionales actualizados, 8 REPs 100 % editables en /admin, Portal Trade con rol gestor (+5 pts por carga), modales de carga rápida y banners de invitación editables vía Gmail/WhatsApp.',
     accent: '#3cac59',
     bg: '#ecfdf5',
     icon: CheckCircle2,
+  },
+  {
+    date: 'Corto plazo',
+    tag: 'En curso',
+    title: 'Definiciones Comerciales, Insumos y Credenciales',
+    description:
+      'Cierre de contratos para mayoristas, banners mobile del Portal Trade, insumos de marca (video Caribe Mexicano, fotos de testimonios, métricas PR) y credenciales de Notion, Gmail API y Google AI Studio.',
+    accent: '#1b87c7',
+    bg: '#eff6ff',
+    icon: ShieldCheck,
+  },
+  {
+    date: 'Salida a Producción',
+    tag: 'Próximo paso',
+    title: 'Auditoría Seguridad/SEO 301 y Migración Llave en Mano',
+    description:
+      'Validación RBAC, redirecciones 301, Google Search Console, sincronización con GitHub/Vercel de Promovêre y apuntado final de DNS preservando Google Workspace.',
+    accent: '#4d4e4f',
+    bg: '#f9f9f9',
+    icon: Rocket,
   },
 ]
 
@@ -188,10 +188,10 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
   },
   {
     date: '04/12/2026',
-    phase: '[Sync] Proyecto Promovere · Revisión Integral, Pausa Temporal y Kit Comercial',
-    status: 'current',
+    phase: '[Sync] Proyecto Promovere · Revisión Integral y Alineación de Frentes',
+    status: 'done',
     summary:
-      'Revisión general de la web institucional de Promovêre y del portal Comunidad / Portal Trade (vista mobile-first responsive, roles diferenciados, CRM comercial con plantillas de activación por perfil, gestión de estados de usuario, límites diarios de consultas IA con Gemini 3.5 Flash, analíticas de clics por sección/banner, agenda personal de Google Calendar en /admin e indicadores SEO Ready / AEO Ready). Acuerdo de pausa temporal y congelamiento: se detienen modificaciones manuales en la página de promoción (salvo ajustes mínimos de textos/logos) y se establece una pausa temporal en nuevos desarrollos para auditar, reordenar y consolidar la navegación, el acceso público al catálogo como gancho de registro y la separación de vistas mayorista vs. minorista. Nuevo frente registrado para análisis: especificación del Kit Comercial (/kit-comercial público oculto con noindex, nofollow, navegación por tabs, vista en contexto mobile-first, Mini Banner de mitad de alto, espacio Interblog con doble instancia / rotación cada 5s, cards de REPs, campañas/marcas y enlace "Ver ejemplo en vivo").',
+      'Revisión general de la web institucional de Promovêre y del portal Comunidad / Portal Trade: validación de roles diferenciados, CRM comercial con plantillas de activación por perfil, gestión de estados de usuario, analíticas de clics por sección/banner e indicadores SEO Ready / AEO Ready.',
     resources: [
       {
         label: 'Ver notas y transcripción (04/12)',
@@ -201,79 +201,68 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
     ],
   },
   {
-    date: '07–15/12/2026',
-    phase: 'Migración, Ciberseguridad y Cierre Tentativo',
+    date: '15/12/2026',
+    phase: 'Actualización Integral · Web Institucional, 8 REPs Modulares y Rol Gestor',
+    status: 'current',
+    summary:
+      'Actualización completa de textos en Web Institucional (/ y /nosotros) y 6 unidades de negocio; catálogo y landings de las 8 REPs 100 % editables desde /admin con galerías, carretes, videos, tour VR (Atelier), alianza Interlux Group y banner Omnirooms (Solaris); incorporación del rol gestor (Mariano, Claudia y Fernanda) con 6 accesos rápidos de carga visual, +5 pts por carga, agenda lateral con scroll y modal "Más información", y banners de invitación a Influencers/Prensa y WhatsApp Trade con vista previa editable conectada a Gmail.',
+  },
+  {
+    date: 'Próxima etapa',
+    phase: 'Auditoría de Ciberseguridad, Redirecciones 301 y Migración a Producción',
     status: 'upcoming',
     summary:
-      'Traspaso técnico a GitHub y Vercel de Lucas (tentativo próximo lunes), configuración dual Notion + Supabase, auditoría de ciberseguridad y DNS, enlace de APIs productivas y cierre tentativo de etapa el 15/12.',
+      'Métricas avanzadas con descuento automático de cupos, validación RBAC y protección de archivos privados, redirecciones 301 + Google Search Console, y migración llave en mano a GitHub/Vercel de Promovêre preservando DNS de Google Workspace.',
   },
 ]
 
 const PENDING_MATERIALS = [
   {
-    title: 'Números y datos oficiales de Facts / Métricas',
-    status: 'Pendiente de entrega',
-    detail:
-      'Cifras definitivas y verificadas para los contadores de impacto, alcance regional y trayectoria institucional.',
-  },
-  {
-    title: 'Textos definitivos por sección',
+    title: 'Contratos para Mayoristas (Definición Comercial)',
     status: 'En revisión',
     detail:
-      'Validación y cierre de redacción final en páginas institucionales, servicios y revisión de meta descripciones / resúmenes AEO en /admin.',
+      'Definición comercial sobre la carga y flujo de activación de contratos vigentes y solicitudes de actualización para operadores mayoristas.',
   },
   {
-    title: '4 FAQs definitivas y Términos y Condiciones',
-    status: 'Validación final',
-    detail:
-      'Aprobación del contenido final de las 4 preguntas frecuentes (Home, Nosotros y Comunidad pública) y revisión legal de Términos y Condiciones.',
-  },
-  {
-    title: 'Testimonios recortados y autorizados',
+    title: 'Banners del Portal Trade y Adaptaciones Mobile',
     status: 'Pendiente de entrega',
     detail:
-      'Citas breves editadas para tarjetas limpias, con nombre completo, cargo y marca/empresa confirmada.',
+      'Definición de banners fijos y entrega de piezas gráficas adaptadas a formato mobile para el Portal Trade, Promo News y Prensa.',
   },
   {
-    title: 'Banners adaptados a versión Mobile',
-    status: 'Pendiente de entrega',
-    detail:
-      'Piezas gráficas en formato mobile para los espacios de Promo News y Prensa (el soporte responsive en BlogSettings ya está operativo).',
-  },
-  {
-    title: 'Logos y assets faltantes',
+    title: 'Insumos de Marca Pendientes (Video, Testimonios y PR)',
     status: 'Pendiente parcial',
     detail:
-      'Miniaturas faltantes en artículos puntuales de Blog (7) y Prensa (11), más eventuales logos en alta calidad/SVG de marcas o partners.',
+      'Enlace de video actualizado de Caribe Mexicano, fotografías de perfiles para testimonios autorizados y métricas finales de PR.',
   },
   {
-    title: 'Definiciones de integraciones y migración (7/12)',
+    title: 'Credenciales de Integración (Notion, Gmail API y Google AI Studio)',
     status: 'A coordinar',
     detail:
-      'Accesos DNS/dominio definitivo, validación de cuota/escritura en Supabase, credenciales productivas y alcance posterior de agenda compartida (Lucas, Cata y Carla).',
+      'Enlace final de credenciales de la base de Notion (Agentes comunidades), cuenta operativa de Gmail API (Google Workspace) y acceso productivo a Google AI Studio.',
   },
 ]
 
 const COMPLETED_ITEMS = [
   {
-    title: 'Arquitectura Cloud consolidada',
+    title: 'Web Institucional Promovêre (/ y /nosotros)',
     detail:
-      'Next.js (App Router), Payload CMS 3.0, PostgreSQL en Supabase y almacenamiento de medios optimizado en Vercel Blob.',
+      'Textos institucionales y comerciales actualizados; 6 unidades de negocio alineadas (Vê REPS®, Vê MKT®, Vê PR®, Events, Trade, Fams); auditoría de coherencia y corrección visual del Hero Banner en Nosotros; métricas de Red de Distribución LATAM y PR; Prensa unificada con apertura externa, entrevistas en modal único, FAQs en el footer y Términos y Condiciones / Política de Privacidad.',
   },
   {
-    title: 'Estructura editorial en Sitios y News + Live Preview completo',
+    title: 'Representaciones Oficiales (8 REPs) y Vidriera en Comunidad (/comunidad y /reps/[slug])',
     detail:
-      'Páginas modulares, Blog, Prensa (apertura target="_blank"), Contenidos, BlogSettings y las 8 Marcas/REPs con vista previa en vivo completa en /admin, FAQs restringidas a Home, Nosotros y Comunidad pública.',
+      'Catálogo completo de las 8 REPs con switch de publicación (isPublished), grilla visible en la portada abierta de Comunidad (abriendo en pestaña nueva) con tarjeta gancho final de novedades, landings 100 % editables en /admin con galerías, carretes/sliders, videos, alianzas (Interlux Group), tour VR (Atelier) y banner Omnirooms (Solaris), puerta de login en descargas/capacitación/contratos, botones CTA personalizables y remoción de herramientas inteligentes dentro de cada ficha.',
   },
   {
-    title: 'SEO Ready / AEO Ready auditado y completado en base de datos',
+    title: 'Portal Trade y Nuevo Rol gestor',
     detail:
-      'Columnas de diagnóstico en tiempo real y carga base idempotente completada en 13/13 Páginas (100 % SEO y AEO), 55/55 BlogPosts y 94/94 PressItems (100 % AEO), 100 % editables desde /admin.',
+      'Incorporación del rol gestor (con cuentas demo Mariano, Claudia y Fernanda en /login), carga visual en contexto con botón "+ Nuevo" y modales responsive en Promociones, Eventos/Fam Tours, Webinars, Promo Select, Cápsulas Cortas y Encuestas (con selector de audiencia Minorista / Mayorista / Ambos y sincronización directa con /admin), 6 accesos rápidos en el perfil del gestor, sistema de +5 puntos por carga, agenda lateral con scroll y tarjetas compactas con modal "Más información", y banners de gestión personalizados (ocultando distribuidores oficiales y sumando invitación por correo a Influencers/Prensa y a WhatsApp Trade con nombre completo y modal de vista previa editable).',
   },
   {
-    title: 'Portal privado de Comunidad y roles',
+    title: 'Comunicaciones vía Gmail (Google Workspace) y Estructura CMS/CRM',
     detail:
-      'Control RBAC (admin, editor, mayorista, minorista), 3 herramientas IA (itinerarios, redes, piezas), Branding de Agencia, Mis Contratos, 10 encuestas encadenadas, PromoSelectLinks, Notion Sync y Gmail Mailer.',
+      'Plantillas de correo integradas en la plataforma conectadas a Gmail / Google Workspace con envío gradual controlado (sin Doppler), y reorganización modular de /admin (Sitios, News, CRM, Comunidad y Multimedia con repositorio de fondos y medios generados por IA).',
   },
 ]
 
@@ -285,52 +274,42 @@ interface ProgressStateItem {
 
 const IN_PROGRESS_ITEMS: ProgressStateItem[] = [
   {
-    title: 'En pausa controlada / Validación interna (Equipo Promovêre — Lucas / Carly / Comunicación / Comercial)',
+    title: 'Contratos para Mayoristas',
     detail:
-      'Pausa temporal de nuevos desarrollos acordada el 04/12 para consolidar criterios editoriales y comerciales hacia el cierre tentativo del 15 de diciembre:',
-    bullets: [
-      'Revisión interna de la web de Promovêre (únicamente ajustes mínimos de textos y logos).',
-      'Definición definitiva de estructura de accesos (Mayorista vs. Minorista), acceso público al catálogo como gancho de registro y componentes de portada en Comunidad.',
-      'Mapeo de redirecciones de producto (destinos, representaciones y marcas comerciales) y entrega de datos finales para el componente de itinerarios.',
-    ],
+      'Definición comercial sobre la carga y flujo de activación de contratos vigentes y solicitudes de actualización.',
   },
   {
-    title: 'Integraciones y APIs pendientes de enlazar / migrar',
+    title: 'Banners del Portal Trade y Adaptaciones Mobile',
     detail:
-      'Credenciales y conexiones productivas programadas para quedar operativas junto con la migración:',
-    bullets: [
-      'Migración de Google AI / Gemini API (límites diarios de consultas IA y generación inteligente).',
-      'Enlace productivo de Notion (administración comercial sincronizada con Supabase).',
-      'Configuración de Google / Gmail API con envíos graduales escalonados para evitar bloqueos o clasificación como spam.',
-    ],
+      'Definición de banners fijos y entrega de piezas adaptadas a formato mobile.',
+  },
+  {
+    title: 'Insumos de Marca Pendientes',
+    detail:
+      'Enlace de video actualizado de Caribe Mexicano, fotografías de perfiles para testimonios y métricas finales de PR.',
+  },
+  {
+    title: 'Credenciales de Integración',
+    detail:
+      'Enlace final de credenciales de la base de Notion (Agentes comunidades), cuenta operativa de Gmail API (Google Workspace) y acceso a Google AI Studio.',
   },
 ]
 
 const NEXT_STEPS_AND_BACKLOG: ProgressStateItem[] = [
   {
-    title: 'Migración técnica — Agustín (tentativa próximo lunes)',
+    title: 'Métricas Avanzadas, Cupos y Etiquetado',
     detail:
-      'Traspaso del proyecto a GitHub y Vercel de Lucas, y configuración productiva de la arquitectura dual de bases de datos (Notion para administración comercial + Supabase como base funcional operativa).',
+      'Descuento automático de cupos en webinars/FAMs con inscripción 1-clic, tablero de métricas por REP/usuario y etiquetas automáticas de intereses para segmentación por Gmail.',
   },
   {
-    title: 'Auditoría de ciberseguridad y DNS — Agustín',
+    title: 'Auditoría de Ciberseguridad, SEO y Redirecciones 301',
     detail:
-      'Blindaje completo de accesos, permisos RBAC por rol, endpoints, cabeceras HTTP y configuración de DNS en producción.',
+      'Validación de permisos por rol a nivel API/base de datos, protección de archivos privados, redirecciones 301 de URLs históricas y alta en Google Search Console.',
   },
   {
-    title: 'Integraciones y APIs productivas — Agustín',
+    title: 'Migración Llave en Mano a Producción',
     detail:
-      'Migración de Google AI / Gemini API, enlace de Notion y configuración de Google / Gmail API con envíos graduales escalonados para evitar bloqueos/spam.',
-  },
-  {
-    title: 'Análisis técnico del Kit Comercial (/kit-comercial)',
-    detail:
-      'Preparación y validación del muestrario comercial público oculto (noindex, nofollow) con navegación por tabs, vista mobile-first, Mini Banner de mitad de alto, espacio Interblog de doble instancia cada 5s y enlaces "Ver ejemplo en vivo".',
-  },
-  {
-    title: 'Backlog posterior al 15 de diciembre',
-    detail:
-      'Agenda compartida para Lucas, Cata y Carla e incorporación de nuevas piezas audiovisuales en etapa siguiente.',
+      'Sincronización con el repositorio GitHub y Vercel de Promovêre, configuración de variables de entorno en producción y apuntado final de DNS preservando Google Workspace.',
   },
 ]
 
@@ -1477,7 +1456,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 margin: 0,
               }}
             >
-              Completado / Base consolidada
+              Implementado y Operativo (Completado)
             </h3>
           </div>
 
@@ -1540,7 +1519,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 margin: 0,
               }}
             >
-              En curso / Validación
+              En Curso / Pendiente de Definición
             </h3>
           </div>
 
@@ -1622,7 +1601,7 @@ export const AdminProgressReportClient: React.FC<AdminProgressReportClientProps>
                 margin: 0,
               }}
             >
-              Próximos pasos e ideas futuras
+              Próximos Pasos a Corto Plazo
             </h3>
           </div>
 
