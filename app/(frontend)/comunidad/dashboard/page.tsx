@@ -142,6 +142,7 @@ export default async function ComunidadDashboardPage() {
   const canManageTradePortal =
     userRole === 'gestor' ||
     userRole === 'admin' ||
+    userRole === 'editor' ||
     userEmail === 'projectmanager@promovere.com.ar';
 
   const matchesTargetAudience = (audience?: string | null): boolean => {

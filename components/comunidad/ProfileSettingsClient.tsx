@@ -29,6 +29,8 @@ import {
   GraduationCap,
   Video,
   BarChart3,
+  Mail,
+  MessageCircle,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import GestorQuickCreateModal, {
@@ -123,6 +125,7 @@ export default function ProfileSettingsClient({
   const canManageTradePortal =
     initialUser.role === 'gestor' ||
     initialUser.role === 'admin' ||
+    initialUser.role === 'editor' ||
     String(initialUser.email || '').trim().toLowerCase() === 'projectmanager@promovere.com.ar';
   const [liveScoringPoints, setLiveScoringPoints] = useState<number>(
     initialUser.scoringPoints ?? 0
@@ -772,6 +775,41 @@ export default function ProfileSettingsClient({
                   </button>
                 );
               })}
+
+              {/* Accesos directos a los 2 flujos de invitación en el Portal Trade */}
+              <Link
+                href="/comunidad/dashboard#invitar-influencer-prensa"
+                className="group text-left rounded-2xl border border-slate-200 bg-[#f9f9f9] hover:bg-white hover:border-[#1b87c7] p-4 transition-all shadow-2xs hover:shadow-sm flex items-start gap-3 no-underline"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#1b87c7]/12 text-[#1b87c7] group-hover:bg-[#1b87c7] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-baloo text-sm font-extrabold text-[#4d4e4f] group-hover:text-[#1b87c7] transition-colors">
+                    Invitar Influencer / Prensa
+                  </div>
+                  <p className="text-[11px] text-[#4d4e4f]/70 mt-0.5 leading-snug">
+                    Enviar invitación por correo con vista previa editable
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/comunidad/dashboard#invitar-whatsapp-trade"
+                className="group text-left rounded-2xl border border-slate-200 bg-[#f9f9f9] hover:bg-white hover:border-[#3cac59] p-4 transition-all shadow-2xs hover:shadow-sm flex items-start gap-3 no-underline"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#3cac59]/12 text-[#3cac59] group-hover:bg-[#3cac59] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                  <MessageCircle className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-baloo text-sm font-extrabold text-[#4d4e4f] group-hover:text-[#3cac59] transition-colors">
+                    Invitar a WhatsApp Trade
+                  </div>
+                  <p className="text-[11px] text-[#4d4e4f]/70 mt-0.5 leading-snug">
+                    Preparar invitación al canal oficial por WhatsApp
+                  </p>
+                </div>
+              </Link>
             </div>
           </section>
         )}

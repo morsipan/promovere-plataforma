@@ -22,7 +22,12 @@ function isAuthorizedGestor(user: any): boolean {
   if (!user) return false
   const role = String(user.role || '').toLowerCase()
   const email = String(user.email || '').toLowerCase()
-  return role === 'gestor' || role === 'admin' || email === 'projectmanager@promovere.com.ar'
+  return (
+    role === 'gestor' ||
+    role === 'admin' ||
+    role === 'editor' ||
+    email === 'projectmanager@promovere.com.ar'
+  )
 }
 
 function normalizeAudience(raw: unknown): TargetAudience {

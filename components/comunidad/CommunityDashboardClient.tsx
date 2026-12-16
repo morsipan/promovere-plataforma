@@ -39,6 +39,7 @@ import {
   Calendar,
   Store,
   GraduationCap,
+  Mail,
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import {
@@ -64,6 +65,10 @@ import { getBadgeSvgPath } from '@/lib/communityBadges';
 import { DEFAULT_DASHBOARD_ORDER } from './ProfileSettingsClient';
 import { getBrandSlug } from '@/lib/brands';
 import GestorQuickCreateModal, { type GestorModalKind } from './GestorQuickCreateModal';
+import {
+  GestorInfluencerBanner,
+  GestorWhatsAppInviteBanner,
+} from './GestorInvitationBanners';
 
 export interface DashboardRepresentation {
   id: string | number;
@@ -1861,7 +1866,7 @@ export default function CommunityDashboardClient({
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
               {[
                 { kind: 'event' as GestorModalKind, label: 'Nuevo Evento', icon: Calendar },
                 { kind: 'promotion' as GestorModalKind, label: 'Nueva Promoción', icon: Tag },
@@ -1883,6 +1888,39 @@ export default function CommunityDashboardClient({
                   </button>
                 );
               })}
+
+              {/* Accesos directos a los 2 flujos de invitación / referidos */}
+              <button
+                type="button"
+                onClick={() => {
+                  document
+                    .getElementById('invitar-influencer-prensa')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  window.setTimeout(() => {
+                    document.getElementById('gestor-ref-name')?.focus();
+                  }, 450);
+                }}
+                className="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#4d4e4f] hover:text-[#1b87c7] border border-white/40 shadow-2xs transition-all text-xs font-bold cursor-pointer"
+              >
+                <Mail className="w-4 h-4 text-[#1b87c7] shrink-0" />
+                <span className="truncate">Invitar Influencer / Prensa</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  document
+                    .getElementById('invitar-whatsapp-trade')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  window.setTimeout(() => {
+                    document.getElementById('gestor-wa-name')?.focus();
+                  }, 450);
+                }}
+                className="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#4d4e4f] hover:text-[#1b87c7] border border-white/40 shadow-2xs transition-all text-xs font-bold cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4 text-[#3cac59] shrink-0" />
+                <span className="truncate">Invitar a WhatsApp Trade</span>
+              </button>
             </div>
           </div>
         )}
@@ -2142,8 +2180,8 @@ export default function CommunityDashboardClient({
         );
       })()}
 
-      {/* ESPACIO PUBLICITARIO 1 (SUPERIOR) */}
-      <CommunityAdBannerSlot blocks={activeSettings?.adBannerTop} />
+      {/* ESPACIO PUBLICITARIO 1 (SUPERIOR — Distribuidores Oficiales: oculto en vista de gestores) */}
+      {!canManageTradePortal && <CommunityAdBannerSlot blocks={activeSettings?.adBannerTop} />}
 
       {/* 3. PROMOCIONES Y EVENTOS */}
       {renderSection('promociones')}
@@ -2160,8 +2198,12 @@ export default function CommunityDashboardClient({
         onQuickCreate={canManageTradePortal ? () => setGestorModalKind('promo_select') : undefined}
       />
 
-      {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO) */}
-      <CommunityAdBannerSlot blocks={activeSettings?.adBannerMiddle} />
+      {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO — En vista de gestores: Banner 1 de Invitación a Referidos Influencer/Prensa) */}
+      {canManageTradePortal ? (
+        <GestorInfluencerBanner gestorName={userName} />
+      ) : (
+        <CommunityAdBannerSlot blocks={activeSettings?.adBannerMiddle} />
+      )}
 
       {/* 5. CATÁLOGO DE MARCAS / REPRESENTACIONES (sin íconos verdes, tags en blanco) */}
       {renderSection('representaciones')}
@@ -2229,42 +2271,55 @@ export default function CommunityDashboardClient({
         onPendingCountChange={(nextPending) => setPendingPollsCount(nextPending)}
       />
 
-      {/* ESPACIO PUBLICITARIO 3 (INFERIOR) */}
-      <CommunityAdBannerSlot blocks={activeSettings?.adBannerBottom} />
+      {/* ESPACIO PUBLICITARIO 3 (INFERIOR) + CANAL DE WHATSAPP TRADE (En vista de gestores: Banner 2 con formulario + modal editable) */}
+      {canManageTradePortal ? (
+        <GestorWhatsAppInviteBanner
+          gestorName={userName}
+          whatsappChannelUrl={
+            whatsapp?.whatsappUrl || 'https://chat.whatsapp.com/ISsIz0DNEFrEfnDwA3JLiR'
+          }
+          bgClass={whatsappBgClass}
+          textClass={whatsappTextClass}
+        />
+      ) : (
+        <>
+          <CommunityAdBannerSlot blocks={activeSettings?.adBannerBottom} />
 
-      {/* CANAL DE WHATSAPP TRADE */}
-      {whatsapp?.enabled !== false && whatsapp?.whatsappUrl && (
-        <section
-          className={`relative overflow-hidden rounded-3xl ${whatsappBgClass} ${whatsappTextClass} p-7 sm:p-9 shadow-xl`}
-        >
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold uppercase tracking-wider mb-3">
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>Canal Directo Trade</span>
-              </div>
-              <h2
-                className={`font-baloo text-2xl sm:text-3xl font-extrabold mb-2 leading-tight ${whatsappTextClass}`}
-              >
-                {whatsapp.title || 'Sumate al Canal Oficial de WhatsApp Trade'}
-              </h2>
-              <p className="text-xs sm:text-sm opacity-90 leading-relaxed">
-                {whatsapp.description ||
-                  'Recibí alertas instantáneas de promociones, cupos de Fam Tours, lanzamientos hoteleros y novedades comerciales directo en tu teléfono.'}
-              </p>
-            </div>
-
-            <a
-              href={whatsapp.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#266f39] font-bold text-sm shadow-lg hover:bg-[#f9f9f9] hover:scale-105 active:scale-95 transition-all shrink-0"
+          {/* CANAL DE WHATSAPP TRADE */}
+          {whatsapp?.enabled !== false && whatsapp?.whatsappUrl && (
+            <section
+              className={`relative overflow-hidden rounded-3xl ${whatsappBgClass} ${whatsappTextClass} p-7 sm:p-9 shadow-xl`}
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>{whatsapp.buttonLabel || 'Unirme por WhatsApp'}</span>
-            </a>
-          </div>
-        </section>
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="max-w-2xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold uppercase tracking-wider mb-3">
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Canal Directo Trade</span>
+                  </div>
+                  <h2
+                    className={`font-baloo text-2xl sm:text-3xl font-extrabold mb-2 leading-tight ${whatsappTextClass}`}
+                  >
+                    {whatsapp.title || 'Sumate al Canal Oficial de WhatsApp Trade'}
+                  </h2>
+                  <p className="text-xs sm:text-sm opacity-90 leading-relaxed">
+                    {whatsapp.description ||
+                      'Recibí alertas instantáneas de promociones, cupos de Fam Tours, lanzamientos hoteleros y novedades comerciales directo en tu teléfono.'}
+                  </p>
+                </div>
+
+                <a
+                  href={whatsapp.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#266f39] font-bold text-sm shadow-lg hover:bg-[#f9f9f9] hover:scale-105 active:scale-95 transition-all shrink-0"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{whatsapp.buttonLabel || 'Unirme por WhatsApp'}</span>
+                </a>
+              </div>
+            </section>
+          )}
+        </>
       )}
       {/* MODAL RESPONSIVE DE CREACIÓN RÁPIDA (SOLO ROL GESTOR / ADMIN / PM) */}
       {canManageTradePortal && (
