@@ -216,7 +216,7 @@ export const representationsContent = {
   badge: "Nuestras Representaciones",
   title: "Destinos y Marcas Internacionales",
   subtitle:
-    "Orgullosos de representar de forma oficial a prestigiosos destinos turísticos, DMC's y cadenas hoteleras líderes.",
+    "Orgullosos de representar de forma oficial a prestigiosos destinos turísticos, DMC's y cadenas hoteleras líderes con los que compartimos valores, visión comercial y el potencial de crecimiento que América Latina puede ofrecerles.",
   items: [
     {
       id: "caribe-mexicano",
