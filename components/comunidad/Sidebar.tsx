@@ -3,50 +3,224 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
+  Award,
+  BarChart3,
+  BookOpen,
   Building2,
+  Calendar,
+  ChevronDown,
+  ChevronRight,
   Compass,
-  FolderOpen,
-  Globe,
-  Shield,
-  LogOut,
-  X,
-  Sparkles,
   ExternalLink,
+  FolderOpen,
+  GraduationCap,
+  LogOut,
+  MapPin,
+  Phone,
+  Settings,
+  Shield,
+  Sparkles,
+  Store,
+  Tag,
   User as UserIcon,
   CheckCircle2,
-  Phone,
-  MapPin,
-  Tag,
-  Calendar,
-  Video,
-  BookOpen,
-  Settings,
+  X,
 } from 'lucide-react';
 import type { User } from '@/payload-types';
 import UserProfileItem, { formatRole } from './UserProfileItem';
 
 export interface SidebarProps {
-  /**
-   * Datos del usuario obtenidos desde la sesión (Server Component).
-   * Si no se especifica, UserProfileItem los consultará automáticamente vía REST.
-   */
   user?: Partial<User> | any | null;
-  /**
-   * Estado de carga de la sesión.
-   */
   loading?: boolean;
-  /**
-   * Control opcional de visibilidad para versión móvil.
-   */
   isOpen?: boolean;
-  /**
-   * Función para cerrar el sidebar en dispositivos móviles.
-   */
   onClose?: () => void;
-  /**
-   * Clases CSS complementarias.
-   */
   className?: string;
+}
+
+interface SidebarSubItem {
+  label: string;
+  href: string;
+  external?: boolean;
+  badge?: string;
+}
+
+interface SidebarNavEntry {
+  id: string;
+  name: string;
+  href?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: string;
+  comingSoon?: boolean;
+  action?: 'open_polls';
+  children?: SidebarSubItem[];
+}
+
+const TOOLS_SUBITEMS: SidebarSubItem[] = [
+  { label: 'Itinerarios', href: '/comunidad/dashboard/herramientas/itinerarios' },
+  { label: 'Contenido para redes', href: '/comunidad/dashboard/herramientas/redes' },
+  { label: 'Diseñador de flyers', href: '/comunidad/dashboard/herramientas/piezas' },
+  { label: 'Flightaware', href: 'https://es.flightaware.com/', external: true },
+  { label: 'Passport index', href: 'https://www.passportindex.org/', external: true },
+  {
+    label: 'Perfit',
+    href: 'https://www.myperfit.com/',
+    external: true,
+    badge: 'Promovêre',
+  },
+];
+
+const DESTINATIONS_SUBITEMS: SidebarSubItem[] = [
+  { label: 'Ver todos los destinos', href: '/comunidad/dashboard#representaciones' },
+  { label: 'América del Sur', href: '/comunidad/dashboard#representaciones' },
+  { label: 'Caribe', href: '/comunidad/dashboard#representaciones' },
+  { label: 'América del Norte', href: '/comunidad/dashboard#representaciones' },
+  { label: 'Europa', href: '/comunidad/dashboard#representaciones' },
+];
+
+const PROMOTIONS_SUBITEMS: SidebarSubItem[] = [
+  { label: 'Todas las promociones', href: '/comunidad/dashboard#promociones' },
+  { label: 'Tarifas de agente Lomas – Solaris', href: '/comunidad/dashboard#promociones' },
+  { label: 'Plan de incentivos ATELIER', href: '/comunidad/dashboard#promociones' },
+  { label: 'Plan de incentivos BLUMA – Lomas', href: '/comunidad/dashboard#promociones' },
+  { label: 'Tarifa de agente HELLENIC', href: '/comunidad/dashboard#promociones' },
+  { label: 'Promos (Reps y campañas)', href: '/comunidad/dashboard#promociones' },
+];
+
+function buildNavEntries(role?: string | null): SidebarNavEntry[] {
+  const normalizedRole = String(role || 'minorista').toLowerCase();
+
+  const herramientasGroup: SidebarNavEntry = {
+    id: 'herramientas',
+    name: 'Herramientas',
+    icon: Sparkles,
+    children: TOOLS_SUBITEMS,
+  };
+
+  const destinosGroup: SidebarNavEntry = {
+    id: 'destinos',
+    name: 'Destinos y catálogos',
+    icon: Compass,
+    children: DESTINATIONS_SUBITEMS,
+  };
+
+  const webinarsItem: SidebarNavEntry = {
+    id: 'webinars-eventos',
+    name: 'Webinars y calendario de eventos',
+    href: '/comunidad/dashboard#eventos',
+    icon: Calendar,
+  };
+
+  const promocionesGroup: SidebarNavEntry = {
+    id: 'promociones',
+    name: 'Promociones e incentivos',
+    icon: Tag,
+    children: PROMOTIONS_SUBITEMS,
+  };
+
+  const accesoProductosItem: SidebarNavEntry = {
+    id: 'acceso-productos',
+    name: 'Acceso a productos',
+    href: '/comunidad/dashboard#promo-select',
+    icon: Store,
+  };
+
+  const misProductosItem: SidebarNavEntry = {
+    id: 'mis-productos',
+    name: 'Mis Productos',
+    href: '/comunidad/dashboard#promo-select',
+    icon: Store,
+  };
+
+  const contratosItem: SidebarNavEntry = {
+    id: 'contratos',
+    name: 'Contratos activos',
+    href: '/comunidad/dashboard/contratos',
+    icon: Shield,
+  };
+
+  const guiasItem: SidebarNavEntry = {
+    id: 'guias',
+    name: 'Guías prácticas y novedades',
+    href: '/comunidad/dashboard#herramientas-importantes',
+    icon: BookOpen,
+  };
+
+  const capacitacionesItem: SidebarNavEntry = {
+    id: 'capacitaciones',
+    name: 'Capacitaciones on demand',
+    href: '/comunidad/dashboard#capacitaciones-capsulas',
+    icon: GraduationCap,
+  };
+
+  const certificacionesItem: SidebarNavEntry = {
+    id: 'certificaciones',
+    name: 'Certificaciones',
+    badge: 'Próximamente',
+    comingSoon: true,
+    icon: Award,
+  };
+
+  const perfilItem: SidebarNavEntry = {
+    id: 'perfil',
+    name: 'Mi perfil',
+    href: '/comunidad/dashboard/perfil',
+    icon: Settings,
+  };
+
+  const encuestasItem: SidebarNavEntry = {
+    id: 'encuestas',
+    name: 'Encuestas con scoring',
+    href: '/comunidad/dashboard',
+    action: 'open_polls',
+    icon: BarChart3,
+  };
+
+  // Perfil Mayorista
+  if (normalizedRole === 'mayorista') {
+    return [
+      contratosItem,
+      misProductosItem,
+      webinarsItem,
+      destinosGroup,
+      promocionesGroup,
+      guiasItem,
+      capacitacionesItem,
+      herramientasGroup,
+      perfilItem,
+      encuestasItem,
+    ];
+  }
+
+  // Perfil Minorista
+  if (normalizedRole === 'minorista') {
+    return [
+      herramientasGroup,
+      destinosGroup,
+      webinarsItem,
+      promocionesGroup,
+      accesoProductosItem,
+      guiasItem,
+      capacitacionesItem,
+      certificacionesItem,
+      perfilItem,
+      encuestasItem,
+    ];
+  }
+
+  // Vista unificada para Gestor / Admin / Editor
+  return [
+    ...(normalizedRole === 'admin' ? [contratosItem] : []),
+    herramientasGroup,
+    destinosGroup,
+    webinarsItem,
+    promocionesGroup,
+    accesoProductosItem,
+    guiasItem,
+    capacitacionesItem,
+    certificacionesItem,
+    perfilItem,
+    ...(normalizedRole !== 'gestor' ? [encuestasItem] : []),
+  ];
 }
 
 export default function Sidebar({
@@ -58,6 +232,15 @@ export default function Sidebar({
 }: SidebarProps) {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    herramientas: false,
+    destinos: false,
+    promociones: false,
+  });
+
+  const toggleGroup = (id: string) => {
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const handleLogout = async () => {
     try {
@@ -72,75 +255,7 @@ export default function Sidebar({
     }
   };
 
-  const canSeeContracts = user?.role === 'mayorista' || user?.role === 'admin';
-
-  const navLinks = [
-    {
-      name: 'Herramientas Inteligentes',
-      href: '/comunidad/dashboard#herramientas',
-      icon: Sparkles,
-      description: 'Itinerarios IA, Copies y Placas',
-    },
-    {
-      name: 'Herramientas Esenciales',
-      href: '/comunidad/dashboard#herramientas-esenciales',
-      icon: Globe,
-      description: 'Pasaportes, vuelos y utilidades',
-    },
-    {
-      name: 'Promociones & Incentivos',
-      href: '/comunidad/dashboard#promociones',
-      icon: Tag,
-      description: 'Beneficios y vigencia trade',
-    },
-    {
-      name: 'Eventos & Fam Tours',
-      href: '/comunidad/dashboard#eventos',
-      icon: Calendar,
-      description: 'Calendario y destacados',
-    },
-    {
-      name: 'Catálogo de Marcas',
-      href: '/comunidad/dashboard#representaciones',
-      icon: Compass,
-      description: 'Marcas y cadenas hoteleras',
-    },
-    ...(canSeeContracts
-      ? [
-          {
-            name: 'Mis Contratos',
-            href: '/comunidad/dashboard/contratos',
-            icon: Shield,
-            description: 'Acuerdos exclusivos mayoristas',
-          },
-        ]
-      : []),
-    {
-      name: 'Capacitaciones',
-      href: '/comunidad/dashboard#capacitaciones-capsulas',
-      icon: FolderOpen,
-      description: 'Cápsulas, mini-tests e insignias',
-    },
-    {
-      name: 'Webinars',
-      href: '/comunidad/dashboard#webinars',
-      icon: Video,
-      description: 'Videos y grabaciones',
-    },
-    {
-      name: 'Guías y Novedades',
-      href: '/comunidad/dashboard#herramientas-importantes',
-      icon: BookOpen,
-      description: 'Notas de blog y guías',
-    },
-    {
-      name: 'Mi Perfil y Logros',
-      href: '/comunidad/dashboard/perfil',
-      icon: Settings,
-      description: 'Datos, insignias y branding',
-    },
-  ];
-
+  const navEntries = buildNavEntries(user?.role);
   const isAdminOrEditor = user?.role === 'admin' || user?.role === 'editor';
 
   const sidebarContent = (
@@ -180,7 +295,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onClose}
-            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-[#4d4e4f] hover:bg-slate-100 transition-colors"
+            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-[#4d4e4f] hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Cerrar menú lateral"
           >
             <X className="w-5 h-5" />
@@ -188,34 +303,146 @@ export default function Sidebar({
         ) : null}
       </div>
 
-      {/* 2. Cuerpo de Navegación y Accesos Rápidos (Scrollable) */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {/* Sección Principal */}
+      {/* 2. Cuerpo de Navegación Agrupado por Acordeón (Scrollable) */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         <div>
           <span className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
             Navegación Privada
           </span>
-          <nav className="space-y-1">
-            {navLinks.map((item) => {
-              const Icon = item.icon;
+          <nav className="space-y-1" aria-label="Menú principal del Portal Trade">
+            {navEntries.map((entry) => {
+              const Icon = entry.icon;
+
+              // Grupo colapsable (Acordeón)
+              if (entry.children && entry.children.length > 0) {
+                const isExpanded = Boolean(openGroups[entry.id]);
+                return (
+                  <div key={entry.id} className="rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(entry.id)}
+                      aria-expanded={isExpanded}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold transition-all cursor-pointer group ${
+                        isExpanded
+                          ? 'bg-[#f0f7fc] text-[#1b87c7]'
+                          : 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f9f9f9]'
+                      }`}
+                    >
+                      <div
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          isExpanded
+                            ? 'bg-[#1b87c7]/15 text-[#1b87c7]'
+                            : 'bg-slate-100 text-slate-500 group-hover:bg-[#1b87c7]/10 group-hover:text-[#1b87c7]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span className="flex-1 truncate leading-tight">{entry.name}</span>
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4 shrink-0 text-[#1b87c7]" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#1b87c7]" />
+                      )}
+                    </button>
+
+                    {isExpanded ? (
+                      <div className="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5 pb-1">
+                        {entry.children.map((sub) =>
+                          sub.external ? (
+                            <a
+                              key={sub.label}
+                              href={sub.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={onClose}
+                              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#4d4e4f]/85 hover:text-[#1b87c7] hover:bg-[#f9f9f9] transition-colors no-underline"
+                            >
+                              <span className="truncate">{sub.label}</span>
+                              <span className="inline-flex items-center gap-1 shrink-0">
+                                {sub.badge ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#3cac59]/12 text-[#266f39] text-[9px] font-bold uppercase">
+                                    {sub.badge}
+                                  </span>
+                                ) : null}
+                                <ExternalLink className="w-3 h-3 text-slate-400" />
+                              </span>
+                            </a>
+                          ) : (
+                            <Link
+                              key={sub.label}
+                              href={sub.href}
+                              onClick={onClose}
+                              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#4d4e4f]/85 hover:text-[#1b87c7] hover:bg-[#f9f9f9] transition-colors no-underline"
+                            >
+                              <span className="truncate">{sub.label}</span>
+                            </Link>
+                          )
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              }
+
+              // Ítem "Próximamente" (ej. Certificaciones)
+              if (entry.comingSoon) {
+                return (
+                  <div
+                    key={entry.id}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#4d4e4f]/65 bg-[#f9f9f9]/70 border border-dashed border-slate-200/80 cursor-default"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="flex-1 truncate leading-tight">{entry.name}</span>
+                    {entry.badge ? (
+                      <span className="px-1.5 py-0.5 rounded-md bg-slate-200/80 text-[#4d4e4f] text-[9px] font-bold uppercase tracking-wider shrink-0">
+                        {entry.badge}
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              }
+
+              // Ítem acción de Encuestas con scoring
+              if (entry.action === 'open_polls') {
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => {
+                      onClose?.();
+                      if (
+                        typeof window !== 'undefined' &&
+                        window.location.pathname === '/comunidad/dashboard'
+                      ) {
+                        window.dispatchEvent(new Event('promovere:open-polls'));
+                      } else if (typeof window !== 'undefined') {
+                        window.location.assign('/comunidad/dashboard?polls=1');
+                      }
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group cursor-pointer"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="flex-1 truncate leading-tight">{entry.name}</span>
+                  </button>
+                );
+              }
+
+              // Enlace directo estándar
               return (
                 <Link
-                  key={item.name}
-                  href={item.href}
+                  key={entry.id}
+                  href={entry.href || '/comunidad/dashboard'}
                   onClick={onClose}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group no-underline"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate leading-tight font-medium">
-                      {item.name}
-                    </span>
-                    <span className="block text-[11px] text-slate-400 truncate font-normal">
-                      {item.description}
-                    </span>
-                  </div>
+                  <span className="flex-1 truncate leading-tight">{entry.name}</span>
                 </Link>
               );
             })}
@@ -227,7 +454,7 @@ export default function Sidebar({
           <div>
             <Link
               href="/admin"
-              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#1b87c7] bg-[#1b87c7]/10 hover:bg-[#1b87c7]/15 border border-[#1b87c7]/25 transition-colors"
+              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#1b87c7] bg-[#1b87c7]/10 hover:bg-[#1b87c7]/15 border border-[#1b87c7]/25 transition-colors no-underline"
             >
               <span className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-[#1b87c7]" />
@@ -269,7 +496,7 @@ export default function Sidebar({
               <button
                 type="button"
                 onClick={() => setShowProfileModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
                 aria-label="Cerrar modal de perfil"
               >
                 <X className="w-4 h-4" />
@@ -318,7 +545,7 @@ export default function Sidebar({
                 type="button"
                 disabled={loggingOut}
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors active:scale-[0.98] cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>{loggingOut ? 'Cerrando sesión...' : 'Cerrar Sesión'}</span>

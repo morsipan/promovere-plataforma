@@ -469,6 +469,18 @@ export default function CommunityDashboardClient({
     initialEarnedCertifications,
   );
   const [pollsModalOpen, setPollsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenPolls = () => setPollsModalOpen(true);
+    window.addEventListener('promovere:open-polls', handleOpenPolls);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('polls') === '1' && userRole !== 'gestor') {
+        setPollsModalOpen(true);
+      }
+    } catch {}
+    return () => window.removeEventListener('promovere:open-polls', handleOpenPolls);
+  }, [userRole]);
   const [pendingPollsCount, setPendingPollsCount] = useState<number>(
     () => activePolls.filter((p) => p.userVotedOptionIndex === null).length
   );
