@@ -102,18 +102,18 @@ export const siteConfig: SiteConfig = {
 
 // Nota: Las Preguntas Frecuentes (FAQs) se ubican exclusivamente en el Footer (AEO).
 export const navLinks: NavLink[] = [
-  { label: "Servicios", href: "#servicios" },
-  { label: "Representaciones", href: "#representaciones" },
-  { label: "Blog", href: "#blog" },
-  { label: "Prensa", href: "#prensa" },
-  { label: "Contacto", href: "#contacto" },
+  { label: "Servicios", href: "/#servicios" },
+  { label: "Representaciones", href: "/#representaciones" },
+  { label: "Blog", href: "/#blog" },
+  { label: "Prensa", href: "/#prensa" },
+  { label: "Contacto", href: "/#contacto" },
 ];
 
 export const heroContent = {
   badge: "Especialistas en Marketing y Representación Turística",
   title: "Somos Promovêre",
   subtitle:
-    "Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su desarrollo comercial y posicionamiento a partir de estrategias personalizadas para una amplia red de tour operadores y agencias de viajes que denominamos Comunidad Promovere con el soporte de alianzas de relaciones públicas con medios especializados, tradicionales, masivos, creadores de contenidos e influencers.",
+    "Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su desarrollo comercial y posicionamiento a partir de estrategias personalizadas para una amplia red de tour operadores y agencias de viajes con el soporte de alianzas de relaciones públicas con medios especializados, tradicionales, masivos, creadores de contenidos e influencers.",
   cta1: { label: "Nuestras Representaciones", href: "#representaciones" },
   cta2: { label: "Comunidad Promovêre", href: "/comunidad" },
   backgroundImage: "/assets/WebP/hero-bg-promovere.webp",

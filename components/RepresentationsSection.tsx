@@ -358,40 +358,69 @@ export default function RepresentationsSection({
             );
           })}
 
-          {/* 9.ª Tarjeta Final Integrada en la Grilla: Invitación a Nuevas Marcas (100% editable desde Payload) */}
-          {showCtaCard ? (
-            <a
-              href={ctaCardHref}
-              className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-7 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 min-h-[410px] sm:min-h-[430px] flex flex-col justify-between text-white hover:-translate-y-1 no-underline"
-            >
-              <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
-              <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-[#3cac59]/25 blur-2xl" />
+          {/* Tarjeta/Banner Final Dinámico: Invitación a Nuevas Marcas (se adapta para evitar huecos huérfanos en la grilla) */}
+          {showCtaCard ? (() => {
+            const remLg = items.length % 3;
+            const remMd = items.length % 2;
+            const isFullWidthLg = remLg === 0;
+            const lgSpanClass =
+              remLg === 0 ? 'lg:col-span-3' : remLg === 1 ? 'lg:col-span-2' : 'lg:col-span-1';
+            const mdSpanClass = remMd === 0 ? 'md:col-span-2' : 'md:col-span-1';
+            const resolvedCtaHref = ctaCardHref.startsWith('#') ? `/${ctaCardHref}` : ctaCardHref;
 
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider font-sans">
-                  <Sparkles className="w-3.5 h-3.5 text-[#f9f9f9]" />
-                  <span>{ctaCardBadge}</span>
-                </span>
-                <PlusCircle className="w-6 h-6 text-white/80 group-hover:scale-110 transition-transform" />
-              </div>
+            return (
+              <a
+                href={resolvedCtaHref}
+                className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] p-7 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 flex flex-col justify-between text-white hover:-translate-y-1 no-underline ${mdSpanClass} ${lgSpanClass} ${
+                  isFullWidthLg
+                    ? 'min-h-[260px] lg:flex-row lg:items-center lg:gap-10'
+                    : 'min-h-[410px] sm:min-h-[430px]'
+                }`}
+              >
+                <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
+                <div className="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-[#3cac59]/25 blur-2xl" />
 
-              <div className="relative z-10 my-auto py-6">
-                <h3 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight mb-3">
-                  {ctaCardTitle}
-                </h3>
-                <p className="text-sm text-[#f9f9f9]/90 leading-relaxed font-sans">
-                  {ctaCardDescription}
-                </p>
-              </div>
+                <div className={`relative z-10 ${isFullWidthLg ? 'lg:max-w-2xl' : 'w-full flex flex-col justify-between h-full'}`}>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider font-sans">
+                      <Sparkles className="w-3.5 h-3.5 text-[#f9f9f9]" />
+                      <span>{ctaCardBadge}</span>
+                    </span>
+                    {!isFullWidthLg && (
+                      <PlusCircle className="w-6 h-6 text-white/80 group-hover:scale-110 transition-transform" />
+                    )}
+                  </div>
 
-              <div className="relative z-10">
-                <span className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-white text-[#4d4e4f] group-hover:bg-[#f9f9f9] font-bold text-sm shadow-md transition-all font-sans">
-                  <span>{ctaCardButtonLabel}</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
-                </span>
-              </div>
-            </a>
-          ) : null}
+                  <div className={isFullWidthLg ? 'py-1' : 'my-auto py-6'}>
+                    <h3 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight mb-3">
+                      {ctaCardTitle}
+                    </h3>
+                    <p className="text-sm sm:text-base text-[#f9f9f9]/90 leading-relaxed font-sans">
+                      {ctaCardDescription}
+                    </p>
+                  </div>
+
+                  {!isFullWidthLg && (
+                    <div className="mt-4">
+                      <span className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-white text-[#4d4e4f] group-hover:bg-[#f9f9f9] font-bold text-sm shadow-md transition-all font-sans">
+                        <span>{ctaCardButtonLabel}</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {isFullWidthLg && (
+                  <div className="relative z-10 mt-6 lg:mt-0 shrink-0">
+                    <span className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-white text-[#4d4e4f] group-hover:bg-[#f9f9f9] font-bold text-sm sm:text-base shadow-md transition-all font-sans">
+                      <span>{ctaCardButtonLabel}</span>
+                      <ArrowUpRight className="w-4 h-4 text-[#1b87c7]" />
+                    </span>
+                  </div>
+                )}
+              </a>
+            );
+          })() : null}
         </div>
       </div>
 

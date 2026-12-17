@@ -86,16 +86,22 @@ export default function Navbar({ data }: NavbarProps) {
     data?.navItems && data.navItems.length > 0 ? data.navItems : navLinks;
 
   // Las Preguntas Frecuentes (FAQs) se ubican exclusivamente en el Footer (AEO)
-  const items = rawItems.filter((item) => {
-    const hrefLower = (item.href || '').toLowerCase();
-    const labelLower = (item.label || '').toLowerCase();
-    const isFaqHref = hrefLower === '/faq' || hrefLower === '#faq' || hrefLower.endsWith('/faq');
-    const isFaqLabel =
-      labelLower === 'faq' ||
-      labelLower === 'faqs' ||
-      labelLower.includes('preguntas frecuentes');
-    return !isFaqHref && !isFaqLabel;
-  });
+  // Además normalizamos cualquier ancla relativa (`#...`) a `/#...` para que funcione desde /nosotros, /prensa, etc.
+  const items = rawItems
+    .filter((item) => {
+      const hrefLower = (item.href || '').toLowerCase();
+      const labelLower = (item.label || '').toLowerCase();
+      const isFaqHref = hrefLower === '/faq' || hrefLower === '#faq' || hrefLower.endsWith('/faq');
+      const isFaqLabel =
+        labelLower === 'faq' ||
+        labelLower === 'faqs' ||
+        labelLower.includes('preguntas frecuentes');
+      return !isFaqHref && !isFaqLabel;
+    })
+    .map((item) => ({
+      ...item,
+      href: item.href?.startsWith('#') ? `/${item.href}` : item.href,
+    }));
   const ctaLabel = data?.ctaLabel || 'Comunidad';
   const rawCtaHref = data?.ctaHref || '/comunidad';
   const ctaHref = rawCtaHref === '/comunidad/login' ? '/comunidad' : rawCtaHref;

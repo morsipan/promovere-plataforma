@@ -157,7 +157,7 @@ async function run() {
       return {
         ...block,
         subtitle:
-          'Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su desarrollo comercial y posicionamiento a partir de estrategias personalizadas para una amplia red de tour operadores y agencias de viajes que denominamos Comunidad Promovere con el soporte de alianzas de relaciones públicas con medios especializados, tradicionales, masivos, creadores de contenidos e influencers.',
+          'Impulsamos marcas turísticas en los mercados de América Latina, promoviendo su desarrollo comercial y posicionamiento a partir de estrategias personalizadas para una amplia red de tour operadores y agencias de viajes con el soporte de alianzas de relaciones públicas con medios especializados, tradicionales, masivos, creadores de contenidos e influencers.',
       }
     }
 
@@ -247,6 +247,13 @@ async function run() {
         subtitle:
           'Medimos el impacto real de cada acción de prensa, relaciones públicas y posicionamiento editorial en los mercados clave de LATAM.',
         metrics: updatedMetrics,
+      }
+    }
+
+    if (block.blockType === 'pressCtaBanner') {
+      return {
+        ...block,
+        ctaText: 'Ver cobertura de prensa',
       }
     }
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { ArrowLeft, BookOpen, Newspaper, Sparkles } from 'lucide-react';
+import { ArrowLeft, Newspaper } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import PageLivePreview from '@/components/PageLivePreview';
@@ -190,37 +190,17 @@ export default async function PrensaPage() {
             {renderSafeBrandTitle(hdr.title || pressContent.title)}
           </h1>
           <p
-            className={`text-base sm:text-lg max-w-2xl leading-relaxed mb-8 ${
+            className={`text-base sm:text-lg max-w-2xl leading-relaxed ${
               isDarkHdr ? 'text-[#f9f9f9]/85' : 'text-[#4d4e4f]/80'
             }`}
           >
             {hdr.subtitle || pressContent.subtitle}
           </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/blog"
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
-                isDarkHdr
-                  ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
-                  : 'bg-white hover:bg-slate-50 border-slate-200 text-[#4d4e4f]'
-              }`}
-            >
-              <BookOpen className="w-4 h-4 text-[#1b87c7]" />
-              <span>Ir al Blog Propio</span>
-            </Link>
-            <Link
-              href="/comunidad"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#2d8d45] text-white text-xs sm:text-sm font-bold transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Acceder a Comunidad Promovêre</span>
-            </Link>
-          </div>
         </div>
       </section>
 
       <PressSection
+        data={{ showCommunityBanner: false }}
         collectionItems={pressItems}
         blogSettings={blogSettings}
         hideViewAllCta

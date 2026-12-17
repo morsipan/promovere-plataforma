@@ -57,7 +57,10 @@ export default function PressCtaBannerSection({
   const subtitle =
     data?.subtitle?.trim() ||
     (featuredPress?.title ? `Destacado: ${featuredPress.title}` : '');
-  const ctaText = data?.ctaText || 'Ver Prensa y Apariciones';
+  const ctaText =
+    data?.ctaText && data.ctaText !== 'Ver Prensa y Apariciones'
+      ? data.ctaText
+      : 'Ver cobertura de prensa';
   const ctaUrl = data?.ctaUrl || '/prensa';
   const openInNewTab = Boolean(data?.openInNewTab);
 
@@ -119,9 +122,9 @@ export default function PressCtaBannerSection({
         </div>
       </div>
 
-      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] group-hover:bg-[#156d9f] text-white text-xs sm:text-sm font-bold shrink-0 shadow-sm transition-colors font-sans">
+      <span className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-[#1b87c7] group-hover:bg-[#156d9f] text-white text-sm sm:text-base font-extrabold shrink-0 shadow-md transition-all font-sans">
         <span>{ctaText}</span>
-        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+        <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
       </span>
     </>
   );

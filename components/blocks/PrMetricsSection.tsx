@@ -389,6 +389,29 @@ export default function PrMetricsSection({ data, pressItems }: PrMetricsSectionP
             );
           })}
         </div>
+
+        {/* Botón CTA destacado entre Métricas de PR y Muestra de Prensa */}
+        <div className="mt-12 pt-8 border-t border-current/10 flex justify-center">
+          <a
+            href="/#contacto"
+            onClick={(e) => {
+              const contactEl = document.getElementById('contacto');
+              if (contactEl) {
+                e.preventDefault();
+                window.dispatchEvent(
+                  new CustomEvent('promovere:select-service', {
+                    detail: 'Relaciones Públicas (Vê PR®)',
+                  })
+                );
+                contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
+            className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-[#3cac59] hover:bg-[#31964c] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#3cac59]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline font-sans"
+          >
+            <span>Quiero una campaña de PR</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
       </div>
     </section>
   );

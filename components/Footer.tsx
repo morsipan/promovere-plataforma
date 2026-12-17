@@ -460,9 +460,13 @@ export default function Footer({
                     const isLegalTerms =
                       link.href === '/terminos-y-condiciones' ||
                       link.label.toLowerCase().includes('términos');
+                    const normalizedHref =
+                      link.href?.startsWith('#') && variant !== 'comunidad'
+                        ? `/${link.href}`
+                        : link.href;
                     const resolvedHref = isLegalTerms
                       ? '/terminos-y-condiciones'
-                      : link.href;
+                      : normalizedHref;
                     return (
                       <li key={link.label}>
                         <a

@@ -252,6 +252,20 @@ export default function ComunidadLoginPage() {
                 </button>
               </form>
 
+              {/* Acceso visible a Registro / Crear cuenta */}
+              <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+                <p className="text-xs text-[#4d4e4f]/75 mb-2">
+                  ¿Todavía no tenés cuenta en Comunidad Promovêre?
+                </p>
+                <Link
+                  href="/register"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-[#3cac59] bg-[#3cac59]/8 hover:bg-[#3cac59] text-[#266f39] hover:text-white font-bold text-xs sm:text-sm transition-colors no-underline"
+                >
+                  <span>Crear cuenta / Registrarse</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
               {/* Accesos Demo Rápidos */}
               <div className="mt-6 pt-5 border-t border-slate-100 space-y-3.5">
                 <div>
