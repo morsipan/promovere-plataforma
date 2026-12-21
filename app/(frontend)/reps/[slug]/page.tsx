@@ -32,6 +32,9 @@ import RepSectionsRenderer, {
 } from '@/components/reps/RepSectionsRenderer';
 import { getMediaUrl } from '@/lib/media';
 import { getBlogPostSlug, formatBlogDateUtc } from '@/lib/blog';
+import { buildAuthHref } from '@/lib/safeRedirect';
+import { getEmailActivationStatus, type EmailActivationStatus } from '@/lib/accountActivation';
+import { ActivationPendingBanner } from '@/components/comunidad/ActivationPendingNotice';
 
 export const dynamic = 'force-dynamic';
 
@@ -165,6 +168,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
   let hasMayoristaContract = false;
   let isAuthenticated = false;
   let userRole: string | null = null;
+  let userEmail: string | null = null;
+  let activationStatus: EmailActivationStatus = getEmailActivationStatus(null);
 
   try {
     const payload = await getPayload({ config });
@@ -173,6 +178,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
     const user = authRes?.user as any;
     isAuthenticated = Boolean(user?.id);
     userRole = typeof user?.role === 'string' ? user.role : null;
+    userEmail = typeof user?.email === 'string' ? user.email : null;
+    activationStatus = getEmailActivationStatus(user);
     const isMayoristaOrAdmin = user?.role === 'mayorista' || user?.role === 'admin';
 
     const [
@@ -415,7 +422,7 @@ export default async function RepDetailPage({ params }: RepPageProps) {
   const backToRepsLabel =
     (typeof rep.backToCommunityLabel === 'string' && rep.backToCommunityLabel.trim()) ||
     'Volver a Comunidad';
-  const loginRedirectHref = `/login?redirect=${encodeURIComponent(`/reps/${normalizedSlug}`)}`;
+  const loginRedirectHref = buildAuthHref('/comunidad/login', `/reps/${normalizedSlug}`);
   const contactHref =
     rep.contactWhatsapp?.trim() ||
     `mailto:${rep.contactEmail || 'marketing@promovere.com.ar'}?subject=${encodeURIComponent(
@@ -429,6 +436,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
         headerData={headerData}
         isAuthenticated={isAuthenticated}
         currentRepSlug={normalizedSlug}
+        activationStatus={activationStatus}
+        userEmail={userEmail}
       />
 
       {/* 1. HERO PANORÁMICO DE LA REP */}
@@ -502,16 +511,26 @@ export default async function RepDetailPage({ params }: RepPageProps) {
 
             {officialUrl ? (
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a
-                  href={officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] text-xs font-bold shadow-sm no-underline transition-colors"
-                >
-                  <Globe className="w-4 h-4 text-[#1b87c7]" />
-                  <span>Sitio Oficial</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#4d4e4f]" />
-                </a>
+                {isAuthenticated ? (
+                  <a
+                    href={officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] text-xs font-bold shadow-sm no-underline transition-colors"
+                  >
+                    <Globe className="w-4 h-4 text-[#1b87c7]" />
+                    <span>Sitio Oficial</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#4d4e4f]" />
+                  </a>
+                ) : (
+                  <Link
+                    href={loginRedirectHref}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] text-xs font-bold shadow-sm no-underline transition-colors"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-[#1b87c7]" />
+                    <span>Sitio Oficial</span>
+                  </Link>
+                )}
               </div>
             ) : null}
           </div>
@@ -519,6 +538,11 @@ export default async function RepDetailPage({ params }: RepPageProps) {
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+        {/* Aviso de activación pendiente por correo (5 días, no bloqueante) */}
+        {isAuthenticated && activationStatus.isPending ? (
+          <ActivationPendingBanner status={activationStatus} userEmail={userEmail} />
+        ) : null}
+
         {/* 2. FRANJA DE HITOS Y CIFRAS CLAVE */}
         {keyStats.length > 0 && (
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -564,7 +588,11 @@ export default async function RepDetailPage({ params }: RepPageProps) {
             <StrategicAllianceBlock alliance={rep.strategicAlliance} />
 
             {/* Video Destacado de la Marca (si está cargado en Tab 2) */}
-            <FeaturedVideoBlock video={rep.featuredVideo} />
+            <FeaturedVideoBlock
+              video={rep.featuredVideo}
+              isAuthenticated={isAuthenticated}
+              loginRedirectHref={loginRedirectHref}
+            />
 
             {highlights.length > 0 && (
               <div className="space-y-4">
@@ -633,7 +661,11 @@ export default async function RepDetailPage({ params }: RepPageProps) {
         </section>
 
         {/* SECCIONES MODULARES 100% EDITABLES EN /admin (Galerías, Carretes, Conectividad, Tour VR 360°, Banner de Cierre) */}
-        <RepSectionsRenderer sections={sections} />
+        <RepSectionsRenderer
+          sections={sections}
+          isAuthenticated={isAuthenticated}
+          loginRedirectHref={loginRedirectHref}
+        />
 
         {/* GALERÍA COMPLEMENTARIA (SI EXISTE) */}
         {galleryItems.length > 0 && (
@@ -958,14 +990,8 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {promoSelectCustom.map((op: any, idx: number) => {
                     const opLogo = getMediaUrl(op.operatorLogo, '');
-                    return (
-                      <a
-                        key={op.id || `psc-${idx}`}
-                        href={op.promoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
-                      >
+                    const cardInner = (
+                      <>
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             {opLogo ? (
@@ -979,14 +1005,39 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                                 {op.tag || 'Operador Oficial'}
                               </span>
                             )}
-                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            {isAuthenticated ? (
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5 text-[#1b87c7] shrink-0" />
+                            )}
                           </div>
                           <h3 className="font-baloo text-sm sm:text-base font-extrabold text-[#4d4e4f] leading-snug">
                             {op.operatorName}
                           </h3>
                         </div>
-                        <span className="text-xs font-bold text-[#1b87c7]">Ver operador →</span>
+                        <span className="text-xs font-bold text-[#1b87c7]">
+                          {isAuthenticated ? 'Ver operador →' : 'Iniciar sesión para acceder →'}
+                        </span>
+                      </>
+                    );
+                    return isAuthenticated ? (
+                      <a
+                        key={op.id || `psc-${idx}`}
+                        href={op.promoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
+                      >
+                        {cardInner}
                       </a>
+                    ) : (
+                      <Link
+                        key={op.id || `psc-${idx}`}
+                        href={loginRedirectHref}
+                        className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
+                      >
+                        {cardInner}
+                      </Link>
                     );
                   })}
                   {relatedPromoLinks.map((pl) => {
@@ -996,7 +1047,27 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                           pl.mayoristaUser.company ||
                           pl.mayoristaUser.name
                         : 'Operador Oficial';
-                    return (
+                    const linkCardInner = (
+                      <>
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-[#1b87c7]">{mayorista}</span>
+                            {isAuthenticated ? (
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5 text-[#1b87c7] shrink-0" />
+                            )}
+                          </div>
+                          <h3 className="font-baloo text-sm sm:text-base font-extrabold text-[#4d4e4f] leading-snug">
+                            {pl.campaignTitle}
+                          </h3>
+                        </div>
+                        <span className="text-xs font-bold text-[#1b87c7]">
+                          {isAuthenticated ? 'Ver operador →' : 'Iniciar sesión para acceder →'}
+                        </span>
+                      </>
+                    );
+                    return isAuthenticated ? (
                       <a
                         key={String(pl.id)}
                         href={pl.externalPromoUrl}
@@ -1004,17 +1075,16 @@ export default async function RepDetailPage({ params }: RepPageProps) {
                         rel="noopener noreferrer"
                         className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold text-[#1b87c7]">{mayorista}</span>
-                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          </div>
-                          <h3 className="font-baloo text-sm sm:text-base font-extrabold text-[#4d4e4f] leading-snug">
-                            {pl.campaignTitle}
-                          </h3>
-                        </div>
-                        <span className="text-xs font-bold text-[#1b87c7]">Ver operador →</span>
+                        {linkCardInner}
                       </a>
+                    ) : (
+                      <Link
+                        key={String(pl.id)}
+                        href={loginRedirectHref}
+                        className="rounded-2xl border border-slate-200 hover:border-slate-300 bg-[#f9f9f9] hover:bg-white hover:shadow-md p-4 transition-all flex flex-col justify-between gap-3 no-underline"
+                      >
+                        {linkCardInner}
+                      </Link>
                     );
                   })}
                 </div>

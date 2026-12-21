@@ -28,6 +28,8 @@ import {
 } from 'lucide-react';
 import type { User } from '@/payload-types';
 import UserProfileItem, { formatRole } from './UserProfileItem';
+import { getEmailActivationStatus } from '@/lib/accountActivation';
+import { PanelActivationInfoIcon } from './ActivationPendingNotice';
 
 export interface SidebarProps {
   user?: Partial<User> | any | null;
@@ -92,6 +94,7 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
   const herramientasGroup: SidebarNavEntry = {
     id: 'herramientas',
     name: 'Herramientas',
+    href: '/comunidad/dashboard/herramientas',
     icon: Sparkles,
     children: TOOLS_SUBITEMS,
   };
@@ -257,6 +260,7 @@ export default function Sidebar({
 
   const navEntries = buildNavEntries(user?.role);
   const isAdminOrEditor = user?.role === 'admin' || user?.role === 'editor';
+  const activationStatus = getEmailActivationStatus(user);
 
   const sidebarContent = (
     <div
@@ -313,37 +317,80 @@ export default function Sidebar({
             {navEntries.map((entry) => {
               const Icon = entry.icon;
 
-              // Grupo colapsable (Acordeón)
+              // Grupo colapsable (Acordeón; si tiene `href`, el texto navega y el chevron despliega)
               if (entry.children && entry.children.length > 0) {
                 const isExpanded = Boolean(openGroups[entry.id]);
                 return (
                   <div key={entry.id} className="rounded-xl overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(entry.id)}
-                      aria-expanded={isExpanded}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold transition-all cursor-pointer group ${
-                        isExpanded
-                          ? 'bg-[#f0f7fc] text-[#1b87c7]'
-                          : 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f9f9f9]'
-                      }`}
-                    >
+                    {entry.href ? (
                       <div
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-full flex items-center gap-1 pr-1.5 rounded-xl transition-all group ${
                           isExpanded
-                            ? 'bg-[#1b87c7]/15 text-[#1b87c7]'
-                            : 'bg-slate-100 text-slate-500 group-hover:bg-[#1b87c7]/10 group-hover:text-[#1b87c7]'
+                            ? 'bg-[#f0f7fc] text-[#1b87c7]'
+                            : 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f9f9f9]'
                         }`}
                       >
-                        <Icon className="w-4 h-4" />
+                        <Link
+                          href={entry.href}
+                          onClick={() => {
+                            setOpenGroups((prev) => ({ ...prev, [entry.id]: true }));
+                            onClose?.();
+                          }}
+                          className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-semibold text-inherit no-underline"
+                        >
+                          <div
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                              isExpanded
+                                ? 'bg-[#1b87c7]/15 text-[#1b87c7]'
+                                : 'bg-slate-100 text-slate-500 group-hover:bg-[#1b87c7]/10 group-hover:text-[#1b87c7]'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <span className="flex-1 truncate leading-tight">{entry.name}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => toggleGroup(entry.id)}
+                          aria-expanded={isExpanded}
+                          aria-label={`${isExpanded ? 'Contraer' : 'Desplegar'} ${entry.name}`}
+                          className="p-1.5 rounded-lg hover:bg-white/70 text-slate-400 hover:text-[#1b87c7] transition-colors cursor-pointer shrink-0"
+                        >
+                          {isExpanded ? (
+                            <ChevronDown className="w-4 h-4 text-[#1b87c7]" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4" />
+                          )}
+                        </button>
                       </div>
-                      <span className="flex-1 truncate leading-tight">{entry.name}</span>
-                      {isExpanded ? (
-                        <ChevronDown className="w-4 h-4 shrink-0 text-[#1b87c7]" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#1b87c7]" />
-                      )}
-                    </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(entry.id)}
+                        aria-expanded={isExpanded}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold transition-all cursor-pointer group ${
+                          isExpanded
+                            ? 'bg-[#f0f7fc] text-[#1b87c7]'
+                            : 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f9f9f9]'
+                        }`}
+                      >
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                            isExpanded
+                              ? 'bg-[#1b87c7]/15 text-[#1b87c7]'
+                              : 'bg-slate-100 text-slate-500 group-hover:bg-[#1b87c7]/10 group-hover:text-[#1b87c7]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="flex-1 truncate leading-tight">{entry.name}</span>
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4 shrink-0 text-[#1b87c7]" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#1b87c7]" />
+                        )}
+                      </button>
+                    )}
 
                     {isExpanded ? (
                       <div className="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5 pb-1">
@@ -428,6 +475,25 @@ export default function Sidebar({
                     </div>
                     <span className="flex-1 truncate leading-tight">{entry.name}</span>
                   </button>
+                );
+              }
+
+              // Ítem "Mi perfil" (con ícono informativo `(i)` si falta activar el correo)
+              if (entry.id === 'perfil') {
+                return (
+                  <div key={entry.id} className="flex items-center gap-1 pr-1">
+                    <Link
+                      href={entry.href || '/comunidad/dashboard/perfil'}
+                      onClick={onClose}
+                      className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group no-underline"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span className="flex-1 truncate leading-tight">{entry.name}</span>
+                    </Link>
+                    <PanelActivationInfoIcon status={activationStatus} userEmail={user?.email} />
+                  </div>
                 );
               }
 

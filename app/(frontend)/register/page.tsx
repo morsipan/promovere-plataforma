@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { buildAuthHref, sanitizeRedirectPath } from '@/lib/safeRedirect';
 import {
   User,
   Mail,
@@ -42,7 +44,10 @@ const INTEREST_OPTIONS = [
   { value: 'cruceros_circuitos', label: 'Circuitos y Experiencias' },
 ];
 
-export default function RegisterPage() {
+function RegisterPageContent() {
+  const searchParams = useSearchParams();
+  const redirectTarget = sanitizeRedirectPath(searchParams.get('redirect'));
+  const loginHref = buildAuthHref('/comunidad/login', redirectTarget);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -100,6 +105,7 @@ export default function RegisterPage() {
           role,
           interests,
           acceptTerms,
+          redirectUrl: redirectTarget || undefined,
         }),
       });
 
@@ -169,17 +175,17 @@ export default function RegisterPage() {
                 ¡Solicitud recibida!
               </h2>
               <p className="text-sm sm:text-base text-[#4d4e4f]/80 leading-relaxed max-w-md mx-auto">
-                Tu solicitud está siendo validada por nuestro equipo comercial. Apenas aprobemos tu perfil B2B, podrás ingresar con tu correo y contraseña a Comunidad Promovêre.
+                Te enviamos un correo para activar tu cuenta. Recordá activarla dentro de los próximos <strong>5 días</strong> para que no se desactive. Apenas inicies sesión vas a poder acceder al contenido que estabas viendo.
               </p>
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
-                  href="/comunidad"
+                  href={redirectTarget || '/comunidad'}
                   className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm transition-colors no-underline"
                 >
-                  Volver a Comunidad
+                  {redirectTarget ? 'Volver a la página anterior' : 'Volver a Comunidad'}
                 </Link>
                 <Link
-                  href="/login"
+                  href={loginHref}
                   className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#f9f9f9] border border-gray-200 hover:bg-gray-100 text-[#4d4e4f] font-bold text-sm transition-colors no-underline"
                 >
                   Ir a Iniciar sesión
@@ -194,7 +200,7 @@ export default function RegisterPage() {
                 </h2>
                 <p className="text-xs sm:text-sm text-[#4d4e4f]/75 mt-1">
                   ¿Ya tenés cuenta aprobada?{' '}
-                  <Link href="/login" className="text-[#1b87c7] font-bold hover:underline">
+                  <Link href={loginHref} className="text-[#1b87c7] font-bold hover:underline">
                     Iniciar sesión
                   </Link>
                 </p>
@@ -452,5 +458,19 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#f9f9f9] flex items-center justify-center text-sm text-[#4d4e4f]">
+          Cargando formulario de registro...
+        </div>
+      }
+    >
+      <RegisterPageContent />
+    </Suspense>
   );
 }

@@ -1,7 +1,16 @@
+import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { sendRegistrationPendingEmail } from '@/lib/gmailMailer'
+import {
+  buildActivationInviteMessage,
+  sendGmailMessage,
+  sendRegistrationPendingEmail,
+} from '@/lib/gmailMailer'
+import { sanitizeRedirectPath } from '@/lib/safeRedirect'
+import { ACTIVATION_GRACE_DAYS } from '@/lib/accountActivation'
+
+const FIVE_DAYS_MS = ACTIVATION_GRACE_DAYS * 24 * 60 * 60 * 1000
 
 const ALLOWED_ROLES = new Set(['minorista', 'mayorista'])
 const ALLOWED_INTERESTS = new Set([
@@ -49,6 +58,7 @@ export async function POST(request: Request) {
     const country = clean(body.country, 80)
     const rawRole = clean(body.role, 30).toLowerCase()
     const acceptTerms = Boolean(body.acceptTerms)
+    const redirectUrl = sanitizeRedirectPath(body.redirectUrl)
 
     const interests: string[] = Array.isArray(body.interests)
       ? body.interests
@@ -130,6 +140,8 @@ export async function POST(request: Request) {
     }
 
     const fullName = `${firstName} ${lastName}`.trim()
+    const activationToken = crypto.randomBytes(32).toString('hex')
+    const activationTokenExpires = new Date(Date.now() + FIVE_DAYS_MS).toISOString()
 
     const created = await payload.create({
       collection: 'users',
@@ -148,9 +160,25 @@ export async function POST(request: Request) {
         role,
         interests: interests as any,
         approvalStatus: 'pending',
+        activationToken,
+        activationTokenExpires,
+        invitedAt: new Date().toISOString(),
         registeredAt: new Date().toISOString(),
         verified: false,
       } as any,
+    })
+
+    // Enviar correo de activación (plazo 5 días) conservando la URL de retorno `redirect`
+    const activationMsg = buildActivationInviteMessage({
+      to: email,
+      firstName,
+      role,
+      agencyName,
+      activationToken,
+      redirectUrl,
+    })
+    void sendGmailMessage(activationMsg).catch((err) => {
+      console.error('[API /api/auth/register] Error enviando enlace de activación:', err)
     })
 
     void sendRegistrationPendingEmail({
@@ -166,8 +194,9 @@ export async function POST(request: Request) {
         ok: true,
         userId: created.id,
         approvalStatus: 'pending',
+        redirectUrl: redirectUrl || '/comunidad/dashboard',
         message:
-          '¡Solicitud recibida! Tu solicitud está siendo validada por nuestro equipo comercial.',
+          '¡Solicitud recibida! Te enviamos un correo para activar tu cuenta (plazo: 5 días).',
       },
       { status: 201 }
     )

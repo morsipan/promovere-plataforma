@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { ArrowUpRight, LayoutDashboard, LogIn } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
+import { buildAuthHref } from '@/lib/safeRedirect';
+import type { EmailActivationStatus } from '@/lib/accountActivation';
+import { PanelActivationInfoIcon } from '@/components/comunidad/ActivationPendingNotice';
 
 interface RepCommunityHeaderProps {
   headerData?: {
@@ -10,6 +13,8 @@ interface RepCommunityHeaderProps {
   } | null;
   isAuthenticated: boolean;
   currentRepSlug: string;
+  activationStatus?: EmailActivationStatus | null;
+  userEmail?: string | null;
 }
 
 /**
@@ -20,10 +25,12 @@ export default function RepCommunityHeader({
   headerData,
   isAuthenticated,
   currentRepSlug,
+  activationStatus,
+  userEmail,
 }: RepCommunityHeaderProps) {
   const logoTypeUrl =
     getMediaUrl(headerData?.logoTypeImage, '') || '/assets/SVG/logo-principal.svg';
-  const loginHref = `/login?redirect=${encodeURIComponent(`/reps/${currentRepSlug}`)}`;
+  const loginHref = buildAuthHref('/comunidad/login', `/reps/${currentRepSlug}`);
 
   return (
     <nav
@@ -73,14 +80,23 @@ export default function RepCommunityHeader({
         {/* CTA de sesión / acceso al panel */}
         <div className="flex items-center gap-2 shrink-0">
           {isAuthenticated ? (
-            <Link
-              href="/comunidad/dashboard"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
-            >
-              <LayoutDashboard className="w-3.5 h-3.5 text-white" />
-              <span>Mi Panel</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-white" />
-            </Link>
+            <div className="inline-flex items-center gap-1.5">
+              <Link
+                href="/comunidad/dashboard"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-white" />
+                <span>Mi Panel</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-white" />
+              </Link>
+              {activationStatus ? (
+                <PanelActivationInfoIcon
+                  status={activationStatus}
+                  userEmail={userEmail}
+                  size="md"
+                />
+              ) : null}
+            </div>
           ) : (
             <Link
               href={loginHref}

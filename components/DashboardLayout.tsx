@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { Menu, Building2 } from 'lucide-react';
 import type { User } from '@/payload-types';
 import Sidebar from './comunidad/Sidebar';
+import { getEmailActivationStatus } from '@/lib/accountActivation';
+import {
+  ActivationPendingBanner,
+  PanelActivationInfoIcon,
+} from './comunidad/ActivationPendingNotice';
 
 export interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -18,6 +23,7 @@ export default function DashboardLayout({
   loading,
 }: DashboardLayoutProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const activationStatus = getEmailActivationStatus(user);
 
   return (
     <div
@@ -68,11 +74,13 @@ export default function DashboardLayout({
                 </span>
               </div>
             </Link>
+            <PanelActivationInfoIcon status={activationStatus} userEmail={user?.email} />
           </div>
         </header>
 
         {/* Contenido inyectado */}
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
+          <ActivationPendingBanner status={activationStatus} userEmail={user?.email} />
           {children}
         </main>
       </div>

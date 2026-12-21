@@ -63,40 +63,23 @@ export default async function ComunidadDashboardPage() {
     redirect('/comunidad/login');
   }
 
-  // Bloqueo de acceso hasta aprobación comercial (roles mayorista/minorista)
+  // Bloqueo estricto solo para cuentas rechazadas.
+  // Las cuentas con activación de correo pendiente ingresan durante el período de gracia de 5 días
+  // y visualizan el aviso superior en DashboardLayout sin bloquearles el material.
   const userRole = (user as any)?.role;
   const approvalStatus = (user as any)?.approvalStatus;
-  if (
-    userRole &&
-    ['mayorista', 'minorista'].includes(userRole) &&
-    approvalStatus &&
-    approvalStatus !== 'approved'
-  ) {
-    const isRejected = approvalStatus === 'rejected';
-    const isInvited = approvalStatus === 'invited';
+  if (userRole && ['mayorista', 'minorista'].includes(userRole) && approvalStatus === 'rejected') {
     return (
       <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] flex items-center justify-center p-6 font-sans">
         <div className="max-w-lg w-full bg-white rounded-3xl border border-gray-200 shadow-lg p-8 sm:p-10 text-center space-y-5">
-          <div
-            className={`w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-white font-black text-2xl ${
-              isRejected ? 'bg-[#4d4e4f]' : 'bg-gradient-to-br from-[#3cac59] to-[#1b87c7]'
-            }`}
-          >
-            {isRejected ? '!' : '✓'}
+          <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-white font-black text-2xl bg-[#4d4e4f]">
+            !
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-black text-[#4d4e4f] leading-tight">
-            {isRejected
-              ? 'Solicitud no aprobada'
-              : isInvited
-                ? 'Activá tu cuenta desde el enlace de invitación'
-                : 'Tu solicitud está siendo validada por nuestro equipo comercial'}
+            Solicitud no aprobada
           </h1>
           <p className="text-sm sm:text-base text-[#4d4e4f]/80 leading-relaxed">
-            {isRejected
-              ? 'Tu solicitud de acceso a Comunidad Promovêre no pudo ser validada. Si creés que se trata de un error, escribinos a marketing@promovere.com.ar.'
-              : isInvited
-                ? 'Tu cuenta fue invitada a la nueva Comunidad Promovêre. Revisá tu casilla de correo y generá tu contraseña desde el enlace de activación para ingresar.'
-                : 'Recibimos tu registro correctamente. Apenas nuestro equipo comercial confirme tu perfil B2B, podrás ingresar con tus credenciales al portal de Comunidad Promovêre.'}
+            Tu solicitud de acceso a Comunidad Promovêre no pudo ser validada. Si creés que se trata de un error, escribinos a marketing@promovere.com.ar.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a

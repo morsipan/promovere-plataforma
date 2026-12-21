@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { buildAuthHref, sanitizeRedirectPath } from '@/lib/safeRedirect';
 import {
   Lock,
   CheckCircle2,
@@ -25,6 +26,8 @@ interface ValidatedContact {
 function ActivarCuentaContent() {
   const searchParams = useSearchParams();
   const token = (searchParams.get('token') || '').trim();
+  const redirectTarget = sanitizeRedirectPath(searchParams.get('redirect'));
+  const loginHref = buildAuthHref('/comunidad/login', redirectTarget);
 
   const [checking, setChecking] = useState(true);
   const [contact, setContact] = useState<ValidatedContact | null>(null);
@@ -145,10 +148,10 @@ function ActivarCuentaContent() {
                 Tu contraseña quedó configurada y te enviamos un correo de confirmación. Ya podés iniciar sesión y acceder a todas las herramientas de Comunidad Promovêre.
               </p>
               <Link
-                href="/login"
+                href={loginHref}
                 className="inline-flex items-center justify-center gap-2 w-full py-4 px-6 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm sm:text-base shadow-md no-underline transition-colors"
               >
-                <span>Iniciar sesión ahora</span>
+                <span>{redirectTarget ? 'Iniciar sesión y continuar' : 'Iniciar sesión ahora'}</span>
                 <ArrowRight className="w-4 h-4 text-white" />
               </Link>
             </div>
@@ -171,7 +174,7 @@ function ActivarCuentaContent() {
                   Solicitar nuevo enlace
                 </a>
                 <Link
-                  href="/login"
+                  href={loginHref}
                   className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#f9f9f9] border border-gray-200 hover:bg-gray-100 text-[#4d4e4f] font-bold text-xs sm:text-sm no-underline transition-colors"
                 >
                   Ir a Iniciar sesión

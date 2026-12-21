@@ -655,12 +655,17 @@ export function buildActivationInviteMessage(params: {
   role?: string | null
   agencyName?: string | null
   activationToken: string
+  redirectUrl?: string | null
 }): GmailMessageInput {
   const nombre = (params.firstName || 'colega').trim()
   const isMayorista = params.role === 'mayorista'
-  const activationUrl = `${getBaseSiteUrl()}/activar-cuenta?token=${encodeURIComponent(
+  const baseActivationUrl = `${getBaseSiteUrl()}/activar-cuenta?token=${encodeURIComponent(
     params.activationToken
   )}`
+  const activationUrl =
+    params.redirectUrl && params.redirectUrl.startsWith('/')
+      ? `${baseActivationUrl}&redirect=${encodeURIComponent(params.redirectUrl)}`
+      : baseActivationUrl
 
   const subject = isMayorista
     ? 'Te invitamos a activar tu acceso — Comunidad Promovêre Mayoristas'
@@ -677,7 +682,7 @@ export function buildActivationInviteMessage(params: {
       <p style="margin:0 0 14px;">¡Renovamos <strong>Comunidad Promovêre</strong>! Como parte de nuestra red profesional B2B${
         params.agencyName ? ` (${escapeHtml(params.agencyName)})` : ''
       }, ya preparamos tu acceso para que puedas ${roleHighlight}.</p>
-      <p style="margin:0 0 18px;">Para comenzar, generá tu contraseña personal haciendo clic en el siguiente botón (enlace válido por 7 días):</p>
+      <p style="margin:0 0 18px;">Para comenzar, generá tu contraseña personal haciendo clic en el siguiente botón (si no activás tu cuenta en 5 días, se desactivará):</p>
       <p style="margin:24px 0;">
         <a href="${activationUrl}" style="display:inline-block;background:#3cac59;color:#ffffff;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:10px;">Generar mi contraseña y activar cuenta</a>
       </p>

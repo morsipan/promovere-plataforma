@@ -26,6 +26,9 @@ import EventRegisterActions from '@/components/comunidad/EventRegisterActions';
 import { getMediaUrl } from '@/lib/media';
 import { matchesBrandSlug, getBrandSlug } from '@/lib/brands';
 import { representationsContent } from '@/data/content';
+import { buildAuthHref } from '@/lib/safeRedirect';
+import { getEmailActivationStatus } from '@/lib/accountActivation';
+import { ActivationPendingBanner } from '@/components/comunidad/ActivationPendingNotice';
 
 export const dynamic = 'force-dynamic';
 
@@ -189,6 +192,10 @@ export default async function BrandLandingPage({ params }: BrandLandingPageProps
   const logoSrc = getMediaUrl(brand.logo);
   const contactEmail = brand.contactEmail || 'marketing@promovere.com.ar';
   const contactWhatsapp = brand.contactWhatsapp?.trim() || '';
+  const brandRedirectPath = `/comunidad/marcas/${getBrandSlug(brand)}`;
+  const loginRedirectHref = buildAuthHref('/comunidad/login', brandRedirectPath);
+  const registerRedirectHref = buildAuthHref('/register', brandRedirectPath);
+  const activationStatus = getEmailActivationStatus(currentUser);
 
   const otherBrands = allBrands
     .filter((b: any) => String(b.id) !== String(brand.id))
@@ -260,52 +267,82 @@ export default async function BrandLandingPage({ params }: BrandLandingPageProps
               </p>
             </div>
 
-            {/* Acciones públicas rápidas de la marca */}
+            {/* Acciones de la marca (gateadas con redirect cuando no hay sesión) */}
             <div className="lg:col-span-4 flex flex-col gap-3">
               {brand.mediaKitUrl ? (
-                <a
-                  href={brand.mediaKitUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#3cac59] hover:bg-[#2d8d45] text-white font-bold text-sm shadow-lg transition-all"
-                >
-                  <Images className="w-4 h-4" />
-                  <span>Abrir Banco de Fotos / Media Kit</span>
-                </a>
+                currentUser ? (
+                  <a
+                    href={brand.mediaKitUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#3cac59] hover:bg-[#2d8d45] text-white font-bold text-sm shadow-lg transition-all no-underline"
+                  >
+                    <Images className="w-4 h-4" />
+                    <span>Abrir Banco de Fotos / Media Kit</span>
+                  </a>
+                ) : (
+                  <Link
+                    href={loginRedirectHref}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#3cac59] hover:bg-[#2d8d45] text-white font-bold text-sm shadow-lg transition-all no-underline"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>Ingresá para abrir Banco de Fotos</span>
+                  </Link>
+                )
               ) : null}
 
               {brand.websiteUrl ? (
-                <a
-                  href={brand.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition-all"
-                >
-                  <Globe className="w-4 h-4" />
-                  <span>Sitio Web Oficial</span>
-                </a>
+                currentUser ? (
+                  <a
+                    href={brand.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition-all no-underline"
+                  >
+                    <Globe className="w-4 h-4" />
+                    <span>Sitio Web Oficial</span>
+                  </a>
+                ) : (
+                  <Link
+                    href={loginRedirectHref}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition-all no-underline"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>Ingresá para ver Sitio Web Oficial</span>
+                  </Link>
+                )
               ) : null}
 
-              {contactWhatsapp ? (
-                <a
-                  href={contactWhatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm transition-all"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Contacto Comercial WhatsApp</span>
-                </a>
+              {currentUser ? (
+                contactWhatsapp ? (
+                  <a
+                    href={contactWhatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm transition-all no-underline"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Contacto Comercial WhatsApp</span>
+                  </a>
+                ) : (
+                  <a
+                    href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                      `Consulta Trade — ${brand.brand}`
+                    )}`}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm transition-all no-underline"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Consultar con el Equipo Trade</span>
+                  </a>
+                )
               ) : (
-                <a
-                  href={`mailto:${contactEmail}?subject=${encodeURIComponent(
-                    `Consulta Trade — ${brand.brand}`
-                  )}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm transition-all"
+                <Link
+                  href={registerRedirectHref}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm transition-all no-underline"
                 >
-                  <Mail className="w-4 h-4" />
-                  <span>Consultar con el Equipo Trade</span>
-                </a>
+                  <Lock className="w-4 h-4" />
+                  <span>Crear cuenta para contactar</span>
+                </Link>
               )}
             </div>
           </div>
@@ -315,6 +352,11 @@ export default async function BrandLandingPage({ params }: BrandLandingPageProps
       {/* CUERPO: ZONA PRIVADA (RESPETANDO SESIÓN Y ROL) + EVENTOS DE LA MARCA */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Aviso de activación pendiente por correo (5 días, no bloqueante) */}
+          {currentUser && activationStatus.isPending ? (
+            <ActivationPendingBanner status={activationStatus} userEmail={currentUser?.email} />
+          ) : null}
+
           {/* Aviso institucional B2B (sin tarifas públicas) */}
           <div className="rounded-2xl bg-white border border-gray-200/80 p-5 flex items-start gap-3.5 shadow-xs">
             <Shield className="w-5 h-5 text-[#3cac59] shrink-0 mt-0.5" />
@@ -479,13 +521,21 @@ export default async function BrandLandingPage({ params }: BrandLandingPageProps
                   consultar los acuerdos comerciales habilitados para tu perfil.
                 </p>
               </div>
-              <Link
-                href="/comunidad/login"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm shadow-md transition-all shrink-0"
-              >
-                <Sparkles className="w-4 h-4 text-[#3cac59]" />
-                <span>Iniciar Sesión en Comunidad</span>
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                <Link
+                  href={loginRedirectHref}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white font-bold text-sm shadow-md transition-all no-underline"
+                >
+                  <Sparkles className="w-4 h-4 text-white" />
+                  <span>Iniciar sesión</span>
+                </Link>
+                <Link
+                  href={registerRedirectHref}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#3cac59] hover:bg-[#2d8d45] text-white font-bold text-sm shadow-md transition-all no-underline"
+                >
+                  <span>Crear cuenta</span>
+                </Link>
+              </div>
             </div>
           )}
 

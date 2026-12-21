@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import {
   Download,
@@ -14,8 +14,10 @@ import {
   LogIn,
   Mail,
   PlayCircle,
+  UserPlus,
   Wifi,
 } from 'lucide-react';
+import { buildAuthHref } from '@/lib/safeRedirect';
 
 export interface RepCustomCtaItem {
   id?: string;
@@ -83,8 +85,9 @@ export default function RepResourcesBar({
   contactHref,
   hasMayoristaContract,
 }: RepResourcesBarProps) {
-  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
-  const loginHref = `/login?redirect=${encodeURIComponent(`/reps/${repSlug}`)}`;
+  const redirectTarget = `/reps/${repSlug}`;
+  const loginHref = buildAuthHref('/comunidad/login', redirectTarget);
+  const registerHref = buildAuthHref('/register', redirectTarget);
 
   const visibleCustomCtas = customCtas.filter((cta) => {
     if (!cta?.label) return false;
@@ -150,18 +153,25 @@ export default function RepResourcesBar({
             <Lock className="w-4 h-4 text-[#1b87c7] shrink-0 mt-0.5" />
             <div className="text-xs text-[#4d4e4f] leading-relaxed">
               <strong className="font-bold">Descargas protegidas por acceso Trade.</strong>{' '}
-              {lockedNotice
-                ? `Iniciá sesión para habilitar "${lockedNotice}".`
-                : 'Iniciá sesión con tu cuenta de agencia o mayorista para desbloquear descargas y capacitaciones.'}
+              Iniciá sesión o creá tu cuenta para desbloquear descargas y capacitaciones; al completar el alta volverás automáticamente a esta página.
             </div>
           </div>
-          <Link
-            href={loginHref}
-            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold no-underline transition-colors"
-          >
-            <LogIn className="w-3.5 h-3.5 text-white" />
-            <span>Iniciar sesión para descargar</span>
-          </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <Link
+              href={loginHref}
+              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold no-underline transition-colors"
+            >
+              <LogIn className="w-3.5 h-3.5 text-white" />
+              <span>Iniciar sesión</span>
+            </Link>
+            <Link
+              href={registerHref}
+              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold no-underline transition-colors"
+            >
+              <UserPlus className="w-3.5 h-3.5 text-white" />
+              <span>Crear cuenta</span>
+            </Link>
+          </div>
         </div>
       ) : null}
 
@@ -176,11 +186,10 @@ export default function RepResourcesBar({
 
           if (isLocked) {
             return (
-              <button
+              <Link
                 key={cta.id || `ccta-${idx}`}
-                type="button"
-                onClick={() => setLockedNotice(cta.label)}
-                className="w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] transition-colors cursor-pointer"
+                href={loginHref}
+                className="w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] transition-colors no-underline"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <Icon className="w-4 h-4 text-[#1b87c7] shrink-0" />
@@ -190,9 +199,9 @@ export default function RepResourcesBar({
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#4d4e4f] shrink-0">
                   <Lock className="w-3 h-3 text-[#4d4e4f]" />
-                  <span>Login</span>
+                  <span>Ingresar</span>
                 </span>
-              </button>
+              </Link>
             );
           }
 
@@ -225,11 +234,10 @@ export default function RepResourcesBar({
 
           if (!isAuthenticated) {
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() => setLockedNotice(item.label)}
-                className="w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] transition-colors cursor-pointer"
+                href={loginHref}
+                className="w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 border border-slate-200 text-[#4d4e4f] transition-colors no-underline"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <Icon className="w-4 h-4 text-[#1b87c7] shrink-0" />
@@ -244,9 +252,9 @@ export default function RepResourcesBar({
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#4d4e4f] shrink-0">
                   <Lock className="w-3 h-3 text-[#4d4e4f]" />
-                  <span>Login</span>
+                  <span>Ingresar</span>
                 </span>
-              </button>
+              </Link>
             );
           }
 

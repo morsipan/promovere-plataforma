@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getMediaUrl } from '@/lib/media';
 import { getBrandSlug } from '@/lib/brands';
+import { buildAuthHref } from '@/lib/safeRedirect';
 
 export interface PublicBrandItem {
   id: string | number;
@@ -33,9 +34,13 @@ export interface PublicBrandItem {
 
 interface BrandCatalogClientProps {
   brands: PublicBrandItem[];
+  isAuthenticated?: boolean;
 }
 
-export default function BrandCatalogClient({ brands }: BrandCatalogClientProps) {
+export default function BrandCatalogClient({
+  brands,
+  isAuthenticated = false,
+}: BrandCatalogClientProps) {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
@@ -196,26 +201,46 @@ export default function BrandCatalogClient({ brands }: BrandCatalogClientProps) 
                   <div className="px-6 pb-6 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       {item.mediaKitUrl ? (
-                        <a
-                          href={item.mediaKitUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f9f9f9] hover:bg-[#1b87c7]/10 text-[#4d4e4f] hover:text-[#1b87c7] text-xs font-semibold transition-colors"
-                        >
-                          <Images className="w-3.5 h-3.5" />
-                          <span>Fotos</span>
-                        </a>
+                        isAuthenticated ? (
+                          <a
+                            href={item.mediaKitUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f9f9f9] hover:bg-[#1b87c7]/10 text-[#4d4e4f] hover:text-[#1b87c7] text-xs font-semibold transition-colors no-underline"
+                          >
+                            <Images className="w-3.5 h-3.5" />
+                            <span>Fotos</span>
+                          </a>
+                        ) : (
+                          <Link
+                            href={buildAuthHref('/comunidad/login', `/reps/${item.slug || slug}`)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f9f9f9] hover:bg-[#1b87c7]/10 text-[#4d4e4f] hover:text-[#1b87c7] text-xs font-semibold transition-colors no-underline"
+                          >
+                            <Lock className="w-3 h-3 text-[#1b87c7]" />
+                            <span>Fotos</span>
+                          </Link>
+                        )
                       ) : null}
                       {item.websiteUrl ? (
-                        <a
-                          href={item.websiteUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f9f9f9] hover:bg-[#1b87c7]/10 text-[#4d4e4f] hover:text-[#1b87c7] text-xs font-semibold transition-colors"
-                        >
-                          <Globe className="w-3.5 h-3.5" />
-                          <span>Web</span>
-                        </a>
+                        isAuthenticated ? (
+                          <a
+                            href={item.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f9f9f9] hover:bg-[#1b87c7]/10 text-[#4d4e4f] hover:text-[#1b87c7] text-xs font-semibold transition-colors no-underline"
+                          >
+                            <Globe className="w-3.5 h-3.5" />
+                            <span>Web</span>
+                          </a>
+                        ) : (
+                          <Link
+                            href={buildAuthHref('/comunidad/login', `/reps/${item.slug || slug}`)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f9f9f9] hover:bg-[#1b87c7]/10 text-[#4d4e4f] hover:text-[#1b87c7] text-xs font-semibold transition-colors no-underline"
+                          >
+                            <Lock className="w-3 h-3 text-[#1b87c7]" />
+                            <span>Web</span>
+                          </Link>
+                        )
                       ) : null}
                     </div>
 

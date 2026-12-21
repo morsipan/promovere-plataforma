@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { ArrowLeft, Building2, Sparkles } from 'lucide-react';
@@ -7,6 +8,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BrandCatalogClient, { type PublicBrandItem } from '@/components/comunidad/BrandCatalogClient';
 import { representationsContent } from '@/data/content';
+import { getEmailActivationStatus } from '@/lib/accountActivation';
+import { PanelActivationInfoIcon } from '@/components/comunidad/ActivationPendingNotice';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,10 +23,14 @@ export default async function ComunidadMarcasCatalogPage() {
   let headerData: any = null;
   let footerData: any = null;
   let siteSettings: any = null;
+  let currentUser: any = null;
   let brands: PublicBrandItem[] = [];
 
   try {
     const payload = await getPayload({ config });
+    const headersList = await headers();
+    const authRes = await payload.auth({ headers: headersList }).catch(() => ({ user: null }));
+    currentUser = authRes?.user ?? null;
     const [repsRes, headerRes, footerRes, settingsRes] = await Promise.all([
       payload
         .find({
@@ -82,6 +89,9 @@ export default async function ComunidadMarcasCatalogPage() {
     }));
   }
 
+  const isAuthenticated = Boolean(currentUser?.id);
+  const activationStatus = getEmailActivationStatus(currentUser);
+
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-sans">
       <Navbar data={headerData} />
@@ -112,19 +122,25 @@ export default async function ComunidadMarcasCatalogPage() {
             dedicada de acceso libre para agencias y operadores de LATAM.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/comunidad/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs sm:text-sm font-bold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs sm:text-sm font-bold transition-colors no-underline"
             >
               <Sparkles className="w-4 h-4 text-[#3cac59]" />
               <span>Ir a mi Panel Privado</span>
             </Link>
+            <PanelActivationInfoIcon
+              status={activationStatus}
+              userEmail={currentUser?.email}
+              size="md"
+              tone="light"
+            />
           </div>
         </div>
       </section>
 
-      <BrandCatalogClient brands={brands} />
+      <BrandCatalogClient brands={brands} isAuthenticated={isAuthenticated} />
 
       <Footer data={footerData} variant="comunidad" settings={siteSettings} />
     </main>

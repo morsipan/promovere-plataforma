@@ -75,6 +75,10 @@ export default async function ComunidadDashboardLayout({
     phone: user.phone || null,
     country: user.country || null,
     verified: Boolean(user.verified),
+    approvalStatus: user.approvalStatus || null,
+    registeredAt: user.registeredAt || null,
+    activatedAt: user.activatedAt || null,
+    createdAt: user.createdAt || null,
   };
 
   return <DashboardLayout user={cleanUser}>{children}</DashboardLayout>;
