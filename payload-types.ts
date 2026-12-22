@@ -1854,7 +1854,7 @@ export interface BlogPost {
   createdAt: string;
 }
 /**
- * Módulo aislado de Magazine Virtual (exclusivo Project Manager). Gestioná las 20 páginas de la revista táctil (portada con nota central, páginas por destino y páginas publicitarias) con vista previa en vivo y previsualización independiente en /magazine-preview.
+ * Módulo aislado de Magazine Virtual (exclusivo Project Manager / Lucas). Gestioná las 20 páginas de la revista táctil (portada con nota central, páginas por destino y páginas publicitarias) con vista previa en vivo y previsualización independiente en /magazine-preview.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "magazine-editions".
@@ -2008,6 +2008,14 @@ export interface MagazineEdition {
   lastPublishedAt?: string | null;
   publishedPagesCount?: number | null;
   publishLog?: string | null;
+  /**
+   * Al activar esta opción, la revista podrá compartirse mediante /magazine/share/<token> mostrando solo las páginas (sin barras ni menús).
+   */
+  publicShareEnabled?: boolean | null;
+  /**
+   * Se genera automáticamente al habilitar el enlace público o desde el botón Compartir en /magazine-preview.
+   */
+  publicShareToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4316,6 +4324,8 @@ export interface MagazineEditionsSelect<T extends boolean = true> {
   lastPublishedAt?: T;
   publishedPagesCount?: T;
   publishLog?: T;
+  publicShareEnabled?: T;
+  publicShareToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }

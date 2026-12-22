@@ -6,14 +6,14 @@ import AnalyticsPageTracker from '@/components/AnalyticsPageTracker';
 import '../globals.css';
 
 const balooDa2 = Baloo_Da_2({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-baloo-da-2',
   display: 'swap',
 });
 
 const roboto = Roboto({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   weight: ['300', '400', '500', '700', '900'],
   variable: '--font-roboto',
   display: 'swap',

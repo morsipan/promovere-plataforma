@@ -8,6 +8,9 @@ const nextConfig = {
     '@payloadcms/db-sqlite',
     '@payloadcms/db-postgres',
   ],
+  outputFileTracingIncludes: {
+    '/api/admin/magazine/publish': ['./public/fonts/**/*'],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '20mb',

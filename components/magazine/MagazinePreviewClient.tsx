@@ -7,14 +7,17 @@ import {
   ArrowUpRight,
   BookOpen,
   Calendar,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Copy,
   ExternalLink,
   FileText,
   Grid,
   Image as ImageIcon,
   Layers,
+  Link2,
   Monitor,
   Pencil,
   ShieldCheck,
@@ -90,6 +93,8 @@ export interface MagazineEditionViewData {
   publishState: 'draft_only' | 'published_ready' | 'needs_republish';
   lastPublishedAt: string;
   publishedPagesCount: number;
+  publicShareEnabled?: boolean;
+  publicShareToken?: string;
   coverImageUrl: string;
   coverImageAlt: string;
   editorialNote: string;
@@ -110,6 +115,7 @@ interface MagazinePreviewClientProps {
   edition: MagazineEditionViewData;
   allEditions: MagazineEditionOption[];
   initialMode?: 'draft' | 'published';
+  shareOnly?: boolean;
 }
 
 const PAGE_TYPE_BADGE: Record<
@@ -258,6 +264,7 @@ function MagazineSheetContent({
   totalPages,
   viewMode,
   isVisiblePage,
+  shareOnly = false,
   onGoNext,
   onJumpToPage,
 }: {
@@ -266,6 +273,7 @@ function MagazineSheetContent({
   totalPages: number;
   viewMode: 'draft' | 'published';
   isVisiblePage: boolean;
+  shareOnly?: boolean;
   onGoNext: () => void;
   onJumpToPage: (pageNumber: number) => void;
 }) {
@@ -286,9 +294,11 @@ function MagazineSheetContent({
           draggable={false}
           className="w-full h-full object-cover flex-1 block"
         />
-        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#3cac59]/90 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
-          Final · P.{page.pageNumber}
-        </div>
+        {!shareOnly ? (
+          <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#3cac59]/90 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
+            Final · P.{page.pageNumber}
+          </div>
+        ) : null}
         {page.href ? (
           <div className="absolute bottom-3.5 left-3.5 right-3.5 flex justify-end pointer-events-none">
             <a
@@ -767,6 +777,7 @@ export default function MagazinePreviewClient({
   edition,
   allEditions,
   initialMode = 'draft',
+  shareOnly = false,
 }: MagazinePreviewClientProps) {
   const hasPublishedEdition =
     edition.publishState !== 'draft_only' ||
@@ -779,6 +790,55 @@ export default function MagazinePreviewClient({
   const [detectedDevice, setDetectedDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [showIndexDrawer, setShowIndexDrawer] = useState<boolean>(false);
+  const [showSharePanel, setShowSharePanel] = useState<boolean>(false);
+  const [shareEnabled, setShareEnabled] = useState<boolean>(Boolean(edition.publicShareEnabled));
+  const [shareToken, setShareToken] = useState<string>(edition.publicShareToken || '');
+  const [shareSaving, setShareSaving] = useState<boolean>(false);
+  const [shareError, setShareError] = useState<string>('');
+  const [shareCopied, setShareCopied] = useState<boolean>(false);
+
+  const sharePath = shareToken ? `/magazine/share/${shareToken}` : '';
+
+  const handleToggleShare = async () => {
+    if (edition.isFallbackDemo || !edition.id) return;
+    setShareSaving(true);
+    setShareError('');
+    try {
+      const nextEnabled = !shareEnabled;
+      const res = await fetch('/api/admin/magazine/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ editionId: edition.id, enabled: nextEnabled }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.ok) {
+        setShareError(json?.error || 'No se pudo actualizar el enlace público.');
+      } else {
+        setShareEnabled(Boolean(json.enabled));
+        if (typeof json.token === 'string') {
+          setShareToken(json.token);
+        }
+      }
+    } catch {
+      setShareError('Error de red al guardar el enlace público.');
+    } finally {
+      setShareSaving(false);
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    if (!sharePath) return;
+    const fullUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${sharePath}` : sharePath;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2200);
+    } catch {
+      setShareError('No se pudo copiar automáticamente. Copiá el enlace manualmente.');
+    }
+  };
 
   const flipHostRef = useRef<HTMLDivElement | null>(null);
   const pageFlipRef = useRef<PageFlip | null>(null);
@@ -947,6 +1007,85 @@ export default function MagazinePreviewClient({
     ? '/admin/collections/magazine-editions'
     : `/admin/collections/magazine-editions/${encodeURIComponent(edition.id)}`;
 
+  // MODO ENLACE PÚBLICO COMPARTIBLE ("SOLO PÁGINAS"): sin Navbar, Footer, barras ni miniaturas.
+  if (shareOnly) {
+    return (
+      <main className="relative min-h-screen w-full bg-[#f9f9f9] text-[#4d4e4f] font-sans flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+        <button
+          type="button"
+          onClick={goPrev}
+          disabled={safeIndex <= 0}
+          aria-label="Página anterior"
+          className={`fixed left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
+            safeIndex <= 0
+              ? 'opacity-0 pointer-events-none'
+              : 'bg-white/75 hover:bg-white border-gray-200/80 text-[#4d4e4f]/70 hover:text-[#1b87c7] shadow-sm backdrop-blur-xs opacity-40 hover:opacity-100 focus:opacity-100'
+          }`}
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+
+        <div
+          key={flipKey}
+          className={`relative flex items-center justify-center mx-auto transition-all ${
+            effectiveDevice === 'mobile'
+              ? 'w-full max-w-[410px]'
+              : 'w-full max-w-[1000px]'
+          }`}
+        >
+          <div
+            ref={flipHostRef}
+            className="mx-auto drop-shadow-[0_22px_36px_rgba(77,78,79,0.2)]"
+          >
+            {visiblePages.map((page, idx) => {
+              const isHardCover = idx === 0 || idx === totalPages - 1;
+              const isVisiblePage =
+                idx === safeIndex || (isSpreadDisplay && idx === safeIndex + 1);
+              return (
+                <div
+                  key={`${page.id}-${idx}`}
+                  data-density={isHardCover ? 'hard' : 'soft'}
+                  className="mag-flip-page relative bg-white overflow-hidden border border-gray-200/80"
+                >
+                  <MagazineSheetContent
+                    page={page}
+                    edition={edition}
+                    totalPages={totalPages}
+                    viewMode={viewMode}
+                    isVisiblePage={isVisiblePage}
+                    shareOnly={true}
+                    onGoNext={goNext}
+                    onJumpToPage={(pageNum) => {
+                      const foundIdx = visiblePages.findIndex(
+                        (vp) => vp.pageNumber === pageNum
+                      );
+                      goToPageIndex(foundIdx >= 0 ? foundIdx : Math.max(0, pageNum - 1));
+                    }}
+                  />
+                  <HotspotOverlayLayer hotspots={page.hotspots} />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={goNext}
+          disabled={safeIndex >= totalPages - 1}
+          aria-label="Página siguiente"
+          className={`fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
+            safeIndex >= totalPages - 1
+              ? 'opacity-0 pointer-events-none'
+              : 'bg-white/75 hover:bg-white border-gray-200/80 text-[#4d4e4f]/70 hover:text-[#1b87c7] shadow-sm backdrop-blur-xs opacity-40 hover:opacity-100 focus:opacity-100'
+          }`}
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#f9f9f9] text-[#4d4e4f] font-sans flex flex-col">
       {/* Barra superior exclusiva PM */}
@@ -1095,6 +1234,112 @@ export default function MagazinePreviewClient({
               <Grid className="w-3.5 h-3.5 text-[#3cac59]" />
               <span>Índice ({totalPages})</span>
             </button>
+
+            {!edition.isFallbackDemo ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowSharePanel((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-bold transition-colors ${
+                    shareEnabled
+                      ? 'bg-[#3cac59] hover:bg-[#3cac59]/90'
+                      : 'bg-white/10 hover:bg-white/20'
+                  }`}
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>{shareEnabled ? 'Compartida' : 'Compartir'}</span>
+                </button>
+
+                {showSharePanel ? (
+                  <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white text-[#4d4e4f] border border-gray-200 shadow-2xl p-4 z-50">
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div>
+                        <h3 className="font-heading text-sm font-bold text-[#4d4e4f]">
+                          Enlace público (solo páginas)
+                        </h3>
+                        <p className="text-[11px] text-[#4d4e4f]/70 leading-snug mt-0.5">
+                          Sin barras superior ni inferior. Solo las hojas del magazine.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowSharePanel(false)}
+                        aria-label="Cerrar compartir"
+                        className="p-1 rounded-lg hover:bg-gray-100 text-[#4d4e4f]/70"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={shareSaving}
+                      onClick={handleToggleShare}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
+                        shareEnabled
+                          ? 'bg-[#3cac59]/10 border-[#3cac59]/40 text-[#235831]'
+                          : 'bg-[#f9f9f9] border-gray-200 text-[#4d4e4f]'
+                      }`}
+                    >
+                      <span>
+                        {shareSaving
+                          ? 'Guardando…'
+                          : shareEnabled
+                            ? 'Enlace público habilitado'
+                            : 'Habilitar enlace público'}
+                      </span>
+                      <span
+                        className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
+                          shareEnabled ? 'bg-[#3cac59] justify-end' : 'bg-gray-300 justify-start'
+                        }`}
+                      >
+                        <span className="w-4 h-4 rounded-full bg-white shadow-xs block" />
+                      </span>
+                    </button>
+
+                    {shareToken && shareEnabled ? (
+                      <div className="mt-3 space-y-2">
+                        <div className="px-2.5 py-2 rounded-lg bg-[#f9f9f9] border border-gray-200 text-[11px] text-[#4d4e4f] break-all select-all font-mono">
+                          {sharePath}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleCopyShareLink}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#1b87c7]/90 text-white text-xs font-bold transition-colors"
+                          >
+                            {shareCopied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>¡Copiado!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Copiar enlace público</span>
+                              </>
+                            )}
+                          </button>
+                          <a
+                            href={sharePath}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-[#f9f9f9] border border-gray-200 hover:border-[#1b87c7] text-[#1b87c7] text-xs font-bold transition-colors"
+                            title="Abrir en nueva pestaña"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {shareError ? (
+                      <p className="mt-2 text-[11px] text-red-600 font-medium">{shareError}</p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             <Link
               href={adminEditHref}

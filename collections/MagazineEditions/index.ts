@@ -1,17 +1,18 @@
+import crypto from 'crypto'
 import type { Access, CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 import {
   buildDefault20PageTemplate,
   buildDefaultCoverTeasers,
 } from '../../lib/magazineTemplate'
+import { canAccessMagazine } from '../../lib/magazineAccess'
 
 /**
- * Control de visibilidad y acceso estricto al rol Project Manager (admin).
- * Ningún editor ni usuario de Comunidad (mayorista/minorista) puede ver ni operar esta colección.
+ * Control de visibilidad y acceso estricto al Project Manager, Lucas (admin) y
+ * correos autorizados en servidor. Ningún otro rol (editor, gestor, mayorista, minorista)
+ * ni usuario público puede ver ni operar esta colección.
  */
-const isProjectManager = (user?: any): boolean => Boolean(user?.role === 'admin')
-
-const onlyProjectManager: Access = ({ req: { user } }) => isProjectManager(user)
+const onlyMagazineManagers: Access = ({ req: { user } }) => canAccessMagazine(user as any)
 
 const validateOptionalUrl = (val: unknown): true | string => {
   if (val === null || val === undefined || String(val).trim() === '') return true
@@ -38,15 +39,15 @@ export const MagazineEditions: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'editionNumber', 'periodLabel', 'status', 'updatedAt'],
     group: 'News',
-    hidden: ({ user }) => !isProjectManager(user),
+    hidden: ({ user }) => !canAccessMagazine(user as any),
     description:
-      'Módulo aislado de Magazine Virtual (exclusivo Project Manager). Gestioná las 20 páginas de la revista táctil (portada con nota central, páginas por destino y páginas publicitarias) con vista previa en vivo y previsualización independiente en /magazine-preview.',
+      'Módulo aislado de Magazine Virtual (exclusivo Project Manager / Lucas). Gestioná las 20 páginas de la revista táctil (portada con nota central, páginas por destino y páginas publicitarias) con vista previa en vivo y previsualización independiente en /magazine-preview.',
   },
   access: {
-    read: onlyProjectManager,
-    create: onlyProjectManager,
-    update: onlyProjectManager,
-    delete: onlyProjectManager,
+    read: onlyMagazineManagers,
+    create: onlyMagazineManagers,
+    update: onlyMagazineManagers,
+    delete: onlyMagazineManagers,
   },
   hooks: {
     beforeChange: [
@@ -58,6 +59,17 @@ export const MagazineEditions: CollectionConfig = {
         ) {
           data.publishState = 'needs_republish'
         }
+        if (data) {
+          const shareEnabled = Boolean(data.publicShareEnabled)
+          const existingToken =
+            (typeof data.publicShareToken === 'string' && data.publicShareToken.trim()) ||
+            (typeof originalDoc?.publicShareToken === 'string' &&
+              originalDoc.publicShareToken.trim()) ||
+            ''
+          if (shareEnabled && !existingToken) {
+            data.publicShareToken = crypto.randomBytes(12).toString('hex')
+          }
+        }
         return data
       },
     ],
@@ -65,6 +77,9 @@ export const MagazineEditions: CollectionConfig = {
       ({ doc }) => {
         try {
           revalidatePath('/magazine-preview')
+          if (doc?.publicShareToken) {
+            revalidatePath(`/magazine/share/${doc.publicShareToken}`)
+          }
         } catch {}
         return doc
       },
@@ -73,6 +88,9 @@ export const MagazineEditions: CollectionConfig = {
       ({ doc }) => {
         try {
           revalidatePath('/magazine-preview')
+          if (doc?.publicShareToken) {
+            revalidatePath(`/magazine/share/${doc.publicShareToken}`)
+          }
         } catch {}
         return doc
       },
@@ -858,6 +876,30 @@ export const MagazineEditions: CollectionConfig = {
         position: 'sidebar',
         readOnly: true,
         rows: 3,
+      },
+    },
+    {
+      name: 'publicShareEnabled',
+      type: 'checkbox',
+      label: 'Habilitar enlace público compartible',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Al activar esta opción, la revista podrá compartirse mediante /magazine/share/<token> mostrando solo las páginas (sin barras ni menús).',
+      },
+    },
+    {
+      name: 'publicShareToken',
+      type: 'text',
+      label: 'Token de enlace público',
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Se genera automáticamente al habilitar el enlace público o desde el botón Compartir en /magazine-preview.',
       },
     },
   ],

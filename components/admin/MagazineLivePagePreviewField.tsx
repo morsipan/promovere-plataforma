@@ -120,6 +120,7 @@ export const MagazineLivePagePreviewField: React.FC = () => {
   const [fields] = useAllFormFields();
   const isFormModified = useFormModified();
   const [publishing, setPublishing] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const [publishFeedback, setPublishFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -135,6 +136,8 @@ export const MagazineLivePagePreviewField: React.FC = () => {
     const publishState = String(fields?.publishState?.value ?? 'draft_only');
     const lastPublishedAt = String(fields?.lastPublishedAt?.value ?? '');
     const publishedPagesCount = Number(fields?.publishedPagesCount?.value ?? 0) || 0;
+    const publicShareEnabled = Boolean(fields?.publicShareEnabled?.value);
+    const publicShareToken = String(fields?.publicShareToken?.value ?? '').trim();
 
     const allKeys = Object.keys(fields || {});
 
@@ -259,6 +262,8 @@ export const MagazineLivePagePreviewField: React.FC = () => {
       publishState,
       lastPublishedAt,
       publishedPagesCount,
+      publicShareEnabled,
+      publicShareToken,
       coverTeasers,
       pages,
     };
@@ -557,6 +562,36 @@ export const MagazineLivePagePreviewField: React.FC = () => {
             >
               Ver Edición Publicada ↗
             </a>
+          ) : null}
+
+          {snapshot.publicShareEnabled && snapshot.publicShareToken ? (
+            <button
+              type="button"
+              onClick={() => {
+                const path = `/magazine/share/${snapshot.publicShareToken}`;
+                const full =
+                  typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
+                navigator.clipboard?.writeText(full).then(() => {
+                  setCopiedShare(true);
+                  setTimeout(() => setCopiedShare(false), 2000);
+                });
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 11px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.3)',
+                backgroundColor: copiedShare ? '#3cac59' : 'rgba(255,255,255,0.14)',
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {copiedShare ? 'Enlace copiado ✓' : 'Copiar enlace público'}
+            </button>
           ) : null}
         </div>
       </div>
