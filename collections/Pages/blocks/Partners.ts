@@ -99,9 +99,10 @@ export const PartnersBlock: Block = {
         {
           name: 'url',
           type: 'text',
-          label: 'Enlace Externo (Opcional)',
+          label: 'Enlace / Landing de la Marca (Opcional)',
           admin: {
-            description: 'URL opcional de la marca o campaña (abre en pestaña nueva).',
+            description:
+              'Ruta interna relativa (ej: /comunidad/dashboard/partners/lomas-hospitality o /reps/islas-caiman/sunvista) o URL externa https://...',
           },
         },
       ],

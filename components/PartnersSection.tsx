@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Megaphone, ArrowRight } from 'lucide-react';
 import { partnersContent } from '@/data/content';
 import { getMediaUrl } from '@/lib/media';
@@ -11,6 +12,7 @@ interface PartnerItemCMS {
   category?: string;
   description?: string;
   initials?: string;
+  url?: string | null;
 }
 
 interface PartnersSectionProps {
@@ -109,11 +111,15 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
                 .join('')
                 .toUpperCase();
 
-            return (
-              <div
-                key={partner.name || `partner-${index}`}
-                className={`rounded-2xl p-5 sm:p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group ${sectionAppearance.cardClass}`}
-              >
+            const candidateUrl = 'url' in partner ? partner.url : undefined;
+            const rawUrl = typeof candidateUrl === 'string' ? candidateUrl.trim() : '';
+            const isInternal = rawUrl.startsWith('/');
+            const cardClass = `rounded-2xl p-5 sm:p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group no-underline ${sectionAppearance.cardClass} ${
+              rawUrl ? 'cursor-pointer' : ''
+            }`;
+
+            const cardInner = (
+              <>
                 {/* 1. Logo a ancho completo (100% del ancho de la tarjeta, siempre a color) */}
                 {logoSrc ? (
                   <div className="relative w-full h-28 sm:h-32 flex items-center justify-center px-5 py-4 mb-5 rounded-xl bg-white border border-gray-100 overflow-hidden shadow-2xs shrink-0">
@@ -155,6 +161,41 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
                     {partner.description}
                   </p>
                 ) : null}
+              </>
+            );
+
+            if (rawUrl && isInternal) {
+              return (
+                <Link
+                  key={partner.name || `partner-${index}`}
+                  href={rawUrl}
+                  className={cardClass}
+                >
+                  {cardInner}
+                </Link>
+              );
+            }
+
+            if (rawUrl) {
+              return (
+                <a
+                  key={partner.name || `partner-${index}`}
+                  href={rawUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClass}
+                >
+                  {cardInner}
+                </a>
+              );
+            }
+
+            return (
+              <div
+                key={partner.name || `partner-${index}`}
+                className={cardClass}
+              >
+                {cardInner}
               </div>
             );
           })}
