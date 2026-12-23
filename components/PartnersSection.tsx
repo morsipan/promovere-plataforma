@@ -1,5 +1,6 @@
+'use client';
+
 import Image from 'next/image';
-import Link from 'next/link';
 import { Megaphone, ArrowRight } from 'lucide-react';
 import { partnersContent } from '@/data/content';
 import { getMediaUrl } from '@/lib/media';
@@ -13,6 +14,19 @@ interface PartnerItemCMS {
   description?: string;
   initials?: string;
   url?: string | null;
+}
+
+function sanitizePartnerLandingUrl(raw?: string | null): string {
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed) return '';
+  // Blindaje: nunca redirigir desde Partners en Home al Portal Trade ni al login
+  if (
+    trimmed.includes('/comunidad/dashboard') ||
+    trimmed.includes('/comunidad/login')
+  ) {
+    return '';
+  }
+  return trimmed;
 }
 
 interface PartnersSectionProps {
@@ -112,11 +126,9 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
                 .toUpperCase();
 
             const candidateUrl = 'url' in partner ? partner.url : undefined;
-            const rawUrl = typeof candidateUrl === 'string' ? candidateUrl.trim() : '';
-            const isInternal = rawUrl.startsWith('/');
-            const cardClass = `rounded-2xl p-5 sm:p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group no-underline ${sectionAppearance.cardClass} ${
-              rawUrl ? 'cursor-pointer' : ''
-            }`;
+            const rawUrl = sanitizePartnerLandingUrl(candidateUrl);
+            const cardClass = `rounded-2xl p-5 sm:p-6 border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start group no-underline ${sectionAppearance.cardClass} ${rawUrl ? 'cursor-pointer' : ''
+              }`;
 
             const cardInner = (
               <>
@@ -137,9 +149,8 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
 
                 {/* 2. Nombre de la marca o campaña (Baloo Da 2) */}
                 <h3
-                  className={`font-heading text-lg sm:text-xl font-bold leading-snug group-hover:text-[#1b87c7] transition-colors ${
-                    partner.category ? 'mb-1' : 'mb-2.5'
-                  } ${sectionAppearance.cardTitleClass}`}
+                  className={`font-heading text-lg sm:text-xl font-bold leading-snug group-hover:text-[#1b87c7] transition-colors ${partner.category ? 'mb-1' : 'mb-2.5'
+                    } ${sectionAppearance.cardTitleClass}`}
                 >
                   {partner.name}
                 </h3>
@@ -147,9 +158,8 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
                 {/* 3. Subtítulo de categoría / segmento (Roboto, reemplaza badge superior) */}
                 {partner.category ? (
                   <p
-                    className={`font-sans text-xs sm:text-[13px] font-semibold tracking-wide mb-3 ${
-                      sectionAppearance.isDark ? 'text-white/80' : 'text-[#1b87c7]'
-                    }`}
+                    className={`font-sans text-xs sm:text-[13px] font-semibold tracking-wide mb-3 ${sectionAppearance.isDark ? 'text-white/80' : 'text-[#1b87c7]'
+                      }`}
                   >
                     {partner.category}
                   </p>
@@ -164,18 +174,7 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
               </>
             );
 
-            if (rawUrl && isInternal) {
-              return (
-                <Link
-                  key={partner.name || `partner-${index}`}
-                  href={rawUrl}
-                  className={cardClass}
-                >
-                  {cardInner}
-                </Link>
-              );
-            }
-
+            // Todas las tarjetas con landing propia abren en PESTAÑA NUEVA (igual que REPs)
             if (rawUrl) {
               return (
                 <a
@@ -183,6 +182,7 @@ export default function PartnersSection({ data }: PartnersSectionProps = {}) {
                   href={rawUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className={cardClass}
                 >
                   {cardInner}

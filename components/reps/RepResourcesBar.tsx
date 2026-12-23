@@ -33,6 +33,7 @@ export interface RepCustomCtaItem {
 export interface RepResourcesBarProps {
   brandTitle: string;
   repSlug: string;
+  redirectPath?: string;
   isAuthenticated: boolean;
   userRole?: string | null;
   customCtas?: RepCustomCtaItem[];
@@ -74,6 +75,7 @@ function getCustomCtaIcon(ctaType?: string) {
 export default function RepResourcesBar({
   brandTitle,
   repSlug,
+  redirectPath,
   isAuthenticated,
   userRole,
   customCtas = [],
@@ -85,7 +87,7 @@ export default function RepResourcesBar({
   contactHref,
   hasMayoristaContract,
 }: RepResourcesBarProps) {
-  const redirectTarget = `/reps/${repSlug}`;
+  const redirectTarget = redirectPath || `/reps/${repSlug}`;
   const loginHref = buildAuthHref('/comunidad/login', redirectTarget);
   const registerHref = buildAuthHref('/register', redirectTarget);
 

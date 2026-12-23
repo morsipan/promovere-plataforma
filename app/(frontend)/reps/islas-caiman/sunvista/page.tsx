@@ -4,9 +4,8 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Compatibilidad para la subruta anidada histórica `/reps/islas-caiman/sunvista`
- * (y variante con tilde normalizada en next.config.js) hacia la landing autenticada
- * de SunVista dentro del Portal Trade.
+ * hacia la landing pública propia de SunVista en `/partners/islas-caiman/sunvista`.
  */
 export default function SunVistaNestedRouteRedirect() {
-  redirect('/comunidad/dashboard/partners/sun-vista')
+  redirect('/partners/islas-caiman/sunvista')
 }

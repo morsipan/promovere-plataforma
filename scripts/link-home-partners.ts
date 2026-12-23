@@ -6,20 +6,21 @@ try {
 } catch {}
 
 /**
- * Conecta las 6 cajas de Partners de la Home a sus rutas internas relativas.
+ * Conecta las 6 cajas de Partners de la Home a sus LANDINGS PÚBLICAS propias (/partners/...),
+ * separadas del catálogo de REPs (/reps/...) y sin redirigir nunca al Portal Trade.
  * Deja Arajet y Coris sin enlace (vacío) mientras sus landings estén en borrador.
  */
 const PARTNER_URL_MAP: Record<string, string | null> = {
-  'nueva york en tu idioma': '/comunidad/dashboard/partners/nueva-york-en-tu-idioma',
-  'las vegas en tu idioma': '/comunidad/dashboard/partners/las-vegas-en-tu-idioma',
-  'grupo lomas': '/comunidad/dashboard/partners/lomas-hospitality',
-  'lomas hospitality': '/comunidad/dashboard/partners/lomas-hospitality',
-  'lifestyle vacation resorts': '/comunidad/dashboard/partners/lifestyle-holidays',
-  'lifestyle holidays': '/comunidad/dashboard/partners/lifestyle-holidays',
-  'vila gale': '/comunidad/dashboard/partners/vila-gale',
-  'vila galé': '/comunidad/dashboard/partners/vila-gale',
-  'sun vista': '/reps/islas-caiman/sunvista',
-  sunvista: '/reps/islas-caiman/sunvista',
+  'nueva york en tu idioma': '/partners/nueva-york-en-tu-idioma',
+  'las vegas en tu idioma': '/partners/las-vegas-en-tu-idioma',
+  'grupo lomas': '/partners/lomas-hospitality',
+  'lomas hospitality': '/partners/lomas-hospitality',
+  'lifestyle vacation resorts': '/partners/lifestyle-holidays',
+  'lifestyle holidays': '/partners/lifestyle-holidays',
+  'vila gale': '/partners/vila-gale',
+  'vila galé': '/partners/vila-gale',
+  'sun vista': '/partners/islas-caiman/sunvista',
+  sunvista: '/partners/islas-caiman/sunvista',
   arajet: null,
   arjet: null,
   coris: null,
@@ -89,10 +90,11 @@ async function run() {
     overrideAccess: true,
   })
 
-  console.log('✅ Partners de Home actualizados:')
+  console.log('✅ Partners de Home actualizados a /partners/...:')
   for (const r of results) {
     console.log(`  - ${r.name} -> ${r.url || '(sin enlace — pendiente)'}`)
   }
+  process.exit(0)
 }
 
 run().catch((err) => {
