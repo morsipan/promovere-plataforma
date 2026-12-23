@@ -12,6 +12,7 @@ export interface PartnerCampaignItem {
   externalUrl: string
   sourceType: 'partner' | 'representation'
   linkedRepSlug: string | null
+  cmsPartnerSlug: string | null
   matchKeywords: string[]
 }
 
@@ -30,6 +31,25 @@ const PARTNER_KEYWORDS_MAP: Record<string, string[]> = {
 const PARTNER_TO_REP_SLUG: Record<string, string> = {
   'sun-vista': 'islas-caiman',
   'grupo-lomas': 'caribe-mexicano',
+}
+
+/**
+ * Mapeo entre el slug público de partners en la Home y el registro editable
+ * dentro de la colección `representations` (con `isPublished: false` para no
+ * alterar la grilla validada de las 8 REPs oficiales).
+ */
+export const PARTNER_TO_CMS_SLUG: Record<string, string> = {
+  'grupo-lomas': 'lomas-hospitality',
+  'lomas-hospitality': 'lomas-hospitality',
+  'lifestyle-vacation-resorts': 'lifestyle-holidays',
+  'lifestyle-holidays': 'lifestyle-holidays',
+  'vila-gale': 'vila-gale',
+  'las-vegas-en-tu-idioma': 'las-vegas-en-tu-idioma',
+  'nueva-york-en-tu-idioma': 'nueva-york-en-tu-idioma',
+  'sun-vista': 'sunvista',
+  sunvista: 'sunvista',
+  arajet: 'arajet',
+  coris: 'coris',
 }
 
 function buildInitials(name: string): string {
@@ -117,6 +137,7 @@ export async function getPartnersCampaignCatalog(payload: any): Promise<PartnerC
         externalUrl: typeof raw?.url === 'string' ? raw.url.trim() : '',
         sourceType: 'partner',
         linkedRepSlug: PARTNER_TO_REP_SLUG[slug] || null,
+        cmsPartnerSlug: PARTNER_TO_CMS_SLUG[slug] || null,
         matchKeywords: buildKeywords(name, slug),
       })
     }
@@ -140,6 +161,7 @@ export async function getPartnersCampaignCatalog(payload: any): Promise<PartnerC
         externalUrl: '',
         sourceType: 'partner',
         linkedRepSlug: PARTNER_TO_REP_SLUG[slug] || null,
+        cmsPartnerSlug: PARTNER_TO_CMS_SLUG[slug] || null,
         matchKeywords: buildKeywords(raw.name, slug),
       })
     }

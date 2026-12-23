@@ -18,6 +18,7 @@ import {
   Tag,
 } from 'lucide-react';
 import {
+  PARTNER_TO_CMS_SLUG,
   getPartnersCampaignCatalog,
   matchesPartnerKeywords,
   type PartnerCampaignItem,
@@ -29,6 +30,11 @@ import {
 import { getMediaUrl } from '@/lib/media';
 import { formatBlogDateUtc, getBlogPostSlug } from '@/lib/blog';
 import { slugifyBrand } from '@/lib/brands';
+import RepSectionsRenderer, {
+  FeaturedVideoBlock,
+  StrategicAllianceBlock,
+} from '@/components/reps/RepSectionsRenderer';
+import RepResourcesBar, { type RepCustomCtaItem } from '@/components/reps/RepResourcesBar';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,8 +69,9 @@ export default async function ComunidadPartnerDetailPage({
   }
 
   const userRole = String(user.role || 'minorista');
+  const cmsCandidateSlug = PARTNER_TO_CMS_SLUG[decodedSlug] || decodedSlug;
 
-  const [catalog, repsRes, promosRes, eventsRes, contentRes, trainingsRes, blogRes] =
+  const [catalog, repsRes, cmsPartnerRes, promosRes, eventsRes, contentRes, trainingsRes, blogRes] =
     await Promise.all([
       getPartnersCampaignCatalog(payload),
       payload
@@ -74,6 +81,15 @@ export default async function ComunidadPartnerDetailPage({
           sort: 'order',
           depth: 1,
           limit: 50,
+        })
+        .catch(() => ({ docs: [] })),
+      payload
+        .find({
+          collection: 'representations',
+          where: { slug: { equals: cmsCandidateSlug } },
+          depth: 2,
+          limit: 1,
+          overrideAccess: true,
         })
         .catch(() => ({ docs: [] })),
       payload
@@ -126,15 +142,22 @@ export default async function ComunidadPartnerDetailPage({
     ]);
 
   let partner: PartnerCampaignItem | null =
-    catalog.find((item) => item.slug === decodedSlug) || null;
+    catalog.find(
+      (item) =>
+        item.slug === decodedSlug ||
+        (item.cmsPartnerSlug && item.cmsPartnerSlug === decodedSlug)
+    ) || null;
 
   const publishedReps: any[] = repsRes?.docs || [];
-  let matchedRep: any = null;
+  const cmsPartnerDoc: any = cmsPartnerRes?.docs?.[0] || null;
+  const isDraftSlot = Boolean(cmsPartnerDoc && cmsPartnerDoc.status === 'draft');
 
   if (!partner) {
-    matchedRep = publishedReps.find(
-      (r: any) => slugifyBrand(String(r.slug || r.brand || r.title || '')) === decodedSlug
-    );
+    const matchedRep =
+      publishedReps.find(
+        (r: any) => slugifyBrand(String(r.slug || r.brand || r.title || '')) === decodedSlug
+      ) || cmsPartnerDoc;
+
     if (matchedRep) {
       const repName = String(matchedRep.brand || matchedRep.title || 'Partner');
       partner = {
@@ -143,20 +166,42 @@ export default async function ComunidadPartnerDetailPage({
         category: String(matchedRep.category || 'Representación Oficial'),
         description: String(matchedRep.tagline || matchedRep.description || ''),
         initials: repName.slice(0, 2).toUpperCase(),
-        logoUrl: getMediaUrl(matchedRep.brandLogo || matchedRep.logo, ''),
+        logoUrl: getMediaUrl(matchedRep.logo, ''),
         externalUrl: typeof matchedRep.websiteUrl === 'string' ? matchedRep.websiteUrl : '',
         sourceType: 'representation',
-        linkedRepSlug: matchedRep.slug ? String(matchedRep.slug) : null,
+        linkedRepSlug: matchedRep.isPublished && matchedRep.slug ? String(matchedRep.slug) : null,
+        cmsPartnerSlug: matchedRep.slug ? String(matchedRep.slug) : null,
         matchKeywords: [repName.toLowerCase(), decodedSlug.replace(/-/g, ' ')],
       };
     }
-  } else if (partner.linkedRepSlug) {
-    matchedRep = publishedReps.find((r: any) => r.slug === partner!.linkedRepSlug) || null;
   }
 
   if (!partner) {
     notFound();
   }
+
+  const activeCmsDoc = cmsPartnerDoc && cmsPartnerDoc.status === 'active' ? cmsPartnerDoc : null;
+  const heroBgUrl = activeCmsDoc
+    ? getMediaUrl(activeCmsDoc.coverImage, activeCmsDoc.coverImageUrl || '')
+    : '';
+  const heroLogoUrl =
+    (activeCmsDoc && getMediaUrl(activeCmsDoc.logo, '')) || partner.logoUrl;
+
+  const customCtas: RepCustomCtaItem[] = Array.isArray(activeCmsDoc?.customCtas)
+    ? activeCmsDoc.customCtas.map((cta: any) => ({
+        id: cta.id,
+        label: String(cta.label || ''),
+        ctaType: cta.ctaType || 'custom',
+        actionSource: cta.actionSource || 'external_url',
+        url: typeof cta.url === 'string' ? cta.url : '',
+        mediaFileUrl: getMediaUrl(cta.mediaFile, ''),
+        requiresLogin: cta.requiresLogin !== false,
+        visibleFor: cta.visibleFor || 'all',
+      }))
+    : [];
+
+  const keyStats: any[] = Array.isArray(activeCmsDoc?.keyStats) ? activeCmsDoc.keyStats : [];
+  const cmsSections: any[] = Array.isArray(activeCmsDoc?.sections) ? activeCmsDoc.sections : [];
 
   const relatedPromos = (promosRes?.docs || []).filter((p: any) => {
     const repName =
@@ -201,75 +246,168 @@ export default async function ComunidadPartnerDetailPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 font-sans text-[#4d4e4f]">
       {/* Hero Banner del Partner / Campaña */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] text-white p-7 sm:p-10 shadow-lg">
-        <Link
-          href="/comunidad/dashboard/partners"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-white/85 hover:text-white mb-6 no-underline"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Volver a Partners y Campañas</span>
-        </Link>
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#3cac59] text-white p-7 sm:p-10 shadow-lg">
+        {heroBgUrl ? (
+          <>
+            <img
+              src={heroBgUrl}
+              alt={partner.name}
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#2a2b2c]/90 via-[#4d4e4f]/75 to-[#1b87c7]/70" />
+          </>
+        ) : null}
 
-        <div className="flex flex-col md:flex-row md:items-center gap-6 justify-between">
-          <div className="flex items-start gap-5 max-w-3xl">
-            <div className="w-24 h-20 rounded-2xl bg-white p-3 flex items-center justify-center shadow-md shrink-0">
-              {partner.logoUrl ? (
-                <img
-                  src={partner.logoUrl}
-                  alt={`Logo ${partner.name}`}
-                  className="max-w-full max-h-full object-contain"
-                />
-              ) : (
-                <span className="font-heading text-2xl font-extrabold text-[#1b87c7]">
-                  {partner.initials}
-                </span>
-              )}
+        <div className="relative z-10">
+          <Link
+            href="/comunidad/dashboard/partners"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-white/85 hover:text-white mb-6 no-underline"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Volver a Partners y Campañas</span>
+          </Link>
+
+          <div className="flex flex-col md:flex-row md:items-center gap-6 justify-between">
+            <div className="flex items-start gap-5 max-w-3xl">
+              <div className="w-24 h-20 rounded-2xl bg-white p-3 flex items-center justify-center shadow-md shrink-0">
+                {heroLogoUrl ? (
+                  <img
+                    src={heroLogoUrl}
+                    alt={`Logo ${partner.name}`}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                ) : (
+                  <span className="font-heading text-2xl font-extrabold text-[#1b87c7]">
+                    {partner.initials}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold uppercase tracking-wider">
+                    {activeCmsDoc?.serviceBadge || partner.category}
+                  </span>
+                  <span className="px-3 py-0.5 rounded-full bg-[#3cac59] text-white text-[11px] font-bold">
+                    {roleLabel}
+                  </span>
+                </div>
+                <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                  {activeCmsDoc?.brand || partner.name}
+                </h1>
+                {(activeCmsDoc?.tagline || partner.description) ? (
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+                    {activeCmsDoc?.tagline || partner.description}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold uppercase tracking-wider">
-                  {partner.category}
-                </span>
-                <span className="px-3 py-0.5 rounded-full bg-[#3cac59] text-white text-[11px] font-bold">
-                  {roleLabel}
-                </span>
-              </div>
-              <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-                {partner.name}
-              </h1>
-              {partner.description ? (
-                <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                  {partner.description}
-                </p>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {partner.linkedRepSlug ? (
+                <Link
+                  href={`/reps/${encodeURIComponent(partner.linkedRepSlug)}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] text-xs font-bold shadow-sm no-underline"
+                >
+                  <span>Ver ficha REP</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : null}
+              {partner.externalUrl ? (
+                <a
+                  href={partner.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 hover:bg-white/25 text-white text-xs font-bold no-underline"
+                >
+                  <span>Sitio oficial</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               ) : null}
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {partner.linkedRepSlug ? (
-              <Link
-                href={`/reps/${encodeURIComponent(partner.linkedRepSlug)}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#4d4e4f] hover:bg-[#f9f9f9] text-xs font-bold shadow-sm no-underline"
-              >
-                <span>Ver ficha REP</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            ) : null}
-            {partner.externalUrl ? (
-              <a
-                href={partner.externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 hover:bg-white/25 text-white text-xs font-bold no-underline"
-              >
-                <span>Sitio oficial</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            ) : null}
-          </div>
         </div>
       </section>
+
+      {/* Aviso limpio para slots extensibles en borrador (Arajet / Coris) */}
+      {isDraftSlot && !activeCmsDoc ? (
+        <section className="rounded-3xl bg-white border border-dashed border-[#1b87c7]/40 p-8 text-center space-y-2">
+          <h2 className="font-heading text-2xl font-extrabold text-[#4d4e4f]">
+            Landing de {partner.name} preparada para carga editorial
+          </h2>
+          <p className="text-sm text-[#4d4e4f]/75 max-w-2xl mx-auto">
+            La estructura editable ya está creada en <strong>/admin → Marcas y reps</strong> en
+            estado borrador. Cuando se definan los textos, recursos y enlaces oficiales, se activa
+            directamente en esta misma plantilla.
+          </p>
+        </section>
+      ) : null}
+
+      {/* Presentación editorial, cifras clave y alianza (100% CMS) */}
+      {activeCmsDoc && (activeCmsDoc.fullDescription || keyStats.length > 0) ? (
+        <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          {activeCmsDoc.introTitle ? (
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#4d4e4f]">
+              {activeCmsDoc.introTitle}
+            </h2>
+          ) : null}
+          {activeCmsDoc.fullDescription ? (
+            <p className="text-sm sm:text-base text-[#4d4e4f]/85 leading-relaxed whitespace-pre-line">
+              {activeCmsDoc.fullDescription}
+            </p>
+          ) : null}
+          {keyStats.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              {keyStats.map((stat: any, i: number) => (
+                <div
+                  key={stat.id || `stat-${i}`}
+                  className="rounded-2xl bg-[#f9f9f9] border border-slate-200 p-5 text-center"
+                >
+                  <div className="font-heading text-3xl font-extrabold text-[#1b87c7]">
+                    {stat.value}
+                  </div>
+                  <div className="text-sm font-bold text-[#4d4e4f] mt-1">{stat.label}</div>
+                  {stat.sublabel ? (
+                    <div className="text-xs text-[#4d4e4f]/65 mt-0.5">{stat.sublabel}</div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <StrategicAllianceBlock alliance={activeCmsDoc.strategicAlliance} />
+        </section>
+      ) : null}
+
+      {/* Video destacado si existe en CMS */}
+      {activeCmsDoc?.featuredVideo ? (
+        <FeaturedVideoBlock video={activeCmsDoc.featuredVideo} isAuthenticated={true} />
+      ) : null}
+
+      {/* Secciones modulares replicadas desde /admin (carretes, tours, hoteles, diferenciales, VR, banner cierre) */}
+      {cmsSections.length > 0 ? (
+        <RepSectionsRenderer sections={cmsSections} isAuthenticated={true} />
+      ) : null}
+
+      {/* CTAs personalizables desde /admin (Drive, conectividad, capacitación, contratos, PDF) */}
+      {activeCmsDoc && customCtas.length > 0 ? (
+        <RepResourcesBar
+          brandTitle={activeCmsDoc.brand || partner.name}
+          repSlug={activeCmsDoc.slug || partner.slug}
+          isAuthenticated={true}
+          userRole={userRole}
+          customCtas={customCtas}
+          imagesKitUrl={activeCmsDoc.mediaKitUrl || ''}
+          videosKitUrl={activeCmsDoc.videosKitUrl || ''}
+          brochureUrl={getMediaUrl(activeCmsDoc.brochureOrKit, activeCmsDoc.factsheetsUrl || '')}
+          latestTrainingUrl={activeCmsDoc.latestTrainingUrl || ''}
+          latestTrainingTitle={activeCmsDoc.latestTrainingTitle || ''}
+          contactHref={
+            activeCmsDoc.contactWhatsapp ||
+            (activeCmsDoc.contactEmail ? `mailto:${activeCmsDoc.contactEmail}` : '')
+          }
+          hasMayoristaContract={false}
+        />
+      ) : null}
 
       {/* 1. Promociones e Incentivos vinculados (sin tarifas públicas) */}
       <section className="space-y-4">
@@ -370,7 +508,7 @@ export default async function ComunidadPartnerDetailPage({
           </h2>
           {relatedResources.length === 0 ? (
             <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-6 text-sm text-[#4d4e4f]/75">
-              Próximamente se sumarán materiales específicos para {partner.name}.
+              Próximamente se sumarán materiales específicos adicionales para {partner.name}.
             </div>
           ) : (
             <div className="space-y-3">

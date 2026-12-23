@@ -125,6 +125,11 @@ const nextConfig = {
         destination: '/reps/islas-caiman',
         permanent: true,
       },
+      {
+        source: '/reps/islas-caimán/sunvista',
+        destination: '/reps/islas-caiman/sunvista',
+        permanent: true,
+      },
       // Novedades / Promo News históricos -> /blog
       {
         source: '/novedades/promo-news',
