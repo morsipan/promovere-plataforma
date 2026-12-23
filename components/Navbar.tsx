@@ -43,11 +43,10 @@ export interface NavbarProps {
 
 const DEFAULT_COMMUNITY_LINKS = [
   { label: 'Herramientas', href: '#herramientas' },
-  { label: 'Promos y Eventos', href: '#promociones' },
-  { label: 'Herramientas IA', href: '#ia' },
-  { label: 'Representaciones', href: '#reps' },
-  { label: 'Destinos y Marcas', href: '#destinos' },
-  { label: 'Novedades y Prensa', href: '#novedades' },
+  { label: 'Incentivos', href: '#incentivos' },
+  { label: 'Destinos', href: '#destinos' },
+  { label: 'Capacitaciones', href: '#capacitaciones' },
+  { label: 'Guías y novedades', href: '#novedades' },
 ];
 
 export default function Navbar({ data }: NavbarProps) {
@@ -121,7 +120,7 @@ export default function Navbar({ data }: NavbarProps) {
       lnk.href.startsWith('#') && !isCommunityLanding ? `/comunidad${lnk.href}` : lnk.href,
   }));
 
-  const secondaryActionLabel = communityNav?.secondaryActionLabel || 'Iniciar sesión';
+  const secondaryActionLabel = communityNav?.secondaryActionLabel || 'Acceder';
   const secondaryActionUrl = communityNav?.secondaryActionUrl || '/login';
   const primaryCtaLabel = communityNav?.primaryCtaLabel || 'Registrarme';
   const primaryCtaUrl = communityNav?.primaryCtaUrl || '/register';

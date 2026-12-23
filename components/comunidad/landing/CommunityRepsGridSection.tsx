@@ -60,11 +60,11 @@ export default function CommunityRepsGridSection({
     badgeColor: 'azul',
   });
 
-  const badge = data?.badge || 'MARCAS Y REPRESENTACIONES OFICIALES';
-  const title = data?.title || 'Conocé las marcas y destinos que representamos';
+  const badge = data?.badge || 'DESTINOS Y CATÁLOGOS';
+  const title = data?.title || 'Destinos y catálogos';
   const subtitle =
     data?.subtitle ||
-    'Explorá nuestras representaciones oficiales en América Latina. Iniciá sesión en Comunidad para descargar material comercial, fotos, videos y acceder a beneficios exclusivos.';
+    'Explorá las fichas completas de nuestras marcas y representaciones oficiales en América Latina. Iniciá sesión en Comunidad para descargar material comercial, fotos, videos y acceder a beneficios exclusivos.';
   const ctaLabel = data?.ctaLabel || 'Ver ficha completa';
 
   const publishedReps = (collectionReps || []).filter(
@@ -77,9 +77,10 @@ export default function CommunityRepsGridSection({
 
   return (
     <section
-      id="reps"
+      id="destinos"
       className={`py-20 md:py-24 relative overflow-hidden scroll-mt-20 ${sectionAppearance.bgClass}`}
     >
+      <span id="reps" className="sr-only" aria-hidden="true" />
       {sectionAppearance.backgroundImageUrl ? (
         <div className="absolute inset-0 z-0">
           <Image

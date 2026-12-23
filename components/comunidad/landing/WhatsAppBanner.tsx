@@ -85,25 +85,23 @@ export default function WhatsAppBanner({ data }: WhatsAppBannerProps = {}) {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <Link
+                href="/register"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-[#4d4e4f] hover:bg-[#3a3b3c] text-white font-black text-sm sm:text-base transition-all duration-200 shadow-xl shadow-black/15 hover:-translate-y-0.5 active:translate-y-0 no-underline"
+              >
+                <span>Registrate ahora, es 100% gratis</span>
+                <ArrowRight className="w-4 h-4 text-white" />
+              </Link>
+
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-[#4d4e4f] font-black text-sm sm:text-base hover:bg-[#f9f9f9] transition-all duration-200 shadow-xl shadow-black/10 hover:-translate-y-0.5 active:translate-y-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl bg-white text-[#4d4e4f] font-black text-sm sm:text-base hover:bg-[#f9f9f9] transition-all duration-200 shadow-xl shadow-black/10 hover:-translate-y-0.5 active:translate-y-0 no-underline"
               >
                 <MessageCircle className="w-5 h-5 text-[#4d4e4f]" />
                 <span>{ctaText}</span>
-                <ArrowRight className="w-4 h-4 text-[#4d4e4f]" />
               </a>
-
-              <Link
-                href="/comunidad/login"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-black/20 hover:bg-black/30 text-white font-bold text-sm border border-white/25 backdrop-blur-sm transition-all"
-              >
-                <span>Acceder al Portal Web</span>
-              </Link>
             </div>
           </div>
 

@@ -34,12 +34,17 @@ import PressCtaBannerSection from '@/components/blocks/PressCtaBannerSection';
 import CommunityTradeBannerSection from '@/components/blocks/CommunityTradeBannerSection';
 import CommunityHero from '@/components/comunidad/landing/CommunityHero';
 import CommercialToolsPreview from '@/components/comunidad/landing/CommercialToolsPreview';
-import PromotionsEventsPreview from '@/components/comunidad/landing/PromotionsEventsPreview';
+import PromotionsEventsPreview, {
+  type CommunityPromoPreviewItem,
+} from '@/components/comunidad/landing/PromotionsEventsPreview';
 import SmartToolsPreview from '@/components/comunidad/landing/SmartToolsPreview';
 import FeaturedProducts from '@/components/comunidad/landing/FeaturedProducts';
 import CommunityNewsBlogSection from '@/components/comunidad/landing/CommunityNewsBlogSection';
 import CommunityPressMediaSection from '@/components/comunidad/landing/CommunityPressMediaSection';
 import CommunityRepsGridSection from '@/components/comunidad/landing/CommunityRepsGridSection';
+import WebinarsTrainingsPreview, {
+  type CommunityWebinarPreviewItem,
+} from '@/components/comunidad/landing/WebinarsTrainingsPreview';
 import WhatsAppBanner from '@/components/comunidad/landing/WhatsAppBanner';
 import type { CSSProperties } from 'react';
 
@@ -85,6 +90,8 @@ export interface PageLivePreviewProps {
   blogPosts?: any[];
   pressItems?: any[];
   representations?: any[];
+  communityPromotions?: CommunityPromoPreviewItem[];
+  communityWebinars?: CommunityWebinarPreviewItem[];
   slug?: string;
   showFaqs?: boolean;
 }
@@ -130,6 +137,8 @@ export default function PageLivePreview({
   blogPosts,
   pressItems,
   representations,
+  communityPromotions,
+  communityWebinars,
   slug = 'home',
   showFaqs,
 }: PageLivePreviewProps) {
@@ -309,11 +318,19 @@ export default function PageLivePreview({
       case 'communityCommercialTools':
         return <CommercialToolsPreview key={`block-${index}`} data={block} />;
       case 'communityPromotionsPreview':
-        return <PromotionsEventsPreview key={`block-${index}`} data={block} />;
+        return (
+          <PromotionsEventsPreview
+            key={`block-${index}`}
+            data={block}
+            collectionPromotions={communityPromotions}
+          />
+        );
       case 'communitySmartTools':
         return <SmartToolsPreview key={`block-${index}`} data={block} />;
       case 'communityFeaturedProducts':
-        return <FeaturedProducts key={`block-${index}`} data={block} />;
+        return slug === 'comunidad' ? null : (
+          <FeaturedProducts key={`block-${index}`} data={block} />
+        );
       case 'communityNewsBlog':
         return (
           <CommunityNewsBlogSection
@@ -324,7 +341,8 @@ export default function PageLivePreview({
           />
         );
       case 'communityPressMedia':
-        return (
+        // Eliminada explícitamente de la página abierta de Comunidad
+        return slug === 'comunidad' ? null : (
           <CommunityPressMediaSection
             key={`block-${index}`}
             data={block}
@@ -333,11 +351,15 @@ export default function PageLivePreview({
         );
       case 'communityRepsGrid':
         return (
-          <CommunityRepsGridSection
-            key={`block-${index}`}
-            data={block}
-            collectionReps={representations}
-          />
+          <div key={`block-${index}`}>
+            <CommunityRepsGridSection
+              data={block}
+              collectionReps={representations}
+            />
+            {slug === 'comunidad' ? (
+              <WebinarsTrainingsPreview collectionWebinars={communityWebinars} />
+            ) : null}
+          </div>
         );
       case 'communityWhatsApp':
         return <WhatsAppBanner key={`block-${index}`} data={block} />;
@@ -441,11 +463,15 @@ export default function PageLivePreview({
         // Fallback por defecto para la Landing de Comunidad si aún no hay bloques cargados
         <>
           <CommunityHero />
-          <CommercialToolsPreview />
-          <PromotionsEventsPreview />
           <SmartToolsPreview />
-          <FeaturedProducts />
+          <CommercialToolsPreview />
+          <PromotionsEventsPreview collectionPromotions={communityPromotions} />
           <CommunityRepsGridSection collectionReps={representations} />
+          <WebinarsTrainingsPreview collectionWebinars={communityWebinars} />
+          <CommunityNewsBlogSection
+            collectionPosts={blogPosts}
+            blogSettings={blogSettings}
+          />
           <WhatsAppBanner />
         </>
       ) : (

@@ -1,7 +1,19 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Calendar, Sparkles, MapPin, ArrowRight, Lock, Users } from 'lucide-react';
+import { Calendar, Sparkles, MapPin, Lock, Tag } from 'lucide-react';
 import { resolveAppearance, type AppearanceData } from '@/lib/appearance';
+import { getMediaUrl } from '@/lib/media';
+import { getPromoCategoryLabel } from '@/lib/communityTaxonomies';
+
+export interface CommunityPromoPreviewItem {
+  id: string | number;
+  title: string;
+  promoType?: string | null;
+  benefitBadge?: string | null;
+  description?: string | null;
+  coverImage?: unknown;
+  representationName?: string | null;
+}
 
 interface PromotionItem {
   id: string;
@@ -16,40 +28,40 @@ interface PromotionItem {
 
 const promoItems: PromotionItem[] = [
   {
-    id: 'fam-tours',
-    badge: 'Fam Tours Exclusivos',
-    badgeColor: 'bg-[#3cac59]/10 text-[#3cac59] border-[#3cac59]/20',
-    title: 'Fam Tour Riviera Maya & Caribe 2026',
-    location: 'México • Caribe Mexicano',
+    id: 'tarifas-agentes-preview',
+    badge: 'Tarifas de agentes',
+    badgeColor: 'bg-[#1b87c7]/10 text-[#1b87c7] border-[#1b87c7]/20',
+    title: 'Tarifas de agentes exclusivas en hoteles representados',
+    location: 'Caribe Mexicano & Grecia',
     description:
-      'Viaje de familiarización e inspección técnica de resorts 5 estrellas y all-inclusive. Cupos de inmersión para agencias y productores top.',
+      'Condiciones confidenciales exclusivas para profesionales validados. Iniciá sesión para consultar vigencias y disponibilidad.',
     image:
       'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80',
-    spotsInfo: 'Cupos limitados para miembros',
+    spotsInfo: 'Acceso con login profesional',
   },
   {
-    id: 'las-vegas',
-    badge: 'Capacitación Oficial',
-    badgeColor: 'bg-[#1b87c7]/10 text-[#1b87c7] border-[#1b87c7]/20',
-    title: 'Las Vegas en Tu Idioma • Shows & Receptivo',
-    location: 'Estados Unidos • Nevada',
+    id: 'incentivos-preview',
+    badge: 'Incentivos por ventas',
+    badgeColor: 'bg-[#3cac59]/10 text-[#3cac59] border-[#3cac59]/20',
+    title: 'Planes de incentivos por ventas de marcas aliadas',
+    location: 'Brasil, Caribe & Europa',
     description:
-      'Especialización en hotelería temática, espectáculos de primer nivel y excursiones al Gran Cañón con guías certificados de habla hispana.',
+      'Sumá beneficios y reconocimientos comerciales vendiendo las marcas y destinos de nuestro ecosistema.',
     image:
       'https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?w=800&q=80',
-    spotsInfo: 'Webinar & Certificación Trade',
+    spotsInfo: 'Exclusivo Comunidad Trade',
   },
   {
-    id: 'caribe-all-inclusive',
-    badge: 'Promoción & Cupos',
+    id: 'promociones-preview',
+    badge: 'Promociones',
     badgeColor: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-    title: 'Caribe Histórico: Gaviota Hoteles & Playas',
-    location: 'Cuba • Varadero, Cayos & La Habana',
+    title: 'Promociones y descuentos especiales de temporada',
+    location: 'Destinos Internacionales',
     description:
-      'Condiciones y cupos preferenciales para turoperadores. Acceso a releases especiales, paquetes combinados y manuales de producto.',
+      'Preventas, cupos y beneficios comerciales reservados para agencias minoristas y operadores mayoristas.',
     image:
       'https://images.unsplash.com/photo-1500759285222-a95626b934cb?w=800&q=80',
-    spotsInfo: 'Condiciones exclusivas trade',
+    spotsInfo: 'Sin tarifas públicas',
   },
 ];
 
@@ -60,14 +72,18 @@ interface PromotionsEventsPreviewProps {
     subtitle?: string;
     appearance?: AppearanceData;
   };
+  collectionPromotions?: CommunityPromoPreviewItem[] | null;
 }
 
-export default function PromotionsEventsPreview({ data }: PromotionsEventsPreviewProps = {}) {
-  const badge = data?.badge || 'Oportunidades Comerciales';
-  const title = data?.title || 'Promociones, Eventos y Fam Tours Exclusivos';
+export default function PromotionsEventsPreview({
+  data,
+  collectionPromotions,
+}: PromotionsEventsPreviewProps = {}) {
+  const badge = data?.badge || 'Tarifas de agentes e Incentivos';
+  const title = data?.title || 'Incentivos y promos exclusivas para agentes de viajes';
   const subtitle =
     data?.subtitle ||
-    'Accedé a convocatorias para viajes de familiarización, desayunos de capacitación y acuerdos comerciales reservados para nuestra red.';
+    'Accedé a tarifas de agentes, planes de incentivos por ventas, descuentos especiales y promociones vigentes dentro del portal privado (sin publicar precios ni tarifas abiertas).';
   const app = resolveAppearance(data?.appearance, {
     backgroundColor: 'blanco',
     theme: 'light',
@@ -76,8 +92,28 @@ export default function PromotionsEventsPreview({ data }: PromotionsEventsPrevie
     badgeColor: 'azul',
   });
 
+  const displayItems: PromotionItem[] =
+    Array.isArray(collectionPromotions) && collectionPromotions.length > 0
+      ? collectionPromotions.slice(0, 3).map((p, idx) => ({
+          id: String(p.id),
+          badge: getPromoCategoryLabel(p.promoType),
+          badgeColor: 'bg-[#1b87c7]/10 text-[#1b87c7] border-[#1b87c7]/20',
+          title: p.title,
+          location: p.representationName || 'Comunidad Promovêre',
+          description:
+            p.description ||
+            'Beneficio comercial exclusivo para profesionales validados. Iniciá sesión para ver el detalle completo.',
+          image: getMediaUrl(
+            p.coverImage,
+            promoItems[idx % promoItems.length].image
+          ),
+          spotsInfo: p.benefitBadge || 'Exclusivo agentes validados',
+        }))
+      : promoItems;
+
   return (
-    <section id="promociones" className={`scroll-mt-24 relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
+    <section id="incentivos" className={`scroll-mt-24 relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
+      <span id="promociones" className="sr-only" aria-hidden="true" />
       {app.backgroundImageUrl && (
         <>
           <div
@@ -109,7 +145,7 @@ export default function PromotionsEventsPreview({ data }: PromotionsEventsPrevie
 
         {/* Grilla de 3 Columnas */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {promoItems.map((promo) => (
+          {displayItems.map((promo) => (
             <div
               key={promo.id}
               className="bg-[#f9f9f9] rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"

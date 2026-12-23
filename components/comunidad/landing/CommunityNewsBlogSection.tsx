@@ -9,6 +9,7 @@ import { getBlogPostSlug, formatBlogDateUtc } from '@/lib/blog';
 import { resolveBlogSettings, type BlogSettingsData } from '@/lib/blogSettings';
 import NewsInlineBanner from '@/components/blocks/NewsInlineBanner';
 import type { BlogPostCMS } from '@/components/blocks/BlogSection';
+import { normalizeBlogCategory } from '@/lib/communityTaxonomies';
 
 export interface CommunityNewsBlogSectionProps {
   data?: {
@@ -39,14 +40,14 @@ export default function CommunityNewsBlogSection({
 
   const blogStyle = resolveBlogSettings(blogSettings);
 
-  const badge = data?.badge || 'GUÍAS PRÁCTICAS Y NOVEDADES';
-  const title = data?.title || 'Actualidad y tendencias para potenciar tus ventas';
+  const badge = data?.badge || 'GUÍAS COMERCIALES Y NOVEDADES';
+  const title = data?.title || 'Guías comerciales y tendencias para potenciar tus ventas';
   const subtitle =
     data?.subtitle ||
     'Recursos editoriales, lanzamientos de destinos y novedades de nuestras marcas representadas para profesionales del turismo.';
   const itemsLimit =
-    typeof data?.itemsLimit === 'number' && data.itemsLimit > 0 ? Math.min(data.itemsLimit, 12) : 6;
-  const ctaLabel = data?.ctaLabel || 'Explorar todas las guías y novedades';
+    typeof data?.itemsLimit === 'number' && data.itemsLimit > 0 ? Math.min(data.itemsLimit, 3) : 3;
+  const ctaLabel = data?.ctaLabel || 'Acceder a Guías comerciales y novedades';
   const ctaUrl = data?.ctaUrl || '/blog';
 
   const posts = (collectionPosts || []).slice(0, itemsLimit);
@@ -109,7 +110,7 @@ export default function CommunityNewsBlogSection({
                 post.coverImageUrl ||
                 post.image ||
                 '/assets/reps/rep-hero-caribe-mexicano.jpg';
-              const categoryLabel = (post.category || 'Promo News').trim();
+              const categoryLabel = normalizeBlogCategory(post.category);
               const dateLabel = formatBlogDateUtc(post.publishedDate);
 
               const showInlineBannerAfter =

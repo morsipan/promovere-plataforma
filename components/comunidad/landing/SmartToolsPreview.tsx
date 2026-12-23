@@ -25,11 +25,11 @@ interface SmartToolsPreviewProps {
 }
 
 export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {}) {
-  const badge = data?.badge || 'Inteligencia Artificial Trade';
-  const title = data?.title || 'Herramientas Inteligentes para Vender Más Rápido';
+  const badge = data?.badge || 'Herramientas en Tiempo Real';
+  const title = data?.title || 'Herramientas en tiempo real';
   const subtitle =
     data?.subtitle ||
-    'Tecnología desarrollada a medida para agencias de viajes. Armá propuestas comerciales completas día por día en cuestión de segundos.';
+    'Accedé a generadores de itinerarios, diseñador de flyers personalizados y utilidades operativas desarrolladas para agilizar la gestión diaria de tu agencia.';
   const app = resolveAppearance(data?.appearance, {
     backgroundColor: 'blancoHumo',
     theme: 'light',
@@ -39,7 +39,8 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
   });
 
   return (
-    <section id="ia" className={`scroll-mt-24 relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
+    <section id="herramientas" className={`scroll-mt-24 relative pt-20 pb-12 md:pt-28 md:pb-14 ${app.bgClass} overflow-hidden`}>
+      <span id="ia" className="sr-only" aria-hidden="true" />
       {app.backgroundImageUrl && (
         <>
           <div
@@ -152,10 +153,10 @@ export default function SmartToolsPreview({ data }: SmartToolsPreviewProps = {})
                   <span>Comunidad en Acción</span>
                 </div>
                 <h4 className="text-xl font-bold text-[#4d4e4f] mb-2 font-heading">
-                  Diseñado para el Agente que Valora su Tiempo
+                  Diseñador de Flyers &amp; Propuestas en Segundos
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed mb-6">
-                  Nuestras herramientas nacen del feedback directo con turoperadores en fam tours y caravanas en toda la región.
+                  Generá itinerarios día por día y piezas visuales listas para compartir por WhatsApp o redes con el logo de tu agencia.
                 </p>
               </div>
 

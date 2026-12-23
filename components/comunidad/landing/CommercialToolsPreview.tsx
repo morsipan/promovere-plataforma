@@ -37,7 +37,7 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
   });
 
   return (
-    <section id="herramientas" className={`scroll-mt-24 relative py-20 md:py-28 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
+    <section id="utilidades-operativas" className={`scroll-mt-24 relative pt-6 pb-20 md:pt-8 md:pb-24 ${app.bgClass} border-b ${app.borderClass} overflow-hidden`}>
       {app.backgroundImageUrl && (
         <>
           <div
@@ -53,16 +53,13 @@ export default function CommercialToolsPreview({ data }: CommercialToolsPreviewP
         </>
       )}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] shadow-xs text-xs font-bold uppercase tracking-wider mb-4">
+        {/* Subtítulo compacto de pasaportes y vuelos */}
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-[#4d4e4f] shadow-xs text-xs font-bold uppercase tracking-wider mb-3">
             <Globe2 className="w-3.5 h-3.5 text-[#4d4e4f]" />
-            {badge}
+            <span>Pasaportes &amp; Vuelos en Vivo</span>
           </div>
-          <h2 className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight ${app.titleClass}`}>
-            {title}
-          </h2>
-          <p className={`text-base sm:text-lg leading-relaxed font-normal ${app.subtitleClass}`}>
+          <p className={`text-sm sm:text-base leading-relaxed font-normal ${app.subtitleClass}`}>
             {subtitle}
           </p>
         </div>

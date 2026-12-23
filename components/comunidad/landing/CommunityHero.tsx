@@ -146,11 +146,11 @@ export default function CommunityHero({ data }: CommunityHeroProps = {}) {
           </span>
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-white" />
-            Plataforma B2B con validación estricta
+            Plataforma B2B con validación (solo para profesionales)
           </span>
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-white" />
-            Herramientas potenciadas con IA
+            Herramientas, incentivos y promos exclusivas para agentes
           </span>
         </div>
       </div>

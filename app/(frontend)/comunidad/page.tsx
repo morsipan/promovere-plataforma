@@ -2,13 +2,15 @@ import PageLivePreview from '@/components/PageLivePreview';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import type { Metadata } from 'next';
+import type { CommunityPromoPreviewItem } from '@/components/comunidad/landing/PromotionsEventsPreview';
+import type { CommunityWebinarPreviewItem } from '@/components/comunidad/landing/WebinarsTrainingsPreview';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Comunidad Promovêre | Espacio Exclusivo para Profesionales de Turismo',
   description:
-    'Unite a la Comunidad Promovêre. Acceso exclusivo para agencias de viajes y operadores mayoristas: herramientas operativas, itinerarios con IA, promociones y fam tours.',
+    'Unite a la Comunidad Promovêre. Acceso exclusivo para agencias de viajes y operadores mayoristas: herramientas operativas, itinerarios, incentivos y capacitaciones.',
 };
 
 export default async function ComunidadLandingPage() {
@@ -19,8 +21,9 @@ export default async function ComunidadLandingPage() {
   let siteSettings: any = null;
   let blogSettings: any = null;
   let blogPosts: any[] = [];
-  let pressItems: any[] = [];
   let representations: any[] = [];
+  let promoPreviews: CommunityPromoPreviewItem[] = [];
+  let webinarPreviews: CommunityWebinarPreviewItem[] = [];
 
   try {
     const payload = await getPayload({ config });
@@ -33,50 +36,68 @@ export default async function ComunidadLandingPage() {
       settingsRes,
       blogSettingsRes,
       blogPostsRes,
-      pressRes,
       repsRes,
+      promosRes,
+      eventsRes,
     ] = await Promise.all([
-        payload.find({
-          collection: 'pages',
+      payload.find({
+        collection: 'pages',
+        where: {
+          slug: { equals: 'comunidad' },
+        },
+        depth: 3,
+        limit: 1,
+      }),
+      payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
+      payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
+      payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
+      payload.findGlobal({ slug: 'site-settings', depth: 2 }).catch(() => null),
+      payload.findGlobal({ slug: 'blog-settings', depth: 2 }).catch(() => null),
+      payload
+        .find({
+          collection: 'blog-posts',
+          where: { status: { equals: 'published' } },
+          sort: '-publishedDate',
+          depth: 2,
+          limit: 6,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'representations',
+          where: { isPublished: { equals: true } },
+          sort: 'order',
+          depth: 2,
+          limit: 50,
+        })
+        .catch(() => null),
+      // Vista previa segura sin exponer condiciones privadas ni tarifas públicas
+      payload
+        .find({
+          collection: 'community-promotions',
+          where: { status: { equals: 'active' } },
+          sort: '-updatedAt',
+          depth: 1,
+          limit: 6,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+      payload
+        .find({
+          collection: 'community-events',
           where: {
-            slug: { equals: 'comunidad' },
+            and: [
+              { status: { equals: 'active' } },
+              { modality: { in: ['webinar', 'on_demand'] } },
+            ],
           },
-          depth: 3,
-          limit: 1,
-        }),
-        payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
-        payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
-        payload.findGlobal({ slug: 'faq-settings' as any, depth: 1 }).catch(() => null),
-        payload.findGlobal({ slug: 'site-settings', depth: 2 }).catch(() => null),
-        payload.findGlobal({ slug: 'blog-settings', depth: 2 }).catch(() => null),
-        payload
-          .find({
-            collection: 'blog-posts',
-            where: { status: { equals: 'published' } },
-            sort: '-publishedDate',
-            depth: 2,
-            limit: 12,
-          })
-          .catch(() => null),
-        payload
-          .find({
-            collection: 'press-items',
-            where: { status: { equals: 'published' } },
-            sort: '-publishedDate',
-            depth: 2,
-            limit: 20,
-          })
-          .catch(() => null),
-        payload
-          .find({
-            collection: 'representations',
-            where: { isPublished: { equals: true } },
-            sort: 'order',
-            depth: 2,
-            limit: 50,
-          })
-          .catch(() => null),
-      ]);
+          sort: '-updatedAt',
+          depth: 1,
+          limit: 8,
+          overrideAccess: true,
+        })
+        .catch(() => null),
+    ]);
 
     if (pageRes.docs && pageRes.docs.length > 0) {
       comunidadPage = pageRes.docs[0];
@@ -87,8 +108,38 @@ export default async function ComunidadLandingPage() {
     siteSettings = settingsRes;
     blogSettings = blogSettingsRes;
     blogPosts = blogPostsRes?.docs || [];
-    pressItems = pressRes?.docs || [];
     representations = repsRes?.docs || [];
+
+    promoPreviews = (promosRes?.docs || []).map((p: any) => ({
+      id: p.id,
+      title: String(p.title || ''),
+      promoType: p.promoType || 'promociones',
+      benefitBadge: p.benefitBadge || null,
+      description: String(p.description || ''),
+      coverImage: p.coverImage || null,
+      representationName:
+        p.representation && typeof p.representation === 'object'
+          ? String(p.representation.brand || p.representation.title || '')
+          : null,
+    }));
+
+    // Priorizar los 3 webinars/on-demand con título más completo
+    webinarPreviews = (eventsRes?.docs || [])
+      .filter((e: any) => typeof e?.title === 'string' && e.title.trim().length > 10)
+      .slice(0, 3)
+      .map((e: any) => ({
+        id: e.id,
+        title: String(e.title || '').trim(),
+        modality: e.modality || 'webinar',
+        eventDate: e.eventDate || null,
+        speaker: e.speaker || null,
+        description: String(e.description || ''),
+        coverImage: e.coverImage || null,
+        representationName:
+          e.representation && typeof e.representation === 'object'
+            ? String(e.representation.brand || e.representation.title || '')
+            : null,
+      }));
   } catch (error) {
     console.warn('Payload Comunidad Landing: usando configuración base.', error);
   }
@@ -102,8 +153,10 @@ export default async function ComunidadLandingPage() {
       siteSettings={siteSettings}
       blogSettings={blogSettings}
       blogPosts={blogPosts}
-      pressItems={pressItems}
+      pressItems={[]}
       representations={representations}
+      communityPromotions={promoPreviews}
+      communityWebinars={webinarPreviews}
       slug="comunidad"
       showFaqs={true}
     />
