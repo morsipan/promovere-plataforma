@@ -21,6 +21,10 @@ import { getBlogPostSlug, formatBlogDateUtc } from '@/lib/blog';
 import { resolveBlogSettings, type BlogSettingsData } from '@/lib/blogSettings';
 import NewsInlineBanner from '@/components/blocks/NewsInlineBanner';
 import { trackEvent } from '@/lib/analytics';
+import {
+  BLOG_CATEGORY_VALUES,
+  normalizeBlogCategory,
+} from '@/lib/communityTaxonomies';
 
 export interface BlogPostCMS {
   id?: string | number | null;
@@ -56,8 +60,7 @@ export interface BlogSectionProps {
 }
 
 function getNormalizedCategory(cat?: string | null): string {
-  const cleaned = (cat || '').trim();
-  return cleaned.length > 0 ? cleaned : 'Promo News';
+  return normalizeBlogCategory(cat);
 }
 
 export default function BlogSection({
@@ -109,13 +112,18 @@ export default function BlogSection({
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
   }, [allPosts]);
 
-  // Opciones coherentes por Categoría
+  // Opciones coherentes por Etiqueta oficial de Blog (siempre visibles las 4 definidas)
   const categories = useMemo(() => {
-    const set = new Set<string>();
+    const ordered: string[] = [...BLOG_CATEGORY_VALUES];
+    const known = new Set<string>(ordered);
     for (const post of allPosts) {
-      set.add(getNormalizedCategory(post.category));
+      const cat = getNormalizedCategory(post.category);
+      if (!known.has(cat)) {
+        known.add(cat);
+        ordered.push(cat);
+      }
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
+    return ordered;
   }, [allPosts]);
 
   // Resetear a página 1 cuando cambian los filtros
@@ -396,6 +404,35 @@ export default function BlogSection({
                   </button>
                 ) : null}
               </div>
+            </div>
+
+            {/* Chips rápidos de etiquetas editoriales del Blog */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('all')}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                  selectedCategory === 'all'
+                    ? 'bg-[#4d4e4f] text-white'
+                    : 'bg-[#f9f9f9] text-[#4d4e4f] border border-gray-200 hover:border-[#1b87c7]'
+                }`}
+              >
+                Todas
+              </button>
+              {categories.map((cat) => (
+                <button
+                  key={`chip-${cat}`}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-[#3cac59] text-white'
+                      : 'bg-[#f9f9f9] text-[#4d4e4f] border border-gray-200 hover:border-[#3cac59]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
 
             {/* Indicador de resultados y paginación */}

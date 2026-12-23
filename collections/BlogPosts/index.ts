@@ -5,6 +5,7 @@ import {
   buildCollectionLivePreviewUrl,
 } from '../../lib/livePreviewUrl'
 import { hasRoleCapability } from '../../lib/roleCapabilitiesServer'
+import { BLOG_CATEGORY_OPTIONS } from '../../lib/communityTaxonomies'
 import {
   lexicalEditor,
   BoldFeature,
@@ -291,9 +292,15 @@ export const BlogPosts: CollectionConfig = {
     },
     {
       name: 'category',
-      type: 'text',
-      label: 'Categoría Editorial',
+      type: 'select',
+      enumName: 'enum_blog_cat',
+      label: 'Etiqueta / Categoría Editorial',
+      required: true,
       defaultValue: 'Novedades',
+      options: BLOG_CATEGORY_OPTIONS.map((opt) => ({
+        label: opt.label,
+        value: opt.value,
+      })),
       admin: { position: 'sidebar' },
     },
     {

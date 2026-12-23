@@ -69,6 +69,13 @@ import {
   GestorInfluencerBanner,
   GestorWhatsAppInviteBanner,
 } from './GestorInvitationBanners';
+import {
+  PROMO_CATEGORY_OPTIONS,
+  getPromoCategoryLabel,
+  normalizeBlogCategory,
+  normalizePromoCategory,
+  type PromoCategoryValue,
+} from '@/lib/communityTaxonomies';
 
 export interface DashboardRepresentation {
   id: string | number;
@@ -294,14 +301,6 @@ const DEFAULT_ESSENTIAL_TOOLS = [
     isActive: true,
   },
 ];
-
-const PROMO_TYPE_LABELS: Record<string, string> = {
-  descuento: 'Descuento Especial',
-  comision: 'Comisión Extra',
-  incentivo: 'Incentivo por Ventas',
-  fam_trip: 'Fam Trip',
-  early_booking: 'Early Booking',
-};
 
 const CATEGORY_META: Record<string, { label: string; badgeClass: string; dotClass: string }> = {
   herramientas_comerciales: {
@@ -571,6 +570,22 @@ export default function CommunityDashboardClient({
   const [toolTab, setToolTab] = useState<'all' | 'comerciales' | 'inteligentes' | 'contratos'>('all');
   const [selectedRepId, setSelectedRepId] = useState<string>('all');
   const [showExpiredPromos, setShowExpiredPromos] = useState(false);
+  const [promoCategoryFilter, setPromoCategoryFilter] = useState<'all' | PromoCategoryValue>('all');
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawCat = (params.get('promoCat') || '').trim().toLowerCase();
+      if (
+        rawCat === 'tarifas_agentes' ||
+        rawCat === 'descuento' ||
+        rawCat === 'promociones' ||
+        rawCat === 'incentivo'
+      ) {
+        setPromoCategoryFilter(rawCat);
+      }
+    } catch {}
+  }, []);
 
   const canSeeContracts = userRole === 'mayorista' || userRole === 'admin';
   const orderedSections = useMemo(() => normalizeSectionOrder(dashboardOrder), [dashboardOrder]);
@@ -649,21 +664,37 @@ export default function CommunityDashboardClient({
     [events]
   );
 
-  // Promociones vigentes vs vencidas
-  const { activePromotions, expiredPromotionsCount } = useMemo(() => {
-    const active: DashboardPromotion[] = [];
+  // Promociones vigentes vs vencidas + conteos por etiqueta oficial
+  const { activePromotions, expiredPromotionsCount, promoCategoryCounts } = useMemo(() => {
+    const basePool: DashboardPromotion[] = [];
     let expiredCount = 0;
+    const counts: Record<PromoCategoryValue, number> = {
+      tarifas_agentes: 0,
+      descuento: 0,
+      promociones: 0,
+      incentivo: 0,
+    };
     for (const promo of promotions) {
       const days = getDaysRemaining(promo.validUntil);
-      if (days !== null && days < 0) {
+      const isExp = days !== null && days < 0;
+      if (isExp) {
         expiredCount += 1;
-        if (showExpiredPromos) active.push(promo);
-      } else {
-        active.push(promo);
+        if (!showExpiredPromos) continue;
       }
+      basePool.push(promo);
+      const cat = normalizePromoCategory(promo.promoType);
+      counts[cat] = (counts[cat] || 0) + 1;
     }
-    return { activePromotions: active, expiredPromotionsCount: expiredCount };
-  }, [promotions, showExpiredPromos]);
+    const filtered =
+      promoCategoryFilter === 'all'
+        ? basePool
+        : basePool.filter((p) => normalizePromoCategory(p.promoType) === promoCategoryFilter);
+    return {
+      activePromotions: filtered,
+      expiredPromotionsCount: expiredCount,
+      promoCategoryCounts: counts,
+    };
+  }, [promotions, showExpiredPromos, promoCategoryFilter]);
 
   // Recursos por marca
   const resourceCountByRep = useMemo(() => {
@@ -985,11 +1016,64 @@ export default function CommunityDashboardClient({
               </div>
             </div>
 
+            {/* Filtros por etiqueta oficial de Promociones e Incentivos */}
+            <div className="flex flex-wrap items-center gap-2 mb-6">
+              <button
+                type="button"
+                onClick={() => setPromoCategoryFilter('all')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                  promoCategoryFilter === 'all'
+                    ? 'bg-[#4d4e4f] text-white shadow-xs'
+                    : 'bg-white text-[#4d4e4f] border border-slate-200 hover:border-[#1b87c7]'
+                }`}
+              >
+                Todas
+              </button>
+              {PROMO_CATEGORY_OPTIONS.map((opt) => {
+                const count = promoCategoryCounts[opt.value] || 0;
+                const isSelected = promoCategoryFilter === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setPromoCategoryFilter(opt.value)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#3cac59] text-white shadow-xs'
+                        : 'bg-white text-[#4d4e4f] border border-slate-200 hover:border-[#3cac59]'
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {count > 0 ? (
+                      <span
+                        className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                          isSelected ? 'bg-white/25 text-white' : 'bg-[#f9f9f9] text-[#4d4e4f]/70'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
             {activePromotions.length === 0 ? (
               <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
                 <p className="text-sm font-semibold text-[#4d4e4f]">
-                  No hay promociones vigentes en este momento.
+                  {promoCategoryFilter === 'all'
+                    ? 'No hay promociones vigentes en este momento.'
+                    : 'No hay promociones vigentes para esta etiqueta en este momento.'}
                 </p>
+                {promoCategoryFilter !== 'all' ? (
+                  <button
+                    type="button"
+                    onClick={() => setPromoCategoryFilter('all')}
+                    className="mt-3 text-xs font-bold text-[#1b87c7] hover:underline cursor-pointer"
+                  >
+                    Ver todas las etiquetas
+                  </button>
+                ) : null}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1051,7 +1135,7 @@ export default function CommunityDashboardClient({
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="px-2.5 py-1 rounded-lg bg-[#1b87c7]/10 text-[#1b87c7] text-[11px] font-bold uppercase tracking-wide">
-                                {PROMO_TYPE_LABELS[promo.promoType] || promo.promoType}
+                                {getPromoCategoryLabel(promo.promoType)}
                               </span>
                               {!coverSrc && promo.benefitBadge && (
                                 <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#1b87c7] to-[#3cac59] text-white text-[11px] font-extrabold">
@@ -1641,7 +1725,7 @@ export default function CommunityDashboardClient({
                       <div className="p-6">
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wide">
-                            {post.category || 'Promo News'}
+                            {normalizeBlogCategory(post.category)}
                           </span>
                           {post.publishedDate ? (
                             <span className="text-[11px] text-slate-400 font-medium">

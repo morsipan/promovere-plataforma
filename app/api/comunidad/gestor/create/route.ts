@@ -137,7 +137,7 @@ export async function POST(req: Request) {
         collection: 'community-promotions',
         data: {
           title,
-          promoType: (fields.promoType as any) || 'descuento',
+          promoType: (fields.promoType as any) || 'promociones',
           benefitBadge: fields.benefitBadge || undefined,
           description,
           conditions: fields.conditions || undefined,

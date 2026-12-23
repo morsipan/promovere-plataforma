@@ -1,4 +1,5 @@
 import type { Access, CollectionConfig, Where } from 'payload'
+import { PROMO_CATEGORY_OPTIONS } from '../../lib/communityTaxonomies'
 
 const canReadPromotions: Access = ({ req: { user } }) => {
   if (!user) return false
@@ -61,17 +62,17 @@ export const CommunityPromotions: CollectionConfig = {
           name: 'promoType',
           type: 'select',
           enumName: 'enum_cp_type',
-          label: 'Tipo de Beneficio',
+          label: 'Etiqueta / Tipo de Beneficio',
           required: true,
-          defaultValue: 'descuento',
-          options: [
-            { label: 'Descuento Especial', value: 'descuento' },
-            { label: 'Comisión Extra', value: 'comision' },
-            { label: 'Incentivo por Ventas', value: 'incentivo' },
-            { label: 'Fam Trip / Cupo Especial', value: 'fam_trip' },
-            { label: 'Early Booking / Preventa', value: 'early_booking' },
-          ],
-          admin: { width: '50%' },
+          defaultValue: 'promociones',
+          options: PROMO_CATEGORY_OPTIONS.map((opt) => ({
+            label: opt.label,
+            value: opt.value,
+          })),
+          admin: {
+            width: '50%',
+            description: 'No cargues tarifas ni precios públicos en este campo.',
+          },
         },
         {
           name: 'benefitBadge',

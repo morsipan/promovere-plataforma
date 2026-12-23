@@ -1848,7 +1848,7 @@ export interface BlogPost {
   status: 'published' | 'draft';
   publishedDate?: string | null;
   slug?: string | null;
-  category?: string | null;
+  category: 'Cada Rep y destino' | 'Tips comercial' | 'Novedades' | 'Guías de ventas';
   brand?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2423,7 +2423,10 @@ export interface CommunityPromotion {
    * Ej: Early Booking Verano 2026 — Hasta 35% OFF + Noches Libres.
    */
   title: string;
-  promoType: 'descuento' | 'comision' | 'incentivo' | 'fam_trip' | 'early_booking';
+  /**
+   * No cargues tarifas ni precios públicos en este campo.
+   */
+  promoType: 'tarifas_agentes' | 'descuento' | 'promociones' | 'incentivo';
   /**
    * Ej: +2% Comisión, Hasta 35% OFF, Cupos Limitados.
    */

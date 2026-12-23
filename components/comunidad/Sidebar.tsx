@@ -81,11 +81,10 @@ const DESTINATIONS_SUBITEMS: SidebarSubItem[] = [
 
 const PROMOTIONS_SUBITEMS: SidebarSubItem[] = [
   { label: 'Todas las promociones', href: '/comunidad/dashboard#promociones' },
-  { label: 'Tarifas de agente Lomas – Solaris', href: '/comunidad/dashboard#promociones' },
-  { label: 'Plan de incentivos ATELIER', href: '/comunidad/dashboard#promociones' },
-  { label: 'Plan de incentivos BLUMA – Lomas', href: '/comunidad/dashboard#promociones' },
-  { label: 'Tarifa de agente HELLENIC', href: '/comunidad/dashboard#promociones' },
-  { label: 'Promos (Reps y campañas)', href: '/comunidad/dashboard#promociones' },
+  { label: 'Tarifas de agentes', href: '/comunidad/dashboard?promoCat=tarifas_agentes#promociones' },
+  { label: 'Descuentos especiales', href: '/comunidad/dashboard?promoCat=descuento#promociones' },
+  { label: 'Promociones', href: '/comunidad/dashboard?promoCat=promociones#promociones' },
+  { label: 'Incentivos por ventas', href: '/comunidad/dashboard?promoCat=incentivo#promociones' },
 ];
 
 function buildNavEntries(role?: string | null): SidebarNavEntry[] {
@@ -118,6 +117,13 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
     name: 'Promociones e incentivos',
     icon: Tag,
     children: PROMOTIONS_SUBITEMS,
+  };
+
+  const partnersItem: SidebarNavEntry = {
+    id: 'partners-campanas',
+    name: 'Partners y campañas',
+    href: '/comunidad/dashboard/partners',
+    icon: Building2,
   };
 
   const accesoProductosItem: SidebarNavEntry = {
@@ -183,6 +189,7 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
     return [
       contratosItem,
       misProductosItem,
+      partnersItem,
       webinarsItem,
       destinosGroup,
       promocionesGroup,
@@ -198,6 +205,7 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
   if (normalizedRole === 'minorista') {
     return [
       herramientasGroup,
+      partnersItem,
       destinosGroup,
       webinarsItem,
       promocionesGroup,
@@ -214,6 +222,7 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
   return [
     ...(normalizedRole === 'admin' ? [contratosItem] : []),
     herramientasGroup,
+    partnersItem,
     destinosGroup,
     webinarsItem,
     promocionesGroup,

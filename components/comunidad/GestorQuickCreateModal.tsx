@@ -18,6 +18,8 @@ import {
   X,
 } from 'lucide-react';
 
+import { PROMO_CATEGORY_OPTIONS } from '@/lib/communityTaxonomies';
+
 export type GestorModalKind = 'promotion' | 'event' | 'webinar' | 'promo_select' | 'training' | 'poll';
 export type TargetAudienceValue = 'ambos' | 'minorista' | 'mayorista';
 
@@ -85,7 +87,7 @@ export default function GestorQuickCreateModal({
   // Campos compartidos / específicos por módulo
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [promoType, setPromoType] = useState('descuento');
+  const [promoType, setPromoType] = useState('promociones');
   const [benefitBadge, setBenefitBadge] = useState('');
   const [conditions, setConditions] = useState('');
   const [validUntil, setValidUntil] = useState('');
@@ -125,7 +127,7 @@ export default function GestorQuickCreateModal({
     setImageFile(null);
     setTitle('');
     setDescription('');
-    setPromoType('descuento');
+    setPromoType('promociones');
     setBenefitBadge('');
     setConditions('');
     setValidUntil('');
@@ -343,11 +345,11 @@ export default function GestorQuickCreateModal({
                     onChange={(e) => setPromoType(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#4d4e4f] outline-none"
                   >
-                    <option value="descuento">Descuento Especial</option>
-                    <option value="comision">Comisión Extra</option>
-                    <option value="incentivo">Incentivo por Ventas</option>
-                    <option value="fam_trip">Fam Trip / Cupo Especial</option>
-                    <option value="early_booking">Early Booking / Preventa</option>
+                    {PROMO_CATEGORY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
