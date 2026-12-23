@@ -1,12 +1,9 @@
-import BrandedLoader from '@/components/BrandedLoader';
+import PromovereLoader from '@/components/PromovereLoader';
 
 export default function ComunidadDashboardLoading() {
   return (
-    <BrandedLoader
-      fullScreen={false}
-      eyebrow="Comunidad Trade"
-      message="Cargando tus herramientas, promociones y agenda..."
-      className="rounded-3xl bg-white/60"
-    />
+    <div className="min-h-[360px] w-full flex items-center justify-center p-8">
+      <PromovereLoader size="lg" />
+    </div>
   );
 }

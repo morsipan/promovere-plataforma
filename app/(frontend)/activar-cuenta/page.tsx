@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import PromovereLoader from '@/components/PromovereLoader';
 import { buildAuthHref, sanitizeRedirectPath } from '@/lib/safeRedirect';
 import {
   Lock,
@@ -287,13 +288,7 @@ function ActivarCuentaContent() {
 
 export default function ActivarCuentaPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#f9f9f9] flex items-center justify-center text-sm text-[#4d4e4f]">
-          Cargando activación de cuenta...
-        </div>
-      }
-    >
+    <Suspense fallback={<PromovereLoader size="fullscreen" />}>
       <ActivarCuentaContent />
     </Suspense>
   );

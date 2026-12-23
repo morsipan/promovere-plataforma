@@ -114,3 +114,42 @@
 .distribution-marquee-pauseable:hover {
   animation-play-state: paused;
 }
+
+@keyframes promovere-loader-spin {
+  0% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes promovere-loader-dash {
+  0% {
+    stroke-dashoffset: 792;
+  }
+  50% {
+    stroke-dashoffset: 220;
+  }
+  100% {
+    stroke-dashoffset: 792;
+  }
+}
+
+.promovere-loader-indeterminate {
+  transform-origin: 200px 200px;
+  animation: promovere-loader-spin 1.9s linear infinite;
+}
+
+.promovere-loader-indeterminate-arc {
+  stroke-dasharray: 880.21;
+  animation: promovere-loader-dash 1.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promovere-loader-indeterminate,
+  .promovere-loader-indeterminate-arc {
+    animation: none;
+    stroke-dashoffset: 260;
+  }
+}

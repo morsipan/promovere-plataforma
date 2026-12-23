@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import PromovereLoader from '@/components/PromovereLoader';
 import { buildAuthHref, sanitizeRedirectPath } from '@/lib/safeRedirect';
 import {
   Lock,
@@ -404,13 +405,7 @@ function ComunidadLoginContent() {
 
 export default function ComunidadLoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen w-full bg-gradient-to-br from-[#0e5a8a] via-[#1b87c7] to-[#3cac59] flex items-center justify-center text-white text-sm font-semibold">
-          Cargando inicio de sesión...
-        </div>
-      }
-    >
+    <Suspense fallback={<PromovereLoader size="fullscreen" />}>
       <ComunidadLoginContent />
     </Suspense>
   );

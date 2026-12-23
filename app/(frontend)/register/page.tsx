@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import PromovereLoader from '@/components/PromovereLoader';
 import { buildAuthHref, sanitizeRedirectPath } from '@/lib/safeRedirect';
 import {
   User,
@@ -463,13 +464,7 @@ function RegisterPageContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#f9f9f9] flex items-center justify-center text-sm text-[#4d4e4f]">
-          Cargando formulario de registro...
-        </div>
-      }
-    >
+    <Suspense fallback={<PromovereLoader size="fullscreen" />}>
       <RegisterPageContent />
     </Suspense>
   );

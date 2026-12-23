@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import PromovereLoader from './PromovereLoader';
 
 export interface TopProgressBarProps {
   /**
@@ -26,9 +27,6 @@ export default function TopProgressBar({ tone }: TopProgressBarProps) {
   const fadeTimerRef = useRef<number | null>(null);
   const hideTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
-
-  const resolvedTone: 'brand' | 'community' =
-    tone || (pathname?.startsWith('/comunidad') ? 'community' : 'brand');
 
   const clearAllTimers = useCallback(() => {
     if (intervalRef.current !== null) {
@@ -157,40 +155,16 @@ export default function TopProgressBar({ tone }: TopProgressBarProps) {
 
   if (!visible) return null;
 
-  const barGradientClass =
-    resolvedTone === 'community'
-      ? 'bg-gradient-to-r from-[#3cac59] via-[#1b87c7] to-[#3cac59]'
-      : 'bg-gradient-to-r from-[#1b87c7] via-[#1b87c7] to-[#3cac59]';
-
   const roundedPercent = Math.min(100, Math.max(0, Math.round(progress)));
 
   return (
     <div
-      aria-live="polite"
-      aria-label={`Cargando página: ${roundedPercent}%`}
-      className={`pointer-events-none fixed inset-x-0 top-0 z-[100] transition-opacity duration-300 ${
+      className={`pointer-events-none fixed top-4 right-4 sm:top-5 sm:right-6 z-[100] transition-opacity duration-300 ${
         fadingOut ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Barra fija superior de 3px en degradado corporativo */}
-      <div className="h-[3px] w-full bg-transparent overflow-hidden">
-        <div
-          className={`h-full ${barGradientClass} shadow-[0_0_10px_rgba(27,135,199,0.55)] transition-[width] duration-150 ease-out`}
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
-      {/* Badge flotante discreto arriba a la derecha */}
-      <div className="fixed top-3 right-3 sm:top-4 sm:right-5 inline-flex items-center gap-2 rounded-full bg-[#f9f9f9]/95 backdrop-blur-md border border-slate-200/90 px-3 py-1 shadow-md">
-        <span
-          aria-hidden="true"
-          className={`h-2 w-2 rounded-full animate-pulse ${
-            resolvedTone === 'community' ? 'bg-[#3cac59]' : 'bg-[#1b87c7]'
-          }`}
-        />
-        <span className="font-baloo tabular-nums text-xs font-extrabold text-[#4d4e4f] leading-none">
-          {roundedPercent}%
-        </span>
+      <div className="rounded-full bg-white/95 backdrop-blur-md shadow-lg border border-gray-200/70 p-1">
+        <PromovereLoader size="sm" progress={roundedPercent} />
       </div>
     </div>
   );
