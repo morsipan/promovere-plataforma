@@ -13,7 +13,7 @@ export const CommunityTrainings: CollectionConfig = {
   defaultSort: 'order',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'brandOrDestination', 'badgeLabel', 'pointsReward', 'isActive'],
+    defaultColumns: ['coverImage', 'title', 'brandOrDestination', 'badgeLabel', 'pointsReward', 'isActive'],
     group: 'Comunidad',
     description:
       'Capacitaciones on-demand organizadas en cápsulas cortas (~5 min c/u) con mini-test de cierre (~4 preguntas), puntos de scoring e insignia de experto.',

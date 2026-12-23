@@ -34,7 +34,7 @@ export const CommunityPromotions: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'promoType', 'benefitBadge', 'validUntil', 'status'],
+    defaultColumns: ['coverImage', 'title', 'promoType', 'benefitBadge', 'validUntil', 'status'],
     group: 'Comunidad',
     description:
       'Promociones vigentes, comisiones especiales, incentivos de venta y Fam Trips con control automático de vigencia.',

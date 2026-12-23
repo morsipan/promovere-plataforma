@@ -33,7 +33,7 @@ export const CommunityEvents: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'modality', 'eventDate', 'locationOrPlatform', 'status'],
+    defaultColumns: ['coverImage', 'title', 'modality', 'eventDate', 'locationOrPlatform', 'status'],
     group: 'Comunidad',
     description:
       'Agenda de webinars en vivo, workshops presenciales y capacitaciones grabadas (On-Demand) para la Comunidad Trade.',

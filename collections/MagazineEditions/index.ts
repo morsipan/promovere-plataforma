@@ -37,7 +37,7 @@ export const MagazineEditions: CollectionConfig = {
   defaultSort: '-updatedAt',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'editionNumber', 'periodLabel', 'status', 'updatedAt'],
+    defaultColumns: ['coverImage', 'title', 'editionNumber', 'periodLabel', 'status', 'publishState', 'updatedAt'],
     group: 'News',
     hidden: ({ user }) => !canAccessMagazine(user as any),
     description:

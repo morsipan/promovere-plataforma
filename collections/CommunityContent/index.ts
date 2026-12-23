@@ -98,7 +98,7 @@ export const CommunityContent: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'visibleFor', 'updatedAt'],
+    defaultColumns: ['coverImage', 'title', 'category', 'visibleFor', 'updatedAt'],
     group: 'Comunidad',
     description:
       'Recursos privados, herramientas comerciales y documentación para la Comunidad Promovêre (Operadores Mayoristas y Agencias Minoristas).',
