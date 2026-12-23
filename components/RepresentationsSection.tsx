@@ -537,8 +537,20 @@ export default function RepresentationsSection({
               </div>
             </div>
 
-            {/* Pie limpio del modal (sin CTA de suscripción) */}
-            <div className="px-6 sm:px-8 py-4 bg-[#f9f9f9] border-t border-gray-100 flex justify-end shrink-0">
+            {/* Pie limpio del modal: acceso secundario compacto a la landing + Cerrar */}
+            <div className="px-6 sm:px-8 py-4 bg-[#f9f9f9] border-t border-gray-100 flex items-center justify-end gap-2.5 shrink-0">
+              {typeof activeRep.slug === 'string' && activeRep.slug.trim().length > 0 ? (
+                <a
+                  href={`/reps/${encodeURIComponent(activeRep.slug.trim())}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#1b87c7]/35 bg-white hover:bg-[#1b87c7] text-[#1b87c7] hover:text-white text-xs sm:text-sm font-bold transition-colors no-underline font-sans"
+                >
+                  <span>Ver landing</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              ) : null}
               <button
                 type="button"
                 onClick={() => setActiveRep(null)}
