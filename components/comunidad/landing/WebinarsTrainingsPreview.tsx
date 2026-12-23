@@ -78,12 +78,13 @@ export default function WebinarsTrainingsPreview({
     badgeColor: 'azul',
   });
 
-  const source =
-    Array.isArray(collectionWebinars) && collectionWebinars.length > 0
-      ? collectionWebinars
-      : FALLBACK_WEBINARS;
-
-  const items = source.slice(0, 3);
+  const realWebinars = Array.isArray(collectionWebinars) ? collectionWebinars : [];
+  const items = [
+    ...realWebinars,
+    ...FALLBACK_WEBINARS.filter(
+      (fb) => !realWebinars.some((rw) => rw.title.toLowerCase() === fb.title.toLowerCase())
+    ),
+  ].slice(0, 3);
 
   return (
     <section

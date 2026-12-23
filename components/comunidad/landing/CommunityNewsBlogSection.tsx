@@ -25,6 +25,39 @@ export interface CommunityNewsBlogSectionProps {
   blogSettings?: BlogSettingsData | null;
 }
 
+const FALLBACK_BLOG_POSTS: BlogPostCMS[] = [
+  {
+    id: 'fb-blog-1',
+    slug: 'caribe-mexicano-claves-comerciales',
+    title: 'Destinos y representaciones oficiales para potenciar tu oferta',
+    category: 'Cada Rep y destino',
+    brand: 'Promovêre',
+    excerpt:
+      'Repasamos los diferenciales clave de nuestras marcas representadas para asesorar con mayor precisión a tus pasajeros.',
+    image: '/assets/reps/rep-hero-caribe-mexicano.jpg',
+  },
+  {
+    id: 'fb-blog-2',
+    slug: 'tips-comerciales-venta-consultiva',
+    title: 'Tips comerciales para mejorar la conversión en viajes a medida',
+    category: 'Tips comercial',
+    brand: 'Promovêre',
+    excerpt:
+      'Cómo estructurar propuestas claras, destacar valor agregado y acompañar al viajero en cada etapa de la decisión.',
+    image: '/assets/reps/rep-hero-mais-brasil.jpg',
+  },
+  {
+    id: 'fb-blog-3',
+    slug: 'guias-de-ventas-trade-latam',
+    title: 'Guías prácticas y novedades del trade turístico en América Latina',
+    category: 'Guías de ventas',
+    brand: 'Promovêre',
+    excerpt:
+      'Tendencias de temporada, herramientas digitales y recursos editoriales actualizados para agencias y operadores.',
+    image: '/assets/reps/rep-hero-hellenic-travel-network.jpg',
+  },
+];
+
 export default function CommunityNewsBlogSection({
   data,
   collectionPosts = [],
@@ -50,7 +83,17 @@ export default function CommunityNewsBlogSection({
   const ctaLabel = data?.ctaLabel || 'Acceder a Guías comerciales y novedades';
   const ctaUrl = data?.ctaUrl || '/blog';
 
-  const posts = (collectionPosts || []).slice(0, itemsLimit);
+  const realPosts = Array.isArray(collectionPosts) ? collectionPosts : [];
+  const posts = (
+    realPosts.length >= itemsLimit
+      ? realPosts
+      : [
+          ...realPosts,
+          ...FALLBACK_BLOG_POSTS.filter(
+            (fb) => !realPosts.some((rp) => rp.title.toLowerCase() === fb.title.toLowerCase())
+          ),
+        ]
+  ).slice(0, itemsLimit);
   const inlineBanner = blogStyle.promoNewsBanner1 || blogStyle.banners[0] || null;
 
   return (
@@ -103,8 +146,9 @@ export default function CommunityNewsBlogSection({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post, idx) => {
               const postSlug = getBlogPostSlug(post);
+              const isFallbackPost = String(post.id || '').startsWith('fb-blog-');
               // Ruta relativa siempre hacia el blog propio de la nueva plataforma
-              const href = `/blog/${postSlug}`;
+              const href = isFallbackPost ? '/blog' : `/blog/${postSlug}`;
               const coverSrc =
                 getMediaUrl(post.coverImage, '') ||
                 post.coverImageUrl ||

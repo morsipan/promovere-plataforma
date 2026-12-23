@@ -83,7 +83,7 @@ export default function PromotionsEventsPreview({
   const title = data?.title || 'Incentivos y promos exclusivas para agentes de viajes';
   const subtitle =
     data?.subtitle ||
-    'Accedé a tarifas de agentes, planes de incentivos por ventas, descuentos especiales y promociones vigentes dentro del portal privado (sin publicar precios ni tarifas abiertas).';
+    'Accedé a tarifas de agentes, planes de incentivos por ventas, descuentos especiales y promociones vigentes dentro del portal privado.';
   const app = resolveAppearance(data?.appearance, {
     backgroundColor: 'blanco',
     theme: 'light',
