@@ -65,6 +65,7 @@ export const StatsBlock: Block = {
           label: 'Descripción breve de la métrica',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

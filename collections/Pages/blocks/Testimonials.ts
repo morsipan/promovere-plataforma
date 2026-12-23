@@ -107,6 +107,7 @@ export const TestimonialsBlock: Block = {
           },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

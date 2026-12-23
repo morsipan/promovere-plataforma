@@ -65,6 +65,7 @@ export const FAQBlock: Block = {
           ],
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

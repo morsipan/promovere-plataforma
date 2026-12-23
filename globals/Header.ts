@@ -148,6 +148,7 @@ export const Header: GlobalConfig = {
                   ],
                 },
               ],
+              admin: { initCollapsed: true },
             },
             {
               type: 'row',
@@ -243,6 +244,7 @@ export const Header: GlobalConfig = {
                       ],
                     },
                   ],
+                  admin: { initCollapsed: true },
                 },
                 {
                   type: 'row',

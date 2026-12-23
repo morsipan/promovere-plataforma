@@ -63,6 +63,7 @@ const PhotoGalleryRepBlock: Block = {
           label: 'Epígrafe / Pie de Foto (Opcional)',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }
@@ -109,6 +110,7 @@ const VisualHighlightsRepBlock: Block = {
           admin: { rows: 2 },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }
@@ -174,6 +176,7 @@ const PropertiesCarouselRepBlock: Block = {
           admin: { rows: 2 },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }
@@ -234,6 +237,7 @@ const DifferentialsGridRepBlock: Block = {
           admin: { rows: 2 },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }
@@ -674,6 +678,7 @@ export const Representations: CollectionConfig = {
                   ],
                 },
               ],
+              admin: { initCollapsed: true },
             },
             {
               name: 'featuredVideo',
@@ -727,6 +732,7 @@ export const Representations: CollectionConfig = {
                   admin: { rows: 2 },
                 },
               ],
+              admin: { initCollapsed: true },
             },
             {
               name: 'targetSegments',
@@ -741,6 +747,7 @@ export const Representations: CollectionConfig = {
                   required: true,
                 },
               ],
+              admin: { initCollapsed: true },
             },
           ],
         },
@@ -769,6 +776,7 @@ export const Representations: CollectionConfig = {
                 VirtualTourVrRepBlock,
                 ClosingHighlightBannerRepBlock,
               ],
+              admin: { initCollapsed: true },
             },
             {
               type: 'collapsible',
@@ -794,6 +802,7 @@ export const Representations: CollectionConfig = {
                       label: 'Epígrafe (Opcional)',
                     },
                   ],
+                  admin: { initCollapsed: true },
                 },
               ],
             },
@@ -813,7 +822,7 @@ export const Representations: CollectionConfig = {
               type: 'array',
               label: 'Botones CTA Personalizables (Sin límites, reordenables)',
               labels: { singular: 'Botón CTA', plural: 'Botones CTA' },
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Configurá todos los botones comerciales de esta REP (descarga multimedia, brochure, conectividad, capacitación, contratos) con control de login y visibilidad por rol.',
               },
@@ -909,7 +918,7 @@ export const Representations: CollectionConfig = {
             {
               type: 'collapsible',
               label: 'Recursos Rápidos Estándar y Contacto Comercial',
-              admin: { initCollapsed: false },
+              admin: { initCollapsed: true },
               fields: [
                 {
                   type: 'row',
@@ -1015,7 +1024,7 @@ export const Representations: CollectionConfig = {
               type: 'array',
               label: 'Operadores Mayoristas Oficiales (Promo Select directo)',
               labels: { singular: 'Operador Mayorista', plural: 'Operadores Mayoristas' },
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Además de los enlaces aprobados en la colección Promo Select, podés gestionar operadores directos aquí.',
               },

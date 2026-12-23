@@ -257,7 +257,7 @@ export const ImpactBannerBlock: Block = {
         singular: 'Botón CTA',
         plural: 'Botones CTA',
       },
-      admin: {
+      admin: { initCollapsed: true,
         description:
           'Agregá 1 botón principal o un segundo botón CTA secundario (estilo Outline) si necesitás dos acciones.',
       },

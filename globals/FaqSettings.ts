@@ -75,7 +75,7 @@ export const FaqSettings: GlobalConfig = {
                 question: item.question,
                 answer: item.answer,
               })),
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Recomendado: 4 preguntas estratégicas optimizadas para AEO (se muestran apiladas una debajo de la otra).',
               },

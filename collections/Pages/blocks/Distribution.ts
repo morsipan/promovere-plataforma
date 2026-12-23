@@ -94,6 +94,7 @@ export const DistributionBlock: Block = {
           label: 'Descripción complementaria',
         },
       ],
+      admin: { initCollapsed: true },
     },
     {
       name: 'channels',
@@ -118,6 +119,7 @@ export const DistributionBlock: Block = {
           label: 'Cobertura geográfica / alcance',
         },
       ],
+      admin: { initCollapsed: true },
     },
     // Carrusel Infinito Administrable de Operadores y Marcas
     {
@@ -166,7 +168,7 @@ export const DistributionBlock: Block = {
         singular: 'Marca / Operador',
         plural: 'Marcas y Operadores',
       },
-      admin: {
+      admin: { initCollapsed: true,
         description:
           'Agregá, editá, reordená o eliminá los logos de operadores y marcas que rotan en el carrusel infinito de Red de Distribución.',
       },

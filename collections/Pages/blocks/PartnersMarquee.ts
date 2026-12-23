@@ -154,6 +154,7 @@ export const PartnersMarqueeBlock: Block = {
           ],
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

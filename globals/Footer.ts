@@ -136,8 +136,10 @@ export const Footer: GlobalConfig = {
                       ],
                     },
                   ],
+                  admin: { initCollapsed: true },
                 },
               ],
+              admin: { initCollapsed: true },
             },
             {
               type: 'row',
@@ -213,7 +215,7 @@ export const Footer: GlobalConfig = {
                     singular: 'Columna Comunidad',
                     plural: 'Columnas Comunidad',
                   },
-                  admin: {
+                  admin: { initCollapsed: true,
                     description:
                       'Si se cargan columnas aquí, reemplazan las del Footer Global solo en Comunidad.',
                   },
@@ -250,6 +252,7 @@ export const Footer: GlobalConfig = {
                           ],
                         },
                       ],
+                      admin: { initCollapsed: true },
                     },
                   ],
                 },
@@ -293,6 +296,7 @@ export const Footer: GlobalConfig = {
             { name: 'question', type: 'text', required: true },
             { name: 'answer', type: 'textarea', required: true },
           ],
+          admin: { initCollapsed: true },
         },
       ],
     },

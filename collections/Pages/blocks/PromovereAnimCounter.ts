@@ -168,6 +168,7 @@ export const PromovereAnimCounterBlock: Block = {
               ],
             },
           ],
+          admin: { initCollapsed: true },
         },
 
         // 3. Tipografía y Estilo de Fuente
@@ -220,6 +221,7 @@ export const PromovereAnimCounterBlock: Block = {
               ],
             },
           ],
+          admin: { initCollapsed: true },
         },
 
         // 4. Animación de Entrada y Velocidad
@@ -259,8 +261,10 @@ export const PromovereAnimCounterBlock: Block = {
               ],
             },
           ],
+          admin: { initCollapsed: true },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

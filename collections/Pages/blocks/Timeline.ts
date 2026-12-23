@@ -71,6 +71,7 @@ export const TimelineBlock: Block = {
           label: 'Etiqueta destacada (Opcional)',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

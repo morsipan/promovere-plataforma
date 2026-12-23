@@ -170,7 +170,7 @@ export const PressItems: CollectionConfig = {
       type: 'collapsible',
       label: 'SEO y AEO (Diagnóstico y Metadatos)',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Metadatos y resumen estructurado para indexación y motores de respuesta. Las notas externas siguen abriendo en nueva pestaña (target="_blank").',
       },
@@ -237,6 +237,7 @@ export const PressItems: CollectionConfig = {
                   required: true,
                 },
               ],
+              admin: { initCollapsed: true },
             },
           ],
         },

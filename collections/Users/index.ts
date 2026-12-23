@@ -665,7 +665,7 @@ export const Users: CollectionConfig = {
       type: 'collapsible',
       label: 'Branding de Agencia (Logo y Colores Propios)',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Identidad visual opcional de la agencia o mayorista para aplicar automáticamente en el Generador de Placas.',
       },
@@ -717,6 +717,7 @@ export const Users: CollectionConfig = {
               ],
             },
           ],
+          admin: { initCollapsed: true },
         },
       ],
     },

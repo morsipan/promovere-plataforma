@@ -158,7 +158,7 @@ export const BlogPosts: CollectionConfig = {
       type: 'collapsible',
       label: 'SEO y AEO (Diagnóstico y Metadatos)',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Completá los metadatos de buscadores (SEO) y el resumen/puntos clave para motores de respuesta (AEO).',
       },
@@ -242,6 +242,7 @@ export const BlogPosts: CollectionConfig = {
                   required: true,
                 },
               ],
+              admin: { initCollapsed: true },
             },
           ],
         },
@@ -285,10 +286,14 @@ export const BlogPosts: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      label: 'Slug (URL amigable)',
+      label: 'URL amigable (slug)',
       unique: true,
       index: true,
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Solo editar si necesitás cambiar la dirección web del artículo.',
+      },
     },
     {
       name: 'category',

@@ -116,6 +116,7 @@ export const CommunityPolls: CollectionConfig = {
           },
         },
       ],
+      admin: { initCollapsed: true },
     },
     {
       type: 'row',

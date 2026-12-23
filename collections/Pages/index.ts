@@ -155,100 +155,113 @@ export const Pages: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      label: 'Slug / URL',
+      label: 'URL amigable (slug)',
       required: true,
       unique: true,
       index: true,
       defaultValue: 'home',
       admin: {
         position: 'sidebar',
+        description:
+          'Dirección web de la página. Solo editar si necesitás cambiar la URL.',
       },
     },
     {
       name: 'pageStyles',
       type: 'group',
-      label: 'Estilos Generales de la Página / Landing',
+      label: 'Avanzado / Diseño',
       admin: {
         description:
-          'Personalizá los colores base de fondo, títulos, textos y acento para esta página o landing (disponible en todas las páginas actuales y futuras).',
+          'Solo editar si necesitás ajustar diseño o parámetros técnicos de esta página o landing.',
       },
       fields: [
         {
-          type: 'row',
+          type: 'collapsible',
+          label: 'Avanzado / Diseño (Colores base de la página)',
+          admin: {
+            initCollapsed: true,
+            description:
+              'Personalizá los colores base de fondo, títulos, textos y acento para esta página o landing.',
+          },
           fields: [
             {
-              name: 'backgroundColor',
-              type: 'select',
-              enumName: 'enum_pg_bg',
-              label: 'Color de Fondo de la Página',
-              defaultValue: 'blancoHumo',
-              options: [
-                { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
-                { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
-                { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
-                { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
-                { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
-              ],
-              admin: {
-                width: '25%',
-                components: {
-                  Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+              type: 'row',
+              fields: [
+                {
+                  name: 'backgroundColor',
+                  type: 'select',
+                  enumName: 'enum_pg_bg',
+                  label: 'Color de Fondo de la Página',
+                  defaultValue: 'blancoHumo',
+                  options: [
+                    { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
+                    { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
+                    { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
+                    { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
+                    { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
+                  ],
+                  admin: {
+                    width: '25%',
+                    components: {
+                      Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                    },
+                  },
                 },
-              },
-            },
-            {
-              name: 'headingColor',
-              type: 'select',
-              enumName: 'enum_pg_hdg',
-              label: 'Color Base de Títulos',
-              defaultValue: 'grisOscuro',
-              options: [
-                { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
-                { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
-                { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
-                { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
-              ],
-              admin: {
-                width: '25%',
-                components: {
-                  Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                {
+                  name: 'headingColor',
+                  type: 'select',
+                  enumName: 'enum_pg_hdg',
+                  label: 'Color Base de Títulos',
+                  defaultValue: 'grisOscuro',
+                  options: [
+                    { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
+                    { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
+                    { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
+                    { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
+                  ],
+                  admin: {
+                    width: '25%',
+                    components: {
+                      Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                    },
+                  },
                 },
-              },
-            },
-            {
-              name: 'textColor',
-              type: 'select',
-              enumName: 'enum_pg_txt',
-              label: 'Color Base de Textos',
-              defaultValue: 'grisOscuro',
-              options: [
-                { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
-                { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
-                { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
-              ],
-              admin: {
-                width: '25%',
-                components: {
-                  Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                {
+                  name: 'textColor',
+                  type: 'select',
+                  enumName: 'enum_pg_txt',
+                  label: 'Color Base de Textos',
+                  defaultValue: 'grisOscuro',
+                  options: [
+                    { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
+                    { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
+                    { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
+                  ],
+                  admin: {
+                    width: '25%',
+                    components: {
+                      Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                    },
+                  },
                 },
-              },
-            },
-            {
-              name: 'accentColor',
-              type: 'select',
-              enumName: 'enum_pg_acc',
-              label: 'Color de Acento Principal',
-              defaultValue: 'azul',
-              options: [
-                { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
-                { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
-              ],
-              admin: {
-                width: '25%',
-                components: {
-                  Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                {
+                  name: 'accentColor',
+                  type: 'select',
+                  enumName: 'enum_pg_acc',
+                  label: 'Color de Acento Principal',
+                  defaultValue: 'azul',
+                  options: [
+                    { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
+                    { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
+                  ],
+                  admin: {
+                    width: '25%',
+                    components: {
+                      Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                    },
+                  },
                 },
-              },
+              ],
             },
           ],
         },
@@ -293,6 +306,7 @@ export const Pages: CollectionConfig = {
         CommunityTradeBannerBlock,
         CommunityRepsGridBlock,
       ],
+      admin: { initCollapsed: true },
     },
     {
       name: 'seoReady',
@@ -320,7 +334,7 @@ export const Pages: CollectionConfig = {
       type: 'collapsible',
       label: 'Optimización AEO y Diagnóstico SEO/AEO',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Completá el resumen directo, puntos clave y Q&A de apoyo para Answer Engine Optimization. Los metadatos SEO (título, meta descripción e imagen OG) se editan en la pestaña "SEO".',
       },
@@ -373,6 +387,7 @@ export const Pages: CollectionConfig = {
                   required: true,
                 },
               ],
+              admin: { initCollapsed: true },
             },
             {
               name: 'faqs',
@@ -396,6 +411,7 @@ export const Pages: CollectionConfig = {
                   required: true,
                 },
               ],
+              admin: { initCollapsed: true },
             },
           ],
         },

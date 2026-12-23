@@ -72,6 +72,7 @@ export const GalleryBlock: Block = {
           defaultValue: 'Representación Oficial',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

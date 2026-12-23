@@ -85,6 +85,7 @@ export const PrMetricsBlock: Block = {
           label: 'Descripción del Indicador',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

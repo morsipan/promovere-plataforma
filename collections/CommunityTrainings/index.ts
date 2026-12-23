@@ -165,6 +165,7 @@ export const CommunityTrainings: CollectionConfig = {
           ],
         },
       ],
+      admin: { initCollapsed: true },
     },
     {
       name: 'quizQuestions',
@@ -246,6 +247,7 @@ export const CommunityTrainings: CollectionConfig = {
           ],
         },
       ],
+      admin: { initCollapsed: true },
     },
     // Recompensa e insignia en sidebar
     {

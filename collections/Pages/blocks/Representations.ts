@@ -41,7 +41,7 @@ export const RepresentationsBlock: Block = {
         singular: 'Tarjeta de Representación / CTA',
         plural: 'Tarjetas de Representaciones',
       },
-      admin: {
+      admin: { initCollapsed: true,
         description:
           'Administrá las 8 representaciones oficiales y la 9.ª tarjeta de cierre comercial ("Tu marca puede estar acá").',
       },

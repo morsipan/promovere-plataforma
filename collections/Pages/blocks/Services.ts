@@ -131,8 +131,10 @@ export const ServicesBlock: Block = {
               required: true,
             },
           ],
+          admin: { initCollapsed: true },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

@@ -106,6 +106,7 @@ export const PartnersBlock: Block = {
           },
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

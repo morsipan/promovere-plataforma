@@ -143,6 +143,7 @@ export const BlogBlock: Block = {
           label: 'Enlace completo / Artículo (Opcional)',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

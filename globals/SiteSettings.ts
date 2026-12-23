@@ -101,7 +101,7 @@ export const SiteSettings: GlobalConfig = {
               type: 'collapsible',
               label: 'Branding, Colores de Marca y Repositorio de Fondos',
               admin: {
-                initCollapsed: false,
+                initCollapsed: true,
                 description:
                   'Activos oficiales de identidad visual (logo, isotipo, paleta corporativa y repositorio de fondos cargados en Media).',
               },
@@ -173,7 +173,7 @@ export const SiteSettings: GlobalConfig = {
                     singular: 'Fondo Corporativo',
                     plural: 'Fondos Corporativos',
                   },
-                  admin: {
+                  admin: { initCollapsed: true,
                     description:
                       'Cargá y organizá fondos gráficos/fotográficos corporativos desde Media para reutilizar en bloques, banners y encabezados.',
                   },
@@ -405,6 +405,7 @@ export const SiteSettings: GlobalConfig = {
                       label: 'Notas / Alcance (sin claves secretas)',
                     },
                   ],
+                  admin: { initCollapsed: true },
                 },
               ],
             },

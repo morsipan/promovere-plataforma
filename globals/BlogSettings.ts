@@ -684,7 +684,7 @@ export const BlogSettings: GlobalConfig = {
                 singular: 'Banner de Prensa',
                 plural: 'Banners de Prensa',
               },
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Banners exclusivos del listado de Prensa (/prensa). Abren enlaces externos en nueva pestaña y admiten imagen mobile adaptada.',
               },
@@ -916,7 +916,7 @@ export const BlogSettings: GlobalConfig = {
                 singular: 'Banner de Contenidos',
                 plural: 'Banners de Contenidos',
               },
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Banners exclusivos del listado de Contenidos / Entrevistas y Coberturas. Abren enlaces externos en nueva pestaña y admiten imagen mobile adaptada.',
               },
@@ -1014,7 +1014,7 @@ export const BlogSettings: GlobalConfig = {
               name: 'banners',
               type: 'array',
               label: 'Banners Legacy (Compatibilidad)',
-              admin: { hidden: true },
+              admin: { initCollapsed: true, hidden: true },
               fields: [
                 { name: 'enabled', type: 'checkbox', defaultValue: true },
                 {

@@ -423,7 +423,7 @@ export const CommunitySettings: GlobalConfig = {
               label: 'Banner 1 (Superior — Banner de Impacto Promovêre / Distribuidores Oficiales)',
               maxRows: 1,
               blocks: [ImpactBannerBlock, FullWidthImageBlock],
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Banner principal superior en formato Banner de Impacto (Promovêre — distribuidores oficiales).',
               },
@@ -434,7 +434,7 @@ export const CommunitySettings: GlobalConfig = {
               label: 'Banner Intermedio (Influencers / Prensa)',
               maxRows: 1,
               blocks: [ImpactBannerBlock, FullWidthImageBlock],
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Banner intermedio del dashboard (ej. postulación de influencers y prensa).',
               },
@@ -445,7 +445,7 @@ export const CommunitySettings: GlobalConfig = {
               label: 'Último Banner (Únicamente Banner de Impacto — Comunidad en WhatsApp)',
               maxRows: 1,
               blocks: [ImpactBannerBlock],
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Banner final exclusivo en formato Banner de Impacto para sumarse a la Comunidad en WhatsApp (sin duplicados ni versión full-width).',
               },
@@ -467,7 +467,7 @@ export const CommunitySettings: GlobalConfig = {
                 singular: 'Herramienta Inteligente',
                 plural: 'Herramientas Inteligentes',
               },
-              admin: {
+              admin: { initCollapsed: true,
                 description:
                   'Tarjetas principales que aparecen en primer lugar junto al buscador en /comunidad/dashboard (Itinerarios IA, Copies para Redes, Banco de Piezas y Placas).',
               },
@@ -670,6 +670,7 @@ export const CommunitySettings: GlobalConfig = {
                       ],
                     },
                   ],
+                  admin: { initCollapsed: true },
                 },
               ],
             },

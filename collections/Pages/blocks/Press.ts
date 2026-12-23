@@ -186,6 +186,7 @@ export const PressBlock: Block = {
           ],
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 }

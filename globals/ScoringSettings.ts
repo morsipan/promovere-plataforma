@@ -33,7 +33,7 @@ export const ScoringSettings: GlobalConfig = {
       type: 'collapsible',
       label: 'Puntos por Participación y Frecuencia',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Definí cuántos puntos suma cada acción de los agentes y operadores dentro de /comunidad/dashboard.',
       },
@@ -151,7 +151,7 @@ export const ScoringSettings: GlobalConfig = {
       type: 'collapsible',
       label: 'Insignia de Encuestas Encadenadas',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Configurá el umbral y la insignia automática al completar encuestas en /comunidad/dashboard.',
       },
@@ -190,7 +190,7 @@ export const ScoringSettings: GlobalConfig = {
       type: 'collapsible',
       label: 'Catálogo Editable de Insignias (Existentes y Nuevas)',
       admin: {
-        initCollapsed: false,
+        initCollapsed: true,
         description:
           'Editá las 7 insignias oficiales o agregá nuevas insignias con su propia imagen (Media), criterio y estado activo.',
       },
@@ -302,6 +302,7 @@ export const ScoringSettings: GlobalConfig = {
               ],
             },
           ],
+          admin: { initCollapsed: true },
         },
       ],
     },

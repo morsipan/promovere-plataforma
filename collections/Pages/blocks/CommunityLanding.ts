@@ -35,6 +35,7 @@ export const CommunityLandingBlock: Block = {
           defaultValue: 'Iniciá sesión para acceder a tu espacio',
         },
       ],
+      admin: { initCollapsed: true },
     },
 
     // 2. Herramientas Comerciales
@@ -62,6 +63,7 @@ export const CommunityLandingBlock: Block = {
             'Consultá requisitos migratorios actualizados y realizá el seguimiento de vuelos de tus pasajeros directamente desde tu panel.',
         },
       ],
+      admin: { initCollapsed: true },
     },
 
     // 3. Promociones y Eventos
@@ -89,6 +91,7 @@ export const CommunityLandingBlock: Block = {
             'Accedé a convocatorias para viajes de familiarización, desayunos de capacitación y acuerdos comerciales reservados para nuestra red.',
         },
       ],
+      admin: { initCollapsed: true },
     },
 
     // 4. Herramientas IA
@@ -116,6 +119,7 @@ export const CommunityLandingBlock: Block = {
             'Tecnología desarrollada a medida para agencias de viajes. Armá propuestas comerciales completas día por día en cuestión de segundos.',
         },
       ],
+      admin: { initCollapsed: true },
     },
 
     // 5. Productos Destacados & Destinos
@@ -143,6 +147,7 @@ export const CommunityLandingBlock: Block = {
             'Descubrí las marcas, cadenas y regiones preferidas por los viajeros de Latinoamérica.',
         },
       ],
+      admin: { initCollapsed: true },
     },
 
     // 6. WhatsApp Banner
@@ -176,6 +181,7 @@ export const CommunityLandingBlock: Block = {
           defaultValue: '5491145876932',
         },
       ],
+      admin: { initCollapsed: true },
     },
   ],
 };

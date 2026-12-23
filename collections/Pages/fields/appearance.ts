@@ -48,194 +48,205 @@ export function createAppearanceField(options: AppearanceFieldOptions = {}): Fie
   return {
     name: 'appearance',
     type: 'group',
-    label: 'Personalización Visual (Apariencia & Colores)',
+    label: 'Avanzado / Diseño',
     admin: {
       description:
-        'Seleccioná con 1 clic los colores del fondo y de cada elemento (iconos, botones, badges) manteniendo la identidad oficial.',
+        'Solo editar si necesitás ajustar colores de marca, capa sobre fondo o parámetros visuales.',
     },
     fields: [
       {
-        type: 'row',
+        type: 'collapsible',
+        label: 'Avanzado / Diseño (Colores, contraste, capa sobre fondo)',
+        admin: {
+          initCollapsed: true,
+          description:
+            'Solo editar si necesitás ajustar diseño o parámetros técnicos de esta sección.',
+        },
         fields: [
           {
-            name: 'backgroundColor',
-            type: 'select',
-            enumName: 'enum_app_bg',
-            label: 'Color de Fondo de Sección',
-            defaultValue: defaultBackgroundColor,
-            required: true,
-            options: [
-              { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
-              { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
-              { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
-              { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
-              { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
-              { label: 'Transparente', value: 'transparente' },
-            ],
-            admin: {
-              width: '50%',
-              components: {
-                Field: '/components/admin/BrandColorPicker#BrandColorPicker',
-              },
-            },
-          },
-          {
-            name: 'theme',
-            type: 'select',
-            enumName: 'enum_app_theme',
-            label: 'Contraste de Textos',
-            defaultValue: defaultTheme,
-            required: true,
-            options: [
+            type: 'row',
+            fields: [
               {
-                label: 'Light (Textos oscuros #4d4e4f)',
-                value: 'light',
+                name: 'backgroundColor',
+                type: 'select',
+                enumName: 'enum_app_bg',
+                label: 'Color de Fondo de Sección',
+                defaultValue: defaultBackgroundColor,
+                required: true,
+                options: [
+                  { label: 'Blanco Humo (#f9f9f9)', value: 'blancoHumo' },
+                  { label: 'Blanco Puro (#ffffff)', value: 'blanco' },
+                  { label: 'Gris Antracita (#4d4e4f)', value: 'grisOscuro' },
+                  { label: 'Verde Corporativo (#3cac59)', value: 'verde' },
+                  { label: 'Azul Brillante (#1b87c7)', value: 'azul' },
+                  { label: 'Transparente', value: 'transparente' },
+                ],
+                admin: {
+                  width: '50%',
+                  components: {
+                    Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                  },
+                },
               },
               {
-                label: 'Dark (Textos claros #ffffff)',
-                value: 'dark',
+                name: 'theme',
+                type: 'select',
+                enumName: 'enum_app_theme',
+                label: 'Contraste de Textos',
+                defaultValue: defaultTheme,
+                required: true,
+                options: [
+                  {
+                    label: 'Claro (Textos oscuros #4d4e4f)',
+                    value: 'light',
+                  },
+                  {
+                    label: 'Oscuro (Textos claros #ffffff)',
+                    value: 'dark',
+                  },
+                ],
+                admin: {
+                  width: '50%',
+                },
+              },
+              {
+                name: 'overlayOpacity',
+                type: 'select',
+                enumName: 'enum_app_ovl',
+                label: 'Filtro sobre Foto (Anterior)',
+                defaultValue: defaultOverlayOpacity,
+                options: [
+                  { label: 'Ninguna (0%)', value: 'ninguna' },
+                  { label: 'Sutil (25%)', value: 'sutil' },
+                  { label: 'Media (50%)', value: 'media' },
+                  { label: 'Intensa (75%)', value: 'intensa' },
+                ],
+                admin: {
+                  hidden: true,
+                },
               },
             ],
-            admin: {
-              width: '50%',
-            },
           },
           {
-            name: 'overlayOpacity',
-            type: 'select',
-            enumName: 'enum_app_ovl',
-            label: 'Filtro sobre Foto (Legacy)',
-            defaultValue: defaultOverlayOpacity,
-            options: [
-              { label: 'Ninguna (0%)', value: 'ninguna' },
-              { label: 'Sutil (25%)', value: 'sutil' },
-              { label: 'Media (50%)', value: 'media' },
-              { label: 'Intensa (75%)', value: 'intensa' },
+            type: 'row',
+            fields: [
+              {
+                name: 'overlayColor',
+                type: 'text',
+                label: 'Color de la capa sobre fondo',
+                defaultValue: defaultOverlayColor,
+                admin: {
+                  width: '50%',
+                  components: {
+                    Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
+                  },
+                  description:
+                    'Color individual de la capa superpuesta sobre el fondo de este bloque.',
+                },
+              },
+              {
+                name: 'overlayIntensity',
+                type: 'number',
+                label: 'Intensidad de la capa sobre fondo (0% a 95%)',
+                min: 0,
+                max: 95,
+                defaultValue: resolvedDefaultIntensity,
+                admin: {
+                  width: '50%',
+                  components: {
+                    Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
+                  },
+                  description:
+                    '0% desactiva la capa por completo; máximo 95% para preservar visibilidad del fondo.',
+                },
+              },
             ],
-            admin: {
-              hidden: true,
-            },
           },
-        ],
-      },
-      {
-        type: 'row',
-        fields: [
           {
-            name: 'overlayColor',
+            type: 'row',
+            fields: [
+              {
+                name: 'accentColor',
+                type: 'select',
+                enumName: 'enum_app_acc',
+                label: 'Color de Acento & Iconos',
+                defaultValue: defaultAccentColor,
+                options: [
+                  { label: 'Azul Brillante', value: 'azul' },
+                  { label: 'Verde Corporativo', value: 'verde' },
+                  { label: 'Gris Antracita', value: 'grisOscuro' },
+                  { label: 'Blanco Puro', value: 'blanco' },
+                ],
+                admin: {
+                  width: '33%',
+                  components: {
+                    Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                  },
+                },
+              },
+              {
+                name: 'buttonColor',
+                type: 'select',
+                enumName: 'enum_app_btn',
+                label: 'Color del Botón Principal',
+                defaultValue: defaultButtonColor,
+                options: [
+                  { label: 'Azul Brillante', value: 'azul' },
+                  { label: 'Verde Corporativo', value: 'verde' },
+                  { label: 'Blanco Puro', value: 'blanco' },
+                  { label: 'Gris Antracita', value: 'oscuro' },
+                ],
+                admin: {
+                  width: '33%',
+                  components: {
+                    Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                  },
+                },
+              },
+              {
+                name: 'badgeColor',
+                type: 'select',
+                enumName: 'enum_app_bdg',
+                label: 'Color de la Etiqueta',
+                defaultValue: defaultBadgeColor,
+                options: [
+                  { label: 'Verde Corporativo', value: 'verde' },
+                  { label: 'Azul Brillante', value: 'azul' },
+                  { label: 'Gris Antracita', value: 'gris' },
+                  { label: 'Blanco Puro', value: 'blanco' },
+                ],
+                admin: {
+                  width: '34%',
+                  components: {
+                    Field: '/components/admin/BrandColorPicker#BrandColorPicker',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'backgroundPreset',
             type: 'text',
-            label: 'Color del Overlay',
-            defaultValue: defaultOverlayColor,
+            label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',
             admin: {
-              width: '50%',
               components: {
-                Field: '/components/admin/OverlayColorPicker#OverlayColorPicker',
+                Field: '/components/admin/BgPresetPicker#BgPresetPicker',
               },
               description:
-                'Color individual de la capa superpuesta sobre el fondo de este bloque.',
+                'Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.',
             },
           },
           {
-            name: 'overlayIntensity',
-            type: 'number',
-            label: 'Intensidad del Overlay (0% a 95%)',
-            min: 0,
-            max: 95,
-            defaultValue: resolvedDefaultIntensity,
+            name: 'backgroundImage',
+            type: 'upload',
+            relationTo: 'media',
+            label: 'Fotografía de Fondo (Arrastrar y soltar)',
             admin: {
-              width: '50%',
-              components: {
-                Field: '/components/admin/OverlayIntensitySlider#OverlayIntensitySlider',
-              },
               description:
-                '0% desactiva el overlay por completo; máximo 95% para preservar visibilidad del fondo.',
+                'Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total y capa de contraste.',
             },
           },
         ],
-      },
-      {
-        type: 'row',
-        fields: [
-          {
-            name: 'accentColor',
-            type: 'select',
-            enumName: 'enum_app_acc',
-            label: 'Color de Acento & Iconos',
-            defaultValue: defaultAccentColor,
-            options: [
-              { label: 'Azul Brillante', value: 'azul' },
-              { label: 'Verde Corporativo', value: 'verde' },
-              { label: 'Gris Antracita', value: 'grisOscuro' },
-              { label: 'Blanco Puro', value: 'blanco' },
-            ],
-            admin: {
-              width: '33%',
-              components: {
-                Field: '/components/admin/BrandColorPicker#BrandColorPicker',
-              },
-            },
-          },
-          {
-            name: 'buttonColor',
-            type: 'select',
-            enumName: 'enum_app_btn',
-            label: 'Color del Botón Principal (CTA)',
-            defaultValue: defaultButtonColor,
-            options: [
-              { label: 'Azul Brillante', value: 'azul' },
-              { label: 'Verde Corporativo', value: 'verde' },
-              { label: 'Blanco Puro', value: 'blanco' },
-              { label: 'Gris Antracita', value: 'oscuro' },
-            ],
-            admin: {
-              width: '33%',
-              components: {
-                Field: '/components/admin/BrandColorPicker#BrandColorPicker',
-              },
-            },
-          },
-          {
-            name: 'badgeColor',
-            type: 'select',
-            enumName: 'enum_app_bdg',
-            label: 'Color de la Etiqueta (Badge)',
-            defaultValue: defaultBadgeColor,
-            options: [
-              { label: 'Verde Corporativo', value: 'verde' },
-              { label: 'Azul Brillante', value: 'azul' },
-              { label: 'Gris Antracita', value: 'gris' },
-              { label: 'Blanco Puro', value: 'blanco' },
-            ],
-            admin: {
-              width: '34%',
-              components: {
-                Field: '/components/admin/BrandColorPicker#BrandColorPicker',
-              },
-            },
-          },
-        ],
-      },
-      {
-        name: 'backgroundPreset',
-        type: 'text',
-        label: 'Fondo Gráfico del Repositorio (SVG Promovêre)',
-        admin: {
-          components: {
-            Field: '/components/admin/BgPresetPicker#BgPresetPicker',
-          },
-          description:
-            'Elegí visualmente un fondo vectorial del repositorio de marca para esta sección, banner o hero. Si además subís una fotografía abajo, la fotografía tiene prioridad.',
-        },
-      },
-      {
-        name: 'backgroundImage',
-        type: 'upload',
-        relationTo: 'media',
-        label: 'Fotografía de Fondo (Arrastrar y soltar)',
-        admin: {
-          description:
-            'Subí una foto de fondo opcional para esta sección. Se aplicará con cobertura total (cover) y capa de contraste.',
-        },
       },
     ],
   }
