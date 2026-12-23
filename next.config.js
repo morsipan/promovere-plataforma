@@ -29,6 +29,88 @@ const nextConfig = {
       },
     ],
   },
+  async headers() {
+    const securityHeaders = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      {
+        key: 'Permissions-Policy',
+        value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+      },
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+    ];
+
+    const noIndexHeader = {
+      key: 'X-Robots-Tag',
+      value: 'noindex, nofollow, noarchive',
+    };
+
+    const isNonProduction = Boolean(
+      process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production'
+    );
+
+    const rules = [
+      {
+        source: '/:path*',
+        headers: isNonProduction
+          ? [...securityHeaders, noIndexHeader]
+          : securityHeaders,
+      },
+      // Bloquea indexación en dominios preview (*.vercel.app) incluso si se accede vía host header
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: '.*\\.vercel\\.app$' }],
+        headers: [noIndexHeader],
+      },
+      // Rutas internas, borrador o privadas (también en producción)
+      {
+        source: '/admin',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/admin/:path*',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/api/admin',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/api/admin/:path*',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/magazine-preview',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/magazine-preview/:path*',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/magazine/share/:path*',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/kit-comercial',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/kit-comercial/:path*',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/comunidad/dashboard',
+        headers: [noIndexHeader],
+      },
+      {
+        source: '/comunidad/dashboard/:path*',
+        headers: [noIndexHeader],
+      },
+    ];
+
+    return rules;
+  },
   async redirects() {
     return [
       // Inicio histórico -> Home
