@@ -152,6 +152,59 @@ function AnimatedPopupNumber({ prefix, target, rawNumber }: { prefix: string; ta
   return <span className="tabular-nums">{display}</span>;
 }
 
+function normalizeBrandKey(value?: string | null): string {
+  if (!value) return '';
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function resolvePublishedRepSlug(
+  item: RepresentationItemCMS,
+  collectionReps?: RepresentationItemCMS[] | null
+): string | null {
+  if (item.cardType === 'cta') return null;
+
+  const publishedReps = Array.isArray(collectionReps)
+    ? collectionReps.filter(
+        (r) => r.isPublished !== false && typeof r.slug === 'string' && r.slug.trim().length > 0
+      )
+    : [];
+
+  const directSlug =
+    typeof item.slug === 'string' && item.slug.trim().length > 0 ? item.slug.trim() : '';
+
+  if (directSlug) {
+    if (publishedReps.length === 0) return directSlug;
+    const matchedBySlug = publishedReps.find(
+      (r) => normalizeBrandKey(r.slug) === normalizeBrandKey(directSlug)
+    );
+    if (matchedBySlug?.slug) return matchedBySlug.slug.trim();
+  }
+
+  if (publishedReps.length === 0) return null;
+
+  const itemBrandKey = normalizeBrandKey(item.brand);
+  const itemTitleKey = normalizeBrandKey(item.title);
+
+  const matched = publishedReps.find((r) => {
+    const repBrandKey = normalizeBrandKey(r.brand);
+    const repTitleKey = normalizeBrandKey(r.title);
+    if (itemBrandKey && (repBrandKey === itemBrandKey || repTitleKey === itemBrandKey)) {
+      return true;
+    }
+    if (itemTitleKey && (repBrandKey === itemTitleKey || repTitleKey === itemTitleKey)) {
+      return true;
+    }
+    return false;
+  });
+
+  return matched?.slug ? matched.slug.trim() : null;
+}
+
 export default function RepresentationsSection({
   data,
   collectionReps,
@@ -227,6 +280,7 @@ export default function RepresentationsSection({
   };
 
   const activeMetrics = activeRep ? extractNumericHighlights(activeRep) : [];
+  const activeRepSlug = activeRep ? resolvePublishedRepSlug(activeRep, collectionReps) : null;
 
   return (
     <section id="representaciones" className={`py-20 md:py-28 relative overflow-hidden ${sectionAppearance.bgClass}`}>
@@ -539,9 +593,9 @@ export default function RepresentationsSection({
 
             {/* Pie limpio del modal: acceso secundario compacto a la landing + Cerrar */}
             <div className="px-6 sm:px-8 py-4 bg-[#f9f9f9] border-t border-gray-100 flex items-center justify-end gap-2.5 shrink-0">
-              {typeof activeRep.slug === 'string' && activeRep.slug.trim().length > 0 ? (
+              {activeRepSlug ? (
                 <a
-                  href={`/reps/${encodeURIComponent(activeRep.slug.trim())}`}
+                  href={`/reps/${encodeURIComponent(activeRepSlug)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
