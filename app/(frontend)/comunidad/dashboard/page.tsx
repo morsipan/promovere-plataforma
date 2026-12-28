@@ -17,6 +17,10 @@ import type {
 } from '@/components/comunidad/CommunityEngagementWidgets';
 import { getMediaUrl } from '@/lib/media';
 import { getScoringRules, DEFAULT_SCORING_RULES, type ScoringRulesConfig } from '@/lib/scoring';
+import {
+  getPartnersCampaignCatalog,
+  type PartnerCampaignItem,
+} from '@/lib/partnersCatalog';
 import type {
   DashboardTrainingItem,
   TrainingProgressEntry,
@@ -119,6 +123,7 @@ export default async function ComunidadDashboardPage() {
   let earnedCertifications: EarnedCertification[] = [];
   let scoringRules: ScoringRulesConfig = { ...DEFAULT_SCORING_RULES };
   let featuredBlogPosts: DashboardFeaturedBlogPost[] = [];
+  let partnersCatalog: PartnerCampaignItem[] = [];
 
   const isMayoristaOrAdmin = userRole === 'mayorista' || userRole === 'admin';
   const userEmail = String((user as any)?.email || '').trim().toLowerCase();
@@ -152,6 +157,7 @@ export default async function ComunidadDashboardPage() {
       trainingsRes,
       scoringRulesRes,
       featuredBlogRes,
+      partnersCatalogRes,
     ] = await Promise.all([
       payload
         .find({
@@ -285,6 +291,7 @@ export default async function ComunidadDashboardPage() {
           depth: 1,
         })
         .catch(() => null),
+      getPartnersCampaignCatalog(payload).catch(() => []),
     ]);
 
     if (featuredBlogRes?.docs && featuredBlogRes.docs.length > 0) {
@@ -518,6 +525,10 @@ export default async function ComunidadDashboardPage() {
         String(typeof doc.event === 'object' && doc.event !== null ? doc.event.id : doc.event)
       );
     }
+
+    if (Array.isArray(partnersCatalogRes)) {
+      partnersCatalog = partnersCatalogRes;
+    }
   } catch (e) {
     console.warn('Error al cargar datos del Dashboard de Comunidad:', e);
   }
@@ -572,6 +583,7 @@ export default async function ComunidadDashboardPage() {
       earnedCertifications={earnedCertifications}
       scoringRules={scoringRules}
       featuredBlogPosts={featuredBlogPosts}
+      partnersCatalog={partnersCatalog}
       canManageTradePortal={canManageTradePortal}
     />
   );

@@ -4,6 +4,7 @@ import config from '@payload-config';
 import type { Metadata } from 'next';
 import type { CommunityPromoPreviewItem } from '@/components/comunidad/landing/PromotionsEventsPreview';
 import type { CommunityWebinarPreviewItem } from '@/components/comunidad/landing/WebinarsTrainingsPreview';
+import type { InfluencerPressBannerData } from '@/components/comunidad/landing/InfluencerPressBanner';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,7 @@ export default async function ComunidadLandingPage() {
   let representations: any[] = [];
   let promoPreviews: CommunityPromoPreviewItem[] = [];
   let webinarPreviews: CommunityWebinarPreviewItem[] = [];
+  let influencerPressBanner: InfluencerPressBannerData | null = null;
 
   try {
     const payload = await getPayload({ config });
@@ -39,6 +41,7 @@ export default async function ComunidadLandingPage() {
       repsRes,
       promosRes,
       eventsRes,
+      communitySettingsRes,
     ] = await Promise.all([
       payload.find({
         collection: 'pages',
@@ -97,6 +100,7 @@ export default async function ComunidadLandingPage() {
           overrideAccess: true,
         })
         .catch(() => null),
+      payload.findGlobal({ slug: 'community-settings', depth: 1 }).catch(() => null),
     ]);
 
     if (pageRes.docs && pageRes.docs.length > 0) {
@@ -109,6 +113,23 @@ export default async function ComunidadLandingPage() {
     blogSettings = blogSettingsRes;
     blogPosts = blogPostsRes?.docs || [];
     representations = repsRes?.docs || [];
+
+    const middleBanners: any[] = Array.isArray((communitySettingsRes as any)?.adBannerMiddle)
+      ? (communitySettingsRes as any).adBannerMiddle
+      : [];
+    const matchedInfBanner = middleBanners.find((b: any) => {
+      const t = String(b?.title || '').toLowerCase();
+      return t.includes('influencer') && t.includes('prensa');
+    });
+    if (matchedInfBanner) {
+      const firstBtn = Array.isArray(matchedInfBanner.buttons) ? matchedInfBanner.buttons[0] : null;
+      influencerPressBanner = {
+        title: matchedInfBanner.title || null,
+        subtitle: matchedInfBanner.subtitle || null,
+        ctaLabel: firstBtn?.label || null,
+        ctaUrl: firstBtn?.url || null,
+      };
+    }
 
     promoPreviews = (promosRes?.docs || []).map((p: any) => ({
       id: p.id,
@@ -157,6 +178,7 @@ export default async function ComunidadLandingPage() {
       representations={representations}
       communityPromotions={promoPreviews}
       communityWebinars={webinarPreviews}
+      influencerPressBanner={influencerPressBanner}
       slug="comunidad"
       showFaqs={true}
     />

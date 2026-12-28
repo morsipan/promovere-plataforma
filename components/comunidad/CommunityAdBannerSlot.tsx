@@ -6,14 +6,25 @@ import ImpactBanner from '@/components/blocks/ImpactBanner';
 
 export interface CommunityAdBannerSlotProps {
   blocks?: any[] | null;
+  excludeInfluencerBanner?: boolean;
 }
 
-export default function CommunityAdBannerSlot({ blocks }: CommunityAdBannerSlotProps) {
+export function isInfluencerPressAdBlock(block: any): boolean {
+  const title = String(block?.title || '').toLowerCase();
+  return title.includes('influencer') && title.includes('prensa');
+}
+
+export default function CommunityAdBannerSlot({
+  blocks,
+  excludeInfluencerBanner = false,
+}: CommunityAdBannerSlotProps) {
   if (!Array.isArray(blocks) || blocks.length === 0) {
     return null;
   }
 
-  const block = blocks[0];
+  const block = excludeInfluencerBanner
+    ? blocks.find((b) => b && b.blockType && !isInfluencerPressAdBlock(b))
+    : blocks[0];
   if (!block || !block.blockType) return null;
 
   return (

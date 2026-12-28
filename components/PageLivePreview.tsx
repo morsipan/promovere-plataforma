@@ -46,6 +46,9 @@ import WebinarsTrainingsPreview, {
   type CommunityWebinarPreviewItem,
 } from '@/components/comunidad/landing/WebinarsTrainingsPreview';
 import WhatsAppBanner from '@/components/comunidad/landing/WhatsAppBanner';
+import InfluencerPressBanner, {
+  type InfluencerPressBannerData,
+} from '@/components/comunidad/landing/InfluencerPressBanner';
 import type { CSSProperties } from 'react';
 
 const PAGE_BG_MAP: Record<string, string> = {
@@ -92,6 +95,7 @@ export interface PageLivePreviewProps {
   representations?: any[];
   communityPromotions?: CommunityPromoPreviewItem[];
   communityWebinars?: CommunityWebinarPreviewItem[];
+  influencerPressBanner?: InfluencerPressBannerData | null;
   slug?: string;
   showFaqs?: boolean;
 }
@@ -139,6 +143,7 @@ export default function PageLivePreview({
   representations,
   communityPromotions,
   communityWebinars,
+  influencerPressBanner,
   slug = 'home',
   showFaqs,
 }: PageLivePreviewProps) {
@@ -362,7 +367,14 @@ export default function PageLivePreview({
           </div>
         );
       case 'communityWhatsApp':
-        return <WhatsAppBanner key={`block-${index}`} data={block} />;
+        return (
+          <div key={`block-${index}`}>
+            {slug === 'comunidad' ? (
+              <InfluencerPressBanner data={influencerPressBanner} />
+            ) : null}
+            <WhatsAppBanner data={block} />
+          </div>
+        );
       case 'communityLanding':
         return (
           <div key={`block-${index}`}>
@@ -472,6 +484,7 @@ export default function PageLivePreview({
             collectionPosts={blogPosts}
             blogSettings={blogSettings}
           />
+          <InfluencerPressBanner data={influencerPressBanner} />
           <WhatsAppBanner />
         </>
       ) : (

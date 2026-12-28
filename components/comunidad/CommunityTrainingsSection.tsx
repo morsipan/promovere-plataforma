@@ -138,7 +138,8 @@ export default function CommunityTrainingsSection({
     const firstPending = training.capsules.findIndex((_, i) => !completed.includes(i))
     setActiveTraining(training)
     setActiveCapsuleIdx(firstPending >= 0 ? firstPending : 0)
-    setActiveTab(firstPending === -1 && training.quizQuestions.length > 0 ? 'quiz' : 'capsule')
+    // Priorizar siempre las cápsulas pregrabadas al abrir (sin exponer el test como bloque principal)
+    setActiveTab('capsule')
     setAnswers({})
     setQuizFeedback(null)
     setErrorMsg(null)
@@ -268,14 +269,14 @@ export default function CommunityTrainingsSection({
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b87c7]/10 text-[#1b87c7] text-xs font-bold uppercase tracking-wider mb-2">
             <GraduationCap className="w-3.5 h-3.5" />
-            <span>Capacitaciones On-Demand · Cápsulas ~5 min</span>
+            <span>Capacitaciones On-Demand · Cápsulas Pregrabadas</span>
           </div>
           <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#4d4e4f] leading-tight">
-            Cápsulas Cortas + Mini-Test de Experto
+            Cápsulas Pregrabadas On-Demand
           </h2>
           <p className="font-sans text-sm text-[#4d4e4f]/75 mt-1 max-w-2xl">
-            Aprendé a tu ritmo con micro-cápsulas prácticas, completá el mini-test de 4 preguntas y
-            sumá puntos e insignias oficiales a tu perfil profesional.
+            Accedé a micro-cápsulas pregrabadas de ~5 minutos para capacitarte a tu ritmo en cada
+            destino y producto. Próximamente sumaremos nuevos módulos y certificaciones.
           </p>
         </div>
 
@@ -394,6 +395,22 @@ export default function CommunityTrainingsSection({
             </article>
           )
         })}
+
+        {/* Estado Próximamente siempre visible */}
+        <article className="rounded-2xl border border-dashed border-slate-300 bg-[#f9f9f9] p-6 flex flex-col items-center justify-center text-center min-h-[260px] gap-2.5">
+          <div className="w-12 h-12 rounded-2xl bg-[#1b87c7]/10 text-[#1b87c7] flex items-center justify-center">
+            <GraduationCap className="w-6 h-6" />
+          </div>
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-white border border-slate-200 text-[#4d4e4f] text-[10px] font-bold uppercase tracking-wider">
+            Próximamente
+          </span>
+          <h3 className="font-heading text-lg font-extrabold text-[#4d4e4f] leading-snug">
+            Nuevas cápsulas on demand
+          </h3>
+          <p className="font-sans text-xs sm:text-sm text-[#4d4e4f]/70 max-w-xs leading-relaxed">
+            Estamos produciendo nuevas cápsulas pregrabadas junto a nuestras marcas y destinos representados.
+          </p>
+        </article>
       </div>
       )}
 
@@ -463,17 +480,17 @@ export default function CommunityTrainingsSection({
                     setActiveTab('quiz')
                     setErrorMsg(null)
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     activeTab === 'quiz'
-                      ? 'bg-[#4d4e4f] text-white border-[#4d4e4f]'
+                      ? 'bg-[#1b87c7]/12 text-[#1b87c7] border-[#1b87c7]/40'
                       : activeEntry.quizPassed
                         ? 'bg-[#ecfdf5] text-[#1f7a38] border-[#3cac59]/40'
-                        : 'bg-[#f9f9f9] text-[#4d4e4f] border-slate-200 hover:border-slate-300'
+                        : 'bg-white text-[#4d4e4f]/75 border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <Award className="w-3.5 h-3.5" />
                   <span>
-                    Mini-Test ({activeTraining.quizQuestions.length} preg.)
+                    Evaluación opcional ({activeTraining.quizQuestions.length} preg.)
                   </span>
                 </button>
               ) : null}

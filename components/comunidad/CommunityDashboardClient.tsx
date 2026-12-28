@@ -76,6 +76,85 @@ import {
   normalizePromoCategory,
   type PromoCategoryValue,
 } from '@/lib/communityTaxonomies';
+import type { PartnerCampaignItem } from '@/lib/partnersCatalog';
+
+type DestinationRegionKey = 'all' | 'america_sur' | 'caribe' | 'america_norte' | 'europa';
+
+const REGION_FILTERS: Array<{ key: DestinationRegionKey; label: string }> = [
+  { key: 'all', label: 'Todos los destinos' },
+  { key: 'america_sur', label: 'América del Sur' },
+  { key: 'caribe', label: 'Caribe' },
+  { key: 'america_norte', label: 'América del Norte' },
+  { key: 'europa', label: 'Europa' },
+];
+
+const REGION_LABEL_MAP: Record<Exclude<DestinationRegionKey, 'all'>, string> = {
+  america_sur: 'América del Sur',
+  caribe: 'Caribe',
+  america_norte: 'América del Norte',
+  europa: 'Europa',
+};
+
+function normDestText(value?: string | null): string {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function isExternalBannerPartner(partner: PartnerCampaignItem): boolean {
+  const s = normDestText(partner.slug);
+  const n = normDestText(partner.name);
+  return s === 'coris' || n.includes('coris') || s === 'arajet' || s === 'arjet' || n.includes('arajet') || n.includes('arjet');
+}
+
+function resolveExternalPartnerBannerUrl(partner: PartnerCampaignItem): string {
+  if (partner.externalUrl && /^https?:\/\//i.test(partner.externalUrl.trim())) {
+    return partner.externalUrl.trim();
+  }
+  const s = normDestText(partner.slug);
+  const n = normDestText(partner.name);
+  if (s === 'coris' || n.includes('coris')) return 'https://www.coris.com.ar/';
+  if (s === 'arajet' || s === 'arjet' || n.includes('arajet') || n.includes('arjet')) {
+    return 'https://www.arajet.com/';
+  }
+  return '#';
+}
+
+function getRepRegions(item: DashboardRepresentation): Array<Exclude<DestinationRegionKey, 'all'>> {
+  const slug = normDestText(item.slug);
+  const text = normDestText(`${item.brand} ${item.title} ${item.country} ${item.category}`);
+
+  if (slug === 'enjoy-travel-group' || text.includes('enjoy travel')) {
+    return ['caribe', 'america_sur', 'europa'];
+  }
+  if (slug === 'mais-brasil' || text.includes('brasil') || text.includes('brazil') || text.includes('argentina') || text.includes('peru') || text.includes('chile')) {
+    return ['america_sur'];
+  }
+  if (slug === 'hellenic-travel-network' || text.includes('hellenic') || text.includes('europa') || text.includes('grecia') || text.includes('turquia') || text.includes('portugal')) {
+    return ['europa'];
+  }
+  if (slug === 'xplorer-dmc' || text.includes('xplorer') || text.includes('estados unidos') || text.includes('usa') || text.includes('las vegas') || text.includes('nueva york')) {
+    return ['america_norte'];
+  }
+  if (slug === 'caribe-mexicano' || slug === 'atelier-de-hoteles' || slug === 'hoteles-solaris' || slug === 'islas-caiman' || text.includes('mexico') || text.includes('caribe') || text.includes('caiman') || text.includes('cancun')) {
+    return ['caribe'];
+  }
+  return ['caribe'];
+}
+
+function getPartnerRegions(partner: PartnerCampaignItem): Array<Exclude<DestinationRegionKey, 'all'>> {
+  const text = normDestText(`${partner.slug} ${partner.name} ${partner.description}`);
+  if (text.includes('vila gale')) return ['america_sur', 'europa'];
+  if (text.includes('las vegas') || text.includes('nueva york') || text.includes('new york')) {
+    return ['america_norte'];
+  }
+  if (text.includes('lomas') || text.includes('lifestyle') || text.includes('sun vista') || text.includes('sunvista') || text.includes('caiman')) {
+    return ['caribe'];
+  }
+  return ['caribe'];
+}
 
 export interface DashboardRepresentation {
   id: string | number;
@@ -238,6 +317,7 @@ export interface CommunityDashboardClientProps {
   earnedCertifications?: EarnedCertification[];
   scoringRules?: ScoringRulesConfig;
   featuredBlogPosts?: DashboardFeaturedBlogPost[];
+  partnersCatalog?: PartnerCampaignItem[];
   canManageTradePortal?: boolean;
 }
 
@@ -459,6 +539,7 @@ export default function CommunityDashboardClient({
   earnedCertifications: initialEarnedCertifications = [],
   scoringRules,
   featuredBlogPosts = [],
+  partnersCatalog = [],
   canManageTradePortal = false,
 }: CommunityDashboardClientProps) {
   const [gestorModalKind, setGestorModalKind] = useState<GestorModalKind | null>(null);
@@ -571,6 +652,8 @@ export default function CommunityDashboardClient({
   const [selectedRepId, setSelectedRepId] = useState<string>('all');
   const [showExpiredPromos, setShowExpiredPromos] = useState(false);
   const [promoCategoryFilter, setPromoCategoryFilter] = useState<'all' | PromoCategoryValue>('all');
+  const [destinationRegion, setDestinationRegion] = useState<DestinationRegionKey>('all');
+  const [destinationSearch, setDestinationSearch] = useState('');
 
   useEffect(() => {
     try {
@@ -777,6 +860,62 @@ export default function CommunityDashboardClient({
   const hasActiveToolFilters =
     searchQuery.trim().length > 0 || toolTab !== 'all' || selectedRepId !== 'all';
 
+  const {
+    destinationPartners,
+    externalBannerPartners,
+    filteredReps,
+    filteredPartners,
+    regionCounts,
+  } = useMemo(() => {
+    const destPartners = partnersCatalog.filter((p) => !isExternalBannerPartner(p));
+    const extBanners = partnersCatalog.filter((p) => isExternalBannerPartner(p));
+
+    const counts: Record<DestinationRegionKey, number> = {
+      all: representations.length + destPartners.length,
+      america_sur: 0,
+      caribe: 0,
+      america_norte: 0,
+      europa: 0,
+    };
+
+    for (const r of representations) {
+      for (const reg of getRepRegions(r)) counts[reg] += 1;
+    }
+    for (const p of destPartners) {
+      for (const reg of getPartnerRegions(p)) counts[reg] += 1;
+    }
+
+    const q = normDestText(destinationSearch);
+
+    const nextReps = representations.filter((r) => {
+      if (destinationRegion !== 'all' && !getRepRegions(r).includes(destinationRegion)) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = normDestText(
+        `${r.brand} ${r.title} ${r.country} ${r.category} ${r.tag || ''} ${r.description}`
+      );
+      return hay.includes(q);
+    });
+
+    const nextPartners = destPartners.filter((p) => {
+      if (destinationRegion !== 'all' && !getPartnerRegions(p).includes(destinationRegion)) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = normDestText(`${p.name} ${p.category} ${p.description} ${p.slug}`);
+      return hay.includes(q);
+    });
+
+    return {
+      destinationPartners: destPartners,
+      externalBannerPartners: extBanners,
+      filteredReps: nextReps,
+      filteredPartners: nextPartners,
+      regionCounts: counts,
+    };
+  }, [representations, partnersCatalog, destinationRegion, destinationSearch]);
+
   const alertBanner = activeSettings?.alertBanner;
   const welcome = activeSettings?.welcomeBanner;
   const whatsapp = activeSettings?.whatsappChannel;
@@ -786,23 +925,27 @@ export default function CommunityDashboardClient({
   // =========================================================================
   const renderSection = (key: string) => {
     switch (key) {
-      case 'representaciones':
+      case 'representaciones': {
+        const totalVisibleDestinations = filteredReps.length + filteredPartners.length;
+        const hasDestFilters =
+          destinationRegion !== 'all' || destinationSearch.trim().length > 0;
+
         return (
           <section key="representaciones" id="representaciones" className="scroll-mt-24">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-5">
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4d4e4f] mb-1">
                   <Compass className="w-4 h-4 text-[#4d4e4f]" />
-                  <span>Marcas Comerciales & Destinos</span>
+                  <span>Representaciones, Campañas y Destinos</span>
                 </div>
                 <h2 className={`font-baloo text-2xl sm:text-3xl font-extrabold ${headingTextClass} tracking-tight`}>
-                  Catálogo por Marcas Representadas
+                  Destinos y catálogos
                 </h2>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-xs text-slate-500 font-medium">
-                  {representations.length}{' '}
-                  {representations.length === 1 ? 'Marca Activa' : 'Marcas Activas en LATAM'}
+                  {totalVisibleDestinations} de {representations.length + destinationPartners.length}{' '}
+                  destinos y marcas
                 </span>
                 <Link
                   href="/comunidad/marcas"
@@ -814,8 +957,95 @@ export default function CommunityDashboardClient({
               </div>
             </div>
 
+            {/* Buscador + Filtros Regionales en el encabezado de Destinos y catálogos */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs mb-6 space-y-3">
+              <div className="flex flex-col md:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={destinationSearch}
+                    onChange={(e) => setDestinationSearch(e.target.value)}
+                    placeholder="Buscar destino, marca, país o campaña (ej. Caribe, Las Vegas, Vila Galé, Brasil)..."
+                    aria-label="Buscar en destinos y catálogos"
+                    className="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-slate-200 bg-[#f9f9f9] focus:bg-white focus:ring-2 focus:ring-[#1b87c7] focus:border-transparent outline-none transition-all text-[#4d4e4f]"
+                  />
+                  {destinationSearch ? (
+                    <button
+                      type="button"
+                      onClick={() => setDestinationSearch('')}
+                      aria-label="Limpiar búsqueda de destinos"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#4d4e4f] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  ) : null}
+                </div>
+                {hasDestFilters ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestinationRegion('all');
+                      setDestinationSearch('');
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-[#4d4e4f] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Limpiar filtros</span>
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {REGION_FILTERS.map((reg) => {
+                  const isActive = destinationRegion === reg.key;
+                  return (
+                    <button
+                      key={reg.key}
+                      type="button"
+                      onClick={() => setDestinationRegion(reg.key)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                        isActive
+                          ? 'bg-[#1b87c7] text-white border-[#1b87c7] shadow-xs'
+                          : 'bg-[#f9f9f9] text-[#4d4e4f] border-slate-200 hover:border-[#1b87c7]/50 hover:text-[#1b87c7]'
+                      }`}
+                    >
+                      <span>{reg.label}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          isActive ? 'bg-white/20 text-white' : 'bg-white text-[#4d4e4f]/70'
+                        }`}
+                      >
+                        {regionCounts[reg.key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {totalVisibleDestinations === 0 ? (
+              <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+                <p className="font-baloo text-lg font-extrabold text-[#4d4e4f]">
+                  No encontramos destinos ni marcas con esos filtros
+                </p>
+                <p className="text-xs text-[#4d4e4f]/70">
+                  Probá con otra región o borrá la búsqueda para ver todo el catálogo disponible.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDestinationRegion('all');
+                    setDestinationSearch('');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs font-bold cursor-pointer"
+                >
+                  Ver todos los destinos
+                </button>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {representations.map((item) => {
+              {filteredReps.map((item) => {
                 const imgSrc =
                   getMediaUrl(item.coverImage) ||
                   item.coverImageUrl ||
@@ -943,6 +1173,77 @@ export default function CommunityDashboardClient({
                 );
               })}
 
+              {/* Partners y campañas integrados en Destinos y catálogos (excluye Coris y Arajet) */}
+              {filteredPartners.map((partner) => {
+                const partnerHref =
+                  partner.externalUrl &&
+                  (partner.externalUrl.startsWith('/partners/') ||
+                    /^https?:\/\//i.test(partner.externalUrl))
+                    ? partner.externalUrl
+                    : `/partners/${encodeURIComponent(partner.cmsPartnerSlug || partner.slug)}`;
+                const regions = getPartnerRegions(partner);
+
+                return (
+                  <div
+                    key={`partner-${partner.slug}`}
+                    className="group relative overflow-hidden rounded-3xl bg-white shadow-sm hover:shadow-md hover:border-[#1b87c7]/40 transition-all duration-300 min-h-[390px] flex flex-col justify-between p-6 border border-slate-200"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f9f9f9] border border-slate-200 text-[#4d4e4f] text-[11px] font-bold uppercase tracking-wider">
+                          <Building2 className="w-3.5 h-3.5 text-[#1b87c7]" />
+                          <span>{partner.category || 'Campaña Partner'}</span>
+                        </span>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#1b87c7]/10 text-[#1b87c7] text-[10px] font-bold">
+                          {regions.map((r) => REGION_LABEL_MAP[r]).join(' · ')}
+                        </span>
+                      </div>
+
+                      <div className="h-24 w-full rounded-2xl bg-[#f9f9f9] border border-slate-100 flex items-center justify-center p-4">
+                        {partner.logoUrl ? (
+                          <img
+                            src={partner.logoUrl}
+                            alt={partner.name}
+                            loading="lazy"
+                            className="max-h-14 max-w-full w-auto object-contain"
+                          />
+                        ) : (
+                          <span className="font-baloo text-2xl font-black text-[#4d4e4f]">
+                            {partner.initials}
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="font-baloo text-xl font-black text-[#4d4e4f] leading-tight mb-1.5">
+                          {partner.name}
+                        </h3>
+                        {partner.description ? (
+                          <p className="text-xs sm:text-sm text-[#4d4e4f]/75 leading-relaxed line-clamp-3">
+                            {partner.description}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/60">
+                        Partner y Campaña
+                      </span>
+                      <a
+                        href={partnerHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs font-bold transition-colors no-underline"
+                      >
+                        <span>Ver landing</span>
+                        <ExternalLink className="w-3.5 h-3.5 text-white" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+
               {/* Última tarjeta gancho: Próximas Representaciones y Novedades */}
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d4e4f] via-[#1b87c7] to-[#113d5b] shadow-sm hover:shadow-md transition-all duration-300 min-h-[390px] flex flex-col justify-between p-6 text-white border border-slate-200/20">
                 <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
@@ -974,8 +1275,10 @@ export default function CommunityDashboardClient({
                 </div>
               </div>
             </div>
+            )}
           </section>
         );
+      }
 
       case 'promociones':
         return (
@@ -2277,7 +2580,9 @@ export default function CommunityDashboardClient({
       })()}
 
       {/* ESPACIO PUBLICITARIO 1 (SUPERIOR — Distribuidores Oficiales: oculto en vista de gestores) */}
-      {!canManageTradePortal && <CommunityAdBannerSlot blocks={activeSettings?.adBannerTop} />}
+      {!canManageTradePortal && (
+        <CommunityAdBannerSlot blocks={activeSettings?.adBannerTop} excludeInfluencerBanner />
+      )}
 
       {/* 3. PROMOCIONES Y EVENTOS */}
       {renderSection('promociones')}
@@ -2294,11 +2599,70 @@ export default function CommunityDashboardClient({
         onQuickCreate={canManageTradePortal ? () => setGestorModalKind('promo_select') : undefined}
       />
 
-      {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO — En vista de gestores: Banner 1 de Invitación a Referidos Influencer/Prensa) */}
+      {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO — Coris y Arajet como banners externos en pestaña nueva; el banner de Influencer/Prensa se movió a Comunidad abierta) */}
+      {externalBannerPartners.length > 0 && (
+        <section
+          aria-label="Alianzas destacadas: Coris y Arajet"
+          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+        >
+          {externalBannerPartners.map((partner) => {
+            const targetUrl = resolveExternalPartnerBannerUrl(partner);
+            const isCoris = normDestText(partner.slug).includes('coris') || normDestText(partner.name).includes('coris');
+            return (
+              <a
+                key={`ext-banner-${partner.slug}`}
+                href={targetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group relative overflow-hidden rounded-3xl p-5 sm:p-6 flex items-center justify-between gap-4 border transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 no-underline ${
+                  isCoris
+                    ? 'bg-gradient-to-r from-[#4d4e4f] to-[#1b87c7] text-white border-[#1b87c7]/30'
+                    : 'bg-gradient-to-r from-[#113d5b] to-[#1b87c7] text-white border-[#1b87c7]/30'
+                }`}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-16 h-16 rounded-2xl bg-white p-2 flex items-center justify-center shrink-0 shadow-xs">
+                    {partner.logoUrl ? (
+                      <img
+                        src={partner.logoUrl}
+                        alt={partner.name}
+                        loading="lazy"
+                        className="max-h-12 max-w-full w-auto object-contain"
+                      />
+                    ) : (
+                      <span className="font-baloo text-lg font-black text-[#4d4e4f]">
+                        {partner.initials}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-1">
+                      {partner.category || 'Alianza Estratégica'}
+                    </span>
+                    <h3 className="font-baloo text-lg sm:text-xl font-extrabold text-white leading-tight truncate">
+                      {partner.name}
+                    </h3>
+                    {partner.description ? (
+                      <p className="text-xs text-white/85 line-clamp-2 mt-0.5">
+                        {partner.description}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white text-[#4d4e4f] text-xs font-bold shrink-0 group-hover:bg-[#f9f9f9] transition-colors">
+                  <span>Abrir</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#1b87c7]" />
+                </span>
+              </a>
+            );
+          })}
+        </section>
+      )}
+
       {canManageTradePortal ? (
         <GestorInfluencerBanner gestorName={userName} />
       ) : (
-        <CommunityAdBannerSlot blocks={activeSettings?.adBannerMiddle} />
+        <CommunityAdBannerSlot blocks={activeSettings?.adBannerMiddle} excludeInfluencerBanner />
       )}
 
       {/* 5. CATÁLOGO DE MARCAS / REPRESENTACIONES (sin íconos verdes, tags en blanco) */}
@@ -2379,7 +2743,7 @@ export default function CommunityDashboardClient({
         />
       ) : (
         <>
-          <CommunityAdBannerSlot blocks={activeSettings?.adBannerBottom} />
+          <CommunityAdBannerSlot blocks={activeSettings?.adBannerBottom} excludeInfluencerBanner />
 
           {/* CANAL DE WHATSAPP TRADE */}
           {whatsapp?.enabled !== false && whatsapp?.whatsappUrl && (

@@ -6,12 +6,8 @@ import {
   Award,
   BarChart3,
   BookOpen,
-  Building2,
   Calendar,
-  ChevronDown,
-  ChevronRight,
   Compass,
-  ExternalLink,
   FolderOpen,
   GraduationCap,
   LogOut,
@@ -39,13 +35,6 @@ export interface SidebarProps {
   className?: string;
 }
 
-interface SidebarSubItem {
-  label: string;
-  href: string;
-  external?: boolean;
-  badge?: string;
-}
-
 interface SidebarNavEntry {
   id: string;
   name: string;
@@ -54,55 +43,23 @@ interface SidebarNavEntry {
   badge?: string;
   comingSoon?: boolean;
   action?: 'open_polls';
-  children?: SidebarSubItem[];
 }
-
-const TOOLS_SUBITEMS: SidebarSubItem[] = [
-  { label: 'Itinerarios', href: '/comunidad/dashboard/herramientas/itinerarios' },
-  { label: 'Contenido para redes', href: '/comunidad/dashboard/herramientas/redes' },
-  { label: 'Diseñador de flyers', href: '/comunidad/dashboard/herramientas/piezas' },
-  { label: 'Flightaware', href: 'https://es.flightaware.com/', external: true },
-  { label: 'Passport index', href: 'https://www.passportindex.org/', external: true },
-  {
-    label: 'Perfit',
-    href: 'https://www.myperfit.com/',
-    external: true,
-    badge: 'Promovêre',
-  },
-];
-
-const DESTINATIONS_SUBITEMS: SidebarSubItem[] = [
-  { label: 'Ver todos los destinos', href: '/comunidad/dashboard#representaciones' },
-  { label: 'América del Sur', href: '/comunidad/dashboard#representaciones' },
-  { label: 'Caribe', href: '/comunidad/dashboard#representaciones' },
-  { label: 'América del Norte', href: '/comunidad/dashboard#representaciones' },
-  { label: 'Europa', href: '/comunidad/dashboard#representaciones' },
-];
-
-const PROMOTIONS_SUBITEMS: SidebarSubItem[] = [
-  { label: 'Todas las promociones', href: '/comunidad/dashboard#promociones' },
-  { label: 'Tarifas de agentes', href: '/comunidad/dashboard?promoCat=tarifas_agentes#promociones' },
-  { label: 'Descuentos especiales', href: '/comunidad/dashboard?promoCat=descuento#promociones' },
-  { label: 'Promociones', href: '/comunidad/dashboard?promoCat=promociones#promociones' },
-  { label: 'Incentivos por ventas', href: '/comunidad/dashboard?promoCat=incentivo#promociones' },
-];
 
 function buildNavEntries(role?: string | null): SidebarNavEntry[] {
   const normalizedRole = String(role || 'minorista').toLowerCase();
 
-  const herramientasGroup: SidebarNavEntry = {
+  const herramientasItem: SidebarNavEntry = {
     id: 'herramientas',
     name: 'Herramientas',
     href: '/comunidad/dashboard/herramientas',
     icon: Sparkles,
-    children: TOOLS_SUBITEMS,
   };
 
-  const destinosGroup: SidebarNavEntry = {
+  const destinosItem: SidebarNavEntry = {
     id: 'destinos',
     name: 'Destinos y catálogos',
+    href: '/comunidad/dashboard#representaciones',
     icon: Compass,
-    children: DESTINATIONS_SUBITEMS,
   };
 
   const webinarsItem: SidebarNavEntry = {
@@ -112,18 +69,11 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
     icon: Calendar,
   };
 
-  const promocionesGroup: SidebarNavEntry = {
+  const promocionesItem: SidebarNavEntry = {
     id: 'promociones',
     name: 'Promociones e incentivos',
+    href: '/comunidad/dashboard#promociones',
     icon: Tag,
-    children: PROMOTIONS_SUBITEMS,
-  };
-
-  const partnersItem: SidebarNavEntry = {
-    id: 'partners-campanas',
-    name: 'Partners y campañas',
-    href: '/comunidad/dashboard/partners',
-    icon: Building2,
   };
 
   const accesoProductosItem: SidebarNavEntry = {
@@ -184,31 +134,29 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
     icon: BarChart3,
   };
 
-  // Perfil Mayorista
+  // Perfil Mayorista — navegación directa sin desplegables internos ni Partners separado
   if (normalizedRole === 'mayorista') {
     return [
       contratosItem,
       misProductosItem,
-      partnersItem,
       webinarsItem,
-      destinosGroup,
-      promocionesGroup,
+      destinosItem,
+      promocionesItem,
       guiasItem,
       capacitacionesItem,
-      herramientasGroup,
+      herramientasItem,
       perfilItem,
       encuestasItem,
     ];
   }
 
-  // Perfil Minorista
+  // Perfil Minorista — navegación directa sin desplegables internos ni Partners separado
   if (normalizedRole === 'minorista') {
     return [
-      herramientasGroup,
-      partnersItem,
-      destinosGroup,
+      herramientasItem,
+      destinosItem,
       webinarsItem,
-      promocionesGroup,
+      promocionesItem,
       accesoProductosItem,
       guiasItem,
       capacitacionesItem,
@@ -221,11 +169,10 @@ function buildNavEntries(role?: string | null): SidebarNavEntry[] {
   // Vista unificada para Gestor / Admin / Editor
   return [
     ...(normalizedRole === 'admin' ? [contratosItem] : []),
-    herramientasGroup,
-    partnersItem,
-    destinosGroup,
+    herramientasItem,
+    destinosItem,
     webinarsItem,
-    promocionesGroup,
+    promocionesItem,
     accesoProductosItem,
     guiasItem,
     capacitacionesItem,
@@ -244,15 +191,6 @@ export default function Sidebar({
 }: SidebarProps) {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    herramientas: false,
-    destinos: false,
-    promociones: false,
-  });
-
-  const toggleGroup = (id: string) => {
-    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const handleLogout = async () => {
     try {
@@ -316,7 +254,7 @@ export default function Sidebar({
         ) : null}
       </div>
 
-      {/* 2. Cuerpo de Navegación Agrupado por Acordeón (Scrollable) */}
+      {/* 2. Cuerpo de Navegación Directa (Scrollable, sin acordeones) */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         <div>
           <span className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
@@ -325,120 +263,6 @@ export default function Sidebar({
           <nav className="space-y-1" aria-label="Menú principal del Portal Trade">
             {navEntries.map((entry) => {
               const Icon = entry.icon;
-
-              // Grupo colapsable (Acordeón; si tiene `href`, el texto navega y el chevron despliega)
-              if (entry.children && entry.children.length > 0) {
-                const isExpanded = Boolean(openGroups[entry.id]);
-                return (
-                  <div key={entry.id} className="rounded-xl overflow-hidden">
-                    {entry.href ? (
-                      <div
-                        className={`w-full flex items-center gap-1 pr-1.5 rounded-xl transition-all group ${
-                          isExpanded
-                            ? 'bg-[#f0f7fc] text-[#1b87c7]'
-                            : 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f9f9f9]'
-                        }`}
-                      >
-                        <Link
-                          href={entry.href}
-                          onClick={() => {
-                            setOpenGroups((prev) => ({ ...prev, [entry.id]: true }));
-                            onClose?.();
-                          }}
-                          className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-semibold text-inherit no-underline"
-                        >
-                          <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                              isExpanded
-                                ? 'bg-[#1b87c7]/15 text-[#1b87c7]'
-                                : 'bg-slate-100 text-slate-500 group-hover:bg-[#1b87c7]/10 group-hover:text-[#1b87c7]'
-                            }`}
-                          >
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <span className="flex-1 truncate leading-tight">{entry.name}</span>
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => toggleGroup(entry.id)}
-                          aria-expanded={isExpanded}
-                          aria-label={`${isExpanded ? 'Contraer' : 'Desplegar'} ${entry.name}`}
-                          className="p-1.5 rounded-lg hover:bg-white/70 text-slate-400 hover:text-[#1b87c7] transition-colors cursor-pointer shrink-0"
-                        >
-                          {isExpanded ? (
-                            <ChevronDown className="w-4 h-4 text-[#1b87c7]" />
-                          ) : (
-                            <ChevronRight className="w-4 h-4" />
-                          )}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => toggleGroup(entry.id)}
-                        aria-expanded={isExpanded}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold transition-all cursor-pointer group ${
-                          isExpanded
-                            ? 'bg-[#f0f7fc] text-[#1b87c7]'
-                            : 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f9f9f9]'
-                        }`}
-                      >
-                        <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                            isExpanded
-                              ? 'bg-[#1b87c7]/15 text-[#1b87c7]'
-                              : 'bg-slate-100 text-slate-500 group-hover:bg-[#1b87c7]/10 group-hover:text-[#1b87c7]'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <span className="flex-1 truncate leading-tight">{entry.name}</span>
-                        {isExpanded ? (
-                          <ChevronDown className="w-4 h-4 shrink-0 text-[#1b87c7]" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#1b87c7]" />
-                        )}
-                      </button>
-                    )}
-
-                    {isExpanded ? (
-                      <div className="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5 pb-1">
-                        {entry.children.map((sub) =>
-                          sub.external ? (
-                            <a
-                              key={sub.label}
-                              href={sub.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={onClose}
-                              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#4d4e4f]/85 hover:text-[#1b87c7] hover:bg-[#f9f9f9] transition-colors no-underline"
-                            >
-                              <span className="truncate">{sub.label}</span>
-                              <span className="inline-flex items-center gap-1 shrink-0">
-                                {sub.badge ? (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#3cac59]/12 text-[#266f39] text-[9px] font-bold uppercase">
-                                    {sub.badge}
-                                  </span>
-                                ) : null}
-                                <ExternalLink className="w-3 h-3 text-slate-400" />
-                              </span>
-                            </a>
-                          ) : (
-                            <Link
-                              key={sub.label}
-                              href={sub.href}
-                              onClick={onClose}
-                              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#4d4e4f]/85 hover:text-[#1b87c7] hover:bg-[#f9f9f9] transition-colors no-underline"
-                            >
-                              <span className="truncate">{sub.label}</span>
-                            </Link>
-                          )
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              }
 
               // Ítem "Próximamente" (ej. Certificaciones)
               if (entry.comingSoon) {
@@ -468,16 +292,11 @@ export default function Sidebar({
                     type="button"
                     onClick={() => {
                       onClose?.();
-                      if (
-                        typeof window !== 'undefined' &&
-                        window.location.pathname === '/comunidad/dashboard'
-                      ) {
-                        window.dispatchEvent(new Event('promovere:open-polls'));
-                      } else if (typeof window !== 'undefined') {
-                        window.location.assign('/comunidad/dashboard?polls=1');
+                      if (typeof window !== 'undefined') {
+                        window.dispatchEvent(new CustomEvent('promovere:open-polls'));
                       }
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all cursor-pointer group"
                   >
                     <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
                       <Icon className="w-4 h-4" />
@@ -487,32 +306,13 @@ export default function Sidebar({
                 );
               }
 
-              // Ítem "Mi perfil" (con ícono informativo `(i)` si falta activar el correo)
-              if (entry.id === 'perfil') {
-                return (
-                  <div key={entry.id} className="flex items-center gap-1 pr-1">
-                    <Link
-                      href={entry.href || '/comunidad/dashboard/perfil'}
-                      onClick={onClose}
-                      className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group no-underline"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="flex-1 truncate leading-tight">{entry.name}</span>
-                    </Link>
-                    <PanelActivationInfoIcon status={activationStatus} userEmail={user?.email} />
-                  </div>
-                );
-              }
-
-              // Enlace directo estándar
+              // Ítem enlace directo
               return (
                 <Link
                   key={entry.id}
                   href={entry.href || '/comunidad/dashboard'}
                   onClick={onClose}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all group no-underline"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-[#f0f7fc] transition-all no-underline group"
                 >
                   <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-[#1b87c7]/10 flex items-center justify-center text-slate-500 group-hover:text-[#1b87c7] transition-colors shrink-0">
                     <Icon className="w-4 h-4" />
@@ -524,133 +324,160 @@ export default function Sidebar({
           </nav>
         </div>
 
-        {/* Acceso interno CMS únicamente para admin / editor */}
+        {/* Enlace rápido al Panel Admin (Solo admin/editor) */}
         {isAdminOrEditor ? (
           <div>
+            <span className="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+              Administración
+            </span>
             <Link
               href="/admin"
-              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#1b87c7] bg-[#1b87c7]/10 hover:bg-[#1b87c7]/15 border border-[#1b87c7]/25 transition-colors no-underline"
+              onClick={onClose}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 transition-colors border border-amber-200/60 no-underline"
             >
-              <span className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#1b87c7]" />
-                Panel Payload CMS
-              </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1b87c7] text-white font-bold uppercase">
-                Admin
-              </span>
+              <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600">
+                <FolderOpen className="w-4 h-4" />
+              </div>
+              <span className="flex-1">Panel Payload CMS</span>
             </Link>
           </div>
         ) : null}
       </div>
 
-      {/* 3. Footer Absoluto: Perfil de Usuario (UserProfileItem) */}
-      <div className="mt-auto shrink-0 relative bg-white border-t border-gray-100">
-        <UserProfileItem
-          user={user}
-          loading={loading}
-          showChevron={true}
-          onClick={() => setShowProfileModal(true)}
-        />
-      </div>
-
-      {/* Modal / Detalle de Perfil Interactivo al hacer clic en el UserProfileItem */}
-      {showProfileModal ? (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setShowProfileModal(false)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-[#4d4e4f] animate-fade-in"
-            onClick={(e) => e.stopPropagation()}
+      {/* 3. Footer del Sidebar (Fijo al fondo) */}
+      <div className="border-t border-gray-100 p-3 space-y-2 shrink-0 bg-white">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowProfileModal(true)}
+            className="flex-1 min-w-0 text-left rounded-xl hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1b87c7] p-1 cursor-pointer"
+            title="Ver datos de mi perfil"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <UserIcon className="w-4 h-4 text-[#1b87c7]" />
-                <h3 className="font-bold text-sm text-[#4d4e4f]">Detalle de Cuenta</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowProfileModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                aria-label="Cerrar modal de perfil"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="py-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <UserProfileItem
-                  user={user}
-                  loading={loading}
-                  className="border-t-0 p-0 hover:bg-transparent cursor-default"
-                />
-              </div>
-
-              <div className="space-y-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                {user?.company ? (
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span suppressHydrationWarning className="truncate">{user.company}</span>
-                  </div>
-                ) : null}
-                {user?.phone ? (
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span suppressHydrationWarning>{user.phone}</span>
-                  </div>
-                ) : null}
-                {user?.country ? (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span suppressHydrationWarning>{user.country}</span>
-                  </div>
-                ) : null}
-                <div className="flex items-center gap-2 pt-1 border-t border-slate-200/60">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#3cac59] shrink-0" />
-                  <span suppressHydrationWarning className="font-semibold text-slate-700">
-                    {`Cuenta Verificada Trade (${formatRole(user?.role)})`}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2 flex flex-col gap-2">
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors active:scale-[0.98] cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>{loggingOut ? 'Cerrando sesión...' : 'Cerrar Sesión'}</span>
-              </button>
-            </div>
-          </div>
+            <UserProfileItem
+              user={user}
+              loading={loading}
+              className="border-t-0 p-0 hover:bg-transparent"
+            />
+          </button>
+          <PanelActivationInfoIcon
+            status={activationStatus}
+            userEmail={user?.email || null}
+            size="md"
+          />
         </div>
-      ) : null}
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200/80 transition-all cursor-pointer disabled:opacity-60"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>{loggingOut ? 'Cerrando sesión...' : 'Cerrar Sesión'}</span>
+        </button>
+      </div>
     </div>
   );
 
   return (
     <>
-      {/* Sidebar fijo en escritorio y tablets (>= 768px) */}
       <aside
-        suppressHydrationWarning
-        className={`hidden md:flex flex-col w-64 lg:w-72 h-screen sticky top-0 bg-white border-r border-gray-200 shadow-xs z-30 shrink-0 ${className}`}
+        className={`hidden md:flex flex-col w-72 h-screen sticky top-0 border-r border-gray-200 bg-white shrink-0 z-30 ${className}`}
       >
         {sidebarContent}
       </aside>
 
-      {/* Drawer móvil con overlay (< 768px) */}
       {isOpen ? (
-        <div className="md:hidden fixed inset-0 z-50 flex">
+        <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
             onClick={onClose}
+            aria-hidden="true"
           />
-          <div className="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl z-10">
+          <aside className="relative flex flex-col w-72 max-w-[85vw] h-full bg-white shadow-2xl z-10 animate-in slide-in-from-left duration-200">
             {sidebarContent}
+          </aside>
+        </div>
+      ) : null}
+
+      {showProfileModal ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mi Perfil"
+        >
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 relative border border-gray-100">
+            <button
+              type="button"
+              onClick={() => setShowProfileModal(false)}
+              className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-[#4d4e4f] hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label="Cerrar modal de perfil"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1b87c7] to-[#3cac59] text-white font-black text-2xl flex items-center justify-center mx-auto mb-3 shadow-md">
+                {user?.name?.charAt(0)?.toUpperCase() || <UserIcon className="w-7 h-7" />}
+              </div>
+              <h3 className="font-baloo text-2xl font-black text-[#4d4e4f]">
+                {user?.name || 'Agente Comercial'}
+              </h3>
+              <span className="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-[#1b87c7]/10 text-[#1b87c7]">
+                {formatRole(user?.role)}
+              </span>
+            </div>
+
+            <div className="space-y-3 bg-[#f9f9f9] p-4 rounded-2xl border border-gray-100 mb-6 text-sm text-[#4d4e4f]">
+              <div className="flex items-center gap-3">
+                <UserIcon className="w-4 h-4 text-slate-400 shrink-0" />
+                <span className="truncate">{user?.email || 'Sin correo registrado'}</span>
+              </div>
+              {user?.phone ? (
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                  <span>{user.phone}</span>
+                </div>
+              ) : null}
+              {user?.country ? (
+                <div className="flex items-center gap-3">
+                  <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+                  <span>{user.country}</span>
+                </div>
+              ) : null}
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="w-4 h-4 text-[#3cac59] shrink-0" />
+                <span className="font-medium text-emerald-700">Cuenta verificada y activa</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Link
+                href="/comunidad/dashboard/perfil"
+                onClick={() => setShowProfileModal(false)}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#f9f9f9] hover:bg-slate-100 text-[#4d4e4f] border border-slate-200 font-bold text-sm transition-colors flex items-center justify-center gap-2 no-underline"
+              >
+                <Settings className="w-4 h-4 text-[#1b87c7]" />
+                <span>Abrir Mi Perfil Completo</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>{loggingOut ? 'Cerrando sesión...' : 'Cerrar Sesión'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowProfileModal(false)}
+                className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#4d4e4f] font-bold text-sm transition-colors cursor-pointer"
+              >
+                Volver al Panel
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
