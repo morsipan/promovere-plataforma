@@ -4,9 +4,31 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowUpRight, ArrowLeft, Sparkles, UserPlus, LogIn } from 'lucide-react';
+import {
+  Menu,
+  X,
+  ArrowUpRight,
+  ArrowLeft,
+  Sparkles,
+  UserPlus,
+  LogIn,
+  LayoutDashboard,
+} from 'lucide-react';
 import { navLinks, siteConfig } from '@/data/content';
 import { getMediaUrl } from '@/lib/media';
+import type { EmailActivationStatus } from '@/lib/accountActivation';
+import { PanelActivationInfoIcon } from '@/components/comunidad/ActivationPendingNotice';
+
+interface NavbarSessionState {
+  authenticated: boolean;
+  role?: string | null;
+  email?: string | null;
+  panelHref: string;
+  activationStatus?: EmailActivationStatus | null;
+}
+
+// Caché en memoria de navegación SPA para evitar parpadeos a estado invitado al cambiar de ruta
+let cachedNavbarSession: NavbarSessionState | null = null;
 
 export interface NavItem {
   id?: string;
@@ -53,12 +75,72 @@ export default function Navbar({ data }: NavbarProps) {
   const pathname = usePathname() || '/';
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [session, setSession] = useState<NavbarSessionState | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    // Aplicar inmediatamente el último estado conocido tras hidratación para evitar reset visual
+    if (cachedNavbarSession) {
+      setSession(cachedNavbarSession);
+    }
+
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/auth/session', {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const next: NavbarSessionState = data?.authenticated
+          ? {
+              authenticated: true,
+              role: typeof data.role === 'string' ? data.role : null,
+              email: typeof data.email === 'string' ? data.email : null,
+              panelHref:
+                typeof data.panelHref === 'string' && data.panelHref.startsWith('/')
+                  ? data.panelHref
+                  : '/comunidad/dashboard',
+              activationStatus: data.activationStatus || null,
+            }
+          : {
+              authenticated: false,
+              panelHref: '/comunidad/dashboard',
+              activationStatus: null,
+            };
+        cachedNavbarSession = next;
+        if (active) setSession(next);
+      } catch {
+        // Silencioso: no romper navegación pública ante errores de red puntuales
+      }
+    };
+
+    void checkSession();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void checkSession();
+      }
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [pathname]);
+
+  const isAuthenticated = Boolean(session?.authenticated);
+  const panelHref = session?.panelHref || '/comunidad/dashboard';
 
   const isCommunityRoute =
     pathname.startsWith('/comunidad') ||
@@ -223,30 +305,51 @@ export default function Navbar({ data }: NavbarProps) {
                 ))}
               </nav>
 
-              <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-                <a
-                  href={secondaryActionUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 no-underline ${
-                    scrolled
-                      ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-gray-100'
-                      : 'text-white hover:bg-white/15 border border-white/25'
-                  }`}
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>{secondaryActionLabel}</span>
-                </a>
+              <div className="hidden lg:flex items-center gap-2 shrink-0">
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      href={panelHref}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#1571a8] text-white font-bold text-sm shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-white" />
+                      <span>Mi panel</span>
+                    </Link>
+                    {session?.activationStatus?.isPending ? (
+                      <PanelActivationInfoIcon
+                        status={session.activationStatus}
+                        userEmail={session.email || null}
+                        size="md"
+                      />
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={secondaryActionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 no-underline ${
+                        scrolled
+                          ? 'text-[#4d4e4f] hover:text-[#1b87c7] hover:bg-gray-100'
+                          : 'text-white hover:bg-white/15 border border-white/25'
+                      }`}
+                    >
+                      <LogIn className="w-4 h-4" />
+                      <span>{secondaryActionLabel}</span>
+                    </a>
 
-                <a
-                  href={primaryCtaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#31964c] text-white font-bold text-sm shadow-lg shadow-[#3cac59]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
-                >
-                  <UserPlus className="w-4 h-4 text-white" />
-                  <span>{primaryCtaLabel}</span>
-                </a>
+                    <a
+                      href={primaryCtaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#31964c] text-white font-bold text-sm shadow-lg shadow-[#3cac59]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+                    >
+                      <UserPlus className="w-4 h-4 text-white" />
+                      <span>{primaryCtaLabel}</span>
+                    </a>
+                  </>
+                )}
               </div>
             </>
           ) : (
@@ -268,20 +371,40 @@ export default function Navbar({ data }: NavbarProps) {
                 ))}
               </nav>
 
-              {/* CTA Comunidad (abre en pestaña nueva hacia vista pública de Comunidad) */}
-              <div className="hidden md:flex items-center gap-3">
-                <a
-                  href={ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  suppressHydrationWarning
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
-                >
-                  {data?.ctaShowIcon !== false && (
-                    <Sparkles className="w-4 h-4 text-white" />
-                  )}
-                  <span suppressHydrationWarning>{ctaLabel}</span>
-                </a>
+              {/* CTA Comunidad / Mi panel si hay sesión activa */}
+              <div className="hidden md:flex items-center gap-2">
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      href={panelHref}
+                      suppressHydrationWarning
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-white" />
+                      <span>Mi panel</span>
+                    </Link>
+                    {session?.activationStatus?.isPending ? (
+                      <PanelActivationInfoIcon
+                        status={session.activationStatus}
+                        userEmail={session.email || null}
+                        size="md"
+                      />
+                    ) : null}
+                  </>
+                ) : (
+                  <a
+                    href={ctaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    suppressHydrationWarning
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b87c7] text-white font-bold text-sm hover:bg-[#1571a8] active:bg-[#0f5b89] shadow-lg shadow-[#1b87c7]/25 hover:-translate-y-0.5 transition-all duration-200 no-underline"
+                  >
+                    {data?.ctaShowIcon !== false && (
+                      <Sparkles className="w-4 h-4 text-white" />
+                    )}
+                    <span suppressHydrationWarning>{ctaLabel}</span>
+                  </a>
+                )}
               </div>
             </>
           )}
@@ -328,26 +451,48 @@ export default function Navbar({ data }: NavbarProps) {
                 </a>
               ))}
               <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
-                <a
-                  href={secondaryActionUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-gray-200 text-[#4d4e4f] font-bold text-sm no-underline"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>{secondaryActionLabel}</span>
-                </a>
-                <a
-                  href={primaryCtaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#3cac59] text-white font-bold text-sm shadow-md shadow-[#3cac59]/30 no-underline"
-                >
-                  <UserPlus className="w-4 h-4 text-white" />
-                  <span>{primaryCtaLabel}</span>
-                </a>
+                {isAuthenticated ? (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={panelHref}
+                      onClick={() => setIsOpen(false)}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-white" />
+                      <span>Mi panel</span>
+                    </Link>
+                    {session?.activationStatus?.isPending ? (
+                      <PanelActivationInfoIcon
+                        status={session.activationStatus}
+                        userEmail={session.email || null}
+                        size="md"
+                      />
+                    ) : null}
+                  </div>
+                ) : (
+                  <>
+                    <a
+                      href={secondaryActionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-gray-200 text-[#4d4e4f] font-bold text-sm no-underline"
+                    >
+                      <LogIn className="w-4 h-4" />
+                      <span>{secondaryActionLabel}</span>
+                    </a>
+                    <a
+                      href={primaryCtaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#3cac59] text-white font-bold text-sm shadow-md shadow-[#3cac59]/30 no-underline"
+                    >
+                      <UserPlus className="w-4 h-4 text-white" />
+                      <span>{primaryCtaLabel}</span>
+                    </a>
+                  </>
+                )}
               </div>
             </>
           ) : (
@@ -365,19 +510,39 @@ export default function Navbar({ data }: NavbarProps) {
                 </a>
               ))}
               <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
-                <a
-                  href={ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
-                >
-                  {data?.ctaShowIcon !== false && (
-                    <Sparkles className="w-4 h-4 text-white" />
-                  )}
-                  <span>{ctaLabel}</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
+                {isAuthenticated ? (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={panelHref}
+                      onClick={() => setIsOpen(false)}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-white" />
+                      <span>Mi panel</span>
+                    </Link>
+                    {session?.activationStatus?.isPending ? (
+                      <PanelActivationInfoIcon
+                        status={session.activationStatus}
+                        userEmail={session.email || null}
+                        size="md"
+                      />
+                    ) : null}
+                  </div>
+                ) : (
+                  <a
+                    href={ctaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1b87c7] text-white font-bold text-sm shadow-md shadow-[#1b87c7]/30 no-underline"
+                  >
+                    {data?.ctaShowIcon !== false && (
+                      <Sparkles className="w-4 h-4 text-white" />
+                    )}
+                    <span>{ctaLabel}</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             </>
           )}
