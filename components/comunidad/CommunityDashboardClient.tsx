@@ -109,19 +109,6 @@ function isExternalBannerPartner(partner: PartnerCampaignItem): boolean {
   return s === 'coris' || n.includes('coris') || s === 'arajet' || s === 'arjet' || n.includes('arajet') || n.includes('arjet');
 }
 
-function resolveExternalPartnerBannerUrl(partner: PartnerCampaignItem): string {
-  if (partner.externalUrl && /^https?:\/\//i.test(partner.externalUrl.trim())) {
-    return partner.externalUrl.trim();
-  }
-  const s = normDestText(partner.slug);
-  const n = normDestText(partner.name);
-  if (s === 'coris' || n.includes('coris')) return 'https://www.coris.com.ar/';
-  if (s === 'arajet' || s === 'arjet' || n.includes('arajet') || n.includes('arjet')) {
-    return 'https://www.arajet.com/';
-  }
-  return '#';
-}
-
 function getRepRegions(item: DashboardRepresentation): Array<Exclude<DestinationRegionKey, 'all'>> {
   const slug = normDestText(item.slug);
   const text = normDestText(`${item.brand} ${item.title} ${item.country} ${item.category}`);
@@ -862,13 +849,11 @@ export default function CommunityDashboardClient({
 
   const {
     destinationPartners,
-    externalBannerPartners,
     filteredReps,
     filteredPartners,
     regionCounts,
   } = useMemo(() => {
     const destPartners = partnersCatalog.filter((p) => !isExternalBannerPartner(p));
-    const extBanners = partnersCatalog.filter((p) => isExternalBannerPartner(p));
 
     const counts: Record<DestinationRegionKey, number> = {
       all: representations.length + destPartners.length,
@@ -909,7 +894,6 @@ export default function CommunityDashboardClient({
 
     return {
       destinationPartners: destPartners,
-      externalBannerPartners: extBanners,
       filteredReps: nextReps,
       filteredPartners: nextPartners,
       regionCounts: counts,
@@ -2600,66 +2584,7 @@ export default function CommunityDashboardClient({
         onQuickCreate={canManageTradePortal ? () => setGestorModalKind('promo_select') : undefined}
       />
 
-      {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO — Coris y Arajet como banners externos en pestaña nueva; el banner de Influencer/Prensa se movió a Comunidad abierta) */}
-      {externalBannerPartners.length > 0 && (
-        <section
-          aria-label="Alianzas destacadas: Coris y Arajet"
-          className="grid grid-cols-1 md:grid-cols-2 gap-4"
-        >
-          {externalBannerPartners.map((partner) => {
-            const targetUrl = resolveExternalPartnerBannerUrl(partner);
-            const isCoris = normDestText(partner.slug).includes('coris') || normDestText(partner.name).includes('coris');
-            return (
-              <a
-                key={`ext-banner-${partner.slug}`}
-                href={targetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group relative overflow-hidden rounded-3xl p-5 sm:p-6 flex items-center justify-between gap-4 border transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 no-underline ${
-                  isCoris
-                    ? 'bg-gradient-to-r from-[#4d4e4f] to-[#1b87c7] text-white border-[#1b87c7]/30'
-                    : 'bg-gradient-to-r from-[#113d5b] to-[#1b87c7] text-white border-[#1b87c7]/30'
-                }`}
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-16 h-16 rounded-2xl bg-white p-2 flex items-center justify-center shrink-0 shadow-xs">
-                    {partner.logoUrl ? (
-                      <img
-                        src={partner.logoUrl}
-                        alt={partner.name}
-                        loading="lazy"
-                        className="max-h-12 max-w-full w-auto object-contain"
-                      />
-                    ) : (
-                      <span className="font-baloo text-lg font-black text-[#4d4e4f]">
-                        {partner.initials}
-                      </span>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-1">
-                      {partner.category || 'Alianza Estratégica'}
-                    </span>
-                    <h3 className="font-baloo text-lg sm:text-xl font-extrabold text-white leading-tight truncate">
-                      {partner.name}
-                    </h3>
-                    {partner.description ? (
-                      <p className="text-xs text-white/85 line-clamp-2 mt-0.5">
-                        {partner.description}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white text-[#4d4e4f] text-xs font-bold shrink-0 group-hover:bg-[#f9f9f9] transition-colors">
-                  <span>Abrir</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#1b87c7]" />
-                </span>
-              </a>
-            );
-          })}
-        </section>
-      )}
-
+      {/* ESPACIO PUBLICITARIO 2 (INTERMEDIO — Coris y Arajet se mantienen fuera de Comunidad; solo visibles en la web institucional sin enlace activo) */}
       {canManageTradePortal ? (
         <GestorInfluencerBanner gestorName={userName} />
       ) : (

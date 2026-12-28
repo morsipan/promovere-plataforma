@@ -165,7 +165,14 @@ export default async function ComunidadContratosPage() {
     });
   }
 
+  const isExcludedFromCommunity = (name?: string | null, slug?: string | null) => {
+    const k = normKey(`${name || ''} ${slug || ''}`);
+    return k.includes('coris') || k.includes('arajet') || k.includes('arjet');
+  };
+
   for (const partner of partnersCatalog) {
+    // Coris y Arajet se mantienen fuera de Comunidad (solo en la web institucional sin enlace activo)
+    if (isExcludedFromCommunity(partner.name, partner.slug)) continue;
     const matched = findContractMatch(null, partner.name, partner.slug);
     catalogEntries.push({
       key: `partner-${partner.slug}`,

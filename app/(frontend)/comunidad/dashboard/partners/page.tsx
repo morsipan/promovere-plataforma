@@ -70,7 +70,13 @@ export default async function ComunidadPartnersPage() {
   const eventDocs: any[] = eventsRes?.docs || [];
   const contentDocs: any[] = contentRes?.docs || [];
 
-  const partnerCards: PartnerCatalogCard[] = catalog.map((partner) => {
+  // Coris y Arajet se mantienen fuera de Comunidad (solo en la web institucional sin enlace activo)
+  const communityPartners = catalog.filter((partner) => {
+    const key = `${partner.slug} ${partner.name}`.toLowerCase();
+    return !key.includes('coris') && !key.includes('arajet') && !key.includes('arjet');
+  });
+
+  const partnerCards: PartnerCatalogCard[] = communityPartners.map((partner) => {
     const promosCount = promoDocs.filter((p) => {
       const repName =
         p?.representation && typeof p.representation === 'object'
