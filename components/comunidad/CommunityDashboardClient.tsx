@@ -2592,6 +2592,7 @@ export default function CommunityDashboardClient({
       <PromoSelectShowcase
         promoSelectLinks={promoSelectLinks}
         canSubmitPromoSelect={canSubmitPromoSelect}
+        userRole={userRole}
         representations={representations.map((r) => ({
           id: r.id,
           label: r.brand || r.title,

@@ -370,12 +370,7 @@ export default async function ComunidadDashboardPage() {
       const userTags: string[] = Array.isArray(u.tags)
         ? u.tags.filter((t: unknown): t is string => typeof t === 'string')
         : [];
-      canSubmitPromoSelect =
-        userRole === 'admin' ||
-        (userRole === 'mayorista' &&
-          (userBadges.includes('promo_select') ||
-            userTags.includes('promo_select') ||
-            userTags.includes('Promo Select')));
+      canSubmitPromoSelect = userRole === 'admin' || userRole === 'mayorista';
     }
 
     if (contractsRes && typeof contractsRes.totalDocs === 'number') {

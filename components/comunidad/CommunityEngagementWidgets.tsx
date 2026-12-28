@@ -304,6 +304,7 @@ interface PromoSelectShowcaseProps {
   promoSelectLinks: DashboardPromoSelectLink[];
   canSubmitPromoSelect: boolean;
   representations: SimpleRepOption[];
+  userRole?: string;
   onQuickCreate?: () => void;
 }
 
@@ -311,8 +312,10 @@ export function PromoSelectShowcase({
   promoSelectLinks: initialLinks,
   canSubmitPromoSelect,
   representations,
+  userRole,
   onQuickCreate,
 }: PromoSelectShowcaseProps) {
+  const isMayoristaView = userRole === 'mayorista';
   const [links, setLinks] = useState<DashboardPromoSelectLink[]>(initialLinks);
 
   useEffect(() => {
@@ -450,13 +453,17 @@ export function PromoSelectShowcase({
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4d4e4f]">
             <Store className="w-4 h-4 text-[#4d4e4f]" />
-            <span>Vidriera Promo Select / Promo Week</span>
+            <span>{isMayoristaView ? 'Mis Productos · Vidriera Promo Select' : 'Vidriera Promo Select / Promo Week'}</span>
           </div>
           <h2 className="font-baloo text-2xl sm:text-3xl font-extrabold text-[#4d4e4f] leading-tight mt-0.5">
-            Dónde Comprar — Operadores Oficiales Promo Select
+            {isMayoristaView
+              ? 'Mis Productos'
+              : 'Dónde Comprar — Operadores Oficiales Promo Select'}
           </h2>
           <p className="text-xs sm:text-sm text-[#4d4e4f]/75 mt-1">
-            Accedé directo al producto cargado en los sitios web de nuestros operadores mayoristas oficiales.
+            {isMayoristaView
+              ? 'Cargá los productos y campañas de tu operador mayorista para que las agencias minoristas accedan directo a tu sitio web.'
+              : 'Accedé directo al producto cargado en los sitios web de nuestros operadores mayoristas oficiales.'}
           </p>
         </div>
 
@@ -475,118 +482,151 @@ export function PromoSelectShowcase({
             <button
               type="button"
               onClick={() => {
-                setShowSubmitForm((v) => !v);
+                setShowSubmitForm(true);
                 setLinkFeedback(null);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156d9f] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>{showSubmitForm ? 'Ocultar formulario' : 'Publicar link de mi promoción'}</span>
+              <Plus className="w-4 h-4" />
+              <span>Nuevo producto</span>
             </button>
           )}
         </div>
       </div>
 
+      {/* Modal responsive de carga propia de producto (rol mayorista / admin) */}
       {canSubmitPromoSelect && showSubmitForm && (
-        <form
-          onSubmit={handleSubmitPromoLink}
-          className="rounded-2xl bg-[#f9f9f9] border border-slate-200 p-4 space-y-3"
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cargar nuevo producto"
+          onClick={() => setShowSubmitForm(false)}
         >
-          <div className="flex items-center gap-2 text-xs font-bold text-[#4d4e4f]">
-            <Award className="w-4 h-4 text-[#1b87c7]" />
-            <span>Enviar enlace oficial Promo Select (queda pendiente de aprobación en /admin)</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
-                Título de la campaña *
-              </label>
-              <input
-                type="text"
-                required
-                value={campaignTitle}
-                onChange={(e) => setCampaignTitle(e.target.value)}
-                placeholder="Ej: Especial Promo Week — Atelier Playa Mujeres"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
-                Marca / Representación
-              </label>
-              <select
-                value={brandOrRepId}
-                onChange={(e) => setBrandOrRepId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
+          <form
+            onSubmit={handleSubmitPromoLink}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-slate-200 shadow-2xl p-5 sm:p-7 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1b87c7]">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Carga propia mayorista</span>
+                </div>
+                <h3 className="font-baloo text-xl font-extrabold text-[#4d4e4f] leading-tight mt-0.5">
+                  Nuevo producto en Mis Productos
+                </h3>
+                <p className="text-xs text-[#4d4e4f]/70 mt-0.5">
+                  El producto se guarda en la plataforma y queda pendiente de aprobación en /admin.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSubmitForm(false)}
+                aria-label="Cerrar modal"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-[#4d4e4f] hover:bg-slate-100 cursor-pointer"
               >
-                <option value="">Seleccionar representación (o escribir abajo)</option>
-                {representations.map((rep) => (
-                  <option key={String(rep.id)} value={String(rep.id)}>
-                    {rep.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
-                Nombre de Marca (opcional)
-              </label>
-              <input
-                type="text"
-                value={brandName}
-                onChange={(e) => setBrandName(e.target.value)}
-                placeholder="Ej: Atelier de Hoteles, Hoteles Solaris..."
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
-              />
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
-                URL directa del paquete / landing *
-              </label>
-              <input
-                type="url"
-                required
-                value={externalPromoUrl}
-                onChange={(e) => setExternalPromoUrl(e.target.value)}
-                placeholder="https://www.tuoperador.com/promo-week"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
-              />
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
+                  Nombre del producto / campaña *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={campaignTitle}
+                  onChange={(e) => setCampaignTitle(e.target.value)}
+                  placeholder="Ej: Especial Promo Week — Atelier Playa Mujeres"
+                  className="w-full rounded-xl border border-slate-300 bg-[#f9f9f9] focus:bg-white px-3.5 py-2.5 text-sm text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
+                  Marca / Representación
+                </label>
+                <select
+                  value={brandOrRepId}
+                  onChange={(e) => setBrandOrRepId(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-[#f9f9f9] focus:bg-white px-3.5 py-2.5 text-sm text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
+                >
+                  <option value="">Seleccionar representación (o escribir abajo)</option>
+                  {representations.map((rep) => (
+                    <option key={String(rep.id)} value={String(rep.id)}>
+                      {rep.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
+                  Nombre de Marca (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  placeholder="Ej: Atelier de Hoteles, Hoteles Solaris..."
+                  className="w-full rounded-xl border border-slate-300 bg-[#f9f9f9] focus:bg-white px-3.5 py-2.5 text-sm text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4d4e4f]/80 mb-1">
+                  URL directa del producto / landing *
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={externalPromoUrl}
+                  onChange={(e) => setExternalPromoUrl(e.target.value)}
+                  placeholder="https://www.tuoperador.com/producto"
+                  className="w-full rounded-xl border border-slate-300 bg-[#f9f9f9] focus:bg-white px-3.5 py-2.5 text-sm text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none"
+                />
+              </div>
             </div>
-          </div>
 
-          {linkFeedback && (
-            <p
-              className={`text-xs font-bold px-3 py-2 rounded-xl ${
-                linkFeedback.type === 'ok'
-                  ? 'bg-[#1b87c7]/10 text-[#156ea3]'
-                  : 'bg-red-50 text-red-700'
-              }`}
-            >
-              {linkFeedback.text}
-            </p>
-          )}
+            {linkFeedback && (
+              <p
+                className={`text-xs font-bold px-3.5 py-2.5 rounded-xl ${
+                  linkFeedback.type === 'ok'
+                    ? 'bg-[#3cac59]/12 text-[#266f39]'
+                    : 'bg-red-50 text-red-700'
+                }`}
+              >
+                {linkFeedback.text}
+              </p>
+            )}
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={submittingLink}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] disabled:bg-slate-300 text-white text-xs font-bold cursor-pointer"
-            >
-              {submittingLink ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Send className="w-3.5 h-3.5" />
-              )}
-              <span>Enviar para aprobación</span>
-            </button>
-          </div>
-        </form>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowSubmitForm(false)}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#4d4e4f] text-xs font-bold cursor-pointer"
+              >
+                Cerrar
+              </button>
+              <button
+                type="submit"
+                disabled={submittingLink}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] disabled:bg-slate-300 text-white text-xs font-bold cursor-pointer"
+              >
+                {submittingLink ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Send className="w-3.5 h-3.5" />
+                )}
+                <span>Publicar producto</span>
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {uniqueBrands.length > 1 && (

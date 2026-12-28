@@ -10,15 +10,10 @@ import {
 function hasPromoSelectAccess(user: any): boolean {
   if (!user) return false
   if (user.role === 'admin') return true
-  if (user.role !== 'mayorista') return false
-
-  const badges: string[] = Array.isArray(user.badges) ? user.badges : []
-  const tags: string[] = Array.isArray(user.tags) ? user.tags : []
-  return (
-    badges.includes('promo_select') ||
-    tags.includes('promo_select') ||
-    tags.includes('Promo Select')
-  )
+  if (user.role === 'mayorista') {
+    return user.approvalStatus !== 'rejected'
+  }
+  return false
 }
 
 function isValidHttpUrl(raw: string): boolean {
@@ -56,7 +51,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            'Solo los operadores mayoristas con insignia oficial Promo Select pueden publicar enlaces en la vidriera.',
+            'Solo los operadores mayoristas aprobados o administradores pueden cargar nuevos productos.',
         },
         { status: 403 },
       )

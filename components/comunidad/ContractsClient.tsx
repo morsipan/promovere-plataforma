@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -32,10 +32,23 @@ export interface MayoristaContractItem {
   updatedAt?: string | null;
 }
 
+export interface ContractCatalogEntry {
+  key: string;
+  name: string;
+  category: string;
+  countryOrSubtitle: string;
+  kind: 'rep' | 'partner';
+  logoUrl: string;
+  isActive: boolean;
+  contract: MayoristaContractItem | null;
+}
+
 interface ContractsClientProps {
   userName: string;
   agencyName: string;
   contracts: MayoristaContractItem[];
+  catalogEntries: ContractCatalogEntry[];
+  extraContracts?: MayoristaContractItem[];
 }
 
 const STATUS_META: Record<string, { label: string; badgeClass: string }> = {
@@ -54,6 +67,10 @@ const STATUS_META: Record<string, { label: string; badgeClass: string }> = {
   vencido: {
     label: 'Vencido',
     badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+  },
+  no_activo: {
+    label: 'No activo',
+    badgeClass: 'bg-slate-100 text-[#4d4e4f]/75 border-slate-200',
   },
 };
 
@@ -75,25 +92,59 @@ function formatDate(iso?: string | null): string {
   }
 }
 
+type CatalogFilter = 'all' | 'active' | 'inactive' | 'rep' | 'partner';
+
 export default function ContractsClient({
   userName,
   agencyName,
   contracts,
+  catalogEntries,
+  extraContracts = [],
 }: ContractsClientProps) {
+  const [filter, setFilter] = useState<CatalogFilter>('all');
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedContract, setSelectedContract] = useState<MayoristaContractItem | null>(null);
+  const [modalMode, setModalMode] = useState<'update' | 'activate' | 'general'>('general');
+  const [selectedBrandName, setSelectedBrandName] = useState('');
+  const [selectedContractTitle, setSelectedContractTitle] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const openModal = (contract: MayoristaContractItem | null) => {
-    setSelectedContract(contract);
+  const counts = useMemo(() => {
+    const active = catalogEntries.filter((e) => e.isActive).length;
+    const inactive = catalogEntries.length - active;
+    const reps = catalogEntries.filter((e) => e.kind === 'rep').length;
+    const partners = catalogEntries.filter((e) => e.kind === 'partner').length;
+    return { all: catalogEntries.length, active, inactive, reps, partners };
+  }, [catalogEntries]);
+
+  const filteredEntries = useMemo(() => {
+    if (filter === 'active') return catalogEntries.filter((e) => e.isActive);
+    if (filter === 'inactive') return catalogEntries.filter((e) => !e.isActive);
+    if (filter === 'rep') return catalogEntries.filter((e) => e.kind === 'rep');
+    if (filter === 'partner') return catalogEntries.filter((e) => e.kind === 'partner');
+    return catalogEntries;
+  }, [catalogEntries, filter]);
+
+  const openModal = (opts: {
+    mode: 'update' | 'activate' | 'general';
+    brandName?: string;
+    contractTitle?: string;
+  }) => {
+    setModalMode(opts.mode);
+    setSelectedBrandName(opts.brandName || '');
+    setSelectedContractTitle(
+      opts.contractTitle ||
+        (opts.mode === 'activate' && opts.brandName
+          ? `Solicitud de activación — ${opts.brandName}`
+          : 'Consulta general de acuerdos')
+    );
     setMessage('');
     setFeedback(null);
     setModalOpen(true);
   };
 
-  const handleRequestUpdate = async (e: React.FormEvent) => {
+  const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setFeedback(null);
@@ -103,9 +154,13 @@ export default function ContractsClient({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contractTitle: selectedContract?.title || 'Consulta general de acuerdos',
-          brandName: selectedContract?.brandName || '',
-          message: message.trim(),
+          contractTitle: selectedContractTitle || 'Consulta general de acuerdos',
+          brandName: selectedBrandName,
+          message:
+            message.trim() ||
+            (modalMode === 'activate' && selectedBrandName
+              ? `Solicito la activación del contrato/acuerdo comercial para ${selectedBrandName}.`
+              : ''),
         }),
       });
 
@@ -151,14 +206,14 @@ export default function ContractsClient({
                 <span>Área Privada Mayoristas</span>
               </div>
               <h1 className="font-baloo text-xl sm:text-2xl font-extrabold text-[#4d4e4f] leading-tight">
-                Mis Contratos y Acuerdos Comerciales
+                Contratos Activos y Catálogo Completo
               </h1>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() => openModal(null)}
+            onClick={() => openModal({ mode: 'general' })}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
             <Mail className="w-4 h-4" />
@@ -168,136 +223,273 @@ export default function ContractsClient({
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 className="font-baloo text-lg font-bold text-[#4d4e4f]">
               Hola {userName}
               {agencyName ? ` · ${agencyName}` : ''}
             </h2>
-            <p className="text-sm text-[#4d4e4f]/80 mt-1">
-              Aquí visualizás exclusivamente los acuerdos comerciales vigentes, en renovación o históricos asignados a tu cuenta mayorista. Esta información es confidencial y nunca se publica.
+            <p className="text-sm text-[#4d4e4f]/80 mt-1 max-w-2xl">
+              Visualizá todas las REPs y partners del ecosistema Promovêre con su estado para tu cuenta mayorista. Podés descargar los acuerdos vigentes o solicitar la activación de cualquier marca pendiente. Esta información es confidencial y nunca se publica.
             </p>
           </div>
-          <span className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#4d4e4f]/10 text-[#4d4e4f] text-xs font-bold">
-            <FileText className="w-3.5 h-3.5" />
-            <span>
-              {contracts.length} {contracts.length === 1 ? 'acuerdo asignado' : 'acuerdos asignados'}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3cac59]/12 border border-[#3cac59]/25 text-[#266f39] text-xs font-bold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{counts.active} Activos</span>
             </span>
-          </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[#4d4e4f] text-xs font-bold">
+              <FileText className="w-3.5 h-3.5" />
+              <span>{counts.inactive} No activos</span>
+            </span>
+          </div>
         </div>
 
-        {contracts.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#1b87c7]/10 text-[#1b87c7] flex items-center justify-center mx-auto">
-              <FileText className="w-6 h-6" />
-            </div>
-            <h3 className="font-baloo text-lg font-bold text-[#4d4e4f]">
-              Aún no tenés contratos cargados en el portal
-            </h3>
-            <p className="text-sm text-[#4d4e4f]/75 max-w-md mx-auto">
-              Si ya operás acuerdos directos con nuestras marcas representadas y necesitás incorporarlos o actualizar documentación, escribinos en un clic.
-            </p>
-            <button
-              type="button"
-              onClick={() => openModal(null)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>Solicitar actualización / Contactar ejecutivo</span>
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {contracts.map((contract) => {
-              const statusMeta = STATUS_META[contract.status] || {
-                label: contract.status,
-                badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
-              };
-
-              return (
-                <article
-                  key={String(contract.id)}
-                  className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4"
+        {/* Filtros del catálogo completo */}
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: 'all', label: 'Todos', count: counts.all },
+              { key: 'active', label: 'Activos', count: counts.active },
+              { key: 'inactive', label: 'No activos', count: counts.inactive },
+              { key: 'rep', label: 'REPs', count: counts.reps },
+              { key: 'partner', label: 'Partners', count: counts.partners },
+            ] as Array<{ key: CatalogFilter; label: string; count: number }>
+          ).map((f) => {
+            const isSelected = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFilter(f.key)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#1b87c7] text-white border-[#1b87c7]'
+                    : 'bg-white text-[#4d4e4f] border-slate-200 hover:border-[#1b87c7]/50'
+                }`}
+              >
+                <span>{f.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    isSelected ? 'bg-white/20 text-white' : 'bg-[#f9f9f9] text-[#4d4e4f]/70'
+                  }`}
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
+                  {f.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Listado completo de REPs y Partners */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filteredEntries.map((entry) => {
+            const c = entry.contract;
+            const statusKey = c ? c.status : 'no_activo';
+            const statusMeta = STATUS_META[statusKey] || STATUS_META.no_activo;
+            const showActiveLabel = entry.isActive;
+
+            return (
+              <article
+                key={entry.key}
+                className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1b87c7]/10 text-[#1b87c7] text-xs font-bold">
                         <Building2 className="w-3.5 h-3.5" />
-                        <span>{contract.brandName}</span>
+                        <span>{entry.kind === 'rep' ? 'REP Oficial' : 'Partner'}</span>
                       </span>
+                      {entry.countryOrSubtitle ? (
+                        <span className="text-[11px] font-semibold text-[#4d4e4f]/65">
+                          {entry.countryOrSubtitle}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span
+                      className={`inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold shrink-0 ${statusMeta.badgeClass}`}
+                    >
+                      {showActiveLabel ? 'Activo' : c ? statusMeta.label : 'No activo'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {entry.logoUrl ? (
+                      <div className="w-12 h-12 rounded-xl bg-[#f9f9f9] border border-slate-100 p-1.5 flex items-center justify-center shrink-0">
+                        <img
+                          src={entry.logoUrl}
+                          alt={entry.name}
+                          loading="lazy"
+                          className="max-h-9 max-w-full w-auto object-contain"
+                        />
+                      </div>
+                    ) : null}
+                    <div className="min-w-0">
+                      <h3 className="font-baloo text-xl font-extrabold text-[#4d4e4f] leading-tight">
+                        {entry.name}
+                      </h3>
+                      <p className="text-xs text-[#4d4e4f]/65 truncate">{entry.category}</p>
+                    </div>
+                  </div>
+
+                  {c ? (
+                    <>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-[#4d4e4f]/75 bg-[#f9f9f9] rounded-xl px-3.5 py-2.5 border border-slate-200/60">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-[#3cac59]" />
+                          <strong>Inicio:</strong> {formatDate(c.startDate)}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-[#1b87c7]" />
+                          <strong>Vencimiento:</strong> {formatDate(c.endDate)}
+                        </span>
+                      </div>
+                      {c.operationalConditions ? (
+                        <div className="text-xs sm:text-sm text-[#4d4e4f]/85 leading-relaxed whitespace-pre-line bg-slate-50/70 rounded-xl p-3.5 border border-slate-100">
+                          {c.operationalConditions}
+                        </div>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="text-xs sm:text-sm text-[#4d4e4f]/70 bg-[#f9f9f9] rounded-xl px-3.5 py-3 border border-dashed border-slate-200">
+                      Esta marca aún no figura con contrato activo en tu cuenta mayorista. Solicitá la activación para recibir condiciones y documentación comercial.
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                  {c?.attachment?.url ? (
+                    <a
+                      href={c.attachment.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download={c.attachment.filename}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold no-underline shadow-xs transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Descargar PDF</span>
+                    </a>
+                  ) : null}
+
+                  {entry.isActive ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openModal({
+                          mode: 'update',
+                          brandName: entry.name,
+                          contractTitle: c?.title || entry.name,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#4d4e4f] text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-[#1b87c7]" />
+                      <span>Solicitar actualización</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openModal({
+                          mode: 'activate',
+                          brandName: entry.name,
+                          contractTitle: c?.title || `Activación — ${entry.name}`,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1b87c7] hover:bg-[#156ea3] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Solicitar activación</span>
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Acuerdos adicionales que no estén en el catálogo principal */}
+        {extraContracts.length > 0 && (
+          <section className="space-y-3 pt-2">
+            <h3 className="font-baloo text-lg font-extrabold text-[#4d4e4f]">
+              Otros acuerdos asignados ({extraContracts.length})
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {extraContracts.map((contract) => {
+                const statusMeta = STATUS_META[contract.status] || STATUS_META.no_activo;
+                return (
+                  <article
+                    key={String(contract.id)}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-[#1b87c7]">{contract.brandName}</p>
+                        <h4 className="font-baloo text-lg font-extrabold text-[#4d4e4f]">
+                          {contract.title}
+                        </h4>
+                      </div>
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold ${statusMeta.badgeClass}`}
                       >
                         {statusMeta.label}
                       </span>
                     </div>
-
-                    <h3 className="font-baloo text-xl font-extrabold text-[#4d4e4f] leading-tight">
-                      {contract.title}
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#4d4e4f]/75 bg-[#f9f9f9] rounded-xl px-3.5 py-2.5 border border-slate-200/60">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#3cac59]" />
-                        <strong>Inicio:</strong> {formatDate(contract.startDate)}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#1b87c7]" />
-                        <strong>Vencimiento:</strong> {formatDate(contract.endDate)}
-                      </span>
-                    </div>
-
-                    {contract.operationalConditions && (
-                      <div className="text-sm text-[#4d4e4f]/85 leading-relaxed whitespace-pre-line bg-slate-50/70 rounded-xl p-3.5 border border-slate-100">
-                        {contract.operationalConditions}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-                    {contract.attachment?.url && (
-                      <a
-                        href={contract.attachment.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download={contract.attachment.filename}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold no-underline shadow-xs transition-colors"
+                    <div className="flex flex-wrap items-center gap-2">
+                      {contract.attachment?.url ? (
+                        <a
+                          href={contract.attachment.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={contract.attachment.filename}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3cac59] hover:bg-[#32964c] text-white text-xs font-bold no-underline"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Descargar PDF</span>
+                        </a>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openModal({
+                            mode: 'update',
+                            brandName: contract.brandName,
+                            contractTitle: contract.title,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#4d4e4f] text-xs font-bold cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Descargar PDF</span>
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => openModal(contract)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#4d4e4f] text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-[#1b87c7]" />
-                      <span>Solicitar actualización / Contactar ejecutivo</span>
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                        <Mail className="w-3.5 h-3.5 text-[#1b87c7]" />
+                        <span>Contactar ejecutivo</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
         )}
+
+        <p className="text-xs text-[#4d4e4f]/55 text-center pt-2">
+          Total en catálogo: {catalogEntries.length} marcas · Acuerdos registrados en tu cuenta: {contracts.length}
+        </p>
       </main>
 
-      {/* Modal rápido de solicitud de actualización / contacto ejecutivo */}
       <ContractInquiryModal
         open={modalOpen}
-        contract={selectedContract}
+        mode={modalMode}
+        brandName={selectedBrandName}
+        contractTitle={selectedContractTitle}
         message={message}
         setMessage={setMessage}
         submitting={submitting}
         feedback={feedback}
         onClose={() => {
           setModalOpen(false);
-          setSelectedContract(null);
           setFeedback(null);
         }}
-        onSubmit={handleRequestUpdate}
+        onSubmit={handleRequestSubmit}
       />
     </div>
   );
@@ -305,7 +497,9 @@ export default function ContractsClient({
 
 function ContractInquiryModal({
   open,
-  contract,
+  mode,
+  brandName,
+  contractTitle,
   message,
   setMessage,
   submitting,
@@ -314,7 +508,9 @@ function ContractInquiryModal({
   onSubmit,
 }: {
   open: boolean;
-  contract: MayoristaContractItem | null;
+  mode: 'update' | 'activate' | 'general';
+  brandName: string;
+  contractTitle: string;
   message: string;
   setMessage: (v: string) => void;
   submitting: boolean;
@@ -323,6 +519,13 @@ function ContractInquiryModal({
   onSubmit: (e: React.FormEvent) => void;
 }) {
   if (!open) return null;
+
+  const heading =
+    mode === 'activate' && brandName
+      ? `Solicitar activación: ${brandName}`
+      : mode === 'update' && brandName
+        ? `Actualizar acuerdo: ${brandName}`
+        : 'Contactar a tu ejecutivo';
 
   return (
     <div
@@ -339,7 +542,7 @@ function ContractInquiryModal({
               Contacto Ejecutivo Directo
             </span>
             <h3 className="font-baloo text-xl font-extrabold text-[#4d4e4f] leading-tight mt-0.5">
-              {contract ? `Actualizar acuerdo: ${contract.brandName}` : 'Contactar a tu ejecutivo'}
+              {heading}
             </h3>
           </div>
           <button
@@ -352,9 +555,9 @@ function ContractInquiryModal({
           </button>
         </div>
 
-        {contract && (
+        {contractTitle && mode !== 'general' && (
           <div className="rounded-xl bg-[#f9f9f9] border border-slate-200/70 px-3.5 py-2.5 text-xs text-[#4d4e4f]/80">
-            <strong>Acuerdo seleccionado:</strong> {contract.title}
+            <strong>Referencia:</strong> {contractTitle}
           </div>
         )}
 
@@ -377,7 +580,11 @@ function ContractInquiryModal({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={800}
-                placeholder="Ej: Necesitamos renovar vigencia para temporada 2027, actualizar anexos operativos o coordinar una reunión comercial..."
+                placeholder={
+                  mode === 'activate'
+                    ? 'Ej: Nos interesa activar el contrato comercial para comercializar esta marca en nuestro catálogo mayorista...'
+                    : 'Ej: Necesitamos renovar vigencia para temporada 2027, actualizar anexos operativos o coordinar una reunión comercial...'
+                }
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#4d4e4f] focus:border-[#1b87c7] focus:outline-none focus:ring-2 focus:ring-[#1b87c7]/20"
               />
             </div>
@@ -407,7 +614,7 @@ function ContractInquiryModal({
                 ) : (
                   <>
                     <Send className="w-3.5 h-3.5" />
-                    <span>Enviar solicitud</span>
+                    <span>{mode === 'activate' ? 'Solicitar activación' : 'Enviar solicitud'}</span>
                   </>
                 )}
               </button>
