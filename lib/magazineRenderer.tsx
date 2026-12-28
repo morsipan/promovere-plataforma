@@ -62,7 +62,7 @@ async function readFontFile(filename: string, requestOrigin?: string): Promise<A
 }
 
 async function getMagazineFonts(requestOrigin?: string): Promise<LoadedFont[]> {
-  if (cachedFonts && cachedFonts.length >= 4) {
+  if (cachedFonts && cachedFonts.length >= 5) {
     return cachedFonts
   }
 
@@ -158,7 +158,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
         backgroundImage: photoDataUri
           ? undefined
           : 'linear-gradient(145deg, #4d4e4f 0%, #1b87c7 55%, #266f39 100%)',
-        fontFamily: 'Roboto',
+        fontFamily: 'Roboto, "Baloo Da 2", sans-serif',
         color: '#ffffff',
         overflow: 'hidden',
       }}
@@ -229,7 +229,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
         >
           <span
             style={{
-              fontFamily: 'Baloo Da 2',
+              fontFamily: '"Baloo Da 2", Roboto, sans-serif',
               fontSize: '104px',
               fontWeight: 800,
               letterSpacing: '0.07em',
@@ -282,7 +282,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
 
         <div
           style={{
-            fontFamily: 'Baloo Da 2',
+            fontFamily: '"Baloo Da 2", Roboto, sans-serif',
             fontSize: '60px',
             fontWeight: 800,
             lineHeight: 1.08,
@@ -336,7 +336,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
         width: `${W}px`,
         height: `${H}px`,
         backgroundColor: '#ffffff',
-        fontFamily: 'Roboto',
+        fontFamily: 'Roboto, "Baloo Da 2", sans-serif',
         color: '#4d4e4f',
         overflow: 'hidden',
       }}
@@ -449,7 +449,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
             </div>
             <div
               style={{
-                fontFamily: 'Baloo Da 2',
+                fontFamily: '"Baloo Da 2", Roboto, sans-serif',
                 fontSize: '52px',
                 fontWeight: 800,
                 color: '#4d4e4f',
@@ -504,7 +504,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
             </div>
             <div
               style={{
-                fontFamily: 'Baloo Da 2',
+                fontFamily: '"Baloo Da 2", Roboto, sans-serif',
                 fontSize: '58px',
                 fontWeight: 800,
                 lineHeight: 1.1,
@@ -530,7 +530,7 @@ export async function renderEditorialPagePng(opts: RenderEditorialPageOptions): 
         {/* Titular y bajada */}
         <div
           style={{
-            fontFamily: 'Baloo Da 2',
+            fontFamily: '"Baloo Da 2", Roboto, sans-serif',
             fontSize: '48px',
             fontWeight: 800,
             lineHeight: 1.12,

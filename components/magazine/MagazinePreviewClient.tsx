@@ -1010,7 +1010,10 @@ export default function MagazinePreviewClient({
   // MODO ENLACE PÚBLICO COMPARTIBLE ("SOLO PÁGINAS"): sin Navbar, Footer, barras ni miniaturas.
   if (shareOnly) {
     return (
-      <main className="relative min-h-screen w-full bg-[#f9f9f9] text-[#4d4e4f] font-sans flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <main
+        className="relative min-h-screen w-full bg-[#f9f9f9] text-[#4d4e4f] font-sans flex items-center justify-center p-2 sm:p-4 overflow-hidden"
+        style={{ fontFamily: 'var(--font-roboto), "Roboto", system-ui, sans-serif' }}
+      >
         <button
           type="button"
           onClick={goPrev}

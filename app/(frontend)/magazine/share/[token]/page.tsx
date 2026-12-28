@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   robots: {
     index: false,
     follow: false,
+    noarchive: true,
   },
 };
 
@@ -60,12 +61,20 @@ export default async function SharedMagazinePage({ params }: SharedMagazinePageP
     edition.publishState !== 'draft_only' ||
     edition.pages.some((p) => Boolean(p.publishedImageUrl));
 
+  // Las ediciones publicadas antes de migrar el renderizador a next/og (con fuentes
+  // Baloo Da 2 / Roboto embebidas) pueden contener PNGs antiguos con glifos TOFU.
+  // Mientras no se vuelvan a publicar desde /admin, mostramos las páginas HTML/CSS reales.
+  const publishLog = typeof matchedDoc.publishLog === 'string' ? matchedDoc.publishLog : '';
+  const isLegacyRasterPublish =
+    publishLog.includes('páginas convertidas a imágenes en Media.') &&
+    !publishLog.includes('Baloo Da 2');
+
   // Modo estrictamente "Solo Páginas": sin Navbar, sin Footer, sin barras superior ni inferior.
   return (
     <MagazinePreviewClient
       edition={edition}
       allEditions={[]}
-      initialMode={hasPublished ? 'published' : 'draft'}
+      initialMode={hasPublished && !isLegacyRasterPublish ? 'published' : 'draft'}
       shareOnly={true}
     />
   );
